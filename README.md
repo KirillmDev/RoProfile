@@ -2,9 +2,10 @@
 
 A modern Roblox profile utility for Discord, with a GitHub Pages website and a Cloudflare Workers bot/API.
 
-**Website:** https://kirillmdev.github.io/RoProfile/  
-**Cloudflare Worker:** https://roprofile.robloxtop1742.workers.dev/  
-**Version:** 1.7.0
+**Website:** https://roprofile.fun/  
+**Public API:** https://api.roprofile.fun/  
+**Legacy Discord Worker endpoint:** https://roprofile.robloxtop1742.workers.dev/  
+**Version:** 1.7.1
 
 ## Project structure
 
@@ -19,10 +20,10 @@ A modern Roblox profile utility for Discord, with a GitHub Pages website and a C
 In GitHub: **Settings → Pages → Build and deployment → Deploy from a branch → main → /docs → Save**.
 
 The following URLs will become available after Pages publishes:
-- https://kirillmdev.github.io/RoProfile/
-- https://kirillmdev.github.io/RoProfile/commands/
-- https://kirillmdev.github.io/RoProfile/terms/
-- https://kirillmdev.github.io/RoProfile/privacy/
+- https://roprofile.fun/
+- https://roprofile.fun/commands/
+- https://roprofile.fun/terms/
+- https://roprofile.fun/privacy/
 
 The last two are the URLs to enter into Discord Developer Portal → General Information.
 
@@ -60,7 +61,7 @@ Ensure you have authenticated Wrangler to the correct Cloudflare account before 
 ### API
 
 - `GET /health`: version and health metadata.
-- `GET /api/profile?username=SomeUsername`: public Roblox profile information (browser CORS restricted to GitHub Pages origin).
+- `GET /api/profile?username=SomeUsername`: public Roblox profile information (browser CORS allows roprofile.fun, www.roprofile.fun and the legacy GitHub Pages origin).
 - `POST /`: verified Discord interactions (signature checked).
 
 ## Discord commands
@@ -78,19 +79,19 @@ Unofficial utility; not affiliated with Roblox or Discord.
 
 ## Search engine indexing (GitHub Pages)
 
-Canonical website: https://kirillmdev.github.io/RoProfile/
+Canonical website: https://roprofile.fun/
 
 Canonical pages:
-- https://kirillmdev.github.io/RoProfile/commands/
-- https://kirillmdev.github.io/RoProfile/terms/
-- https://kirillmdev.github.io/RoProfile/privacy/
+- https://roprofile.fun/commands/
+- https://roprofile.fun/terms/
+- https://roprofile.fun/privacy/
 
 The website includes canonical URLs, descriptions, Open Graph and Twitter cards,
 JSON-LD for the homepage, and a project-level sitemap at:
-https://kirillmdev.github.io/RoProfile/sitemap.xml
+https://roprofile.fun/sitemap.xml
 
 To add Google Search Console, create a **URL-prefix** property for
-`https://kirillmdev.github.io/RoProfile/`. Use the HTML tag verification
+`https://roprofile.fun/`. Use the HTML tag verification
 method and insert Google's exact verification meta tag into the head of
 `docs/index.html`. Do not fabricate a token or put one in a sample file.
 After verification, submit the sitemap URL under **Sitemaps** and inspect the
@@ -101,22 +102,19 @@ The old `.html` URLs are legacy compatibility pages with client-side redirects,
 not HTTP 301 responses. To control HTTP redirects at the edge, use a custom
 domain and compatible proxy/hosting.
 
-GitHub Pages project sites cannot control the domain-level
-`https://kirillmdev.github.io/robots.txt` from this repository.
-The file in `docs/robots.txt` is accessible at the project path but
-is not a substitute for domain-root robots.txt.
+The custom domain serves robots.txt at https://roprofile.fun/robots.txt. Keep the old GitHub Pages property and verify its redirects to the corresponding new pages. Do not remove the existing Google verification file. Verify the new domain independently in Search Console.
 
 ## Website lookup troubleshooting
 
 The frontend calls the existing Cloudflare Worker endpoint
-`https://roprofile.robloxtop1742.workers.dev/api/profile?username=Roblox`.
-If the Worker was not deployed to v1.7.0, the endpoint may be absent and the
+`https://api.roprofile.fun/api/profile?username=Roblox`.
+If the Worker was not deployed to v1.7.1, the endpoint may be absent and the
 browser may show a network/CORS error.
 
 The GitHub workflow intentionally skips Worker deployment if
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` GitHub Actions secrets
 are not set. Configure these, run the deploy workflow, and check
-`/health` returns `"version":"1.7.0"` before testing website lookup.
+`/health` returns `"version":"1.7.1"` before testing website lookup.
 
 ## Reliability
 

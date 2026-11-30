@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.1 — Custom domain (2026-11-30)
+- Canonical website moved to https://roprofile.fun/ and public API to https://api.roprofile.fun/.
+- Updated sitemap, robots.txt, Open Graph, structured data, favicon and Discord website links.
+- Retained the legacy Discord interactions endpoint, allowed the old web origin during migration, and declared the API custom domain in Wrangler.
+- Existing KV binding and secret-preservation settings retained.
+
 ## 1.7.0 — Cloud infrastructure (2026-11-30)
 - Optional global Workers KV cache with automatic expiration and local fallback.
 - Open Cloud headshot generation with bounded polling and legacy fallback; full-body avatars retain the public API pending compatibility verification.
