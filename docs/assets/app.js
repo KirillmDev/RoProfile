@@ -51,7 +51,7 @@
     result.hidden=true;result.replaceChildren();status.textContent="Public information only — no Roblox login or passwords.";
   });});
   async function lookup(name){
-    var response=await fetch("https://roprofile.robloxtop1742.workers.dev/api/profile?username="+encodeURIComponent(name),{method:"GET",mode:"cors",signal:AbortSignal.timeout(28000)});
+    var response=await fetch("https://api.roprofile.fun/api/profile?username="+encodeURIComponent(name),{method:"GET",mode:"cors",signal:AbortSignal.timeout(28000)});
     var data=await response.json().catch(function(){return {};});
     if(!response.ok||!data.user)throw Error(data.error||"The Roblox API is currently unavailable.");
     return data;
