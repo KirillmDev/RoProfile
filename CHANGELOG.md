@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.8.1 — Responsive Design (2026-11-30)
+- Constrain decorative overflow and intrinsic grid widths; improve mobile navigation, touch targets, form sizing and small-screen layouts.
+- Refresh website asset versions. Backend remains 1.8.0.
+
 ## 1.8.0 — Roblox Calculators (2026-11-30)
 - Six local web calculators, dedicated indexable pages, navigation and sitemap.
 - Shared integer-arithmetic engine and six Discord interaction handlers; separate registration required.

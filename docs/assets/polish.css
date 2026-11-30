@@ -56,3 +56,54 @@ html{scroll-padding-top:100px}
 
 /* Explicit form rows prevent overlap and allow keyboard/pointer input. */
 .search-form{grid-template-columns:auto minmax(0,1fr) auto;grid-auto-rows:auto;position:relative}.search-form>label{position:absolute}.search-form>.input-prefix{grid-column:1;grid-row:1}.search-form>#username{grid-column:2;grid-row:1}.search-form>#lookup-submit{grid-column:3;grid-row:1}.search-form>.web-extra:not([hidden]){display:flex;grid-column:1/-1;grid-row:2;position:relative;min-width:0;z-index:1}.web-extra input{pointer-events:auto;position:relative;z-index:1;min-height:44px;flex:1;min-width:0}.search-form input:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;border-radius:8px}.credits-section{padding-bottom:45px}.creator-card{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);align-items:center;gap:32px;background:var(--panel);border:1px solid var(--panel-border);border-radius:22px;padding:32px;margin-top:24px}.creator-identity{display:flex;align-items:center;gap:18px;min-width:0}.creator-identity:hover h3{color:var(--accent)}.creator-avatar{width:92px;height:92px;border-radius:20px;background:color-mix(in srgb,var(--accent) 15%,var(--panel));display:grid;place-items:center;overflow:hidden;flex:none}.creator-avatar img.loaded{width:100%;height:100%;object-fit:cover}.creator-role{font-size:11px;text-transform:uppercase;letter-spacing:1px;color:var(--accent);font-weight:700}.creator-identity h3{display:flex;align-items:center;gap:8px;font:700 28px 'Space Grotesk',sans-serif;margin:5px 0}.creator-details p{color:var(--secondary-text);margin:0 0 16px}.creator-actions{display:flex;gap:10px;flex-wrap:wrap}.creator-contact{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:16px;font-size:13px;color:var(--secondary-text)}.credit-copy{background:var(--control-bg);color:var(--text);border:1px solid var(--panel-border);border-radius:7px;padding:4px 9px}.creator-contact span{overflow-wrap:anywhere}[data-theme="light"] .creator-contact img{filter:brightness(.43)}@media(max-width:780px){.search-form{grid-template-columns:auto minmax(0,1fr)}.search-form>#lookup-submit{grid-column:1/-1;grid-row:3}.search-form>.web-extra:not([hidden]){grid-row:2}.creator-card{grid-template-columns:1fr;padding:22px;gap:20px}.creator-avatar{width:72px;height:72px}.creator-actions .button{white-space:normal}.site-nav{gap:10px}}@media(min-width:721px) and (max-width:1050px){.desktop-install{display:none}}
+
+/* 1.8.1 responsive layout: prevent intrinsic sizing and decorative overflow. */
+html{max-width:100%;overflow-x:clip}body{position:relative;max-width:100%;overflow-x:clip;isolation:isolate}
+.container{width:100%;min-width:0}
+.ambient{max-width:100%;right:0;left:auto;overflow:hidden;clip-path:inset(-100px 0)}
+.ambient-two{left:0;right:auto}
+.hero,.command-teaser{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.hero>*,.command-teaser>*,.creator-card>*,.legal-layout>*,.feature-grid>*,.command-grid>*,.use-grid>*,.stats-strip>*,.preview-grid>*,.result-grid>*,.footer-inner>*,.calc-layout>*{min-width:0;max-width:100%}
+.command-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+.preview-user>*,.header-inner>*,.search-form>*,.creator-identity>*,.calc-field>*{min-width:0}
+.preview-user h3,.preview-user .muted,.creator-identity,.command-card,.legal-body,.result-header,.terminal-response,.footer-inner,.calc-note{overflow-wrap:anywhere}
+.preview-tabs,.creator-actions,.footer-links,.hero-proof,.eyebrow{flex-wrap:wrap}
+.pixel-avatar,.brand img,.settings-trigger,.mobile-toggle{flex-shrink:0}
+img,video,svg,canvas{max-width:100%}
+button,input,select,textarea{max-width:100%}
+.button{white-space:normal;text-align:center}
+.command-top{flex-wrap:wrap}.command-top code{overflow-wrap:anywhere}
+.calc-field input,.calc-field select{min-width:0;width:100%}
+@media(max-width:1120px){
+.site-header{height:70px}
+.mobile-toggle{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;order:3;margin-left:0;background:transparent;border:0;width:44px;height:44px}
+.mobile-toggle span{height:2px;width:24px;background:#d6e4ff;display:block}
+.header-inner .settings-trigger{margin-left:auto}
+.header-inner .brand{margin-right:auto}
+.site-nav,.site-nav:not(.legal-nav),.site-nav.legal-nav{display:none;position:absolute;top:100%;left:0;right:0;width:100%;margin:0;padding:16px 20px;flex-direction:column;align-items:stretch;gap:4px;background:var(--panel);border-bottom:1px solid var(--panel-border);max-height:calc(100dvh - 70px);overflow-y:auto}
+.site-nav.open,.site-nav.legal-nav.open{display:flex}
+.site-nav a{padding:10px 4px;min-height:44px}
+.desktop-install{display:none}
+}
+@media(max-width:980px){.command-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:780px){
+.hero,.command-teaser,.feature-grid,.use-grid,.command-grid,.legal-layout,.web-results,.calc-layout{grid-template-columns:minmax(0,1fr)}
+.hero{padding-top:48px;min-height:0}
+.hero-preview{width:100%;max-width:490px}
+.discord-preview{transform:none;padding:16px}
+.preview-glow{display:none}
+.ambient{filter:none;opacity:.12}
+.hero-actions .button{flex:1 1 100%}
+.search-form{width:100%}
+.lookup-result{padding:12px}
+.result-header{gap:12px}
+.result-header>img{width:64px;height:64px;flex:none}
+.web-tab,.settings-trigger,.credit-copy,.command-top button{min-height:44px}
+input,select,textarea,.filter-input,.calc-field input,.calc-field select{font-size:16px}
+.preferences-dialog{max-width:calc(100% - 24px);max-height:calc(100dvh - 24px)}
+.cta-block{width:calc(100% - 40px)}
+:root[data-density="compact"] .hero{min-height:0}
+}
+@media(max-width:360px){.header-inner{gap:6px}.brand{font-size:19px;gap:6px}.brand img{width:32px;height:32px}.preview-embed{padding:12px}.pixel-avatar{width:52px;height:52px;font-size:26px}.preview-user{gap:8px}.preview-header{flex-wrap:wrap}.preview-caption{margin-left:0}.creator-card{padding:15px}.creator-identity{gap:10px}.creator-avatar{width:56px;height:56px}.preference-row{flex-wrap:wrap}.preference-row select{max-width:100%;width:100%}.cta-block{width:calc(100% - 28px)}}
+@media(hover:none){.button:hover,.feature-card:hover,.use-card:hover,.command-card:hover,.settings-trigger:hover,.back-top:hover{transform:none}}
+[data-theme="light"] .mobile-toggle span{background:#243957}
