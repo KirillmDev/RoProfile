@@ -1,0 +1,26 @@
+name: Validate RoProfile
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Check backend syntax
+        run: node --check worker/src/index.js
+      - name: Check frontend syntax
+        run: node --check docs/assets/app.js
+      - name: Check pages
+        run: |
+          test -f docs/index.html
+          test -f docs/terms.html
+          test -f docs/privacy.html
+          test -f docs/commands.html
