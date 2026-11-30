@@ -40,7 +40,7 @@
     try{
       var response=await fetch("https://roprofile.robloxtop1742.workers.dev/api/profile?username="+encodeURIComponent(name),{method:"GET",mode:"cors",signal:AbortSignal.timeout(12000)});
       var data=await response.json().catch(function(){return {};});
-      if(!response.ok||!data||!data.user)throw Error(data.error||"Profile lookup is unavailable. The Worker backend may not be updated yet.");
+      if(!response.ok||!data||!data.user)throw Error(data.error||"Profile lookup is unavailable. The Cloudflare Worker may not be deployed.");
       var u=data.user,stats=data.stats||{};
       var header=node("div","","result-header"),identity=node("div","","result-identity");
       identity.append(node("div",u.displayName||u.username,"result-title"),node("div","@"+u.username,"muted"));
@@ -55,7 +55,7 @@
       if(u.description)result.append(node("p",u.description,"result-description"));
       var a=node("a","Open Roblox profile ↗","button button-outline result-link");a.href="https://www.roblox.com/users/"+u.id+"/profile";a.target="_blank";a.rel="noopener noreferrer";result.append(a);
       result.hidden=false;status.textContent="Public profile loaded.";
-    }catch(error){status.textContent=error.name==="TimeoutError"?"Request timed out. Try again.":(error.message||"Unable to retrieve profile.");}
+    }catch(error){status.textContent=error.name==="TimeoutError"?"The profile API timed out. Try again.":error instanceof TypeError?"Can't connect to RoProfile API. The Cloudflare Worker may still be on an old deployment, or the request may be blocked.":(error.message||"Unable to retrieve profile.");}
     finally{button.disabled=false;}
   });
 })();

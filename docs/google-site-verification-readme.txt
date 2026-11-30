@@ -1,0 +1,1 @@
+Google Search Console verification: use the HTML-tag verification method by adding the meta tag provided by Google to docs/index.html. Do not invent or commit a verification token. Alternatively use a GitHub Pages-supported verification method.

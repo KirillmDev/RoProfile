@@ -1,0 +1,4 @@
+# Project-scoped informational file; github.io domain-level robots.txt is managed by GitHub.
+User-agent: *
+Allow: /RoProfile/
+Sitemap: https://kirillmdev.github.io/RoProfile/sitemap.xml
