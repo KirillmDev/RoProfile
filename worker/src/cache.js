@@ -29,19 +29,22 @@ export function createCache({fetcher=fetch,clock=Date.now,wait=sleep,shared=()=>
    await wait(delay);
   }
  }
- async function read(key,loader,{ttl=300,stale=3600}={}){
+ async function read(key,loader,{ttl=300,stale=3600,kv=null}={}){
   let entry=memory.get(key),now=clock();
   if(entry&&entry.freshUntil>now)return {...entry,stale:false};
   if(pending.has(key))return pending.get(key);
   const task=(async()=>{
    let store;try{store=shared();if(store){const res=await store.match(cacheKey(key));if(res){const disk=await res.json();if(disk?.storedAt>(entry?.storedAt||0))entry=disk;}}}catch{}
    now=clock();if(entry&&entry.freshUntil>now){put(key,entry);return {...entry,stale:false};}
+   if(kv)try{const disk=await kv.get("rp:v1:"+key,"json");if(disk?.value!=null&&Number.isFinite(disk.storedAt)&&Number.isFinite(disk.freshUntil)&&Number.isFinite(disk.expiresAt)&&disk.expiresAt>clock()&&disk.storedAt>(entry?.storedAt||0))entry=disk;}catch{}
+   if(entry&&entry.freshUntil>clock()){put(key,entry);return {...entry,stale:false};}
    try{
     const value=await loader();
     if(value==null)throw new UpstreamError(503);
     const storedAt=clock();const fresh={value,storedAt,freshUntil:storedAt+ttl*1000,expiresAt:storedAt+(ttl+stale)*1000};
     put(key,fresh);
     if(store)try{await store.put(cacheKey(key),Response.json(fresh,{headers:{"Cache-Control":"public, max-age="+(ttl+stale)}}));}catch{}
+    if(kv && !value?.missing)try{await kv.put("rp:v1:"+key,JSON.stringify(fresh),{expirationTtl:Math.max(60,ttl+stale)});}catch{}
     return {...fresh,stale:false};
    }catch(e){
     if(entry&&entry.expiresAt>clock()&&(e instanceof UpstreamError)&&[429,500,502,503,504].includes(e.status))return {...entry,stale:true};

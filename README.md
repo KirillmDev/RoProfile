@@ -4,7 +4,7 @@ A modern Roblox profile utility for Discord, with a GitHub Pages website and a C
 
 **Website:** https://kirillmdev.github.io/RoProfile/  
 **Cloudflare Worker:** https://roprofile.robloxtop1742.workers.dev/  
-**Version:** 1.6.0
+**Version:** 1.7.0
 
 ## Project structure
 
@@ -34,7 +34,10 @@ In Cloudflare Worker **Settings → Variables and Secrets**, retain:
 - `DISCORD_PUBLIC_KEY` — Discord application's public key.
 - `DISCORD_BOT_TOKEN` — bot credential, type **Secret** (for application emojis).
 
-**Do not publish these values in GitHub or the website.**
+- `ROBLOX_OPEN_CLOUD_API_KEY` — optional thumbnail read API key, type **Secret**.
+- `ROPROFILE_CACHE` — KV namespace binding declared in Wrangler.
+
+**Do not publish secret values in GitHub or the website.** `keep_vars = true` preserves dashboard variables. /health reports configuration only.
 
 To enable automatic Cloudflare deployment, add these **GitHub repository secrets** under Settings → Secrets and variables → Actions:
 - `CLOUDFLARE_API_TOKEN` — a Cloudflare API token with Workers Scripts: Edit for the account.
@@ -107,13 +110,13 @@ is not a substitute for domain-root robots.txt.
 
 The frontend calls the existing Cloudflare Worker endpoint
 `https://roprofile.robloxtop1742.workers.dev/api/profile?username=Roblox`.
-If the Worker was not deployed to v1.6.0, the endpoint may be absent and the
+If the Worker was not deployed to v1.7.0, the endpoint may be absent and the
 browser may show a network/CORS error.
 
 The GitHub workflow intentionally skips Worker deployment if
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` GitHub Actions secrets
 are not set. Configure these, run the deploy workflow, and check
-`/health` returns `"version":"1.6.0"` before testing website lookup.
+`/health` returns `"version":"1.7.0"` before testing website lookup.
 
 ## Reliability
 

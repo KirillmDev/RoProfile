@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.7.0 — Cloud infrastructure (2026-11-30)
+- Optional global Workers KV cache with automatic expiration and local fallback.
+- Open Cloud headshot generation with bounded polling and legacy fallback; full-body avatars retain the public API pending compatibility verification.
+- Health endpoint reports configured integrations, not upstream connectivity.
+- Added mocked integration tests.
+
 ## 1.6.0 — API reliability (2026-11-30)
 - Shared public-data cache for Discord and web, request deduplication, bounded stale fallback, upstream cooldown and retry handling.
 - Best-effort API request protection and freshness metadata.
