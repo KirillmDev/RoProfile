@@ -5,6 +5,7 @@ on:
     branches: [main]
     paths:
       - 'worker/**'
+      - 'docs/assets/calculators.mjs'
       - '.github/workflows/deploy-worker.yml'
   workflow_dispatch:
 permissions:

@@ -17,7 +17,7 @@ jobs:
       - name: Check backend syntax
         run: cd worker && npm run check && npm test
       - name: Check frontend syntax
-        run: node --check docs/assets/app.js && node --check docs/assets/preferences.js
+        run: node --check docs/assets/app.js && node --check docs/assets/preferences.js && node --check docs/assets/calculator-ui.mjs && node --check docs/assets/calculators.mjs
       - name: Check pages
         run: |
           test -f docs/index.html
