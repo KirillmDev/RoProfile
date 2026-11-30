@@ -42,11 +42,11 @@
   function stat(parent,label,value,iconName){var div=node("div","","profile-stat"),small=node("small",null);if(iconName)small.append(icon(iconName));small.append(document.createTextNode(label));div.append(small,node("strong",String(value==null?"Unavailable":value)));parent.append(div);}
   function valid(name){return /^[A-Za-z0-9_]{1,20}$/.test(name);}
   function number(value){return value==null?"Unavailable":Number(value).toLocaleString("en-US");}
-  document.querySelectorAll("[data-tool]").forEach(function(tab){tab.addEventListener("click",function(){
+  function syncInputs(){var second=document.getElementById("username2"),amount=document.getElementById("robux-amount");second.disabled=mode!=="compare";second.required=mode==="compare";amount.disabled=mode!=="robux";amount.required=mode==="robux";}syncInputs();window.addEventListener("pageshow",syncInputs);document.querySelectorAll("[data-tool]").forEach(function(tab){tab.addEventListener("click",function(){
     mode=tab.dataset.tool;requestId++;button.disabled=false;form.removeAttribute("aria-busy");
     document.querySelectorAll("[data-tool]").forEach(function(b){var active=b===tab;b.classList.toggle("selected",active);b.setAttribute("aria-pressed",String(active));});
     extraCompare.hidden=mode!=="compare";extraRobux.hidden=mode!=="robux";noteRobux.hidden=mode!=="robux";
-    document.getElementById("username2").required=mode==="compare";document.getElementById("username2").disabled=mode!=="compare";document.getElementById("robux-amount").required=mode==="robux";document.getElementById("robux-amount").disabled=mode!=="robux";
+    syncInputs();
     button.firstChild.textContent=mode==="profile"?"Search profile ":mode==="compare"?"Compare accounts ":"Create fun report ";
     result.hidden=true;result.replaceChildren();status.textContent="Public information only — no Roblox login or passwords.";
   });});
@@ -56,6 +56,7 @@
     if(!response.ok||!data.user)throw Error(data.error||"The Roblox API is currently unavailable.");
     return data;
   }
+  var creator=document.getElementById("creator-avatar");if(creator){lookup("VexorCreator").then(function(data){if(String(data.user.id)==="10436912462"&&data.stats?.avatar){creator.src=data.stats.avatar;creator.classList.add("loaded");}}).catch(function(){});}
   function renderProfile(data,showBalance,amount){
     var u=data.user,stats=data.stats||{},card=node("article",null,"profile-result");
     var header=node("div",null,"result-header"),identity=node("div",null,"result-identity");
