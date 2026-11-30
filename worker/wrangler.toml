@@ -11,3 +11,15 @@ id = "20633959c7314016b27bf673c8ca63b7"
 [[routes]]
 pattern = "api.roprofile.fun"
 custom_domain = true
+
+[[durable_objects.bindings]]
+name = "TRAFFIC_GUARD"
+class_name = "TrafficGuard"
+
+[[migrations]]
+tag = "traffic-v1"
+new_sqlite_classes = ["TrafficGuard"]
+
+[observability]
+enabled = true
+head_sampling_rate = 1

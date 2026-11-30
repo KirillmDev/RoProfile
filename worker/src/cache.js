@@ -22,7 +22,7 @@ export function createCache({fetcher=fetch,clock=Date.now,wait=sleep,shared=()=>
    try{response=await fetcher(endpoint,{...opts,signal:AbortSignal.timeout(Math.min(4500,remaining))});if(response.ok)return await response.json();error=new UpstreamError(response.status,retryDelay(response.headers.get("Retry-After"),clock()));}
    catch(e){error=e instanceof UpstreamError?e:new UpstreamError(503);}
    finally{active--;}
-   if(error.status===429){cooldowns.set(host,clock()+Math.max(1000,error.retryAfter||5000));throw error;}
+   if(error.status===429){console.warn(JSON.stringify({event:"roblox_rate_limit",host,status:429,retryAfterMs:error.retryAfter}));cooldowns.set(host,clock()+Math.max(30000,error.retryAfter||60000));throw error;}
    if(attempt||![500,502,503,504].includes(error.status))throw error;
    const delay=Math.max(300+Math.floor(Math.random()*200),error.retryAfter||0);
    if(delay>1500||clock()+delay+100>=deadline)throw error;
@@ -41,9 +41,9 @@ export function createCache({fetcher=fetch,clock=Date.now,wait=sleep,shared=()=>
    try{
     const value=await loader();
     if(value==null)throw new UpstreamError(503);
-    const storedAt=clock();const fresh={value,storedAt,freshUntil:storedAt+ttl*1000,expiresAt:storedAt+(ttl+stale)*1000};
+    const storedAt=clock();const actualTTL=value?.missing?30:ttl, actualStale=value?.missing?0:stale;const fresh={value,storedAt,freshUntil:storedAt+actualTTL*1000,expiresAt:storedAt+(actualTTL+actualStale)*1000};
     put(key,fresh);
-    if(store)try{await store.put(cacheKey(key),Response.json(fresh,{headers:{"Cache-Control":"public, max-age="+(ttl+stale)}}));}catch{}
+    if(store)try{await store.put(cacheKey(key),Response.json(fresh,{headers:{"Cache-Control":"public, max-age="+(actualTTL+actualStale)}}));}catch{}
     if(kv && !value?.missing)try{await kv.put("rp:v1:"+key,JSON.stringify(fresh),{expirationTtl:Math.max(60,ttl+stale)});}catch{}
     return {...fresh,stale:false};
    }catch(e){
