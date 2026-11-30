@@ -23,7 +23,7 @@
   document.querySelectorAll("[data-copy]").forEach(function(btn){
     btn.addEventListener("click",function(){
       var value=btn.getAttribute("data-copy");
-      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(value).then(function(){btn.textContent="Copied!";setTimeout(function(){btn.textContent="Copy";},1400);}).catch(function(){btn.textContent=value;});}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(value).then(function(){if(/^\/[a-z]+$/.test(value))window.roprofileTrack?.("command_copied",value.slice(1));btn.textContent="Copied!";setTimeout(function(){btn.textContent="Copy";},1400);}).catch(function(){btn.textContent=value;});}
       else{btn.textContent=value;}
     });
   });
@@ -91,6 +91,7 @@
     var amountText=document.getElementById("robux-amount").value;
     if(!valid(username)||(mode==="compare"&&!valid(second))){status.textContent="Enter valid Roblox usernames (letters, numbers and underscores).";return;}
     if(mode==="robux"&&(!/^\d{1,12}$/.test(amountText)||!Number.isSafeInteger(Number(amountText))||Number(amountText)>999999999999)){status.textContent="Enter a fictional amount between 0 and 999,999,999,999.";return;}
+    window.roprofileTrack?.("profile_search",mode);
     var current=++requestId,requestedMode=mode;result.hidden=false;result.replaceChildren(node("div","Loading public profile…","lookup-loading"));button.disabled=true;form.setAttribute("aria-busy","true");
     status.textContent=mode==="compare"?"Comparing public profiles...":"Retrieving public Roblox information...";
     try{
