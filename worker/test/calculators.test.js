@@ -1,0 +1,11 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {calculate} from "../../docs/assets/calculators.mjs";
+import {calculatorCommands} from "../src/calculator-commands.js";
+test("tax and reverse use whole Robux",()=>{assert.equal(calculate("tax",{amount:101}).rows[0][1],"70 R$");assert.equal(calculate("reversetax",{amount:100}).rows[0][1],"143 R$");});
+test("DevEx rates",()=>{for(const [rate,expected] of [["standard","$114.00"],["legacy","$105.00"],["qualified","$162.00"]])assert.equal(calculate("devex",{amount:30000,rate}).rows[0][1],expected);});
+test("split retains remainder",()=>assert.equal(calculate("split",{amount:101,share:25}).rows[1][1],"76 R$"));
+test("revenue rounds per sale",()=>assert.equal(calculate("revenue",{price:3,sales:3}).rows[0][1],"6 R$"));
+test("UGC loss and break-even",()=>{const r=calculate("ugcprofit",{price:100,sales:2,share:30,cost:100});assert.equal(r.rows[0][1],"-40 R$");assert.equal(r.rows[2][1],"4");});
+test("bounds and invalid values",()=>{for(const amount of [-1,1.2,"",Infinity])assert.throws(()=>calculate("tax",{amount}));assert.throws(()=>calculate("reversetax",{amount:100,fee:100}));assert.throws(()=>calculate("devex",{amount:1,rate:"unknown"}));});
+test("six unique command definitions; required first",()=>{assert.equal(new Set(calculatorCommands.map(c=>c.name)).size,6);for(const c of calculatorCommands){assert.equal(c.options.every((o,i)=>!o.required||c.options.slice(0,i).every(x=>x.required)),true);}});

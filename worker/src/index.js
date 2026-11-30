@@ -1,6 +1,7 @@
+import {calculate,definitions} from "../../docs/assets/calculators.mjs";
 import {user,thumbnail,stats,freshness} from "./roblox.js";
-// RoProfile v1.7.0 Cloudflare backend. Secrets stay in Cloudflare, never in GitHub.
-const VERSION="1.7.1", SITE="https://roprofile.fun/", ORIGIN="https://roprofile.fun", APP="1576901721110609971";
+// RoProfile v1.8.0 Cloudflare backend. Secrets stay in Cloudflare, never in GitHub.
+const VERSION="1.8.0", SITE="https://roprofile.fun/", ORIGIN="https://roprofile.fun", APP="1576901721110609971";
 const fmt=n=>n==null?"Unavailable":Number(n).toLocaleString("en-US");
 const f=(name,value,inline=true)=>({name,value:String(value),inline});
 const msg=content=>({content,allowed_mentions:{parse:[]}});
@@ -15,15 +16,16 @@ const label=(id,t)=>(emojis[id]?emojis[id]+" ":"")+t;
 const embed=(title,other={})=>({title,color:0x5865f2,footer:{text:"RoProfile v"+VERSION+" • Unofficial Roblox utility"},...other});
 function buttonEmoji(key){const match=emojis[key]?.match(/^<(a?):([^:]+):(\d+)>$/);return match?{emoji:{id:match[3],name:match[2],animated:match[1]==="a"}}:{};}
 const buttons=(...items)=>[{type:1,components:items.map(([label,url,key="Link"])=>({type:2,style:5,label,url,...buttonEmoji(key)}))}];
-const websiteButtons=()=>buttons(["Website",SITE,"Website"],["Commands",SITE+"commands/","Commands"],["Terms",SITE+"terms/","Terms"],["Privacy",SITE+"privacy/","Privacy"]);
+const websiteButtons=()=>buttons(["Website",SITE,"Website"],["Calculators",SITE+"tools/","Wallet"],["Commands",SITE+"commands/","Commands"],["Terms",SITE+"terms/","Terms"],["Privacy",SITE+"privacy/","Privacy"]);
 const commandIcons={profile:"Profile",robux:"RobuxWhite",avatar:"Avatar",banner:"Banner",userid:"UserID",compare:"Compare",botinfo:"Bot",ping:"Ping",help:"Help"};
 const errorMessage=(content)=>({embeds:[embed("Unable to complete request",{color:0xef4444,description:label("Error",content)})]});
-const commands={profile:"View Roblox account information",robux:"Generate a simulated Robux report",avatar:"View a Roblox avatar",banner:"View a full body Roblox avatar",userid:"Find a Roblox user ID",compare:"Compare two Roblox accounts",botinfo:"View RoProfile information",ping:"Check RoProfile status",help:"View all RoProfile commands"};
+const commands={profile:"View Roblox account information",robux:"Generate a simulated Robux report",avatar:"View a Roblox avatar",banner:"View a full body Roblox avatar",userid:"Find a Roblox user ID",compare:"Compare two Roblox accounts",botinfo:"View RoProfile information",ping:"Check RoProfile status",help:"View all RoProfile commands",...Object.fromEntries(Object.entries(definitions).map(([k,v])=>[k,v.description]))};
 function fields(u,s){const meta=freshness(u,s);return [f(label("Profile","Display Name"),u.displayName),f("Username","@"+u.name),f(label("UserID","User ID"),"`"+u.id+"`"),f(label("Calendar","Join Date"),new Date(u.created).toLocaleDateString("en-US",{dateStyle:"long",timeZone:"UTC"})),f(label("AccountAge","Account Age"),age(u.created)),f("Verification",u.hasVerifiedBadge?label("Verified","Verified"):"Not verified"),f(label("Connections","Connections"),fmt(s.connections)),f(label("Followers","Followers"),fmt(s.followers)),f(label("Following","Following"),fmt(s.following)),f(label("AccountStatus","Account Status"),u.isBanned?label("Error","Banned"):label("Success","Not banned")),...(meta.stale||meta.partial?[f("Data freshness",meta.stale?"Cached data • "+(meta.updatedAt||"Unknown time")+(meta.partial?" • Some fields unavailable":""):"Some fields temporarily unavailable",false)]:[])];}
 async function handle(i,e){await getEmojis(e);const c=i.data.name,o=Object.fromEntries((i.data.options||[]).map(x=>[x.name,x.value]));
 if(c==="help")return {embeds:[embed("RoProfile — Command directory",{description:label("Information","Explore public Roblox accounts in Discord or on the web."),fields:[
 f(label("Profile","Account tools"),["profile","userid","compare"].map(k=>label(commandIcons[k],"`/"+k+"` — "+commands[k])).join("\n"),false),
 f(label("Avatar","Avatars & entertainment"),["avatar","banner","robux"].map(k=>label(commandIcons[k],"`/"+k+"` — "+commands[k])).join("\n"),false),
+f(label("Wallet","Calculators"),Object.entries(definitions).map(([k,v])=>"`/"+k+"` — "+v.title).join("\n"),false),
 f(label("Bot","Utility"),["botinfo","ping","help"].map(k=>label(commandIcons[k],"`/"+k+"` — "+commands[k])).join("\n"),false)
 ]})],components:websiteButtons()};
 if(c==="botinfo")return {embeds:[embed("About RoProfile",{description:label("Bot","An independent Roblox utility for Discord and the web."),thumbnail:{url:SITE+"assets/RoProfile_Logo.png"},fields:[
@@ -65,4 +67,4 @@ if(path==="/api/profile"&&r.method==="OPTIONS")return new Response(null,{status:
 if(path==="/api/profile"&&r.method==="GET"){if(!webAllowed(r))return Response.json({error:"Too many requests. Try again in a minute."},{status:429,headers:{...cors(r),"Retry-After":"60","Cache-Control":"no-store"}});return lookup(r,e);}
 if(path!=="/"||r.method!=="POST")return new Response("Not found",{status:404});
 const raw=await r.text();if(!await verify(r,raw,e))return new Response("Invalid signature",{status:401});let i;try{i=JSON.parse(raw);}catch{return new Response("Invalid JSON",{status:400});}
-if(i.type===1)return Response.json({type:1});if(i.type===3)return Response.json(handleBalanceButton(i));if(i.type===2){if(i.data?.name==="ping")return Response.json({type:4,data:msg(label("Ping","Pong! RoProfile v"+VERSION+" is online."))});ctx.waitUntil(complete(i,e));return Response.json({type:5});}return new Response("Unsupported interaction",{status:400});}};
+if(i.type===1)return Response.json({type:1});if(i.type===3)return Response.json(handleBalanceButton(i));if(i.type===2){if(Object.hasOwn(definitions,i.data?.name)){try{const c=i.data.name,o=Object.fromEntries((i.data.options||[]).map(x=>[x.name,x.value])),result=calculate(c,o);return Response.json({type:4,data:{embeds:[embed(result.title,{fields:result.rows.map(([k,v])=>f(k,v)),description:result.note})],components:buttons(["Web calculator",SITE+"tools/"+c+"/","Wallet"]),allowed_mentions:{parse:[]}}});}catch(err){return Response.json({type:4,data:{...errorMessage(err.message),flags:64}});}}if(i.data?.name==="ping")return Response.json({type:4,data:msg(label("Ping","Pong! RoProfile v"+VERSION+" is online."))});ctx.waitUntil(complete(i,e));return Response.json({type:5});}return new Response("Unsupported interaction",{status:400});}};
