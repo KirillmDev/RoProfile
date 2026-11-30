@@ -1,5 +1,5 @@
 // RoProfile v1.3.0 Cloudflare backend. Secrets stay in Cloudflare, never in GitHub.
-const VERSION="1.3.0", SITE="https://kirillmdev.github.io/RoProfile/", ORIGIN="https://kirillmdev.github.io", APP="1576901721110609971";
+const VERSION="1.4.0", SITE="https://kirillmdev.github.io/RoProfile/", ORIGIN="https://kirillmdev.github.io", APP="1576901721110609971";
 const fmt=n=>n==null?"Unavailable":Number(n).toLocaleString("en-US");
 const f=(name,value,inline=true)=>({name,value:String(value),inline});
 const msg=content=>({content,allowed_mentions:{parse:[]}});
@@ -20,13 +20,31 @@ const buttons=(...items)=>[{type:1,components:items.map(([label,url])=>({type:2,
 const commands={profile:"View Roblox account information",robux:"Generate a simulated Robux report",avatar:"View a Roblox avatar",banner:"View a full body Roblox avatar",userid:"Find a Roblox user ID",compare:"Compare two Roblox accounts",botinfo:"View RoProfile information",ping:"Check RoProfile status",help:"View all RoProfile commands"};
 function fields(u,s){return [f("Display Name",u.displayName),f("Username","@"+u.name),f(label("UserID","User ID"),"`"+u.id+"`"),f(label("Calendar","Join Date"),new Date(u.created).toLocaleDateString("en-US",{dateStyle:"long",timeZone:"UTC"})),f(label("AccountAge","Account Age"),age(u.created)),f(label("Verified","Verified"),u.hasVerifiedBadge?"Yes":"No"),f(label("Connections","Connections"),fmt(s.connections)),f(label("Followers","Followers"),fmt(s.followers)),f(label("Following","Following"),fmt(s.following)),f(label("AccountStatus","Account Status"),u.isBanned?"Banned":"Not banned")];}
 async function handle(i,e){await getEmojis(e);const c=i.data.name,o=Object.fromEntries((i.data.options||[]).map(x=>[x.name,x.value]));
-if(c==="help"||c==="botinfo")return {embeds:[embed(c==="help"?"RoProfile — Commands":"About RoProfile",{description:c==="help"?Object.entries(commands).map(([k,v])=>"`/"+k+"` — "+v).join("\n"):"Version "+VERSION+"\nPublic Roblox profiles and clearly labeled fictional Robux reports."})],components:buttons(["Website",SITE],["Terms",SITE+"terms.html"],["Privacy",SITE+"privacy.html"])};
+if(c==="help"||c==="botinfo")return {embeds:[embed(c==="help"?"RoProfile — Commands":"About RoProfile",{description:c==="help"?Object.entries(commands).map(([k,v])=>"`/"+k+"` — "+v).join("\n"):"Version "+VERSION+"\nPublic Roblox profiles and clearly labeled fictional Robux reports."})],components:buttons(["Website",SITE],["Terms",SITE+"terms/"],["Privacy",SITE+"privacy/"])};
 if(c==="compare"){const users=await Promise.all([user(o.username),user(o.username2)]);const ss=await Promise.all(users.map(u=>stats(u.id)));return {embeds:users.map((u,j)=>embed(u.displayName+" (@"+u.name+")",{url:url(u.id),fields:fields(u,ss[j]),...(ss[j].avatar?{thumbnail:{url:ss[j].avatar}}:{})})),components:buttons(["First profile",url(users[0].id)],["Second profile",url(users[1].id)])};}
 if(!["profile","robux","avatar","banner","userid"].includes(c))return msg("Unknown command.");
 const u=await user(o.username),p=url(u.id);if(c==="userid")return msg("**@"+u.name+"**\nUser ID: `"+u.id+"`");
 if(c==="avatar"||c==="banner"){const image=await thumb(u.id,c==="banner");return {embeds:[embed(u.displayName+" — "+(c==="banner"?"Full avatar":"Avatar"),{url:p,...(image?{image:{url:image}}:{description:"Avatar unavailable."})})],components:buttons(["View Roblox Profile",p])};}
 const s=await stats(u.id),ff=fields(u,s);if(c==="robux"){if(!Number.isSafeInteger(o.amount)||o.amount<0||o.amount>999999999999)return msg("Invalid amount.");ff.push(f(label("Wallet","Simulated Robux Balance"),"**"+(emojis.RobuxWhite||"R$")+" "+fmt(o.amount)+"**",false));}else if(u.description)ff.push(f("About",u.description.slice(0,980),false));
-return {embeds:[embed(u.displayName+" (@"+u.name+")",{url:p,fields:ff,timestamp:new Date().toISOString(),...(s.avatar?{thumbnail:{url:s.avatar}}:{}),footer:{text:c==="robux"?"RoProfile • Fictional balance • Not actual Robux":"RoProfile v"+VERSION+" • Public Roblox data"}})],components:buttons(["View Roblox Profile",p])};}
+return {embeds:[embed(u.displayName+" (@"+u.name+")",{url:p,fields:ff,timestamp:new Date().toISOString(),...(s.avatar?{thumbnail:{url:s.avatar}}:{}),footer:{text:c==="robux"?"RoProfile • Fictional balance • Not actual Robux":"RoProfile v"+VERSION+" • Public Roblox data"}})],components:c==="robux"?[{type:1,components:[{type:2,style:1,label:"Detailed",custom_id:"rp:balance:standard:"+(i.member?.user?.id||i.user?.id||"0")},{type:2,style:2,label:"Compact",custom_id:"rp:balance:compact:"+(i.member?.user?.id||i.user?.id||"0")}]},...buttons(["View Roblox Profile",p])]:buttons(["View Roblox Profile",p])};}
+
+// No new slash-command registration required: users switch presentation with
+// buttons. The disclosure remains visible in BOTH styles.
+function handleBalanceButton(i){
+  const parts=(i.data?.custom_id||"").split(":");
+  if(parts.length!==4||parts[0]!=="rp"||parts[1]!=="balance"||!["standard","compact"].includes(parts[2]))return {type:4,data:{...msg("Unknown control."),flags:64}};
+  const who=i.member?.user?.id||i.user?.id;
+  if(!who||who!==parts[3])return {type:4,data:{...msg("Only the person who ran /robux can change this display."),flags:64}};
+  const original=i.message||{},embeds=original.embeds||[];
+  if(embeds.length!==1)return {type:4,data:{...msg("This report can no longer be updated."),flags:64}};
+  const copy=JSON.parse(JSON.stringify(embeds[0]));
+  const last=copy.fields?.[copy.fields.length-1];
+  if(!last||!/Robux Balance/i.test(last.name))return {type:4,data:{...msg("Report balance field missing."),flags:64}};
+  const icon=last.name.match(/^<a?:[^>]+>\s*/)?.[0]||"";
+  last.name=icon+(parts[2]==="compact"?"Robux Balance":"Simulated Robux Balance");
+  copy.footer={text:"RoProfile • Fictional balance • Not actual Robux"};
+  return {type:7,data:{embeds:[copy],components:original.components||[],allowed_mentions:{parse:[]}}};
+}
 async function complete(i,e){let d;try{d=await handle(i,e);}catch(err){console.error("command error",err?.message);d=msg("Could not retrieve Roblox data. Please check the username.");}try{const r=await fetch("https://discord.com/api/v10/webhooks/"+i.application_id+"/"+i.token+"/messages/@original",{method:"PATCH",headers:{"Content-Type":"application/json"},body:JSON.stringify({...d,allowed_mentions:{parse:[]}})});if(!r.ok)console.error("Discord callback",r.status);}catch{console.error("Discord callback unavailable");}}
 function cors(r){return {"Access-Control-Allow-Origin":r.headers.get("Origin")===ORIGIN?ORIGIN:"null","Vary":"Origin","Access-Control-Allow-Methods":"GET, OPTIONS","Access-Control-Allow-Headers":"Content-Type","X-Content-Type-Options":"nosniff","Cache-Control":"public, max-age=30"};}
 async function lookup(r){const h=cors(r);try{const u=await user(new URL(r.url).searchParams.get("username")),s=await stats(u.id);return Response.json({user:{id:u.id,username:u.name,displayName:u.displayName,created:u.created,verified:!!u.hasVerifiedBadge,description:u.description||"",banned:!!u.isBanned},stats:s},{headers:h});}catch(err){const bad=["Invalid Roblox username","User not found"].includes(err?.message);return Response.json({error:bad?err.message:"Roblox API temporarily unavailable"},{status:bad?400:502,headers:h});}}
@@ -35,4 +53,4 @@ if(path==="/api/profile"&&r.method==="OPTIONS")return new Response(null,{status:
 if(path==="/api/profile"&&r.method==="GET")return lookup(r);
 if(path!=="/"||r.method!=="POST")return new Response("Not found",{status:404});
 const raw=await r.text();if(!await verify(r,raw,e))return new Response("Invalid signature",{status:401});let i;try{i=JSON.parse(raw);}catch{return new Response("Invalid JSON",{status:400});}
-if(i.type===1)return Response.json({type:1});if(i.type===2){if(i.data?.name==="ping")return Response.json({type:4,data:msg("🏓 Pong! RoProfile v"+VERSION+" is online.")});ctx.waitUntil(complete(i,e));return Response.json({type:5});}return new Response("Unsupported interaction",{status:400});}};
+if(i.type===1)return Response.json({type:1});if(i.type===3)return Response.json(handleBalanceButton(i));if(i.type===2){if(i.data?.name==="ping")return Response.json({type:4,data:msg("🏓 Pong! RoProfile v"+VERSION+" is online.")});ctx.waitUntil(complete(i,e));return Response.json({type:5});}return new Response("Unsupported interaction",{status:400});}};
