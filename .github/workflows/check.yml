@@ -15,9 +15,9 @@ jobs:
         with:
           node-version: '22'
       - name: Check backend syntax
-        run: node --check worker/src/index.js
+        run: cd worker && npm run check && npm test
       - name: Check frontend syntax
-        run: node --check docs/assets/app.js
+        run: node --check docs/assets/app.js && node --check docs/assets/preferences.js
       - name: Check pages
         run: |
           test -f docs/index.html

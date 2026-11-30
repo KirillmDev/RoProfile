@@ -2,9 +2,9 @@
 
 A modern Roblox profile utility for Discord, with a GitHub Pages website and a Cloudflare Workers bot/API.
 
-**Website (after enabling Pages):** https://kirillmdev.github.io/RoProfile/  
+**Website:** https://kirillmdev.github.io/RoProfile/  
 **Cloudflare Worker:** https://roprofile.robloxtop1742.workers.dev/  
-**Version:** 1.3.0
+**Version:** 1.6.0
 
 ## Project structure
 
@@ -20,9 +20,9 @@ In GitHub: **Settings → Pages → Build and deployment → Deploy from a branc
 
 The following URLs will become available after Pages publishes:
 - https://kirillmdev.github.io/RoProfile/
-- https://kirillmdev.github.io/RoProfile/commands.html
-- https://kirillmdev.github.io/RoProfile/terms.html
-- https://kirillmdev.github.io/RoProfile/privacy.html
+- https://kirillmdev.github.io/RoProfile/commands/
+- https://kirillmdev.github.io/RoProfile/terms/
+- https://kirillmdev.github.io/RoProfile/privacy/
 
 The last two are the URLs to enter into Discord Developer Portal → General Information.
 
@@ -107,10 +107,14 @@ is not a substitute for domain-root robots.txt.
 
 The frontend calls the existing Cloudflare Worker endpoint
 `https://roprofile.robloxtop1742.workers.dev/api/profile?username=Roblox`.
-If the Worker was not deployed to v1.3.0, the endpoint may be absent and the
+If the Worker was not deployed to v1.6.0, the endpoint may be absent and the
 browser may show a network/CORS error.
 
 The GitHub workflow intentionally skips Worker deployment if
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` GitHub Actions secrets
 are not set. Configure these, run the deploy workflow, and check
-`/health` returns `"version":"1.3.0"` before testing website lookup.
+`/health` returns `"version":"1.6.0"` before testing website lookup.
+
+## Reliability
+
+See [CHANGELOG.md](CHANGELOG.md) and [architecture notes](worker/ARCHITECTURE.md). Run `cd worker && npm test` before deployment.
