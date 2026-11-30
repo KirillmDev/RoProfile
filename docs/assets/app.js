@@ -27,35 +27,78 @@
       else{btn.textContent=value;}
     });
   });
+
   var form=document.getElementById("profile-form");
   if(!form)return;
-  var result=document.getElementById("lookup-result"),status=document.getElementById("lookup-status"),button=form.querySelector('button[type="submit"]');
-  function node(tag,text,className){var e=document.createElement(tag);if(className)e.className=className;e.textContent=text;return e;}
-  function entry(parent,label,value){var div=node("div","","profile-stat");div.append(node("small",label),node("strong",String(value==null?"Unavailable":value)));parent.append(div);}
+  var result=document.getElementById("lookup-result");
+  var status=document.getElementById("lookup-status");
+  var button=form.querySelector('button[type="submit"]');
+  var mode="profile";
+  var extraCompare=document.getElementById("compare-extra"),extraRobux=document.getElementById("robux-extra");
+  var noteRobux=document.getElementById("robux-note");
+  var icons="./assets/icons/";
+  function node(tag,text,className){var e=document.createElement(tag);if(className)e.className=className;if(text!=null)e.textContent=text;return e;}
+  function icon(name){var image=document.createElement("img");image.src=icons+name+".png";image.alt="";image.width=16;image.height=16;return image;}
+  function stat(parent,label,value,iconName){var div=node("div","","profile-stat"),small=node("small",null);if(iconName)small.append(icon(iconName));small.append(document.createTextNode(label));div.append(small,node("strong",String(value==null?"Unavailable":value)));parent.append(div);}
+  function valid(name){return /^[A-Za-z0-9_]{1,20}$/.test(name);}
+  function number(value){return value==null?"Unavailable":Number(value).toLocaleString("en-US");}
+  document.querySelectorAll("[data-tool]").forEach(function(tab){tab.addEventListener("click",function(){
+    mode=tab.dataset.tool;
+    document.querySelectorAll("[data-tool]").forEach(function(b){var active=b===tab;b.classList.toggle("selected",active);b.setAttribute("aria-selected",String(active));});
+    extraCompare.hidden=mode!=="compare";extraRobux.hidden=mode!=="robux";noteRobux.hidden=mode!=="robux";
+    document.getElementById("username2").required=mode==="compare";document.getElementById("robux-amount").required=mode==="robux";
+    button.firstChild.textContent=mode==="profile"?"Search profile ":mode==="compare"?"Compare accounts ":"Create fun report ";
+    result.hidden=true;result.replaceChildren();status.textContent="Public information only — no Roblox login or passwords.";
+  });});
+  async function lookup(name){
+    var response=await fetch("https://roprofile.robloxtop1742.workers.dev/api/profile?username="+encodeURIComponent(name),{method:"GET",mode:"cors",signal:AbortSignal.timeout(12000)});
+    var data=await response.json().catch(function(){return {};});
+    if(!response.ok||!data.user)throw Error(data.error||"The Roblox API is currently unavailable.");
+    return data;
+  }
+  function renderProfile(data,showBalance,amount){
+    var u=data.user,stats=data.stats||{},card=node("article",null,"profile-result");
+    var header=node("div",null,"result-header"),identity=node("div",null,"result-identity");
+    identity.append(node("h3",u.displayName||u.username,"result-title"),node("div","@"+u.username,"muted"));
+    if(stats.avatar){var head=document.createElement("img");head.src=stats.avatar;head.alt="Headshot of "+u.username;head.width=78;head.height=78;head.loading="lazy";head.referrerPolicy="no-referrer";header.append(head);}
+    header.append(identity);card.append(header);
+    var grid=node("div",null,"result-grid");
+    stat(grid,"User ID",u.id,"UserID");
+    stat(grid,"Join date",new Date(u.created).toLocaleDateString("en-US",{dateStyle:"medium",timeZone:"UTC"}),"Calendar");
+    stat(grid,"Followers",number(stats.followers),"Followers");
+    stat(grid,"Connections",number(stats.connections),"Connections");
+    stat(grid,"Following",number(stats.following),"Following");
+    stat(grid,"Verified",u.verified?"Yes":"No","Verified");
+    card.append(grid);
+    if(u.description)card.append(node("p",u.description,"result-description"));
+    if(showBalance){
+      var report=node("div",null,"fictional-balance");
+      report.append(node("small","SIMULATED ROBUX BALANCE"));
+      var value=node("strong",null);value.append(icon("RobuxWhite"),document.createTextNode(number(amount)));
+      report.append(value,node("p","Fictional amount entered by the user. Not an actual Roblox balance."));
+      card.append(report);
+    }
+    var actions=node("div",null,"result-extra");
+    if(stats.avatar){var image=document.createElement("img");image.src=stats.avatar;image.alt="Roblox avatar preview";image.loading="lazy";actions.append(image);}
+    var link=node("a","Open Roblox profile ↗","button button-outline result-link");link.href="https://www.roblox.com/users/"+encodeURIComponent(u.id)+"/profile";link.rel="noopener noreferrer";link.target="_blank";actions.append(link);card.append(actions);
+    return card;
+  }
   form.addEventListener("submit",async function(event){
     event.preventDefault();
-    var name=document.getElementById("username").value.trim().replace(/^@/,"");
-    if(!/^[A-Za-z0-9_]{1,20}$/.test(name)){status.textContent="Enter a valid Roblox username (letters, numbers and underscores).";return;}
-    result.hidden=true;result.replaceChildren();button.disabled=true;status.textContent="Retrieving public Roblox information...";
+    var username=document.getElementById("username").value.trim().replace(/^@/,"");
+    var second=document.getElementById("username2").value.trim().replace(/^@/,"");
+    var amountText=document.getElementById("robux-amount").value;
+    if(!valid(username)||(mode==="compare"&&!valid(second))){status.textContent="Enter valid Roblox usernames (letters, numbers and underscores).";return;}
+    if(mode==="robux"&&(!/^\d{1,12}$/.test(amountText)||!Number.isSafeInteger(Number(amountText))||Number(amountText)>999999999999)){status.textContent="Enter a fictional amount between 0 and 999,999,999,999.";return;}
+    result.hidden=true;result.replaceChildren();button.disabled=true;
+    status.textContent=mode==="compare"?"Comparing public profiles...":"Retrieving public Roblox information...";
     try{
-      var response=await fetch("https://roprofile.robloxtop1742.workers.dev/api/profile?username="+encodeURIComponent(name),{method:"GET",mode:"cors",signal:AbortSignal.timeout(12000)});
-      var data=await response.json().catch(function(){return {};});
-      if(!response.ok||!data||!data.user)throw Error(data.error||"Profile lookup is unavailable. The Cloudflare Worker may not be deployed.");
-      var u=data.user,stats=data.stats||{};
-      var header=node("div","","result-header"),identity=node("div","","result-identity");
-      identity.append(node("div",u.displayName||u.username,"result-title"),node("div","@"+u.username,"muted"));
-      if(stats.avatar){var pic=document.createElement("img");pic.src=stats.avatar;pic.alt="Avatar for "+u.username;pic.width=78;pic.height=78;pic.referrerPolicy="no-referrer";header.append(pic);}
-      header.append(identity);result.append(header);
-      var grid=node("div","","result-grid");
-      entry(grid,"USER ID",u.id);entry(grid,"JOINED",new Date(u.created).toLocaleDateString("en-US",{dateStyle:"medium",timeZone:"UTC"}));
-      entry(grid,"FOLLOWERS",stats.followers==null?"Unavailable":Number(stats.followers).toLocaleString("en-US"));
-      entry(grid,"CONNECTIONS",stats.connections==null?"Unavailable":Number(stats.connections).toLocaleString("en-US"));
-      entry(grid,"VERIFIED",u.verified?"Yes":"No");entry(grid,"FOLLOWING",stats.following==null?"Unavailable":Number(stats.following).toLocaleString("en-US"));
-      result.append(grid);
-      if(u.description)result.append(node("p",u.description,"result-description"));
-      var a=node("a","Open Roblox profile ↗","button button-outline result-link");a.href="https://www.roblox.com/users/"+u.id+"/profile";a.target="_blank";a.rel="noopener noreferrer";result.append(a);
-      result.hidden=false;status.textContent="Public profile loaded.";
-    }catch(error){status.textContent=error.name==="TimeoutError"?"The profile API timed out. Try again.":error instanceof TypeError?"Can't connect to RoProfile API. The Cloudflare Worker may still be on an old deployment, or the request may be blocked.":(error.message||"Unable to retrieve profile.");}
+      var data=await Promise.all(mode==="compare"?[lookup(username),lookup(second)]:[lookup(username)]);
+      var list=node("div",null,"web-results"+(data.length===1?" single":""));
+      data.forEach(function(item){list.append(renderProfile(item,mode==="robux",Number(amountText)));});
+      result.append(list);result.hidden=false;
+      status.textContent=mode==="compare"?"Both public profiles loaded.":mode==="robux"?"Fictional report ready. It is not a real Robux balance.":"Public profile loaded.";
+    }catch(error){status.textContent=error.name==="TimeoutError"?"Profile request timed out. Try again.":error instanceof TypeError?"Could not connect to RoProfile API. Try again later.":(error.message||"Unable to retrieve profile.");}
     finally{button.disabled=false;}
   });
 })();
