@@ -71,3 +71,46 @@ The `/robux` amount is explicitly a **fictional simulated balance**, not Roblox 
 Terms and Privacy are preliminary templates and must be reviewed before broad publication. Confirm the actual logging/retention settings in Cloudflare, and provide a suitable support contact. Never post private data or secret tokens in public GitHub issues.
 
 Unofficial utility; not affiliated with Roblox or Discord.
+
+
+## Search engine indexing (GitHub Pages)
+
+Canonical website: https://kirillmdev.github.io/RoProfile/
+
+Canonical pages:
+- https://kirillmdev.github.io/RoProfile/commands/
+- https://kirillmdev.github.io/RoProfile/terms/
+- https://kirillmdev.github.io/RoProfile/privacy/
+
+The website includes canonical URLs, descriptions, Open Graph and Twitter cards,
+JSON-LD for the homepage, and a project-level sitemap at:
+https://kirillmdev.github.io/RoProfile/sitemap.xml
+
+To add Google Search Console, create a **URL-prefix** property for
+`https://kirillmdev.github.io/RoProfile/`. Use the HTML tag verification
+method and insert Google's exact verification meta tag into the head of
+`docs/index.html`. Do not fabricate a token or put one in a sample file.
+After verification, submit the sitemap URL under **Sitemaps** and inspect the
+homepage and canonical subpages. Indexing timing and ranking are determined
+by search engines and are not guaranteed.
+
+The old `.html` URLs are legacy compatibility pages with client-side redirects,
+not HTTP 301 responses. To control HTTP redirects at the edge, use a custom
+domain and compatible proxy/hosting.
+
+GitHub Pages project sites cannot control the domain-level
+`https://kirillmdev.github.io/robots.txt` from this repository.
+The file in `docs/robots.txt` is accessible at the project path but
+is not a substitute for domain-root robots.txt.
+
+## Website lookup troubleshooting
+
+The frontend calls the existing Cloudflare Worker endpoint
+`https://roprofile.robloxtop1742.workers.dev/api/profile?username=Roblox`.
+If the Worker was not deployed to v1.3.0, the endpoint may be absent and the
+browser may show a network/CORS error.
+
+The GitHub workflow intentionally skips Worker deployment if
+`CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` GitHub Actions secrets
+are not set. Configure these, run the deploy workflow, and check
+`/health` returns `"version":"1.3.0"` before testing website lookup.
