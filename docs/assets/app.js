@@ -38,7 +38,7 @@
   var noteRobux=document.getElementById("robux-note");
   var icons="./assets/icons/";
   function node(tag,text,className){var e=document.createElement(tag);if(className)e.className=className;if(text!=null)e.textContent=text;return e;}
-  function icon(name){var image=document.createElement("img");image.src=icons+name+".png";image.alt="";image.width=16;image.height=16;return image;}
+  function icon(name){var image=document.createElement("img");image.src=icons+name+(["RobuxGold","RobuxWhite","Verified"].includes(name)?".png":".svg");image.alt="";image.width=16;image.height=16;return image;}
   function stat(parent,label,value,iconName){var div=node("div","","profile-stat"),small=node("small",null);if(iconName)small.append(icon(iconName));small.append(document.createTextNode(label));div.append(small,node("strong",String(value==null?"Unavailable":value)));parent.append(div);}
   function valid(name){return /^[A-Za-z0-9_]{1,20}$/.test(name);}
   function number(value){return value==null?"Unavailable":Number(value).toLocaleString("en-US");}

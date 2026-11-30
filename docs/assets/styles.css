@@ -60,3 +60,11 @@
 .faq-grid summary{font:700 15px 'Space Grotesk',sans-serif;cursor:pointer;padding-right:12px}
 .faq-grid p{color:#a7b5cd;margin-bottom:0}
 @media(max-width:780px){.use-grid,.faq-grid,.web-results{grid-template-columns:1fr}.web-results.single{grid-template-columns:1fr}.use-card{min-height:260px}.web-extra{min-width:100%}.web-tabs{gap:7px}.web-tab{padding:10px 12px;font-size:12px}.search-form{gap:8px}}
+
+/* Independent FAQ cards and local vector chevrons */
+.faq-grid{align-items:start}
+.faq-grid summary{list-style:none;display:flex;align-items:center;justify-content:space-between;gap:12px;padding-right:0}
+.faq-grid summary::-webkit-details-marker{display:none}
+.faq-grid summary::after{content:"";width:20px;height:20px;flex:0 0 20px;background:url("./icons/ChevronDown.svg") center/contain no-repeat;transition:transform .2s ease}
+.faq-grid details[open] summary::after{transform:rotate(180deg)}
+@media(prefers-reduced-motion:reduce){.faq-grid summary::after{transition:none}}
