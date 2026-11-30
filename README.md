@@ -5,7 +5,7 @@ A modern Roblox profile utility for Discord, with a GitHub Pages website and a C
 **Website:** https://roprofile.fun/  
 **Public API:** https://api.roprofile.fun/  
 **Legacy Discord Worker endpoint:** https://roprofile.robloxtop1742.workers.dev/  
-**Version:** 1.7.1
+**Version:** 1.8.0
 
 ## Project structure
 
@@ -108,14 +108,17 @@ The custom domain serves robots.txt at https://roprofile.fun/robots.txt. Keep th
 
 The frontend calls the existing Cloudflare Worker endpoint
 `https://api.roprofile.fun/api/profile?username=Roblox`.
-If the Worker was not deployed to v1.7.1, the endpoint may be absent and the
+If the Worker was not deployed to v1.8.0, the endpoint may be absent and the
 browser may show a network/CORS error.
 
 The GitHub workflow intentionally skips Worker deployment if
 `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` GitHub Actions secrets
 are not set. Configure these, run the deploy workflow, and check
-`/health` returns `"version":"1.7.1"` before testing website lookup.
+`/health` returns `"version":"1.8.0"` before testing website lookup.
 
 ## Reliability
 
 See [CHANGELOG.md](CHANGELOG.md) and [architecture notes](worker/ARCHITECTURE.md). Run `cd worker && npm test` before deployment.
+
+## Calculators
+Six browser-based calculators at https://roprofile.fun/tools/ share an engine with Discord handlers. To activate the new Discord slash commands, set DISCORD_BOT_TOKEN in your local environment and run `node worker/register-calculators.mjs` from the repository root. The script upserts only the six new commands; it does not bulk overwrite existing commands. No new services or secrets are needed for the web calculators. Rates and fees are estimates; verify Roblox rules before relying on them.

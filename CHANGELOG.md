@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.8.0 — Roblox Calculators (2026-11-30)
+- Six local web calculators, dedicated indexable pages, navigation and sitemap.
+- Shared integer-arithmetic engine and six Discord interaction handlers; separate registration required.
+- Explicit fee assumptions, DevEx rate selection, rounding and validation tests.
+- No new paid infrastructure, storage or external API requests for calculations.
+
 ## 1.7.1 — Custom domain (2026-11-30)
 - Canonical website moved to https://roprofile.fun/ and public API to https://api.roprofile.fun/.
 - Updated sitemap, robots.txt, Open Graph, structured data, favicon and Discord website links.
