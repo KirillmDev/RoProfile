@@ -22,7 +22,7 @@
   document.querySelectorAll("[data-copy]").forEach(function(btn){
     btn.addEventListener("click",function(){
       var value=btn.getAttribute("data-copy");
-      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(value).then(function(){if(/^\/[a-z]+$/.test(value))window.roprofileTrack?.("command_copied",value.slice(1));btn.textContent="Copied!";setTimeout(function(){btn.textContent="Copy";},1400);}).catch(function(){btn.textContent=value;});}
+      if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(value).then(function(){if(/^\/[a-z]+$/.test(value))window.roprofileTrack?.("command_copied",value.slice(1));btn.textContent=window.rpTranslate?.("Copied!")||"Copied!";setTimeout(function(){btn.textContent=window.rpTranslate?.("Copy")||"Copy";},1400);}).catch(function(){btn.textContent=value;});}
       else{btn.textContent=value;}
     });
   });

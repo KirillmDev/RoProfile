@@ -1,0 +1,2 @@
+# Localization phase 1
+English fallback; Ukrainian and Russian common navigation, settings, Explorer labels, search, and selected command directory strings. Legal text, calculator content, marketing copy and Discord response language remain English unless explicitly translated in later releases. Roblox-supplied names/descriptions never translated. Language stored locally, switching reloads current page. No external translation service.
