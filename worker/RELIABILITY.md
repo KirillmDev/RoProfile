@@ -1,0 +1,4 @@
+# API reliability 1.9.2
+Rate-limit notices use native Discord relative timestamps. Retry-After is respected, with a default 30-second cooldown plus safety margin. No proxy or Open Cloud fallback on HTTP 429. Existing shared admission limits remain unchanged.
+RoTunnel support is OFF by default. Enable only after reviewing Roblox terms and third-party data handling, by setting ROTUNNEL_ENABLED=true as a Worker variable. Fixed public GET allowlist only; no credentials, redirects, usernames search or caller headers sent to proxy. Used only after transient errors without Retry-After, with an official alternative first when available. Disable if upstream access restrictions or proxy reliability are unclear.
+Cloudflare logs include cache_hit, cache_miss, upstream_success, upstream_failure, roblox_rate_limit and provider_fallback_* events; no usernames, IDs or credentials in these new metrics. These are log events, not persistent counters or a dashboard.

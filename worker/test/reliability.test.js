@@ -1,0 +1,13 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {createProviders,proxyURL,validUser,validCount,validThumbnail} from "../src/providers.js";
+import {createCache,UpstreamError} from "../src/cache.js";
+import {retrySeconds,retryTimestamp} from "../src/retry.js";
+const url="https://friends.roblox.com/v1/users/1/followers/count", enabled={ROTUNNEL_ENABLED:"true"};
+test("rate limit never triggers other provider",async()=>{let calls=0;const get=createProviders(async()=>{calls++;throw new UpstreamError(429,12000);});await assert.rejects(get(url,enabled,()=>{throw Error("unexpected fallback");}),{status:429});assert.equal(calls,1);});
+test("opt-in fallback only for transient failures",async()=>{let calls=[];const get=createProviders(async(u,o)=>{calls.push(u);if(u===url)throw new UpstreamError(503,0,true);assert.deepEqual(o,{redirect:"manual"});return {count:4};});await assert.rejects(get(url,{}));assert.equal(calls.length,1);assert.deepEqual(await get(url,enabled,null,validCount),{count:4});assert.equal(calls.length,3);});
+test("local overload and Retry-After do not trigger proxy",async()=>{for(const err of [new UpstreamError(503),new UpstreamError(503,10000,true)]){let calls=0;const get=createProviders(async()=>{calls++;throw err;});await assert.rejects(get(url,enabled));assert.equal(calls,1);}});
+test("proxy route allowlist rejects credentials and arbitrary endpoints",()=>{assert.equal(proxyURL(url),"https://friends.rotunnel.com/v1/users/1/followers/count");for(const u of ["https://apis.roblox.com/cloud/v2/users/1","https://users.roblox.com/v1/users/1?token=foo","https://a:b@users.roblox.com/v1/users/1","https://users.roblox.com.evil.test/v1/users/1"])assert.equal(proxyURL(u),null);});
+test("invalid upstream data rejected",()=>{assert.throws(()=>validUser({id:2},1));assert.throws(()=>validCount({count:-1}));assert.throws(()=>validThumbnail({data:[{targetId:1,state:"Completed",imageUrl:"https://evil.test/x"}]},1));});
+test("429 default cooldown and countdown agree",async()=>{const c=createCache({fetcher:async()=>new Response("",{status:429}),clock:()=>1000});await assert.rejects(c.request(url),{status:429,retryAfter:30500});assert.equal(retrySeconds(30500),31);assert.equal(retryTimestamp(31,1000),32);});
+test("failed proxy opens circuit",async()=>{let calls=0;const get=createProviders(async u=>{if(u!==url)calls++;throw new UpstreamError(503,0,true);},()=>1000);await assert.rejects(get(url,enabled));await assert.rejects(get(url,enabled));assert.equal(calls,1);});

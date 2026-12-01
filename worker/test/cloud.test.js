@@ -24,7 +24,7 @@ test("Open Cloud rejects foreign operation paths",async()=>{
 });
 
 test("Cloud user preserves unknown status and validates identity",async()=>{
- const u=await cloudUser(1,"test-key",async(url,opts)=>{assert.equal(url,"https://apis.roblox.com/cloud/v2/users/1");assert.equal(opts.redirect,"error");return {id:"1",name:"Roblox",displayName:"Roblox",createTime:"2006-02-27T00:00:00Z"};});
+ const u=await cloudUser(1,"test-key",async(url,opts)=>{assert.equal(url,"https://apis.roblox.com/cloud/v2/users/1");assert.equal(opts.redirect,"manual");return {id:"1",name:"Roblox",displayName:"Roblox",createTime:"2006-02-27T00:00:00Z"};});
  assert.equal(u.hasVerifiedBadge,null);assert.equal(u.isBanned,null);assert.equal(u.id,1);
  await assert.rejects(cloudUser(1,"test-key",async()=>({id:"2"})));
 });
