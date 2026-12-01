@@ -2,6 +2,7 @@ import {tr,localeOf} from "../../docs/assets/locales.mjs";
 import {explore,explorerNames,explorerCommands,compactResult} from "./explorer.js";
 import {retrySeconds,retryTimestamp} from "./retry.js";
 import {installStats} from "./install-stats.js";
+import {playground} from "./playground.js";
 import {admission} from "./traffic.js";
 export {TrafficGuard} from "./traffic.js";
 import {calculate,definitions} from "../../docs/assets/calculators.mjs";
@@ -72,6 +73,16 @@ async function lookup(r,e){const h=cors(r);try{const params=new URL(r.url).searc
 export default {async fetch(r,e,ctx){const path=new URL(r.url).pathname;if(path==="/health"&&r.method==="GET")return Response.json({name:"RoProfile",version:VERSION,status:"online",integrations:{kv:!!e.ROPROFILE_CACHE,openCloudConfigured:!!e.ROBLOX_OPEN_CLOUD_API_KEY,rotunnelEnabled:e.ROTUNNEL_ENABLED==="true"}},{headers:{"Cache-Control":"no-store"}});
 if(path==="/api/stats"&&r.method==="OPTIONS")return new Response(null,{status:204,headers:cors(r)});
 if(path==="/api/stats"&&r.method==="GET"){const data=await installStats(e);return Response.json(data||{servers:null,userInstalls:null,updatedAt:null,approximate:true},{status:data?200:503,headers:{...cors(r),"Cache-Control":data?"public, max-age=300":"public, max-age=30"}});}
+if(path==="/api/playground"&&r.method==="OPTIONS")return new Response(null,{status:204,headers:cors(r)});
+if(path==="/api/playground"&&r.method==="GET"){
+ const h={...cors(r),"Cache-Control":"no-store","Access-Control-Expose-Headers":"Retry-After"};
+ const q=new URL(r.url).searchParams;
+ if(!/^[a-z]+$/.test(q.get("endpoint")||"")||!/^\d{1,16}$/.test(q.get("id")||""))return Response.json({error:"Invalid endpoint or ID"},{status:400,headers:h});
+ const a=await admission(e,"web",r.headers.get("CF-Connecting-IP"),null,2);
+ if(!a.ok)return Response.json({error:"Request limit reached"},{status:429,headers:{...h,"Retry-After":String(a.retry)}});
+ try{return Response.json(await playground(q.get("endpoint"),q.get("id"),e),{headers:h});}
+ catch(err){const status=err.message==="Invalid endpoint or ID"?400:[400,403,404,429].includes(err.status)?err.status:503;return Response.json({error:status===400?"Invalid endpoint or ID":status===429?"Temporarily rate limited":"Roblox request unavailable"},{status,headers:h});}
+}
 const candidate=path.startsWith("/api/")?path.slice(5):"";const kind=explorerNames.includes(candidate)?candidate:null;
 if(kind&&r.method==="OPTIONS")return new Response(null,{status:204,headers:cors(r)});
 if(kind&&r.method==="GET"){const h={...cors(r),"Access-Control-Expose-Headers":"Retry-After"};const a=await admission(e,"web",r.headers.get("CF-Connecting-IP"),null,2);if(!a.ok)return Response.json({error:"Request limit reached",retryAfter:a.retry},{status:429,headers:{...h,"Retry-After":String(a.retry),"Cache-Control":"no-store"}});try{return Response.json(compactResult(await explore(kind,new URL(r.url).searchParams.get("id"),e),new URL(r.url).searchParams.get("compact")==="true"),{headers:h});}catch(err){const status=[400,404,422,429].includes(err.status)?err.status:503;const retry=status===429?retrySeconds(err.retryAfter):null;return Response.json({error:status===400?"Invalid ID or Roblox link":status===404?"Not found":status===422?"This asset is not a Limited item":status===429?"Temporarily rate limited":"Roblox data temporarily unavailable",...(retry?{retryAfter:retry}:{})},{status,headers:{...h,"Cache-Control":"no-store",...(retry?{"Retry-After":String(retry)}:{})}});}}
