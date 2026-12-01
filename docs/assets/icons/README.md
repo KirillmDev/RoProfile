@@ -1,3 +1,3 @@
-# RoProfile icons
+# RoProfile shared icon pack
 
-Local original SVG line icons for the web interface, using a 24×24 viewBox. These are custom vector drawings, not downloaded Lucide assets. The three existing Roblox-specific PNG assets (RobuxGold, RobuxWhite, Verified) are retained. Discord application emojis are managed separately and are unaffected.
+Original 24×24 SVG line icons and three retained PNG assets. The Discord PNG export uses the same case-sensitive filenames and transparent 128×128 canvases. Existing application emojis are not deleted or replaced automatically. See scripts/export-icons.py.
