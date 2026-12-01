@@ -15,3 +15,13 @@ test("default fetch retains global receiver",async()=>{
  assert.equal((await createInstallStats()({DISCORD_BOT_TOKEN:"test"})).servers,4);
  }finally{globalThis.fetch=original;}
 });
+
+test("authenticated requests use compatible manual redirect mode and never follow redirects",async()=>{
+ let calls=0;
+ const get=createInstallStats({fetcher:async(url,options)=>{calls++;assert.equal(url,"https://discord.com/api/v10/applications/@me");assert.equal(options.redirect,"manual");return new Response(null,{status:302,headers:{Location:"https://example.com/"}});}});
+ assert.equal(await get({DISCORD_BOT_TOKEN:"test"}),null);assert.equal(calls,1);
+});
+test("manual redirect mode allows successful Discord response",async()=>{
+ const get=createInstallStats({fetcher:async(url,options)=>{assert.equal(options.redirect,"manual");return Response.json({id:"1576901721110609971",approximate_guild_count:12,approximate_user_install_count:34});}});
+ const result=await get({DISCORD_BOT_TOKEN:"test"});assert.equal(result.servers,12);assert.equal(result.userInstalls,34);
+});

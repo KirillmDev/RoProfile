@@ -20,7 +20,8 @@ export function createInstallStats({fetcher=(url,options)=>globalThis.fetch(url,
      if(clock()-Date.parse(entry.updatedAt)<900000)return entry;
     }
     stage="discord_fetch";
-    const response=await fetcher("https://discord.com/api/v10/applications/@me",{headers:{Authorization:"Bot "+env.DISCORD_BOT_TOKEN,"User-Agent":"DiscordBot (https://roprofile.fun/, 2.0.0)"},redirect:"error",signal:AbortSignal.timeout(5000)});
+    const response=await fetcher("https://discord.com/api/v10/applications/@me",{headers:{Authorization:"Bot "+env.DISCORD_BOT_TOKEN,"User-Agent":"DiscordBot (https://roprofile.fun/, 2.0.0)"},redirect:"manual",signal:AbortSignal.timeout(5000)});
+    if(response.status>=300&&response.status<400){console.warn("discord_install_stats_redirect",response.status);throw Error("Unexpected Discord redirect");}
     if(!response.ok){console.warn("discord_install_stats_http",response.status);throw Error("Discord HTTP");}
     stage="discord_json";
     const app=await response.json();
