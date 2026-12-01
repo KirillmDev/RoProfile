@@ -107,3 +107,4 @@ input,select,textarea,.filter-input,.calc-field input,.calc-field select{font-si
 @media(max-width:360px){.header-inner{gap:6px}.brand{font-size:19px;gap:6px}.brand img{width:32px;height:32px}.preview-embed{padding:12px}.pixel-avatar{width:52px;height:52px;font-size:26px}.preview-user{gap:8px}.preview-header{flex-wrap:wrap}.preview-caption{margin-left:0}.creator-card{padding:15px}.creator-identity{gap:10px}.creator-avatar{width:56px;height:56px}.preference-row{flex-wrap:wrap}.preference-row select{max-width:100%;width:100%}.cta-block{width:calc(100% - 28px)}}
 @media(hover:none){.button:hover,.feature-card:hover,.use-card:hover,.command-card:hover,.settings-trigger:hover,.back-top:hover{transform:none}}
 [data-theme="light"] .mobile-toggle span{background:#243957}
+

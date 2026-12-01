@@ -15,11 +15,10 @@
     });
   });
   var filter=document.getElementById("command-filter");
-  if(filter){filter.addEventListener("input",function(){
-    var q=filter.value.trim().toLowerCase(),visible=0;
-    document.querySelectorAll(".command-card").forEach(function(card){var show=(card.dataset.keywords+" "+card.textContent).toLowerCase().includes(q.replace(/^\//,""));card.hidden=!show;if(show)visible++;});
-    var empty=document.getElementById("no-commands");if(empty)empty.hidden=visible!==0;
-  });}
+  if(filter){var category="all",tabs=document.querySelectorAll("[data-command-category]"),cards=[...document.querySelectorAll("#command-grid .command-card")];
+    function applyFilter(){var q=filter.value.trim().toLowerCase().replace(/^\//,""),visible=0;cards.forEach(function(card){var show=(category==="all"||card.dataset.category===category)&&((card.dataset.keywords||"")+" "+card.textContent).toLowerCase().includes(q);card.hidden=!show;if(show)visible++;});document.getElementById("no-commands").hidden=visible!==0;var count=document.getElementById("command-count");if(count)count.textContent=visible+" of "+cards.length+" commands";}
+    filter.addEventListener("input",applyFilter);tabs.forEach(function(tab){tab.addEventListener("click",function(){category=tab.dataset.commandCategory;tabs.forEach(b=>b.setAttribute("aria-pressed",String(b===tab)));applyFilter();});});applyFilter();
+  }
   document.querySelectorAll("[data-copy]").forEach(function(btn){
     btn.addEventListener("click",function(){
       var value=btn.getAttribute("data-copy");
