@@ -122,3 +122,13 @@ See [CHANGELOG.md](CHANGELOG.md) and [architecture notes](worker/ARCHITECTURE.md
 
 ## Calculators
 Six browser-based calculators at https://roprofile.fun/tools/ share an engine with Discord handlers. To activate the new Discord slash commands, set DISCORD_BOT_TOKEN in your local environment and run `node worker/register-calculators.mjs` from the repository root. The script upserts only the six new commands; it does not bulk overwrite existing commands. No new services or secrets are needed for the web calculators. Rates and fees are estimates; verify Roblox rules before relying on them.
+
+## Contact
+
+- Support: [support@roprofile.fun](mailto:support@roprofile.fun)
+- General inquiries: [contact@roprofile.fun](mailto:contact@roprofile.fun)
+- Security: [security@roprofile.fun](mailto:security@roprofile.fun)
+- Privacy: [privacy@roprofile.fun](mailto:privacy@roprofile.fun)
+- Legal: [legal@roprofile.fun](mailto:legal@roprofile.fun)
+
+Report vulnerabilities and privacy requests privately rather than in public issues.

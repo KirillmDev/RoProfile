@@ -1,5 +1,10 @@
 export const dictionaries={
   "uk": {
+    "Support": "Підтримка",
+    "Contact": "Контакти",
+    "Security": "Безпека",
+    "Privacy requests": "Запити щодо конфіденційності",
+    "Legal inquiries": "Юридичні питання",
     "Home": "Головна",
     "Commands": "Команди",
     "Explorer": "Пошук",
@@ -305,6 +310,11 @@ export const dictionaries={
     "Explore public Roblox gamepass information": "Переглянути публічні дані перепустки Roblox"
   },
   "ru": {
+    "Support": "Поддержка",
+    "Contact": "Контакты",
+    "Security": "Безопасность",
+    "Privacy requests": "Запросы о конфиденциальности",
+    "Legal inquiries": "Юридические вопросы",
     "Home": "Главная",
     "Commands": "Команды",
     "Explorer": "Обзор",
