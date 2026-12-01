@@ -4,7 +4,7 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "check": "node --check src/index.js && node --check src/traffic.js && node --check src/cache.js && node --check src/roblox.js && node --check src/open-cloud.js && node --check src/calculator-commands.js && node --check ../docs/assets/calculators.mjs && node --check register-calculators.mjs",
+    "check": "node --check src/index.js && node --check src/install-stats.js && node --check src/traffic.js && node --check src/cache.js && node --check src/roblox.js && node --check src/open-cloud.js && node --check src/calculator-commands.js && node --check ../docs/assets/calculators.mjs && node --check register-calculators.mjs",
     "deploy": "wrangler deploy",
     "test": "node --test"
   },

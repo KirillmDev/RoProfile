@@ -1,3 +1,4 @@
+import {installStats} from "./install-stats.js";
 import {admission} from "./traffic.js";
 export {TrafficGuard} from "./traffic.js";
 import {calculate,definitions} from "../../docs/assets/calculators.mjs";
@@ -63,6 +64,8 @@ async function complete(i,e){let d;try{d=await handle(i,e);}catch(err){console.e
 function cors(r){return {"Access-Control-Allow-Origin":[ORIGIN,"https://www.roprofile.fun","https://kirillmdev.github.io"].includes(r.headers.get("Origin"))?r.headers.get("Origin"):"null","Vary":"Origin","Access-Control-Allow-Methods":"GET, OPTIONS","Access-Control-Allow-Headers":"Content-Type","X-Content-Type-Options":"nosniff","Cache-Control":"public, max-age=30"};}
 async function lookup(r,e){const h=cors(r);try{const u=await user(new URL(r.url).searchParams.get("username"),e),s=await stats(u.id,e);return Response.json({user:{id:u.id,username:u.name,displayName:u.displayName,created:u.created,verified:u.hasVerifiedBadge??null,description:u.description||"",banned:u.isBanned??null},stats:s,cache:freshness(u,s)},{headers:h});}catch(err){const bad=["Invalid Roblox username","User not found"].includes(err?.message);return Response.json({error:bad?err.message:"Roblox API temporarily unavailable"},{status:bad?400:err?.status===429?429:503,headers:{...h,"Cache-Control":"no-store",...(err?.status===429?{"Retry-After":String(Math.max(1,Math.ceil((err.retryAfter||5000)/1000)))}:{})}});}}
 export default {async fetch(r,e,ctx){const path=new URL(r.url).pathname;if(path==="/health"&&r.method==="GET")return Response.json({name:"RoProfile",version:VERSION,status:"online",integrations:{kv:!!e.ROPROFILE_CACHE,openCloudConfigured:!!e.ROBLOX_OPEN_CLOUD_API_KEY}},{headers:{"Cache-Control":"no-store"}});
+if(path==="/api/stats"&&r.method==="OPTIONS")return new Response(null,{status:204,headers:cors(r)});
+if(path==="/api/stats"&&r.method==="GET"){const data=await installStats(e);return Response.json(data||{servers:null,userInstalls:null,updatedAt:null,approximate:true},{status:data?200:503,headers:{...cors(r),"Cache-Control":data?"public, max-age=300":"public, max-age=30"}});}
 if(path==="/api/profile"&&r.method==="OPTIONS")return new Response(null,{status:204,headers:cors(r)});
 if(path==="/api/profile"&&r.method==="GET"){const a=await admission(e,"web",r.headers.get("CF-Connecting-IP"));if(!a.ok)return Response.json({error:"Too many requests or service busy. Try again later."},{status:429,headers:{...cors(r),"Retry-After":String(a.retry),"Cache-Control":"no-store"}});return lookup(r,e);}
 if(path!=="/"||r.method!=="POST")return new Response("Not found",{status:404});

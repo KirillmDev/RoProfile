@@ -1,0 +1,33 @@
+// Public aggregate counts only; never return the raw Discord application object.
+export function publicCounts(app,now=Date.now()){
+ const count=x=>Number.isSafeInteger(x)&&x>=0?x:null;
+ return {servers:count(app.approximate_guild_count),userInstalls:count(app.approximate_user_install_count),updatedAt:new Date(now).toISOString(),approximate:true};
+}
+export function createInstallStats({fetcher=fetch,clock=Date.now}={}){
+ let entry=null,pending=null,nextAttempt=0;
+ return async function get(env){
+  if(entry&&clock()-Date.parse(entry.updatedAt)<900000)return entry;
+  if(pending)return pending;
+  if(clock()<nextAttempt||!env.DISCORD_BOT_TOKEN)return entry;
+  nextAttempt=clock()+60000;
+  pending=(async()=>{
+   try{
+    const saved=await env.ROPROFILE_CACHE?.get("rp:discord-installs:v1","json").catch(()=>null);
+    if(saved&&saved.approximate===true&&Number.isFinite(Date.parse(saved.updatedAt))&&clock()-Date.parse(saved.updatedAt)<86400000){
+     entry={servers:Number.isSafeInteger(saved.servers)&&saved.servers>=0?saved.servers:null,userInstalls:Number.isSafeInteger(saved.userInstalls)&&saved.userInstalls>=0?saved.userInstalls:null,updatedAt:saved.updatedAt,approximate:true};
+     if(clock()-Date.parse(entry.updatedAt)<900000)return entry;
+    }
+    const response=await fetcher("https://discord.com/api/v10/applications/@me",{headers:{Authorization:"Bot "+env.DISCORD_BOT_TOKEN,"User-Agent":"DiscordBot (https://roprofile.fun/, 2.0.0)"},redirect:"error",signal:AbortSignal.timeout(5000)});
+    if(!response.ok)throw Error("Discord "+response.status);
+    const app=await response.json();
+    if(app.id!=="1576901721110609971")throw Error("Application mismatch");
+    entry=publicCounts(app,clock());
+    if(entry.servers===null&&entry.userInstalls===null)throw Error("Counts unavailable");
+    try{await env.ROPROFILE_CACHE?.put("rp:discord-installs:v1",JSON.stringify(entry),{expirationTtl:86400});}catch{}
+    return entry;
+   }catch{console.warn("discord_install_stats_unavailable");return entry&&clock()-Date.parse(entry.updatedAt)<86400000?entry:null;}
+  })();
+  try{return await pending;}finally{pending=null;}
+ };
+}
+export const installStats=createInstallStats();
