@@ -69,7 +69,7 @@
     stat(grid,"Followers",number(stats.followers),"Followers");
     stat(grid,"Connections",number(stats.connections),"Connections");
     stat(grid,"Following",number(stats.following),"Following");
-    stat(grid,"Verified",u.verified?"Yes":"No",u.verified?"Verified":"Information");stat(grid,"Account status",u.banned?"Banned":"Not banned",u.banned?"Error":"Success");
+    stat(grid,"Verified",u.verified==null?"Unavailable":u.verified?"Yes":"No",u.verified?"Verified":"Information");stat(grid,"Account status",u.banned==null?"Unavailable":u.banned?"Banned":"Not banned",u.banned==null?"Information":u.banned?"Error":"Success");
     card.append(grid);if(data.cache?.stale||data.cache?.partial){card.append(node("p",data.cache.stale?"Cached data • Last updated: "+(data.cache.updatedAt?new Date(data.cache.updatedAt).toLocaleString():"Unknown")+(data.cache.partial?" • Some fields unavailable":""):"Some public statistics are temporarily unavailable.","result-description"));}
     if(u.description)card.append(node("p",u.description,"result-description"));
     if(showBalance){
