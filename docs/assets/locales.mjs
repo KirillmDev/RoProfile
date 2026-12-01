@@ -1,5 +1,12 @@
 export const dictionaries={
   "uk": {
+    "Developer tools": "Інструменти розробника",
+    "About": "Про проєкт",
+    "API Playground": "API Playground",
+    "Workspace": "Робочий простір",
+    "Features": "Можливості",
+    "Showcase": "Демонстрація",
+    "Credits": "Автори",
     "Support": "Підтримка",
     "Contact": "Контакти",
     "Security": "Безпека",
@@ -310,6 +317,13 @@ export const dictionaries={
     "Explore public Roblox gamepass information": "Переглянути публічні дані перепустки Roblox"
   },
   "ru": {
+    "Developer tools": "Инструменты разработчика",
+    "About": "О проекте",
+    "API Playground": "API Playground",
+    "Workspace": "Рабочее пространство",
+    "Features": "Возможности",
+    "Showcase": "Демонстрация",
+    "Credits": "Авторы",
     "Support": "Поддержка",
     "Contact": "Контакты",
     "Security": "Безопасность",
