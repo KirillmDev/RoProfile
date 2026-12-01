@@ -1,0 +1,2 @@
+import {tr} from "../../docs/assets/locales.mjs";
+export function localizeCommand(command){const c={...command};const translations=s=>Object.fromEntries(["uk","ru"].map(l=>[l,tr(l,s).slice(0,100)]));if(c.description)c.description_localizations=translations(c.description);if(c.options)c.options=c.options.map(o=>({...o,...(o.description?{description_localizations:translations(o.description)}:{}),...(o.choices?{choices:o.choices.map(v=>({...v,name_localizations:translations(v.name)}))}:{}),...(o.options?{options:localizeCommand(o).options}:{})}));return c;}

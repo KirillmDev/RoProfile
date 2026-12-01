@@ -1,0 +1,8 @@
+import {localizeCommand} from "./src/command-localization.js";
+const token=process.env.DISCORD_BOT_TOKEN;if(!token)throw Error("Set DISCORD_BOT_TOKEN in your local environment.");
+const base="https://discord.com/api/v10/applications/1576901721110609971/commands", headers={Authorization:"Bot "+token,"Content-Type":"application/json"};
+const allowed=new Set(["profile","robux","avatar","banner","userid","compare","botinfo","ping","help","tax","reversetax","devex","split","revenue","ugcprofit","game","group","asset","limited","bundle","badge","gamepass","universe"]);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function request(url,options={}){for(let attempt=0;;attempt++){const r=await fetch(url,{...options,headers,redirect:"manual",signal:AbortSignal.timeout(20000)});if(r.ok)return r.json();if(r.status!==429)throw Error("Discord HTTP "+r.status);const b=await r.json().catch(()=>({}));const delay=Math.max(1,Number(b.retry_after)||Number(r.headers.get("Retry-After"))||60);if(attempt>=3||delay>120)throw Error("Retry after "+Math.ceil(delay)+" seconds.");console.log("Rate limit: waiting "+Math.ceil(delay+1)+" seconds");await sleep((delay+1)*1000);}}
+const commands=await request(base+"?with_localizations=true");const selected=process.argv.slice(2);for(const c of commands){if(c.type!==1||!allowed.has(c.name)||(selected.length&&!selected.includes(c.name)))continue;const d=localizeCommand(c);await request(base+"/"+c.id,{method:"PATCH",body:JSON.stringify({description_localizations:d.description_localizations,options:d.options??[]})});console.log("Localized /"+c.name);}
+const missing=[...allowed].filter(n=>!commands.some(c=>c.name===n));if(missing.length)console.log("Not registered: "+missing.join(", "));
