@@ -88,8 +88,8 @@ $("ws-new-collection").onclick=()=>{$("ws-collection-form").hidden=false;$("ws-n
 $("ws-cancel-collection").onclick=()=>{$("ws-collection-form").hidden=true;$("ws-new-collection").hidden=false;$("ws-new-collection").focus()};
 let workspaceMode="overview";
 const wsRoot=document.querySelector("main.ws");
-function selectWorkspaceMode(mode){if(!["overview","resources","analytics","calculators"].includes(mode))return;workspaceMode=mode;wsRoot.dataset.mode=mode;for(const b of document.querySelectorAll("[data-ws-mode]"))b.setAttribute("aria-pressed",String(b.dataset.wsMode===mode));if(mode==="analytics"||mode==="calculators"){const toggle=document.querySelector('[data-panel-toggle="ws-'+mode+'"]');if(toggle?.getAttribute("aria-expanded")==="false")toggle.click()}if(mode==="analytics"&&ready)run(loadHistory)}
-function openGameAnalytics(x){if(busy)return;selectWorkspaceMode("analytics");$("ws-history-game").value=x.rowId;renderHistoryOptions();analyticsTab="overview";showExtra();run(loadHistory);$("ws-analytics").scrollIntoView({block:"start"})}
+function selectWorkspaceMode(mode,load=true){if(!["overview","resources","analytics","calculators"].includes(mode))return;workspaceMode=mode;wsRoot.dataset.mode=mode;for(const b of document.querySelectorAll("[data-ws-mode]"))b.setAttribute("aria-pressed",String(b.dataset.wsMode===mode));if(mode==="analytics"||mode==="calculators"){const toggle=document.querySelector('[data-panel-toggle="ws-'+mode+'"]');if(toggle?.getAttribute("aria-expanded")==="false")toggle.click()}if(mode==="analytics"&&ready&&load)run(loadHistory)}
+function openGameAnalytics(x){if(busy)return;selectWorkspaceMode("analytics",false);$("ws-history-game").value=x.rowId;renderHistoryOptions();analyticsTab="overview";showExtra();run(loadHistory);$("ws-analytics").scrollIntoView({block:"start"})}
 for(const b of document.querySelectorAll("[data-ws-mode]"))b.onclick=()=>selectWorkspaceMode(b.dataset.wsMode);
 selectWorkspaceMode("overview");
 
