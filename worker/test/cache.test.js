@@ -24,3 +24,13 @@ test("transient errors retry once",async()=>{
 test("does not cache failed or null results",async()=>{
  const c=createCache({shared:()=>null});await assert.rejects(c.read("x",async()=>null));assert.equal((await c.read("x",async()=>7)).value,7);
 });
+
+test("cooldown expires after Retry-After plus safety margin",async()=>{
+ let now=1000,calls=0;const c=createCache({clock:()=>now,shared:()=>null,fetcher:async()=>++calls===1?new Response("",{status:429,headers:{"Retry-After":"5"}}):Response.json({ok:true})});
+ await assert.rejects(c.request("https://users.roblox.com/test"),{status:429});now=6400;await assert.rejects(c.request("https://users.roblox.com/test"),{status:429});now=6500;assert.deepEqual(await c.request("https://users.roblox.com/test"),{ok:true});
+});
+for(const count of [10,50,100,500,1000])test("mock concurrent cached reads: "+count,async()=>{
+ let calls=0;const c=createCache({shared:()=>null});
+ const results=await Promise.all(Array.from({length:count},()=>c.read("same",async()=>{calls++;return 42;})));
+ assert.equal(calls,1);assert.equal(results.length,count);
+});

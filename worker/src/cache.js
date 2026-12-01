@@ -15,6 +15,7 @@ export function createCache({fetcher=fetch,clock=Date.now,wait=sleep,shared=()=>
   const host=new URL(endpoint).hostname;
   for(let attempt=0;attempt<2;attempt++){
    if((cooldowns.get(host)||0)>clock())throw new UpstreamError(429,cooldowns.get(host)-clock());
+   for(let n=0;active>=16&&n<8&&deadline-clock()>350;n++)await wait(100);
    if(active>=16)throw new UpstreamError(503);
    const remaining=deadline-clock();if(remaining<100)throw new UpstreamError(503);
    let response,error;
@@ -22,7 +23,7 @@ export function createCache({fetcher=fetch,clock=Date.now,wait=sleep,shared=()=>
    try{response=await fetcher(endpoint,{...opts,signal:AbortSignal.timeout(Math.min(4500,remaining))});if(response.ok)return await response.json();error=new UpstreamError(response.status,retryDelay(response.headers.get("Retry-After"),clock()));}
    catch(e){error=e instanceof UpstreamError?e:new UpstreamError(503);}
    finally{active--;}
-   if(error.status===429){console.warn(JSON.stringify({event:"roblox_rate_limit",host,status:429,retryAfterMs:error.retryAfter}));cooldowns.set(host,clock()+Math.max(30000,error.retryAfter||60000));throw error;}
+   if(error.status===429){console.warn(JSON.stringify({event:"roblox_rate_limit",host,operation:new URL(endpoint).pathname.replace(/\d+/g,":id"),status:429,retryAfterMs:error.retryAfter}));cooldowns.set(host,clock()+Math.max(1000,error.retryAfter||30000)+500);throw error;}
    if(attempt||![500,502,503,504].includes(error.status))throw error;
    const delay=Math.max(300+Math.floor(Math.random()*200),error.retryAfter||0);
    if(delay>1500||clock()+delay+100>=deadline)throw error;
