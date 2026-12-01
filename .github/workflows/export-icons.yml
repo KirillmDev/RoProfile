@@ -1,0 +1,48 @@
+name: Export Discord Icons
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/assets/icons/**'
+      - 'scripts/export-icons.py'
+      - '.github/workflows/export-icons.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install renderer
+        run: python -m pip install cairosvg pillow
+      - name: Export canonical pack
+        run: python scripts/export-icons.py
+      - name: Validate every PNG
+        run: |
+          python - <<'PY'
+          from pathlib import Path
+          from zipfile import ZipFile
+          from PIL import Image
+          from io import BytesIO
+          expected = {p.stem + ".png" for p in Path("docs/assets/icons").iterdir() if p.suffix.lower() in (".svg", ".png")}
+          with ZipFile("RoProfile-Discord-Icons.zip") as z:
+              assert len(z.namelist()) == len(expected)
+              assert set(z.namelist()) == expected
+              for name in z.namelist():
+                  with Image.open(BytesIO(z.read(name))) as im:
+                      assert im.format == "PNG" and im.size == (128,128) and im.mode == "RGBA", name
+                      assert im.getchannel("A").getbbox(), name
+                  z.extract(name, "discord-icons")
+          print(f"Verified {len(expected)} transparent RGBA PNG icons with matching names.")
+          PY
+      - name: Upload ready-to-use PNG pack
+        uses: actions/upload-artifact@v4
+        with:
+          name: RoProfile-Discord-Icons
+          path: discord-icons/*.png
+          if-no-files-found: error
+          retention-days: 90
