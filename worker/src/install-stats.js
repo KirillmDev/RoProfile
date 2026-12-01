@@ -8,7 +8,8 @@ export function createInstallStats({fetcher=fetch,clock=Date.now}={}){
  return async function get(env){
   if(entry&&clock()-Date.parse(entry.updatedAt)<900000)return entry;
   if(pending)return pending;
-  if(clock()<nextAttempt||!env.DISCORD_BOT_TOKEN)return entry;
+  if(!env.DISCORD_BOT_TOKEN){console.warn("discord_install_stats_missing_token");return entry;}
+  if(clock()<nextAttempt)return entry;
   nextAttempt=clock()+60000;
   pending=(async()=>{
    try{
@@ -18,14 +19,15 @@ export function createInstallStats({fetcher=fetch,clock=Date.now}={}){
      if(clock()-Date.parse(entry.updatedAt)<900000)return entry;
     }
     const response=await fetcher("https://discord.com/api/v10/applications/@me",{headers:{Authorization:"Bot "+env.DISCORD_BOT_TOKEN,"User-Agent":"DiscordBot (https://roprofile.fun/, 2.0.0)"},redirect:"error",signal:AbortSignal.timeout(5000)});
-    if(!response.ok)throw Error("Discord "+response.status);
+    if(!response.ok){console.warn("discord_install_stats_http",response.status);throw Error("Discord HTTP");}
     const app=await response.json();
-    if(app.id!=="1576901721110609971")throw Error("Application mismatch");
-    entry=publicCounts(app,clock());
-    if(entry.servers===null&&entry.userInstalls===null)throw Error("Counts unavailable");
+    if(app.id!=="1576901721110609971"){console.warn("discord_install_stats_application_mismatch");throw Error("Application mismatch");}
+    const fresh=publicCounts(app,clock());
+    if(fresh.servers===null&&fresh.userInstalls===null){console.warn("discord_install_stats_counts_missing");throw Error("Counts unavailable");}
+    entry=fresh;
     try{await env.ROPROFILE_CACHE?.put("rp:discord-installs:v1",JSON.stringify(entry),{expirationTtl:86400});}catch{}
     return entry;
-   }catch{console.warn("discord_install_stats_unavailable");return entry&&clock()-Date.parse(entry.updatedAt)<86400000?entry:null;}
+   }catch(error){console.warn("discord_install_stats_unavailable",error?.name==="TimeoutError"?"timeout":error?.name==="TypeError"?"network_or_response":"upstream");return entry&&clock()-Date.parse(entry.updatedAt)<86400000?entry:null;}
   })();
   try{return await pending;}finally{pending=null;}
  };
