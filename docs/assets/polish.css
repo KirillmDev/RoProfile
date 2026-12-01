@@ -108,3 +108,6 @@ input,select,textarea,.filter-input,.calc-field input,.calc-field select{font-si
 @media(hover:none){.button:hover,.feature-card:hover,.use-card:hover,.command-card:hover,.settings-trigger:hover,.back-top:hover{transform:none}}
 [data-theme="light"] .mobile-toggle span{background:#243957}
 
+
+/* Keep settings and navigation controls adjacent on legacy mobile headers. */
+@media(max-width:720px){.site-header .header-inner{justify-content:flex-start;gap:8px}.site-header .header-inner>.brand{order:0;margin:0 auto 0 0;min-width:0}.site-header .header-inner>.settings-trigger{order:2;margin:0;width:44px;height:44px;min-height:44px;flex:0 0 44px}.site-header .header-inner>.mobile-toggle{order:3;margin:0;width:44px;height:44px;flex:0 0 44px;align-items:center;border:1px solid var(--panel-border);border-radius:11px;background:var(--panel)}}
