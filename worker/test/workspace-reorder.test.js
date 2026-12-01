@@ -1,0 +1,3 @@
+import test from "node:test";import assert from "node:assert/strict";import {moveWidget} from "../../docs/assets/workspace-reorder.mjs";
+test("moves forward and backward without modifying input",()=>{const a=[{id:1},{id:2},{id:3}];assert.deepEqual(moveWidget(a,0,2),[a[1],a[2],a[0]]);assert.deepEqual(moveWidget(a,2,0),[a[2],a[0],a[1]]);assert.equal(a[0].id,1)});
+test("invalid positions and duplicate calculator instances",()=>{const a=[{kind:"devex",values:{amount:1}},{kind:"devex",values:{amount:2}}];assert.deepEqual(moveWidget(a,0,-1),a);assert.equal(moveWidget(a,0,1)[1],a[0]);assert.deepEqual(moveWidget(a,0,0),a)});
