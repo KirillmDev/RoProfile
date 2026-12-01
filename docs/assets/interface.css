@@ -45,3 +45,6 @@ button,a,input,select{ -webkit-tap-highlight-color:transparent}
 [data-density="compact"]{--rp-gap:10px}[data-density="compact"] .command-card{padding:16px;min-height:0;gap:9px}
 @media(max-width:1120px){.site-header .header-inner{gap:10px}.site-nav a{padding:11px 14px}.site-nav a.active{border-radius:8px}}
 @media(max-width:600px){.rp-settings .preferences-heading{padding:18px 16px 14px}.rp-settings-section{margin:0 16px}.rp-settings-footer{padding:14px 16px}.rp-theme-preview{height:52px}.rp-setting-row{gap:10px}.rp-command-tabs{gap:6px}.rp-command-tabs button{font-size:12px;padding:7px 10px}.command-card{padding:18px}.rp-settings-footer .preferences-actions{width:100%}.rp-settings-footer .preferences-actions button{flex:1}.rp-setting-row select{min-width:0;max-width:48%;font-size:14px}}
+
+/* Legacy markup safety: parameters and destinations must occupy separate rows. */
+#command-grid .argument{display:block;white-space:normal;overflow-wrap:anywhere}#command-grid .command-card>.argument+a{display:block;margin-top:12px;line-height:1.5}#command-grid .command-card p{min-height:0}
