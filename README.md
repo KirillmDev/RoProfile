@@ -4,7 +4,7 @@ A modern Roblox profile utility for Discord, with a GitHub Pages website and a C
 
 **Website:** https://roprofile.fun/  
 **Public API:** https://api.roprofile.fun/  
-**Legacy Discord Worker endpoint:** https://roprofile.robloxtop1742.workers.dev/  
+**Discord Worker endpoint:** https://api.roprofile.fun/  
 **Version:** 1.8.0
 
 ## Project structure
