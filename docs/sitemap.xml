@@ -15,4 +15,8 @@
   <url><loc>https://roprofile.fun/explorer/game/</loc></url>
   <url><loc>https://roprofile.fun/explorer/group/</loc></url>
   <url><loc>https://roprofile.fun/explorer/asset/</loc></url>
+  <url><loc>https://roprofile.fun/explorer/limited/</loc></url>
+  <url><loc>https://roprofile.fun/explorer/bundle/</loc></url>
+  <url><loc>https://roprofile.fun/explorer/badge/</loc></url>
+  <url><loc>https://roprofile.fun/explorer/gamepass/</loc></url>
 </urlset>
