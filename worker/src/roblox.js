@@ -15,7 +15,10 @@ export async function user(n,env={}){
   return {id:d.data[0].id};
  },{ttl:3600,stale:86400,kv:env.ROPROFILE_CACHE});
  if(alias.value.missing)throw Error("User not found");
- const id=alias.value.id;
+ return userById(alias.value.id,env);
+}
+export async function userById(id,env={}){
+ if(!Number.isSafeInteger(id)||id<=0)throw new UpstreamError(400);
  const data=await cache.read("user:"+id,async()=>{
   return publicGet("https://users.roblox.com/v1/users/"+id,env,env.ROBLOX_OPEN_CLOUD_API_KEY?()=>cloudUser(id,env.ROBLOX_OPEN_CLOUD_API_KEY,cache.request):null,d=>validUser(d,id));
  },{...opts,kv:env.ROPROFILE_CACHE});

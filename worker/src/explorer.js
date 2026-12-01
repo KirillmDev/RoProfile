@@ -1,14 +1,14 @@
 import {cache} from "./roblox.js";
 import {UpstreamError} from "./cache.js";
-export const explorerNames=["game","group","asset","limited","bundle","badge","gamepass"];
-export const explorerCommands=explorerNames.map(name=>({name,description:"Explore public Roblox "+(name==="group"?"community":name)+" information",type:1,integration_types:[0,1],contexts:[0,1,2],options:[{name:"id",description:name==="game"?"Place ID or Roblox game link":name==="group"?"Community ID or Roblox link":"Matching Roblox ID or link",type:3,required:true},{name:"compact",description:"Show only the main information (default: false)",type:5,required:false}]}));
+export const explorerNames=["game","group","asset","limited","bundle","badge","gamepass","universe"];
+export const explorerCommands=explorerNames.map(name=>({name,description:name==="universe"?"Convert a Roblox Place ID to Universe ID":"Explore public Roblox "+(name==="group"?"community":name)+" information",type:1,integration_types:[0,1],contexts:[0,1,2],options:[{name:"id",description:["game","universe"].includes(name)?"Place ID or Roblox game link":name==="group"?"Community ID or Roblox link":"Matching Roblox ID or link",type:3,required:true},{name:"compact",description:"Show only the main information (default: false)",type:5,required:false}]}));
 export function parseExplorerId(kind,input){
  if(!explorerNames.includes(kind))throw new UpstreamError(400);
  let value=String(input??"").trim();
  if(!/^\d+$/.test(value)){
   let u;try{u=new URL(value);}catch{throw new UpstreamError(400);}
   if(u.protocol!=="https:"||!["roblox.com","www.roblox.com"].includes(u.hostname)||u.username||u.password||u.port)throw new UpstreamError(400);
-  const prefixes={game:"games",group:"(?:groups|communities)",asset:"(?:catalog|library)",limited:"catalog",bundle:"bundles",badge:"badges",gamepass:"game-pass"};const m=u.pathname.match(new RegExp("^/"+prefixes[kind]+"/(\\d+)(?:/|$)"));if(!m)throw new UpstreamError(400);value=m[1];
+  const prefixes={game:"games",universe:"games",group:"(?:groups|communities)",asset:"(?:catalog|library)",limited:"catalog",bundle:"bundles",badge:"badges",gamepass:"game-pass"};const m=u.pathname.match(new RegExp("^/"+prefixes[kind]+"/(\\d+)(?:/|$)"));if(!m)throw new UpstreamError(400);value=m[1];
  }
  const id=Number(value);if(!Number.isSafeInteger(id)||id<=0)throw new UpstreamError(400);return id;
 }
@@ -24,9 +24,10 @@ export function createExplorer(store=cache){
  const read=(key,load,ttl=300)=>store.read("explorer:"+key,load,{ttl,stale:86400,kv});
  const req=url=>store.request(url,{redirect:"manual"});
  let entry, target=id, imageEndpoint;
- if(kind==="game"){
+ if(kind==="game"||kind==="universe"){
   const mapping=await read("place:"+id,async()=>{const d=await req("https://apis.roblox.com/universes/v1/places/"+id+"/universe");if(!Number.isSafeInteger(d?.universeId)||d.universeId<=0)throw new UpstreamError(404);return d.universeId;},86400);
   target=mapping.value;
+  if(kind==="universe")return {kind,id:target,name:"Place to Universe",description:null,url:"https://www.roblox.com/games/"+id,fields:{"Place ID":id,"Universe ID":target},image:null,cache:{stale:mapping.stale,partial:false,updatedAt:new Date(mapping.storedAt).toISOString()}};
   entry=await read("game:"+target,async()=>{const d=await req("https://games.roblox.com/v1/games?universeIds="+target);if(!Array.isArray(d?.data))throw new UpstreamError(503);const g=d.data.find(x=>x.id===target);if(!g)throw new UpstreamError(404);if(!num(g.rootPlaceId)||!text(g.name))throw new UpstreamError(503);return {kind,id:target,name:text(g.name,200),description:text(g.description),url:"https://www.roblox.com/games/"+g.rootPlaceId,fields:{"Universe ID":target,"Root Place ID":g.rootPlaceId,"Creator":creator(g.creator),"Playing":num(g.playing),"Visits":num(g.visits),"Favorites":num(g.favoritedCount),"Max players":num(g.maxPlayers),"Created":date(g.created),"Updated":date(g.updated)}};});
   imageEndpoint="https://thumbnails.roblox.com/v1/games/icons?universeIds="+target+"&size=150x150&format=Png&isCircular=false";
  }else if(kind==="group"){
@@ -54,5 +55,5 @@ export function createExplorer(store=cache){
 }
 export const explore=createExplorer();
 
-export const compactFields={game:["Creator","Playing","Visits","Likes","Dislikes"],group:["Owner","Members","Verified"],asset:["Creator","Price (Robux)","For sale","Asset type ID"],limited:["Creator","Recent average price (RAP)","Lowest resale price","Available copies"],bundle:["Creator","Price (Robux)","For sale","Item count"],badge:["Experience","Awarded","Win rate","Enabled"],gamepass:["Creator","Price (Robux)","For sale"]};
+export const compactFields={universe:["Place ID","Universe ID"],game:["Creator","Playing","Visits","Likes","Dislikes"],group:["Owner","Members","Verified"],asset:["Creator","Price (Robux)","For sale","Asset type ID"],limited:["Creator","Recent average price (RAP)","Lowest resale price","Available copies"],bundle:["Creator","Price (Robux)","For sale","Item count"],badge:["Experience","Awarded","Win rate","Enabled"],gamepass:["Creator","Price (Robux)","For sale"]};
 export function compactResult(d,compact=false){if(!compact)return d;const keys=compactFields[d.kind]||[];return {...d,description:null,fields:Object.fromEntries(Object.entries(d.fields).filter(([k])=>keys.includes(k))),compact:true};}
