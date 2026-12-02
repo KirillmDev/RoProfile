@@ -1261,3 +1261,6 @@ Object.assign(dictionaries.ru,{
   "Discord command directory": "Каталог команд Discord",
   "Browse available Discord bot commands.": "Просматривайте доступные команды бота Discord."
 });
+
+dictionaries.uk["Source: Roblox resale history. Missing volume observations are not zero. Last point:"]="Джерело: історія перепродажів Roblox. Відсутні дані обсягу не дорівнюють нулю. Остання точка:";
+dictionaries.ru["Source: Roblox resale history. Missing volume observations are not zero. Last point:"]="Источник: история перепродаж Roblox. Отсутствующие данные объёма не равны нулю. Последняя точка:";
