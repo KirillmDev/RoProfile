@@ -1,5 +1,9 @@
 # RoProfile
 
+[![License: All Rights Reserved](https://img.shields.io/badge/License-All%20Rights%20Reserved-lightgrey)](LICENSE)
+
+**Source-available for viewing, not open source.** RoProfile's original copyright-protected materials are proprietary. See [LICENSE](LICENSE) for the copyright notice, exceptions and permission requests. Ordinary use of the official website and bot remains unaffected.
+
 A modern Roblox profile utility for Discord, with a GitHub Pages website and a Cloudflare Workers bot/API.
 
 **Website:** https://roprofile.fun/  
