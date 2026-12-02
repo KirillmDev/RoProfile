@@ -1264,3 +1264,29 @@ Object.assign(dictionaries.ru,{
 
 dictionaries.uk["Source: Roblox resale history. Missing volume observations are not zero. Last point:"]="Джерело: історія перепродажів Roblox. Відсутні дані обсягу не дорівнюють нулю. Остання точка:";
 dictionaries.ru["Source: Roblox resale history. Missing volume observations are not zero. Last point:"]="Источник: история перепродаж Roblox. Отсутствующие данные объёма не равны нулю. Последняя точка:";
+
+// Connected Explorer 3.2
+Object.assign(dictionaries.uk,{
+  "Search by": "Шукати за",
+  "Invalid Universe ID": "Некоректний Universe ID",
+  "Loading related details…": "Завантаження пов’язаних даних…",
+  "Additional details temporarily unavailable": "Додаткові дані тимчасово недоступні",
+  "Open related explorer": "Відкрити пов’язаний розділ",
+  "Included assets": "Включені ресурси",
+  "Approval rating": "Рейтинг схвалення",
+  "Genre": "Жанр",
+  "Access price (Robux)": "Ціна доступу (Robux)",
+  "Copying allowed": "Копіювання дозволено"
+});
+Object.assign(dictionaries.ru,{
+  "Search by": "Искать по",
+  "Invalid Universe ID": "Некорректный Universe ID",
+  "Loading related details…": "Загрузка связанных данных…",
+  "Additional details temporarily unavailable": "Дополнительные данные временно недоступны",
+  "Open related explorer": "Открыть связанный раздел",
+  "Included assets": "Включённые ресурсы",
+  "Approval rating": "Рейтинг одобрения",
+  "Genre": "Жанр",
+  "Access price (Robux)": "Цена доступа (Robux)",
+  "Copying allowed": "Копирование разрешено"
+});
