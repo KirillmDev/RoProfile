@@ -52,3 +52,20 @@ test("badge links, bundle assets and cross-tool routes preserve namespaces",()=>
 test("connected Explorer labels are localized",()=>{
  for(const lang of ["uk","ru"])for(const key of ["Search by","Open related explorer","Additional details temporarily unavailable","Included assets","Approval rating","Genre","Access price (Robux)","Copying allowed"])assert.notEqual(tr(lang,key),key);
 });
+
+import {normalizeSaleLocation,mergeSaleLocations} from "../src/explorer.js";
+test("sale locations normalize explicit economy and catalog game IDs without guessing",()=>{
+ assert.deepEqual(normalizeSaleLocation({SaleLocation:{SaleLocationType:6,UniverseIds:[12,12,0,-1,"4",15]}}),{type:"In-game only",universeIds:[12,15]});
+ assert.deepEqual(normalizeSaleLocation({saleLocationType:"ExperiencesDevApiOnly",universeIds:[12]}),{type:"In-game only",universeIds:[12]});
+ assert.deepEqual(normalizeSaleLocation({saleLocation:{type:999,universeIds:[12]}}),{type:null,universeIds:[12]});
+ assert.equal(normalizeSaleLocation({}),null);
+ assert.equal(normalizeSaleLocation({saleLocationType:"constructor"}),null);
+ assert.deepEqual(normalizeSaleLocation({collectibleItemDetail:{saleLocation:{type:999,universeIds:[12,14],enabledUniverseIds:[14]}}}),{type:null,universeIds:[14]});
+ assert.deepEqual(mergeSaleLocations({type:"In-game only",universeIds:[]},{type:null,universeIds:[12]}),{type:"In-game only",universeIds:[12]});
+});
+test("sale-location universe links use verified root place IDs, preserving unresolved games",async()=>{
+ const d=await createExplorer(fixture([["economy.roblox.com/v2",{AssetId:1,Name:"UGC",AssetTypeId:43,SaleLocation:{SaleLocationType:6,UniverseIds:[12,15]}}],["/v1/assets?",{data:[]}],["/v1/games?",{data:[{id:12,rootPlaceId:4,name:"Example"},{id:999,rootPlaceId:99,name:"Unrelated"}]}]]))("asset","1");
+ assert.deepEqual(d.saleLocation.games,[{universeId:12,rootPlaceId:4,name:"Example"},{universeId:15,rootPlaceId:null,name:null}]);
+ assert.equal(relationHref({kind:"game",universeId:12}),"/explorer/game/?universeId=12");
+});
+test("sale location labels localized",()=>{for(const lang of ["uk","ru"])for(const key of ["Sale Location","In-game only","Sale location type unavailable","Roblox did not return a list of eligible experiences."])assert.notEqual(tr(lang,key),key)});
