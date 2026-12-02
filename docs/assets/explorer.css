@@ -29,3 +29,15 @@
 :root[data-motion=on] .ex-relation-card,:root[data-motion=on] .ex-related-asset{transition:border-color .18s ease,background-color .18s ease,transform .18s ease}
 @media(hover:hover){:root[data-motion=on] .ex-relation-card:hover,:root[data-motion=on] .ex-related-asset:hover{transform:translateY(-1px)}}
 @media(max-width:560px){.ex-relation-card{grid-template-columns:58px minmax(0,1fr);gap:10px;padding:11px}.ex-relation-preview{width:58px;height:58px}.ex-relation-meta strong{font-size:15px}.ex-relation-open{grid-column:1/-1;border-top:1px solid var(--panel-border);padding-top:10px;justify-content:space-between}.ex-page .ex-search-mode{width:100%}.ex-search-mode select{flex:1}}
+
+.ex-sale-summary{display:flex;align-items:center;gap:10px;padding:12px;border:1px solid var(--panel-border);border-radius:10px;background:var(--control-bg)}
+.ex-sale-games{display:grid;gap:8px;margin-top:10px}
+.ex-sale-game{display:flex;align-items:center;gap:10px;padding:10px 12px;border:1px solid var(--panel-border);border-radius:10px;background:var(--control-bg)}
+.ex-sale-game-link{display:flex;align-items:center;gap:10px;flex:1;min-width:0;color:var(--text);text-decoration:none}
+.ex-sale-game-link>div{display:grid;gap:4px;flex:1;min-width:0;overflow-wrap:anywhere}
+.ex-sale-game-link small,.ex-sale-note{font-size:12px;color:var(--secondary-text)}
+.ex-sale-note{margin:8px 0 0;line-height:1.5}
+.ex-sale-game-link:hover strong{color:var(--accent)}
+:root[data-motion=on] .ex-sale-game{transition:border-color .18s ease}
+.ex-sale-game:hover{border-color:var(--accent)}
+@media(max-width:560px){.ex-sale-game{flex-wrap:wrap}.ex-sale-game-link{flex-basis:100%}.ex-sale-game>.button{width:100%;justify-content:center}}

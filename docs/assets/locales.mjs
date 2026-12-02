@@ -1290,3 +1290,25 @@ Object.assign(dictionaries.ru,{
   "Access price (Robux)": "Цена доступа (Robux)",
   "Copying allowed": "Копирование разрешено"
 });
+
+// UGC sale location
+Object.assign(dictionaries.uk,{
+  "Sale Location": "Місце продажу",
+  "Marketplace only": "Лише Marketplace",
+  "Marketplace and all experiences": "Marketplace та всі ігри",
+  "In-game only": "Лише в іграх",
+  "Marketplace and selected experiences": "Marketplace та вибрані ігри",
+  "Sale location type unavailable": "Тип місця продажу невідомий",
+  "Roblox did not return a list of eligible experiences.": "Roblox не повернув список дозволених ігор.",
+  "Sale locations indicate where original purchases are permitted, not whether copies are currently available or how to claim them.": "Місця продажу показують, де дозволено первинну покупку, а не наявність копій чи спосіб отримання."
+});
+Object.assign(dictionaries.ru,{
+  "Sale Location": "Место продажи",
+  "Marketplace only": "Только Marketplace",
+  "Marketplace and all experiences": "Marketplace и все игры",
+  "In-game only": "Только в играх",
+  "Marketplace and selected experiences": "Marketplace и выбранные игры",
+  "Sale location type unavailable": "Тип места продажи неизвестен",
+  "Roblox did not return a list of eligible experiences.": "Roblox не вернул список разрешённых игр.",
+  "Sale locations indicate where original purchases are permitted, not whether copies are currently available or how to claim them.": "Места продажи показывают, где разрешена первоначальная покупка, а не наличие копий или способ получения."
+});
