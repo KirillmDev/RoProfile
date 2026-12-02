@@ -25,6 +25,8 @@ jobs:
           test -f docs/studio/index.html
           node --check docs/assets/studio-core.mjs
           node --check docs/assets/studio.mjs
+          node --check docs/assets/motion.js
+          node --check docs/assets/calculator-ui.mjs
           test -f docs/terms.html
           test -f docs/privacy.html
           test -f docs/commands.html

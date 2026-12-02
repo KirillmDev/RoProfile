@@ -1,0 +1,10 @@
+/* Shared micro-interactions. Respect both RoProfile and system motion preferences. */
+:root[data-motion="on"] :is(.button,button,a.rp-home-tool,.rp-home-card,.calc-links a,.st-sidebar a,.rp-command-tabs button,.rp-theme-options button,.rp-accent-options button){transition:background-color .18s ease,border-color .18s ease,color .18s ease,box-shadow .18s ease,transform .18s ease}
+:root[data-motion="on"] :is(input:not([type=range]):not([type=color]),textarea,select){transition:border-color .18s ease,background-color .18s ease,box-shadow .18s ease}
+:root[data-motion="on"] :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),textarea,select):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media(hover:hover) and (pointer:fine){:root[data-motion="on"] :is(.button,button,.calc-links a):not(:disabled):hover{transform:translateY(-1px)}:root[data-motion="on"] :is(.rp-home-card,.calc-directory .command-card,.st-sidebar a):hover{transform:translateY(-2px)}}
+:root[data-motion="on"] :is(.button,button):not(:disabled):active{transform:scale(.98)}
+:root[data-motion="on"] .calc-result-primary{transition:border-color .2s ease,background-color .2s ease}
+:root[data-motion="on"] .st-field textarea[readonly]{transition:border-color .2s ease,background-color .2s ease}
+:root[data-motion="off"] *, :root[data-motion="off"] *::before,:root[data-motion="off"] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
