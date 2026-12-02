@@ -22,12 +22,12 @@ const bool=v=>typeof v==="boolean"?v:null;
 const creator=v=>text(v?.name??v?.Name,150);
 const positive=v=>Number.isSafeInteger(v)&&v>0?v:null;
 // Economy numeric types and Catalog string types are different schemas. Never conflate them.
-const economySaleTypes={4:"Marketplace only",5:"Marketplace and all experiences",6:"In-game only",7:"Marketplace and selected experiences"};
+const economySaleTypes={5:"Marketplace and all experiences",6:"In-game only",7:"Marketplace and selected experiences"};
 const catalogSaleTypes={shoponly:"Marketplace only",marketplaceonly:"Marketplace only",shopandalluniverses:"Marketplace and all experiences",shopandallexperiences:"Marketplace and all experiences",marketplaceandallexperiences:"Marketplace and all experiences",experiencesdevapionly:"In-game only",experiencesanddevapionly:"In-game only",experiencesonly:"In-game only",shopandexperiencesbyid:"Marketplace and selected experiences",shopanduniversesbyid:"Marketplace and selected experiences",marketplaceandexperiencesbyid:"Marketplace and selected experiences"};
 export function normalizeSaleLocation(d){
  const economy=d?.SaleLocation, catalog=d?.saleLocation??d?.collectibleItemDetail?.saleLocation;
  const loc=economy??catalog??null,raw=loc?.SaleLocationType??loc?.saleLocationType??loc?.type??d?.saleLocationType;
- const type=typeof raw==="string"?catalogSaleTypes[raw.toLowerCase().replace(/[^a-z]/g,"")]:economy?economySaleTypes[raw]:null;
+ const key=typeof raw==="string"?raw.toLowerCase().replace(/[^a-z]/g,""):raw;const type=typeof raw==="string"&&Object.hasOwn(catalogSaleTypes,key)?catalogSaleTypes[key]:economy&&typeof raw==="number"&&Object.hasOwn(economySaleTypes,key)?economySaleTypes[key]:null;
  const values=loc?.enabledUniverseIds??loc?.EnabledUniverseIds??loc?.UniverseIds??loc?.universeIds??d?.universeIds;
  const ids=Array.isArray(values)?[...new Set(values.filter(positive))].slice(0,20):[];
  if(!type&&!ids.length)return null;
