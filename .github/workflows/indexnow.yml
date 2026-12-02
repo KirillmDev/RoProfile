@@ -1,10 +1,20 @@
 name: IndexNow
 on:
-  workflow_run:
-    workflows: ["pages build and deployment"]
-    types: [completed]
+  push:
     branches: [main]
+    paths:
+      - 'docs/**'
+      - 'scripts/indexnow.py'
+      - 'scripts/indexnow_deployment.py'
+      - '.github/workflows/indexnow.yml'
+  schedule:
+    - cron: '17 * * * *'
   workflow_dispatch:
+    inputs:
+      full:
+        description: 'Resubmit all sitemap URLs (use for recovery only)'
+        type: boolean
+        default: false
 permissions:
   contents: read
   actions: read
@@ -13,25 +23,19 @@ concurrency:
   cancel-in-progress: false
 jobs:
   notify:
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
     runs-on: ubuntu-latest
-    timeout-minutes: 8
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           fetch-depth: 0
-      - name: Find previous successful Pages build
-        if: github.event_name == 'workflow_run'
+      - name: Check deployment and last confirmed submission
+        id: deployment
         env:
           GH_TOKEN: ${{ github.token }}
-          WORKFLOW_ID: ${{ github.event.workflow_run.workflow_id }}
-          RUN_ID: ${{ github.event.workflow_run.id }}
-          RUN_NUMBER: ${{ github.event.workflow_run.run_number }}
-        run: |
-          base=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/$WORKFLOW_ID/runs?branch=main&status=success&per_page=100" --jq ".workflow_runs | map(select(.run_number < $RUN_NUMBER)) | sort_by(.run_number) | last | .head_sha // empty")
-          if [ -n "$base" ] && git cat-file -e "$base:docs/sitemap.xml" 2>/dev/null; then
-            echo "INDEXNOW_BASE=$base" >> "$GITHUB_ENV"
-          fi
-      - name: Submit changed URLs
+          INDEXNOW_FULL: ${{ inputs.full || false }}
+        run: python3 scripts/indexnow_deployment.py
+      - name: Submit changed URLs to Bing
+        env:
+          INDEXNOW_BASE: ${{ steps.deployment.outputs.base }}
         run: python3 scripts/indexnow.py

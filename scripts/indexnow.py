@@ -59,11 +59,13 @@ else:
 for url in sorted(selected):
     print(url)
 payload = json.dumps({"host": HOST, "key": KEY, "keyLocation": KEY_URL, "urlList": sorted(selected)}).encode()
-request = urllib.request.Request("https://api.indexnow.org/indexnow", data=payload, headers={"Content-Type": "application/json; charset=utf-8", "User-Agent": "RoProfile-IndexNow/1.0"}, method="POST")
+request = urllib.request.Request("https://www.bing.com/indexnow", data=payload, headers={"Content-Type": "application/json; charset=utf-8", "User-Agent": "RoProfile-IndexNow/1.0"}, method="POST")
 try:
     with urllib.request.urlopen(request, timeout=30) as response:
-        print(f"IndexNow HTTP {response.status}: {len(selected)} URLs")
-        if response.status not in (200, 202):
+        print(f"Bing IndexNow HTTP {response.status}: {len(selected)} URLs")
+        if response.status == 202:
+            raise SystemExit("Bing accepted the request, but key validation is pending. The scheduled run will retry.")
+        if response.status != 200:
             raise SystemExit("Unexpected response")
 except urllib.error.HTTPError as error:
     raise SystemExit(f"IndexNow HTTP {error.code}: {error.read().decode(errors='replace')}")
