@@ -1,5 +1,10 @@
 # Changelog
 
+## RoProfile Status 1.0 — 2026-12-03 (deployment pending)
+- Added a standalone Cloudflare Worker status page, five-minute public endpoint probes, cached KV snapshots, 90-day observed availability history and recent status changes.
+- Added responsive EN/UK/RU UI, automatic light/dark theme and stale-data detection. Independently unverified integrations remain explicitly unmonitored.
+- Manual deployment to status.roprofile.fun required; no changes to the main API or Supabase.
+
 ## Explorer 3.3 — 2026-12-03
 - Added UGC sale location information to Asset and Limited Explorer using public Roblox metadata when available.
 - Resolve explicit eligible universe IDs in a cached batch and link to Game Explorer and Roblox when a root place is known.
