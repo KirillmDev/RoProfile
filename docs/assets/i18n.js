@@ -2,7 +2,7 @@
 (()=>{"use strict";
 function language(){try{const p=JSON.parse(localStorage.getItem("roprofile.appearance.v1")||"{}");return ["uk","ru"].includes(p.language)?p.language:"en";}catch{return "en";}}
 window.rpTranslate=s=>s;
-const ready=import("/assets/locales.mjs?v=2.4.0").then(({tr})=>{window.rpTranslate=s=>tr(language(),s);});
+const ready=import("/assets/locales.mjs?v=2.4.1").then(({tr})=>{window.rpTranslate=s=>tr(language(),s);});
 function translate(){
  const lang=language();document.documentElement.lang=lang; if(lang==="en")return;
  const selectors=".rp-platform-hero,.rp-bot-hero,.rp-bot-teaser,.rp-quick-tools>summary,.rp-discord-page .rp-home-section-head,.rp-bot-steps,.site-nav,.site-footer,.rp-settings,.rp-search-panel,.rp-command-toolbar,#command-grid,.page-title,.page-lead,.eyebrow,.command-grid,.explorer-form,.desktop-install,.settings-trigger,.mobile-toggle,.rp-analytics-panel,.rp-analytics-settings,.calc-layout,.calculator-main";

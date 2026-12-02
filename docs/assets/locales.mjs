@@ -1,5 +1,14 @@
 export const dictionaries={
   "uk": {
+    "Accepted": "Прийнято",
+    "Declined": "Відхилено",
+    "Not selected": "Не вибрано",
+    "Optional analytics and cookies. Change your choice at any time.": "Необов'язкова аналітика та cookie. Змінюйте вибір у будь-який час.",
+    "Cookies and local storage": "Cookie та локальне сховище",
+    "Essential local storage remembers settings, saved tools and optional sign-in sessions. Google Analytics cookies are optional. Advertising consent is disabled.": "Локальне сховище зберігає налаштування, інструменти та сеанс входу. Cookie Google Analytics необов'язкові. Згода на рекламу вимкнена.",
+    "Cookie and storage information": "Інформація про cookie та сховище",
+    "Your browser could not save this choice permanently.": "Браузер не зміг зберегти цей вибір назавжди.",
+    "Optional Google Analytics and analytics cookies help measure visits. You can decline without losing any features. Your preferences and Workspace session are stored locally.": "Необов'язкова Google Analytics і cookie допомагають вимірювати відвідування. Ви можете відмовитися без втрати функцій. Налаштування і сеанс Workspace зберігаються локально.",
     "Developer tools": "Інструменти розробника",
     "About": "Про проєкт",
     "API Playground": "API Playground",
@@ -317,6 +326,15 @@ export const dictionaries={
     "Explore public Roblox gamepass information": "Переглянути публічні дані перепустки Roblox"
   },
   "ru": {
+    "Accepted": "Принято",
+    "Declined": "Отклонено",
+    "Not selected": "Не выбрано",
+    "Optional analytics and cookies. Change your choice at any time.": "Необязательная аналитика и cookie. Изменяйте выбор в любое время.",
+    "Cookies and local storage": "Cookie и локальное хранилище",
+    "Essential local storage remembers settings, saved tools and optional sign-in sessions. Google Analytics cookies are optional. Advertising consent is disabled.": "Локальное хранилище сохраняет настройки, инструменты и сеанс входа. Cookie Google Analytics необязательны. Согласие на рекламу отключено.",
+    "Cookie and storage information": "Информация о cookie и хранилище",
+    "Your browser could not save this choice permanently.": "Браузер не смог сохранить этот выбор постоянно.",
+    "Optional Google Analytics and analytics cookies help measure visits. You can decline without losing any features. Your preferences and Workspace session are stored locally.": "Необязательные Google Analytics и cookie помогают измерять посещения. Можно отказаться без потери функций. Настройки и сеанс Workspace сохраняются локально.",
     "Developer tools": "Инструменты разработчика",
     "About": "О проекте",
     "API Playground": "API Playground",
