@@ -636,3 +636,24 @@ export const dictionaries={
 };
 export const localeOf=l=>l==="uk"?"uk":l==="ru"?"ru":"en";
 export function tr(locale,value){if(typeof value!=="string")return value;const d=dictionaries[localeOf(locale)];if(!d)return value;if(Object.hasOwn(d,value))return d[value];const n=value.match(/^Enter a whole number from (\d+) to (\d+)\.$/);if(n)return locale==="uk"?"Введіть ціле число від "+n[1]+" до "+n[2]+".":"Введите целое число от "+n[1]+" до "+n[2]+".";const rate=value.match(/^Temporarily rate limited\. Try again in (\d+) seconds\.$/);if(rate)return locale==="uk"?"Ліміт запитів. Спробуйте через "+rate[1]+" с.":"Лимит запросов. Повторите через "+rate[1]+" с.";return value;}
+
+dictionaries.uk["Discord Bot"]="Бот Discord";dictionaries.ru["Discord Bot"]="Discord-бот";
+dictionaries.uk["YOUR ROBLOX DEVELOPER PLATFORM"]="ВАША ПЛАТФОРМА ДЛЯ РОЗРОБКИ ROBLOX";dictionaries.ru["YOUR ROBLOX DEVELOPER PLATFORM"]="ВАША ПЛАТФОРМА ДЛЯ РАЗРАБОТКИ ROBLOX";
+dictionaries.uk["Build. Explore."]="Створюйте. Досліджуйте.";dictionaries.ru["Build. Explore."]="Создавайте. Исследуйте.";
+dictionaries.uk["Analyze."]="Аналізуйте.";dictionaries.ru["Analyze."]="Анализируйте.";
+dictionaries.uk["Open Developer Workspace"]="Відкрити робочий простір";dictionaries.ru["Open Developer Workspace"]="Открыть рабочее пространство";
+dictionaries.uk["Open Workspace"]="Відкрити робочий простір";dictionaries.ru["Open Workspace"]="Открыть рабочее пространство";
+dictionaries.uk["Explore tools"]="Переглянути інструменти";dictionaries.ru["Explore tools"]="Посмотреть инструменты";
+dictionaries.uk["ALSO ON DISCORD"]="ТАКОЖ У DISCORD";dictionaries.ru["ALSO ON DISCORD"]="ТАКЖЕ В DISCORD";
+dictionaries.uk["RoProfile for Discord"]="RoProfile для Discord";dictionaries.ru["RoProfile for Discord"]="RoProfile для Discord";
+dictionaries.uk["Explore Discord Bot →"]="Переглянути бота →";dictionaries.ru["Explore Discord Bot →"]="Посмотреть бота →";
+dictionaries.uk["Quick profile & comparison tools"]="Швидкий пошук і порівняння профілів";dictionaries.ru["Quick profile & comparison tools"]="Быстрый поиск и сравнение профилей";
+dictionaries.uk["Roblox tools."]="Інструменти Roblox.";dictionaries.ru["Roblox tools."]="Инструменты Roblox.";
+dictionaries.uk["Right in your chat."]="Прямо у вашому чаті.";dictionaries.ru["Right in your chat."]="Прямо в вашем чате.";
+dictionaries.uk["BOT FEATURES"]="МОЖЛИВОСТІ БОТА";dictionaries.ru["BOT FEATURES"]="ВОЗМОЖНОСТИ БОТА";
+dictionaries.uk["Tools built for Discord"]="Інструменти для Discord";dictionaries.ru["Tools built for Discord"]="Инструменты для Discord";
+dictionaries.uk["GET STARTED"]="ПОЧАТОК РОБОТИ";dictionaries.ru["GET STARTED"]="НАЧАЛО РАБОТЫ";
+dictionaries.uk["Start in three steps"]="Почніть за три кроки";dictionaries.ru["Start in three steps"]="Начните за три шага";
+dictionaries.uk["Documented commands"]="Команди з документацією";dictionaries.ru["Documented commands"]="Команды с документацией";
+dictionaries.uk["Frequently asked questions"]="Поширені запитання";dictionaries.ru["Frequently asked questions"]="Частые вопросы";
+dictionaries.uk["Prefer working in your browser?"]="Віддаєте перевагу браузеру?";dictionaries.ru["Prefer working in your browser?"]="Предпочитаете браузер?";

@@ -21,6 +21,7 @@ jobs:
       - name: Check pages
         run: |
           test -f docs/index.html
+          test -f docs/discord/index.html
           test -f docs/terms.html
           test -f docs/privacy.html
           test -f docs/commands.html
