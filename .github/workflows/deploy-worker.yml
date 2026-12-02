@@ -34,3 +34,21 @@ jobs:
       - name: Deployment not configured
         if: env.CLOUDFLARE_API_TOKEN == '' || env.CLOUDFLARE_ACCOUNT_ID == ''
         run: echo 'Cloudflare deployment skipped. Add the two repository Actions secrets to enable it.'
+      - name: Check public Limited data after deploy
+        if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
+        run: |
+          python - <<'PY'
+          import json, urllib.request, urllib.error
+          for asset in ('14559645454', '113788178677373'):
+              try:
+                  req=urllib.request.Request('https://api.roprofile.fun/api/limited?id='+asset, headers={'User-Agent':'RoProfile deployment check','Origin':'https://roprofile.fun'})
+                  with urllib.request.urlopen(req, timeout=30) as r:
+                      data=json.load(r)
+                  fields=data.get('fields',{})
+                  result={k:fields.get(k) for k in ('Recent average price (RAP)','Lowest resale price','Resale data source','Sales (last 30 days)')}
+                  print(asset, json.dumps(result), flush=True)
+                  if result['Recent average price (RAP)'] is None:
+                      print('::warning::Live RAP is unavailable for '+asset)
+              except Exception as e:
+                  print('::warning::Limited smoke check unavailable for '+asset+': '+str(e))
+          PY

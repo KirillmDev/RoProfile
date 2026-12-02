@@ -1,3 +1,4 @@
+import {createProviders} from "./providers.js";
 import {cache} from "./roblox.js";
 import {UpstreamError} from "./cache.js";
 export const explorerNames=["game","group","asset","limited","bundle","badge","gamepass","universe"];
@@ -13,17 +14,20 @@ export function parseExplorerId(kind,input){
  const id=Number(value);if(!Number.isSafeInteger(id)||id<=0)throw new UpstreamError(400);return id;
 }
 const text=(v,max=1024)=>typeof v==="string"?v.slice(0,max):null;
+const uuid=v=>typeof v==="string"&&/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(v)?v:null;
+const rap=v=>typeof v==="number"&&Number.isFinite(v)&&v>=0&&v<=Number.MAX_SAFE_INTEGER?v:null;
 const num=v=>Number.isSafeInteger(v)&&v>=0?v:null;
 const date=v=>typeof v==="string"&&Number.isFinite(Date.parse(v))?v:null;
 const bool=v=>typeof v==="boolean"?v:null;
 const creator=v=>text(v?.name??v?.Name,150);
 function image(d,id){const item=d?.data?.find(x=>String(x.targetId)===String(id));if(item?.state!=="Completed")return null;try{const u=new URL(item.imageUrl);return u.protocol==="https:"&&u.hostname.endsWith(".rbxcdn.com")&&!u.username&&!u.password&&!u.port?u.href:null;}catch{return null;}}
 export function createExplorer(store=cache){
+ const publicGet=createProviders((...args)=>store.request(...args));
  return async function explore(kind,input,env={}){
  const id=parseExplorerId(kind,input), kv=env.ROPROFILE_CACHE;
  const read=(key,load,ttl=300)=>store.read("explorer:"+key,load,{ttl,stale:86400,kv});
  const req=url=>store.request(url,{redirect:"manual"});
- let entry, target=id, imageEndpoint;
+ let entry, target=id, imageEndpoint, collectible=null, market=null;
  if(kind==="game"||kind==="universe"){
   const mapping=await read("place:"+id,async()=>{const d=await req("https://apis.roblox.com/universes/v1/places/"+id+"/universe");if(!Number.isSafeInteger(d?.universeId)||d.universeId<=0)throw new UpstreamError(404);return d.universeId;},86400);
   target=mapping.value;
@@ -34,9 +38,16 @@ export function createExplorer(store=cache){
   entry=await read("group:"+id,async()=>{const g=await req("https://groups.roblox.com/v1/groups/"+id);if(g?.id!==id||!text(g.name))throw new UpstreamError(503);return {kind,id,name:text(g.name,200),description:text(g.description),url:"https://www.roblox.com/communities/"+id,fields:{"Community ID":id,"Owner":text(g.owner?.username??g.owner?.displayName,150),"Members":num(g.memberCount),"Public entry":bool(g.publicEntryAllowed),"Verified":bool(g.hasVerifiedBadge)}};},600);
   imageEndpoint="https://thumbnails.roblox.com/v1/groups/icons?groupIds="+id+"&size=150x150&format=Png&isCircular=false";
  }else if(kind==="asset"||kind==="limited"){
-  entry=await read("asset:"+id,async()=>{const a=await req("https://economy.roblox.com/v2/assets/"+id+"/details");if(a?.AssetId!==id||!text(a.Name))throw new UpstreamError(503);return {kind:"asset",id,name:text(a.Name,200),description:text(a.Description),url:"https://www.roblox.com/catalog/"+id,fields:{"Asset ID":id,"Creator":creator(a.Creator),"Asset type ID":num(a.AssetTypeId),"Price (Robux)":num(a.PriceInRobux),"For sale":bool(a.IsForSale),"Limited":bool(a.IsLimited),"Limited unique":bool(a.IsLimitedUnique),"Created":date(a.Created),"Updated":date(a.Updated)}};},600);
+  entry=await read("asset:v2:"+id,async()=>{const a=await req("https://economy.roblox.com/v2/assets/"+id+"/details");if(a?.AssetId!==id||!text(a.Name))throw new UpstreamError(503);return {kind:"asset",id,name:text(a.Name,200),description:text(a.Description),collectibleItemId:uuid(a.CollectibleItemId??a.collectibleItemId),url:"https://www.roblox.com/catalog/"+id,fields:{"Asset ID":id,"Creator":creator(a.Creator),"Asset type ID":num(a.AssetTypeId),"Price (Robux)":num(a.PriceInRobux),"For sale":bool(a.IsForSale),"Limited":bool(a.IsLimited),"Limited unique":bool(a.IsLimitedUnique),"Created":date(a.Created),"Updated":date(a.Updated)}};},600);
   imageEndpoint="https://thumbnails.roblox.com/v1/assets?assetIds="+id+"&size=150x150&format=Png&isCircular=false";
-  if(kind==="limited"&&entry.value.fields.Limited!==true&&entry.value.fields["Limited unique"]!==true){const details=await read("marketplace:"+id,async()=>{const d=await req("https://catalog.roblox.com/v1/catalog/items/"+id+"/details?itemType=Asset");if(d?.id!==id)throw new UpstreamError(503);return {restrictions:Array.isArray(d.itemRestrictions)?d.itemRestrictions.filter(x=>typeof x==="string"):[],lowest:num(d.lowestResalePrice),quantity:num(d.totalQuantity)};},600);if(!details.value.restrictions.some(x=>["Limited","LimitedUnique","Collectible"].includes(x)))throw new UpstreamError(422);entry={...entry,value:{...entry.value,fields:{...entry.value.fields,"Limited":true,"Lowest resale price":details.value.lowest,"Total quantity":details.value.quantity}}};}
+  if(kind==="limited"){
+   collectible=entry.value.collectibleItemId;const classic=entry.value.fields.Limited===true||entry.value.fields["Limited unique"]===true;
+   try{market=await read("marketplace:v2:"+id,async()=>{const d=await publicGet("https://catalog.roblox.com/v1/catalog/items/"+id+"/details?itemType=Asset",env,null,d=>{if(String(d?.id)!==String(id))throw new UpstreamError(503,0,true);return d});return {restrictions:Array.isArray(d.itemRestrictions)?d.itemRestrictions.filter(x=>typeof x==="string"):[],collectible:uuid(d.collectibleItemId),lowest:num(d.lowestResalePrice),quantity:num(d.totalQuantity)};},600);}
+   catch(e){if(!classic&&!collectible)throw e;}
+   collectible=market?.value.collectible??collectible;
+   if(!classic&&!collectible&&!market?.value.restrictions.some(x=>["Limited","LimitedUnique","Collectible"].includes(x)))throw new UpstreamError(422);
+   entry={...entry,value:{...entry.value,fields:{...entry.value.fields,"Limited":true,"Collectible item ID":collectible,"Lowest resale price":market?.value.lowest??null,"Total quantity":market?.value.quantity??null}}};
+  }
  }else if(kind==="bundle"){
   entry=await read("bundle:"+id,async()=>{const b=await req("https://catalog.roblox.com/v1/bundles/"+id+"/details");if(b?.id!==id||!text(b.name))throw new UpstreamError(503);return {kind,id,name:text(b.name,200),description:text(b.description),url:"https://www.roblox.com/bundles/"+id,fields:{"Bundle ID":id,"Creator":creator(b.creator),"Bundle type":text(b.bundleType,100),"Price (Robux)":num(b.product?.priceInRobux),"For sale":bool(b.product?.isForSale),"Item count":Array.isArray(b.items)?b.items.length:null,"Included items":Array.isArray(b.items)?b.items.map(x=>text(x.name,80)).filter(Boolean).join(", ").slice(0,900):null}};},600);
   imageEndpoint="https://thumbnails.roblox.com/v1/bundles/thumbnails?bundleIds="+id+"&size=150x150&format=Png&isCircular=false";
@@ -47,10 +58,17 @@ export function createExplorer(store=cache){
   entry=await read("gamepass:"+id,async()=>{const p=await req("https://apis.roblox.com/game-passes/v1/game-passes/"+id+"/product-info");if(!text(p?.Name??p?.name))throw new UpstreamError(503);const returned=p.TargetId??p.targetId??p.GamePassId??p.gamePassId;if(returned!=null&&String(returned)!==String(id))throw new UpstreamError(503);return {kind,id,name:text(p.Name??p.name,200),description:text(p.Description??p.description),url:"https://www.roblox.com/game-pass/"+id,fields:{"Gamepass ID":id,"Creator":creator(p.Creator??p.creator),"Price (Robux)":num(p.PriceInRobux??p.priceInRobux),"For sale":bool(p.IsForSale??p.isForSale),"Product ID":num(p.ProductId??p.productId),"Created":date(p.Created??p.created),"Updated":date(p.Updated??p.updated)}};},600);
   imageEndpoint="https://thumbnails.roblox.com/v1/game-passes?gamePassIds="+id+"&size=150x150&format=Png&isCircular=false";
  }
- const extras=await Promise.allSettled([read("icon:"+kind+":"+target,async()=>{const u=image(await req(imageEndpoint),target);if(!u)throw new UpstreamError(503);return u;},900),...(kind==="game"?[read("votes:"+target,async()=>{const d=await req("https://games.roblox.com/v1/games/votes?universeIds="+target);const v=d?.data?.find(x=>x.id===target);if(!v)throw new UpstreamError(503);return {"Likes":num(v.upVotes),"Dislikes":num(v.downVotes)};})]:kind==="limited"?[read("resale:"+id,async()=>{const d=await req("https://economy.roblox.com/v1/assets/"+id+"/resale-data");if(!d||typeof d!=="object")throw new UpstreamError(503);return {"Recent average price (RAP)":num(d.recentAveragePrice),"Original price":num(d.originalPrice),"Sales":num(d.sales),"Available copies":num(d.numberRemaining),"Total copies":num(d.assetStock)};},600)]:[])]);
+ const extras=await Promise.allSettled([read("icon:"+kind+":"+target,async()=>{const u=image(await req(imageEndpoint),target);if(!u)throw new UpstreamError(503);return u;},900),...(kind==="game"?[read("votes:"+target,async()=>{const d=await req("https://games.roblox.com/v1/games/votes?universeIds="+target);const v=d?.data?.find(x=>x.id===target);if(!v)throw new UpstreamError(503);return {"Likes":num(v.upVotes),"Dislikes":num(v.downVotes)};})]:kind==="limited"?[read("resale:v3:"+(collectible??id),async()=>{
+ const url=collectible?"https://apis.roblox.com/marketplace-sales/v1/item/"+collectible+"/resale-data":"https://economy.roblox.com/v1/assets/"+id+"/resale-data";
+ const validate=d=>{if(!d||typeof d!=="object"||Array.isArray(d)||(!Object.hasOwn(d,"recentAveragePrice")&&!Object.hasOwn(d,"sales")&&!Array.isArray(d.priceDataPoints)))throw new UpstreamError(503,0,true);return d};
+ const d=collectible?await publicGet(url,env,null,validate):validate(await req(url));
+ const points=Array.isArray(d.volumeDataPoints)?d.volumeDataPoints.filter(x=>typeof x?.date==="string"&&Number.isFinite(Date.parse(x.date))&&num(x.value)!==null):null;
+ const cutoff=Date.now()-30*86400000;
+ const recent=points===null?null:points.filter(x=>Date.parse(x.date)>=cutoff&&Date.parse(x.date)<=Date.now()).reduce((sum,x)=>sum+x.value,0);
+ return {"Recent average price (RAP)":rap(d.recentAveragePrice),"Original price":num(d.originalPrice),"Sales":num(d.sales),"Sales (last 30 days)":recent,"Available copies":num(d.numberRemaining),"Total copies":num(d.assetStock),"Resale data source":collectible?"Marketplace Sales":"Legacy Economy"};},600)]:[])]);
  const icon=extras[0].status==="fulfilled"?extras[0].value:null;
  const votes=extras[1]?.status==="fulfilled"?extras[1].value:null;
- return {...entry.value,kind,fields:{...entry.value.fields,...(kind==="game"?votes?.value??{"Likes":null,"Dislikes":null}:kind==="limited"?votes?.value??{"Recent average price (RAP)":null,"Sales":null,"Available copies":null,"Total copies":null}:{})},image:icon?.value??null,cache:{stale:entry.stale||extras.some(x=>x.status==="fulfilled"&&x.value.stale),partial:extras.some(x=>x.status==="rejected"),updatedAt:new Date(entry.storedAt).toISOString()}};
+ return {...entry.value,kind,fields:{...entry.value.fields,...(kind==="game"?votes?.value??{"Likes":null,"Dislikes":null}:kind==="limited"?votes?.value??{"Recent average price (RAP)":null,"Sales":null,"Available copies":null,"Total copies":null}:{})},image:icon?.value??null,cache:{stale:entry.stale||!!market?.stale||extras.some(x=>x.status==="fulfilled"&&x.value.stale),partial:extras.some(x=>x.status==="rejected")||(kind==="limited"&&(!market||votes?.value?.["Recent average price (RAP)"]==null)),updatedAt:new Date(entry.storedAt).toISOString(),...(kind==="limited"?{marketUpdatedAt:votes?new Date(votes.storedAt).toISOString():null,marketStale:!!votes?.stale||!!market?.stale}: {})}};
  };
 }
 export const explore=createExplorer();
