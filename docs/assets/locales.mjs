@@ -657,3 +657,4 @@ dictionaries.uk["Start in three steps"]="Почніть за три кроки";
 dictionaries.uk["Documented commands"]="Команди з документацією";dictionaries.ru["Documented commands"]="Команды с документацией";
 dictionaries.uk["Frequently asked questions"]="Поширені запитання";dictionaries.ru["Frequently asked questions"]="Частые вопросы";
 dictionaries.uk["Prefer working in your browser?"]="Віддаєте перевагу браузеру?";dictionaries.ru["Prefer working in your browser?"]="Предпочитаете браузер?";
+dictionaries.uk["Developer Studio"]="Студія розробника";dictionaries.ru["Developer Studio"]="Студия разработчика";
