@@ -34,3 +34,22 @@
 .rp-trading .ws-chart-nav[hidden]{display:none}
 @media(max-width:900px){.tr-inventory{grid-template-columns:1fr}}
 @media(max-width:480px){.tr-asset-image{width:64px;flex-basis:64px}.tr-inventory .tr-data dd{font-size:13px}.tr-pagination .button{padding:7px}}
+
+/* Compact cards: no duplicate totals, no stretched metric boxes. */
+.rp-trading .st-layout{grid-template-columns:minmax(190px,230px) minmax(0,1fr)}
+.rp-trading .tr-summary{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.rp-trading .tr-summary .tr-panel{margin:0}
+.tr-inventory{align-items:start}
+.tr-inventory .tr-panel{gap:10px;padding:12px}
+.tr-inventory .tr-data{grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);align-items:start}
+.tr-inventory .tr-data>div{border:0;background:var(--panel);padding:8px}
+.tr-inventory .tr-data>div:last-child{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tr-inventory .tr-data>div:last-child dd{margin:0}
+.rp-trading .tr-card-actions{margin:0;display:grid;grid-template-columns:1fr 1fr}
+.rp-trading .tr-card-actions a.button{min-height:40px;padding:7px;font-size:12px;min-width:0}
+.rp-trading .tr-search input{border:0;background:transparent;padding:8px 0}
+[data-theme=light] .tr-icon{filter:brightness(.4)}
+@media(min-width:1050px){.rp-trading .tr-summary{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(max-width:900px){.rp-trading .st-layout{grid-template-columns:1fr}.tr-inventory{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:650px){.tr-inventory{grid-template-columns:1fr}}
+@media(max-width:360px){.rp-trading .tr-card-actions{grid-template-columns:1fr}}
