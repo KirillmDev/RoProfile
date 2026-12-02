@@ -3,7 +3,7 @@
   var navToggle=document.querySelector(".mobile-toggle");
   var nav=document.querySelector(".site-nav");
   if(navToggle&&nav){function closeNav(){navToggle.setAttribute("aria-expanded","false");nav.classList.remove("open");}navToggle.addEventListener("click",function(){var open=navToggle.getAttribute("aria-expanded")==="true";navToggle.setAttribute("aria-expanded",String(!open));nav.classList.toggle("open",!open);});nav.addEventListener("click",function(e){if(e.target.closest("a"))closeNav();});document.addEventListener("keydown",function(e){if(e.key==="Escape")closeNav();});document.addEventListener("click",function(e){if(!nav.contains(e.target)&&!navToggle.contains(e.target))closeNav();});}
-  var menus=[...document.querySelectorAll(".rp-nav-dropdown")];menus.forEach(function(menu){menu.addEventListener("toggle",function(){if(menu.open)menus.forEach(function(other){if(other!==menu)other.open=false;});});});document.addEventListener("click",function(e){menus.forEach(function(menu){if(!menu.contains(e.target)||e.target.closest(".rp-nav-menu a"))menu.open=false;});});document.addEventListener("keydown",function(e){if(e.key==="Escape")menus.forEach(function(menu){if(menu.open){menu.open=false;menu.querySelector("summary").focus();}});});
+  var menus=[...document.querySelectorAll(".rp-nav-dropdown")];if(nav&&!nav.querySelector('a[href="/catalog/"]')){var explorer=nav.querySelector('a[href="/explorer/"]');if(explorer){var catalog=document.createElement("a");catalog.href="/catalog/";catalog.textContent="Tool catalog";explorer.before(catalog);}}menus.forEach(function(menu){menu.addEventListener("toggle",function(){if(menu.open)menus.forEach(function(other){if(other!==menu)other.open=false;});});});document.addEventListener("click",function(e){menus.forEach(function(menu){if(!menu.contains(e.target)||e.target.closest(".rp-nav-menu a"))menu.open=false;});});document.addEventListener("keydown",function(e){if(e.key==="Escape")menus.forEach(function(menu){if(menu.open){menu.open=false;menu.querySelector("summary").focus();}});});
   document.querySelectorAll("[data-demo]").forEach(function(button){
     button.addEventListener("click",function(){
       document.querySelectorAll("[data-demo]").forEach(function(b){b.classList.toggle("selected",b===button);b.setAttribute("aria-pressed",String(b===button));});
@@ -50,6 +50,7 @@
     button.firstChild.textContent=mode==="profile"?"Search profile ":mode==="compare"?"Compare accounts ":"Create fun report ";
     result.hidden=true;result.replaceChildren();status.textContent="Public information only — no Roblox login or passwords.";
   });});
+  var initialTool=new URLSearchParams(location.search).get("tool");if(["profile","compare","robux"].includes(initialTool)){var quick=document.querySelector(".rp-quick-tools");if(quick)quick.open=true;document.querySelector('[data-tool="'+initialTool+'"]')?.click();if(location.hash==="#lookup")requestAnimationFrame(function(){document.getElementById("lookup")?.scrollIntoView({block:"start"});});}
   async function lookup(name){
     var response=await fetch("https://api.roprofile.fun/api/profile?username="+encodeURIComponent(name),{method:"GET",mode:"cors",signal:AbortSignal.timeout(28000)});
     var data=await response.json().catch(function(){return {};});
