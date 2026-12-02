@@ -1,0 +1,8 @@
+import {tr as translate} from "./locales.mjs?v=2.4.3";
+const lang=()=>{try{return JSON.parse(localStorage.getItem("roprofile.appearance.v1")||"{}").language||"en"}catch{return "en"}};
+const tr=s=>translate(lang(),s),query=document.querySelector("#catalog-query"),cards=[...document.querySelectorAll(".catalog-card")],filters=[...document.querySelectorAll("[data-filter]")],count=document.querySelector("#catalog-count"),empty=document.querySelector("#catalog-empty");
+let category="all";
+const normalize=s=>String(s).normalize("NFKC").toLocaleLowerCase().trim();
+const indexes=cards.map(card=>normalize([card.dataset.keywords,...[...card.querySelectorAll("h2,p,small")].flatMap(n=>[n.textContent,translate("uk",n.textContent),translate("ru",n.textContent)])].join(" ")));
+function render(){const terms=normalize(query.value).split(/\s+/).filter(Boolean);let shown=0;cards.forEach((card,i)=>{const match=(category==="all"||card.dataset.category===category)&&terms.every(t=>indexes[i].includes(t));const changed=card.hidden===match;card.hidden=!match;if(match){if(changed)window.rpMotion?.enter(card,Math.min(100,shown*15));shown++}});count.textContent=tr("{shown} of {total} tools").replace("{shown}",shown).replace("{total}",cards.length);empty.hidden=shown!==0;for(const b of filters)b.setAttribute("aria-pressed",String(b.dataset.filter===category))}
+query.addEventListener("input",render);for(const b of filters)b.addEventListener("click",()=>{category=b.dataset.filter;render()});document.querySelector("#catalog-reset").addEventListener("click",()=>{query.value="";category="all";render();query.focus()});document.addEventListener("rp-language-ready",render);render();

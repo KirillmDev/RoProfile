@@ -53,3 +53,21 @@
 @media(max-width:900px){.rp-trading .st-layout{grid-template-columns:1fr}.tr-inventory{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:650px){.tr-inventory{grid-template-columns:1fr}}
 @media(max-width:360px){.rp-trading .tr-card-actions{grid-template-columns:1fr}}
+
+/* Equal card anatomy and compact rows, with more room on desktop. */
+.rp-trading{max-width:1240px}
+.tr-inventory{align-items:stretch}
+.tr-inventory .tr-panel{display:grid;grid-template-rows:auto 1fr auto;gap:10px}
+.tr-inventory .tr-asset-head{min-height:84px;align-items:center}
+.tr-inventory .tr-data{align-content:start;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+.tr-inventory .tr-data>div{height:auto;min-height:0;display:flex;flex-direction:column;justify-content:center;gap:3px;padding:7px 9px}
+.tr-inventory .tr-data dd{margin:0;font-size:14px}
+.tr-inventory .tr-data dt{font-size:11px;line-height:1.3}
+.tr-inventory .tr-data>div:last-child{flex-direction:row}
+.tr-inventory .tr-card-actions{align-self:end}
+.rp-trading .tr-summary .tr-panel strong{font-size:clamp(15px,1.3vw,21px);overflow-wrap:normal}
+.rp-trading .tr-card-actions a.button{line-height:1.25}
+.rp-trading .ws-market-gap{stroke:currentColor;stroke-dasharray:5 5;stroke-width:1.7;opacity:.65;fill:none}
+:root[data-motion=on] .tr-inventory .tr-panel{transition:border-color .18s ease,background .18s ease}
+@media(hover:hover){.tr-inventory .tr-panel:hover{border-color:var(--accent)}}
+@media(max-width:650px){.tr-inventory .tr-asset-head{min-height:64px}.tr-inventory .tr-panel{grid-template-rows:auto auto auto}}
