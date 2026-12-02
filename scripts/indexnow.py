@@ -10,7 +10,7 @@ from pathlib import Path
 from urllib.parse import urlsplit
 
 HOST = "roprofile.fun"
-KEY = "a7d391e24f6b4c8e9a125d03f8b762ce"
+KEY = "a92a2efc6e4a4ce0a3dc530ea962d945"
 KEY_URL = f"https://{HOST}/{KEY}.txt"
 NS = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 

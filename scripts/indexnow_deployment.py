@@ -11,7 +11,7 @@ import xml.etree.ElementTree as ET
 from urllib.parse import urlsplit, quote
 
 HOST = "roprofile.fun"
-KEY = "a7d391e24f6b4c8e9a125d03f8b762ce"
+KEY = "a92a2efc6e4a4ce0a3dc530ea962d945"
 MARKER = "Verify live files and last confirmed submission"
 NS = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
 
@@ -29,7 +29,8 @@ def prior_confirmed(target):
         sha = run["head_sha"]
         try:
             subprocess.check_call(["git", "merge-base", "--is-ancestor", sha, target], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-            if MARKER in git("show", sha + ":.github/workflows/indexnow.yml"):
+            if (MARKER in git("show", sha + ":.github/workflows/indexnow.yml")
+                    and f'KEY = "{KEY}"' in git("show", sha + ":scripts/indexnow_deployment.py")):
                 return sha
         except subprocess.CalledProcessError:
             continue
