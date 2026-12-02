@@ -22,6 +22,9 @@ jobs:
         run: |
           test -f docs/index.html
           test -f docs/discord/index.html
+          test -f docs/studio/index.html
+          node --check docs/assets/studio-core.mjs
+          node --check docs/assets/studio.mjs
           test -f docs/terms.html
           test -f docs/privacy.html
           test -f docs/commands.html
