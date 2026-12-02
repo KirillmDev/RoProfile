@@ -1,0 +1,6 @@
+import {cache} from "./roblox.js";
+import {UpstreamError} from "./cache.js";
+const validId=v=>/^\d{1,16}$/.test(v)&&Number.isSafeInteger(Number(v))&&Number(v)>0;
+export function thumbnailIds(raw){const ids=String(raw??"").split(",");if(ids.length>8||!ids.every(validId))throw new UpstreamError(400);return [...new Set(ids.map(x=>String(Number(x))))].sort();}
+export function normalizeImages(data,ids){if(!Array.isArray(data?.data))throw new UpstreamError(503);const images={};for(const item of data.data){const id=String(item?.targetId);if(!ids.includes(id)||item.state!=="Completed")continue;try{const u=new URL(item.imageUrl);if(u.protocol==="https:"&&u.hostname.endsWith(".rbxcdn.com")&&!u.username&&!u.password&&!u.port)images[id]=u.href}catch{}}return images}
+export async function assetThumbnails(query,env={},store=cache){const ids=thumbnailIds(query.get("ids"));const result=await store.read("asset-thumbnails:v1:"+ids.join(","),async()=>{const params=new URLSearchParams({assetIds:ids.join(","),size:"150x150",format:"Png",isCircular:"false"});const images=normalizeImages(await store.request("https://thumbnails.roblox.com/v1/assets?"+params,{redirect:"manual"}),ids);if(!Object.keys(images).length)return {images,missing:true};return {images};},{ttl:300,stale:3600,kv:env.ROPROFILE_CACHE});return {images:result.value.images,stale:result.stale}}
