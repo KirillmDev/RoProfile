@@ -1,5 +1,10 @@
 # Changelog
 
+## Explorer 3.3 — 2026-12-03
+- Added UGC sale location information to Asset and Limited Explorer using public Roblox metadata when available.
+- Resolve explicit eligible universe IDs in a cached batch and link to Game Explorer and Roblox when a root place is known.
+- Preserve unknown sale types, distinguish configured sale locations from actual availability, and add responsive localized UI and regression coverage.
+
 ## Connected Explorer 3.2 — 2026-12-03
 - Added clickable creator and owner fields with typed profile and community links, and responsive identity cards with verified badges, avatars/icons and public member/follower counts when available.
 - Added explicit Universe ID search to Game Explorer, badge-to-experience navigation, and cross-links between place/universe identifiers.
