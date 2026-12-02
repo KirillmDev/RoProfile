@@ -4,7 +4,7 @@ import {allowedTypes,matchesView,collectionFor} from "./workspace-views.mjs?v=1"
 import {moveWidget,attachWidgetDrag} from "./workspace-reorder.mjs?v=1";
 import {classify} from "./search-core.mjs";
 import {definitions,calculate,rateLabels} from "./calculators.mjs";
-import {attachNumber,calculatorValue} from "./calculator-number.mjs?v=1";
+import {attachNumber,calculatorValue} from "./calculator-number.mjs?v=1.1";
 const $=id=>document.getElementById(id),make=(t,s,c)=>{const n=document.createElement(t);if(s!=null)n.textContent=s;if(c)n.className=c;return n;},button=(s,f)=>{const b=make("button",s,"button button-outline");b.type="button";b.onclick=f;return b;};
 const allowed=["game","group","asset","limited","gamepass","badge","bundle"],key="roprofile.workspace.v1";
 function read(k,f){try{return JSON.parse(localStorage.getItem(k))??f}catch{return f}}

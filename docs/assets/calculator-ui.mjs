@@ -1,5 +1,5 @@
 import {calculate,definitions,rateLabels} from "./calculators.mjs?v=1.8.0";
-import {attachNumber,calculatorValue} from "./calculator-number.mjs?v=1";
+import {attachNumber,calculatorValue} from "./calculator-number.mjs?v=1.1";
 const form=document.querySelector("#calculator");
 if(form){
  const key=form.dataset.calculator,d=definitions[key],inputs=document.querySelector("#calc-inputs"),results=document.querySelector("#calc-results"),note=document.querySelector("#calc-note"),copy=document.querySelector("#calc-copy"),message=document.querySelector("#calc-message");let last="";
