@@ -1,5 +1,48 @@
 # Changelog
 
+## Tool catalog / Trading Hub 1.3 — 2026-12-03
+- Added a searchable catalog of 36 direct tool and utility links with category filters, multilingual search and responsive cards. Existing pages remain independent.
+- Aligned inventory card layouts and improved desktop width and mobile sizing.
+- Market price charts connect observed values with dashed segments across missing dates; no synthetic daily values are added.
+- Extended preference-aware animations to inventory cards, catalog and trading charts.
+- Added English, Ukrainian and Russian catalog and chart labels.
+- Restored the changelog from verified commit history. Historical sections without a confirmed release number are dated rather than assigned invented versions.
+
+## Trading Hub 1.2.1 — 2026-12-02
+- Fixed hidden lazy-loaded thumbnails, compacted cards and linked Limited Explorer directly.
+- Added verified asset-type routing and actionable wrong-explorer warnings; preserve ambiguous numeric ID handling.
+- Added Trading Hub and Explorer routing localization (EN/UK/RU), regression tests and AGENTS.md.
+- Reference: [3a36c3c](https://github.com/KirillmDev/RoProfile/commit/3a36c3c).
+
+## Trading Hub 1.2 — 2026-12-02
+- Added inventory search, filtering, sorting, eight-card pagination, thumbnail batches, asset links and extra market metadata.
+- Distinguished recorded price points and volume bars; added cached, rate-limited thumbnail API and mock concurrency tests.
+- Reference: [9e748b9](https://github.com/KirillmDev/RoProfile/commit/9e748b9).
+
+## Trading Hub 1.1 / 1.1.1 — 2026-12-02
+- Expanded the initial trading tools with public inventory and Roblox sale history; corrected modern collectible RAP using Marketplace Sales.
+- Parallelized metadata retrieval, increased client timeout, bounded server requests and added deployment checks.
+- References: [c6ec14b](https://github.com/KirillmDev/RoProfile/commit/c6ec14b), [3fec2c4](https://github.com/KirillmDev/RoProfile/commit/3fec2c4).
+
+## Trading Hub 1.0 and platform polish — 2026-12-02
+- Launched Limited comparison, trade and resale calculations, local watchlist and journal ([0e1b08c](https://github.com/KirillmDev/RoProfile/commit/0e1b08c)).
+- Improved SEO metadata, structured data, tool guides and IndexNow delivery ([8b52a8a](https://github.com/KirillmDev/RoProfile/commit/8b52a8a)).
+- Added preference-aware motion, refreshed favicon, unified footer, calculator number formatting and validation, and reversible analytics consent.
+- Redesigned Explorer cards, resource icons and actions ([c6420ca](https://github.com/KirillmDev/RoProfile/commit/c6420ca)).
+- Launched Developer Studio with eight browser utilities and improved CSV and large JSON identifier handling ([be99efb](https://github.com/KirillmDev/RoProfile/commit/be99efb)).
+- Rebuilt API Playground with JSON inspection, comparisons, request history and ID resolution ([4bef1cf](https://github.com/KirillmDev/RoProfile/commit/4bef1cf)).
+- Upgraded Workspace analytics charts, trends and data health; removed OAuth approval notices following launch.
+- Separated web platform and Discord product pages and introduced public aggregate platform statistics and command counters.
+
+## Workspace, Explorer and localization — 2026-12-01
+- Added public game, community, asset, Limited, bundle, badge and game pass explorers, compact reports, universal search and Place-to-Universe conversion.
+- Added shared English, Ukrainian and Russian interface/Discord translations, shared icon packs and categorized command directory.
+- Introduced API Playground and Developer Workspace; connected Roblox OIDC and private Supabase bookmarks ([a76b073](https://github.com/KirillmDev/RoProfile/commit/a76b073)).
+- Added resource collections, private analytics, opt-in experience tracking, activity heatmaps, comparisons, milestones, local goals and calculator widgets.
+- Improved Workspace navigation, cached metadata, touch/keyboard widget reordering, mobile menus and responsive layouts.
+- Rebuilt homepage around the developer platform and universal search ([ca45b04](https://github.com/KirillmDev/RoProfile/commit/ca45b04)).
+- Added IndexNow deployment integration, domain contact links and community invite updates; improved API cooldown handling and optional provider support.
+
 ## 1.8.1 — Responsive Design (2026-11-30)
 - Constrain decorative overflow and intrinsic grid widths; improve mobile navigation, touch targets, form sizing and small-screen layouts.
 - Refresh website asset versions. Backend remains 1.8.0.
