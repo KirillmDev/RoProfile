@@ -38,17 +38,29 @@ jobs:
         if: env.CLOUDFLARE_API_TOKEN != '' && env.CLOUDFLARE_ACCOUNT_ID != ''
         run: |
           python - <<'PY'
-          import json, urllib.request, urllib.error
-          for asset in ('14559645454', '113788178677373'):
+          import json, urllib.request, urllib.error, time
+          for asset in ('14559645454', '113788178677373', '139058414629189'):
               try:
+                  started=time.monotonic()
                   req=urllib.request.Request('https://api.roprofile.fun/api/limited?id='+asset, headers={'User-Agent':'RoProfile deployment check','Origin':'https://roprofile.fun'})
-                  with urllib.request.urlopen(req, timeout=30) as r:
+                  with urllib.request.urlopen(req, timeout=45) as r:
                       data=json.load(r)
                   fields=data.get('fields',{})
                   result={k:fields.get(k) for k in ('Recent average price (RAP)','Lowest resale price','Resale data source','Sales (last 30 days)')}
-                  print(asset, json.dumps(result), flush=True)
+                  print(asset, 'elapsed=', round(time.monotonic()-started,2), 'history_points=', {k:len(v or []) for k,v in (data.get('history') or {}).items()}, json.dumps(result), flush=True)
                   if result['Recent average price (RAP)'] is None:
                       print('::warning::Live RAP is unavailable for '+asset)
               except Exception as e:
                   print('::warning::Limited smoke check unavailable for '+asset+': '+str(e))
+          for user in ('Roblox', '1'):
+              started=time.monotonic()
+              try:
+                  req=urllib.request.Request('https://api.roprofile.fun/api/public-inventory?user='+user, headers={'User-Agent':'RoProfile deployment check','Origin':'https://roprofile.fun'})
+                  with urllib.request.urlopen(req, timeout=45) as r:
+                      data=json.load(r)
+                      print('Inventory check', user, 'HTTP', r.status, 'elapsed=', round(time.monotonic()-started,2), 'rows=',len(data.get('items',[])), flush=True)
+              except urllib.error.HTTPError as e:
+                  print('Inventory check',user,'HTTP',e.code,'elapsed=',round(time.monotonic()-started,2),flush=True)
+              except Exception as e:
+                  print('::warning::Inventory check failed:',str(e))
           PY

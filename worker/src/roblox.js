@@ -5,7 +5,7 @@ export const cache=createCache();
 const publicGet=createProviders(cache.request);
 export function username(n){const x=String(n||"").trim().replace(/^@/,"");if(!/^[a-z0-9_]{1,20}$/i.test(x))throw Error("Invalid Roblox username");return x;}
 const opts={ttl:1800,stale:86400};
-export async function user(n,env={}){
+export async function resolveUserId(n,env={}){
  const name=username(n);
  const alias=await cache.read("username:"+name.toLowerCase(),async()=>{
   const d=await cache.request("https://users.roblox.com/v1/usernames/users",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({usernames:[name],excludeBannedUsers:false})});
@@ -15,8 +15,9 @@ export async function user(n,env={}){
   return {id:d.data[0].id};
  },{ttl:3600,stale:86400,kv:env.ROPROFILE_CACHE});
  if(alias.value.missing)throw Error("User not found");
- return userById(alias.value.id,env);
+ return alias.value.id;
 }
+export async function user(n,env={}){return userById(await resolveUserId(n,env),env);}
 export async function userById(id,env={}){
  if(!Number.isSafeInteger(id)||id<=0)throw new UpstreamError(400);
  const data=await cache.read("user:"+id,async()=>{
