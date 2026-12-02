@@ -10,3 +10,5 @@ Read this file before changing any part of the project, including in new chats.
 - Keep user-facing reports short: what changed, actual test/deployment status, remaining blockers. Maintain this document whenever agreed development rules change. Do not rewrite unrelated working features.
 
 - Update CHANGELOG.md for every user-facing release before merging. Preserve existing history; use verified dates, commit references and known release numbers. Add new public tools to docs/catalog/index.html, localize their names/descriptions and verify their direct links. Keep catalog filters and navigation working across desktop and mobile.
+
+- Explorer relationships must retain verified resource kinds and IDs in API responses. Use clickable internal links and accessible responsive identity cards where possible; secondary public detail requests must be bounded and nonblocking. Keep independent identifier namespaces explicit and preserve copy controls.

@@ -1,5 +1,12 @@
 # Changelog
 
+## Connected Explorer 3.2 — 2026-12-03
+- Added clickable creator and owner fields with typed profile and community links, and responsive identity cards with verified badges, avatars/icons and public member/follower counts when available.
+- Added explicit Universe ID search to Game Explorer, badge-to-experience navigation, and cross-links between place/universe identifiers.
+- Added links to included bundle assets and to prefilled Trading Hub market history and public inventory searches.
+- Added public game approval rating, genre, access price and copying permission when available.
+- Updated Ukrainian and Russian translations, cache versions and regression tests. Related detail lookup failures do not block primary results; unsupported ID namespaces remain unlinked.
+
 ## Tool catalog / Trading Hub 1.3 — 2026-12-03
 - Added a searchable catalog of 36 direct tool and utility links with category filters, multilingual search and responsive cards. Existing pages remain independent.
 - Aligned inventory card layouts and improved desktop width and mobile sizing.

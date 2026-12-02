@@ -15,3 +15,40 @@ test("limited missing RAP stays unknown",async()=>{const d=await createExplorer(
 
 test("collectibles resolve modern resale by UUID and preserve fractional RAP",async()=>{const uuid="12345678-abcd-1234-abcd-123456789abc",calls=[];const store={read:async(k,fn)=>({value:await fn(),stale:false,storedAt:Date.now()}),request:async url=>{calls.push(url);if(url.includes("economy.roblox.com/v2"))return {AssetId:14559645454,Name:"Dollar Balloon",CollectibleItemId:uuid};if(url.includes("catalog.roblox.com"))return {id:14559645454,itemRestrictions:["Collectible"],collectibleItemId:uuid,lowestResalePrice:17000,totalQuantity:1000};if(url.includes("/marketplace-sales/"))return {recentAveragePrice:11733.25,volumeDataPoints:[{date:new Date().toISOString(),value:3}]};if(url.includes("thumbnails."))return {data:[]};throw Error("unexpected")}};const d=await createExplorer(store)("limited","14559645454");assert.equal(d.fields["Recent average price (RAP)"],11733.25);assert.equal(d.fields["Lowest resale price"],17000);assert.equal(d.fields["Sales (last 30 days)"],3);assert.equal(d.fields["Sales"],null);assert.ok(calls.some(x=>x.includes(uuid+"/resale-data")));assert.ok(!calls.some(x=>x.includes("economy.roblox.com/v1/assets/")));});
 test("catalog resolves collectible UUID even for classic flagged items",async()=>{const uuid="12345678-abcd-1234-abcd-123456789abc";const d=await createExplorer(fixture([["economy.roblox.com/v2",{AssetId:1,Name:"Migrated",IsLimited:true}],["catalog.roblox.com",{id:1,collectibleItemId:uuid,lowestResalePrice:123}],["marketplace-sales",{recentAveragePrice:99.5}],["thumbnails.",{data:[]}]]))("limited","1");assert.equal(d.fields["Recent average price (RAP)"],99.5);assert.equal(d.fields["Lowest resale price"],123)});
+
+import {creatorRelation,ownerRelation,bundleRelations,experienceRelation} from "../src/explorer.js";
+import {relationHref,fieldRelation,relatedToolLinks} from "../../docs/assets/explorer-presentation.mjs";
+import {tr} from "../../docs/assets/locales.mjs";
+test("typed creators preserve verified identity without guessing namespaces",()=>{
+ assert.deepEqual(creatorRelation({id:42,type:"Group",name:"Studio",hasVerifiedBadge:true}),{kind:"group",id:42,name:"Studio",verified:true});
+ assert.deepEqual(creatorRelation({Id:5,CreatorType:"User",Name:"Builder"}),{kind:"profile",id:5,name:"Builder",verified:null});
+ assert.equal(creatorRelation({id:5,name:"Unknown"}),null);
+ assert.equal(creatorRelation({id:0,type:"Group"}),null);
+ assert.deepEqual(ownerRelation({userId:9,username:"Owner"}),{kind:"profile",id:9,name:"Owner",verified:null});
+ assert.equal(ownerRelation(null),null);
+});
+test("community API preserves owner link and game API accepts explicit universe identifiers",async()=>{
+ const group=await createExplorer(fixture([["groups/42",{id:42,name:"Studio",memberCount:100,hasVerifiedBadge:true,owner:{userId:9,username:"Owner"}}],["/icons?",{data:[]}]]))("group","42");
+ assert.equal(relationHref(group.relations.Owner),"/explorer/profile/?id=9");
+ const game=await createExplorer(fixture([["/v1/games?",{data:[{id:12,rootPlaceId:1,name:"Example",creator:{id:42,type:"Group",name:"Studio"},genre:"Adventure",price:0,copyingAllowed:false}]}],["/icons?",{data:[]}],["/votes?",{data:[{id:12,upVotes:4,downVotes:1}]}]]))("game","12",{},{universe:true});
+ assert.equal(relationHref(game.relations.Creator),"/explorer/group/?id=42");
+ assert.equal(game.fields["Approval rating"],"80.0%");
+ assert.equal(game.fields["Access price (Robux)"],0);
+ assert.equal(game.fields["Copying allowed"],false);
+ assert.equal(relationHref(fieldRelation("game","Root Place ID",1,game)),"/explorer/universe/?id=1");
+});
+test("badge links, bundle assets and cross-tool routes preserve namespaces",()=>{
+ assert.equal(relationHref(experienceRelation({id:12,rootPlaceId:1,name:"Game"})),"/explorer/game/?id=1");
+ assert.equal(relationHref(experienceRelation({id:12,name:"Game"})),"/explorer/game/?universeId=12");
+ assert.deepEqual(bundleRelations([{id:1,type:"Asset",name:"Hat"},{id:2,type:"UserOutfit",name:"Outfit"}]),[{kind:"asset",id:1,name:"Hat"}]);
+ assert.equal(relationHref(fieldRelation("universe","Place ID",5,{})),"/explorer/game/?id=5");
+ assert.equal(relationHref(fieldRelation("badge","Universe ID",8,{})),"/explorer/game/?universeId=8");
+ assert.equal(relationHref({kind:"https://evil.test",id:1}),null);
+ assert.equal(relationHref({kind:"group",id:"1&other=2"}),null);
+ assert.equal(fieldRelation("asset","Product ID",100,{}),null);
+ assert.equal(relatedToolLinks("limited",{id:123})[0].href,"/trading/?id=123#history");
+ assert.equal(relatedToolLinks("profile",{fields:{"User ID":42}})[0].href,"/trading/?user=42#inventory");
+});
+test("connected Explorer labels are localized",()=>{
+ for(const lang of ["uk","ru"])for(const key of ["Search by","Open related explorer","Additional details temporarily unavailable","Included assets","Approval rating","Genre","Access price (Robux)","Copying allowed"])assert.notEqual(tr(lang,key),key);
+});
