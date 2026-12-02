@@ -23,6 +23,9 @@ jobs:
           test -f docs/index.html
           test -f docs/discord/index.html
           test -f docs/studio/index.html
+          test -f docs/trading/index.html
+          node --check docs/assets/trading-core.mjs
+          node --check docs/assets/trading.mjs
           node --check docs/assets/studio-core.mjs
           node --check docs/assets/studio.mjs
           node --check docs/assets/motion.js
