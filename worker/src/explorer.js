@@ -75,3 +75,5 @@ export const explore=createExplorer();
 
 export const compactFields={universe:["Place ID","Universe ID"],game:["Creator","Playing","Visits","Likes","Dislikes"],group:["Owner","Members","Verified"],asset:["Creator","Price (Robux)","For sale","Asset type ID"],limited:["Creator","Recent average price (RAP)","Lowest resale price","Available copies"],bundle:["Creator","Price (Robux)","For sale","Item count"],badge:["Experience","Awarded","Win rate","Enabled"],gamepass:["Creator","Price (Robux)","For sale"]};
 export function compactResult(d,compact=false){if(!compact)return d;const keys=compactFields[d.kind]||[];return {...d,description:null,fields:Object.fromEntries(Object.entries(d.fields).filter(([k])=>keys.includes(k))),compact:true};}
+
+// Public collectible market data uses the modern Marketplace Sales route.
