@@ -39,7 +39,7 @@ f(label("Explorer",t("Roblox Explorer")),explorerCommands.map(k=>"`/"+k.name+"` 
 f(label("Wallet",t("Calculators")),Object.entries(definitions).map(([k,v])=>"`/"+k+"` — "+t(v.title)).join("\n"),false),
 f(label("Bot",t("Utility")),["botinfo","ping","help"].map(k=>label(commandIcons[k],"`/"+k+"` — "+t(commands[k]))).join("\n"),false)
 ]})],components:websiteButtons(lang)};
-if(c==="botinfo")return {embeds:[embed(t("About RoProfile"),{description:label("Bot",t("An independent Roblox utility for Discord and the web.")),thumbnail:{url:SITE+"assets/RoProfile_Logo.png"},fields:[
+if(c==="botinfo")return {embeds:[embed(t("About RoProfile"),{description:label("Bot",t("An independent Roblox utility for Discord and the web.")),thumbnail:{url:SITE+"assets/logos/RoProfile_Logo.png"},fields:[
 f(label("Developer",t("Version")),VERSION),f(label("Commands",t("Slash commands")),Object.keys(commands).length),f(label("Online",t("Status")),"Online"),
 f(label("Statistics",t("Loaded app emojis")),Object.keys(emojis).length||"Unavailable"),f(label("Globe",t("Platforms")),"Discord & Web"),f(label("Privacy",t("Data")),"Public Roblox information"),
 f(label("Information",t("Robux reports")),"User-entered fictional amounts, not real balances.",false)
