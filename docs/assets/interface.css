@@ -59,3 +59,12 @@ button,a,input,select{ -webkit-tap-highlight-color:transparent}
 
 /* Compact developer footer: group legal links and keep consent control separate. */
 .rp-developer-footer .footer-bottom{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px 24px;padding-top:20px;padding-bottom:16px;border-top:0;font-size:13px}.rp-developer-footer .rp-footer-legal{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:12px 20px}.rp-developer-footer .rp-footer-copyright{color:var(--secondary-text)}.rp-developer-footer .rp-analytics-settings{margin:0;flex:none}.rp-developer-footer .rp-community-footer{border-top:1px solid var(--panel-border);padding-top:14px;padding-bottom:18px;gap:10px 20px!important}.rp-developer-footer a:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:3px}@media(max-width:600px){.rp-developer-footer .footer-bottom{flex-direction:column;gap:12px;padding:18px 12px}.rp-developer-footer .rp-community-footer{padding-left:12px;padding-right:12px;gap:10px 16px!important}}
+
+/* Unified footer on every content page. */
+.rp-developer-footer .footer-inner+.footer-bottom{border-top:1px solid var(--panel-border)}
+.rp-developer-footer .footer-bottom{justify-content:center;gap:12px 24px}
+.rp-developer-footer .rp-footer-legal{gap:10px 20px}
+.rp-developer-footer .rp-footer-contact{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:10px 20px;padding:14px 16px 18px}
+.rp-developer-footer .rp-footer-legal a,.rp-developer-footer .rp-footer-contact a{color:var(--secondary-text);font-size:13px;white-space:normal}
+.rp-developer-footer .rp-footer-legal a:hover,.rp-developer-footer .rp-footer-contact a:hover{color:var(--accent)}
+@media(max-width:600px){.rp-developer-footer .footer-bottom{flex-direction:column;gap:12px;padding:18px 12px}.rp-developer-footer .rp-footer-legal,.rp-developer-footer .rp-footer-contact{gap:10px 16px}}
