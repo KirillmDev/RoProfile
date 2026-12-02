@@ -1,5 +1,5 @@
 // RoProfile Status 1.0 — standalone Cloudflare Worker.
-const KEY="snapshot:v1", DAY=86400000, INTERVAL=300000;
+const KEY="snapshot:v1", DAY=86400000;
 export const services=[
  {id:"website",name:"RoProfile Website",url:"https://roprofile.fun/"},
  {id:"api",name:"RoProfile API",url:"https://api.roprofile.fun/health"},
@@ -96,7 +96,7 @@ export default {
   const url=new URL(request.url);
   if(request.method!=="GET")return new Response("Method not allowed",{status:405,headers:{Allow:"GET"}});
   if(url.pathname==="/")return new Response(PAGE,{headers:{"Content-Type":"text/html; charset=utf-8","Cache-Control":"public, max-age=300","X-Content-Type-Options":"nosniff","Content-Security-Policy":"default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'"}});
-  if(url.pathname==="/api/status"){try{const data=await env.ROPROFILE_STATUS.get(KEY,"json",{cacheTtl:60});return Response.json(data??{checkedAt:null,services:{},incidents:[]},{headers:{"Cache-Control":"public, max-age=60","X-Content-Type-Options":"nosniff"}})}catch{return Response.json({error:"Status data unavailable"},{status:503,headers:{"Cache-Control":"no-store"}})}}
+  if(url.pathname==="/api/status"){try{const data=await env.ROPROFILE_STATUS.get(KEY,{type:"json",cacheTtl:60});return Response.json(data??{checkedAt:null,services:{},incidents:[]},{headers:{"Cache-Control":"public, max-age=60","X-Content-Type-Options":"nosniff"}})}catch{return Response.json({error:"Status data unavailable"},{status:503,headers:{"Cache-Control":"no-store"}})}}
   return new Response("Not found",{status:404});
  }
 };
