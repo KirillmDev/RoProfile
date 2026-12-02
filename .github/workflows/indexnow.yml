@@ -6,6 +6,7 @@ on:
       - 'docs/**'
       - 'scripts/indexnow.py'
       - 'scripts/indexnow_deployment.py'
+      - 'scripts/test_indexnow.py'
       - '.github/workflows/indexnow.yml'
   schedule:
     - cron: '17 * * * *'
@@ -20,16 +21,18 @@ permissions:
   actions: read
 concurrency:
   group: indexnow
-  cancel-in-progress: false
+  cancel-in-progress: true
 jobs:
   notify:
     runs-on: ubuntu-latest
-    timeout-minutes: 12
+    timeout-minutes: 18
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           fetch-depth: 0
-      - name: Check deployment and last confirmed submission
+      - name: Test IndexNow logic
+        run: python3 -m unittest discover -s scripts -p 'test_indexnow.py'
+      - name: Verify live files and last confirmed submission
         id: deployment
         env:
           GH_TOKEN: ${{ github.token }}
