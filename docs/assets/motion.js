@@ -11,7 +11,7 @@ window.rpMotion={enabled,enter,value,cancel};
 function stop(){if(!enabled()){for(const a of [...active])a.cancel();active.clear()}}
 new MutationObserver(stop).observe(root,{attributes:true,attributeFilter:["data-motion"]});reduced.addEventListener?.("change",stop);
 function start(){
- const selector=".rp-home-tool,.rp-home-card,.rp-home-section,.rp-platform-hero,.calc-panel,.calc-directory .command-card,.st-panel,.pg-panel,.ws-kpi,.ws-resource-card,.ws-widget,.ws-analytics-kpi,.ws-insight-panel,.explorer-result-header,.ex-field,.profile-result,.rp-stat-card,.rp-stats-card,[data-stat]";
+ const selector=".rp-home-tool,.rp-home-card,.rp-home-section,.rp-platform-hero,.calc-panel,.calc-directory .command-card,.st-panel,.pg-panel,.ws-kpi,.ws-resource-card,.ws-widget,.ws-analytics-kpi,.ws-insight-panel,.explorer-result-header,.ex-field,.tr-inventory .tr-panel,.tr-summary .tr-panel,.tr-grid .tr-panel,.catalog-card,.profile-result,.rp-stat-card,.rp-stats-card,[data-stat]";
  const seen=new WeakSet(),pending=new Set();
  const observer="IntersectionObserver"in window?new IntersectionObserver(entries=>{let i=0;for(const e of entries){if(!e.isIntersecting)continue;observer.unobserve(e.target);if(e.target.closest(".reveal-in,.rp-revealed")||e.target.matches(".command-card"))continue;enter(e.target,(i++%5)*30)}},{threshold:.08}):null;
  function watch(el){if(!observer||seen.has(el))return;seen.add(el);observer.observe(el)}
