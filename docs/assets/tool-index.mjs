@@ -185,7 +185,7 @@ export const tools = [
     "icon": "/assets/icons/Terminal.svg"
   },
   {
-    "href": "/studio/udim2-editor/",
+    "href": "/studio/#udim2",
     "category": "studio",
     "keywords": "scale offset pixels layout",
     "title": "UDim2 Editor",
@@ -193,7 +193,7 @@ export const tools = [
     "icon": "/assets/icons/Grid.svg"
   },
   {
-    "href": "/studio/color-converter/sequence",
+    "href": "/studio/colorsequence-editor/",
     "category": "studio",
     "keywords": "color keypoints gradient",
     "title": "ColorSequence Editor",
@@ -241,7 +241,7 @@ export const tools = [
     "icon": "/assets/icons/Grid.svg"
   },
   {
-    "href": "/studio/localization-editor/-audit",
+    "href": "/studio/localization-validator/",
     "category": "studio",
     "keywords": "csv translation validation",
     "title": "Localization Validator",
