@@ -1,5 +1,11 @@
 # Changelog
 
+## Website Quality Audit — Phase 1B — 2026-12-03
+- Refined homepage spacing, tool cards, responsive catalog filters and all six calculator interfaces.
+- Localized calculator input validation, recalculated results and statistics messages; added currency loading and failure recovery controls while preserving base calculations.
+- Added search category counts and verified the catalog's local destinations and icons with regression tests.
+- Added a browser audit workflow with mocked API responses for responsive layouts, calculator interaction and language/theme checks. No additional production monitoring or database requests.
+
 ## Website Quality Audit — 2026-12-03
 - Synchronized shared navigation, appearance, localization and interface asset versions across all 29 sitemap pages.
 - Improved homepage statistics card alignment and narrow-screen layout, mobile settings controls and keyboard focus restoration.
