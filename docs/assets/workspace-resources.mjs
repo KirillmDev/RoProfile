@@ -1,7 +1,7 @@
 import {matchesView,resourceTypes} from "./workspace-views.mjs?v=1";
 export const SORTS=["saved","name","playing","visits","updated"];
 export const WORKSPACE_LIMIT=10;
-const finite=v=>typeof v==="number"&&Number.isFinite(v)&&v>=0?v:null;
+const finite=v=>{if(typeof v==="string"&&/^\d+(?:,\d{3})*$/.test(v))v=Number(v.replaceAll(",",""));return typeof v==="number"&&Number.isFinite(v)&&v>=0?v:null};
 export function visibleResources(items,{view="all",query="",sort="saved",locale="en",kindLabel=k=>k}={}){
  const q=String(query).trim().toLocaleLowerCase(locale);
  const collator=new Intl.Collator(locale,{numeric:true,sensitivity:"base"});
@@ -22,17 +22,17 @@ export function retryDelay(header,now=Date.now()){
  return Number.isFinite(t)?Math.max(1000,t-now):60000;
 }
 export function createResourceQueue({request,clock=()=>Date.now()}){
- let blockedUntil=0;
+ let blockedUntil=0,tail=Promise.resolve();
  const pending=new Map();
  function get(resource){
   const key=resource.kind+":"+resource.id;
   if(pending.has(key))return pending.get(key);
   if(clock()<blockedUntil)return Promise.reject(Object.assign(Error("Rate limited"),{httpStatus:429,retryAt:blockedUntil}));
-  const task=Promise.resolve().then(()=>request(resource)).catch(e=>{
-   if(e?.httpStatus===429){blockedUntil=Math.max(blockedUntil,clock()+retryDelay(e.retryAfter,clock()));e.retryAt=blockedUntil}
+  const task=tail.then(()=>{if(clock()<blockedUntil)throw Object.assign(Error("Rate limited"),{httpStatus:429,retryAt:blockedUntil,localCooldown:true});return request(resource)}).catch(e=>{
+   if(e?.httpStatus===429&&!e.localCooldown){blockedUntil=Math.max(blockedUntil,clock()+retryDelay(e.retryAfter,clock()));e.retryAt=blockedUntil}
    throw e;
   }).finally(()=>pending.delete(key));
-  pending.set(key,task);return task
+  tail=task.catch(()=>{});pending.set(key,task);return task
  }
  return {get,retryAt:()=>blockedUntil}
 }
@@ -56,6 +56,6 @@ export function cleanGuestItems(value){
   if(!x||!resourceTypes.includes(x.kind)||!/^\d+$/.test(String(x.id))||!Number.isSafeInteger(Number(x.id))||Number(x.id)<=0)continue;
   const id=String(Number(x.id)),k=x.kind+":"+id;if(seen.has(k))continue;seen.add(k);
   out.push({kind:x.kind,id,favorite:!!x.favorite});
-  if(out.length>=WORKSPACE_LIMIT)break
+  if(out.length>=20)break // preserve older guest workspaces; new additions remain limited to ten
  }return out
 }
