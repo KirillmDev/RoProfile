@@ -1,5 +1,10 @@
 # Changelog
 
+## Developer Studio — Dedicated Tool Pages — 2026-12-03
+- Added 16 directly accessible Studio pages with unique search metadata, canonical URLs, examples and usage notes, generated from one shared template.
+- Updated the catalog, quick navigation and sitemap while preserving old fragment links and compatible cloud favorite keys.
+- Expanded the opt-in offline pack to all 16 dedicated Studio pages and added route, metadata, compatibility and offline tests.
+
 ## Developer Studio — UI Toolkit — 2026-12-03
 - Added bidirectional XYZ CFrame conversion and a localization audit for empty translations and simple placeholder mismatches.
 - Added UDim2, ColorSequence, NumberSequence, TweenInfo, UI Preview and UIGradient tools with validated Luau output.
