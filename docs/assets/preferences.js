@@ -26,7 +26,35 @@ document.addEventListener("DOMContentLoaded",()=>{
  // A reusable native-select-backed overlay. The browser top layer avoids clipping
  // in scrollable dialogs; older browsers keep the native select.
  const overlayStyle=document.createElement("style");
+ overlayStyle.id="rp-select-style";
  overlayStyle.textContent=`
+
+ /* Shared dropdown skin: keep native form controls and their event contracts.
+    A customizable native picker is a top-layer overlay in supporting browsers.
+    Older browsers retain the functional native menu. */
+ body select:not([multiple]):not([size]),body select[size="1"]:not([multiple]){
+   color:var(--text);background-color:var(--control-bg);border:1px solid var(--panel-border);border-radius:10px;max-width:100%;box-sizing:border-box;
+ }
+ body select:not([multiple]) option{color:var(--text);background-color:var(--control-bg)}
+ body select:not([multiple]):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+ @supports (appearance:base-select){
+   body select:is(:not([size]),[size="1"]):not([multiple]):not([hidden]),
+   body select:is(:not([size]),[size="1"]):not([multiple]):not([hidden])::picker(select){appearance:base-select}
+   body select:is(:not([size]),[size="1"]):not([multiple]):not([hidden]){
+     gap:9px;align-items:center;min-width:0;min-height:40px;padding:8px 12px;cursor:pointer;font-family:inherit;
+   }
+   body select:is(:not([size]),[size="1"]):not([multiple]):not([hidden])::picker-icon{content:"⌄";color:var(--text);margin-inline-start:auto;flex:none}
+   body select:is(:not([size]),[size="1"]):not([multiple]):not([hidden])::picker(select){
+     color:var(--text);background:var(--control-bg);border:1px solid var(--panel-border);border-radius:10px;padding:5px;margin-block:5px;box-shadow:0 8px 26px #0005;max-height:min(320px,60dvh);max-width:calc(100vw - 16px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;
+   }
+   body select:is(:not([size]),[size="1"]):not([multiple]):not([hidden]) option{
+     display:flex;align-items:center;gap:9px;min-height:40px;padding:8px;border-radius:7px;white-space:normal;overflow-wrap:anywhere;cursor:pointer;
+   }
+   body select:is(:not([size]),[size="1"]):not([multiple]):not([hidden]) option:checked{background:color-mix(in srgb,var(--accent) 15%,var(--control-bg))}
+   body select:is(:not([size]),[size="1"]):not([multiple]):not([hidden]) option:is(:hover,:focus-visible){background:color-mix(in srgb,var(--accent) 23%,var(--control-bg))}
+   body select:is(:not([size]),[size="1"]):not([multiple]):not([hidden]) option:disabled{opacity:.45;cursor:default}
+   body select:is(:not([size]),[size="1"]):not([multiple]):not([hidden]):disabled{opacity:.55;cursor:default}
+ }
  .rp-select-wrap{min-width:0;position:relative}
  .rp-settings .rp-select-wrap{flex:0 1 46%;max-width:48%;width:100%}
  .rp-select-wrap>select[hidden]{display:none!important}

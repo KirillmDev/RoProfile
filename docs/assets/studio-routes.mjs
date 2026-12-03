@@ -161,5 +161,7 @@ export const studioRoutes = Object.freeze([
   }
 ]);
 export function studioPath(id){const r=studioRoutes.find(t=>t.id===id);return r?'/studio/'+r.slug+'/':null}
-export function canonicalToolHref(href){const r=studioRoutes.find(t=>href==='/studio/#'+t.id);return r?studioPath(r.id):href}
-export function legacyToolHref(href){const r=studioRoutes.find(t=>href===studioPath(t.id));return r?'/studio/#'+r.id:href}
+// Stable legacy IDs are retained for the existing cloud preference contract.
+const tradingSlugs=Object.freeze({history:"market-history",inventory:"public-inventory-viewer",compare:"limited-comparison",trade:"trade-calculator",resale:"resale-calculator",watch:"watchlist",journal:"trade-journal","rap-change":"rap-change","inventory-file":"inventory-file-analyzer","id-list":"limited-id-list"});
+export function canonicalToolHref(href){const r=studioRoutes.find(t=>href==='/studio/#'+t.id);if(r)return studioPath(r.id);for(const [id,slug] of Object.entries(tradingSlugs))if(href==='/trading/#'+id)return '/trading/'+slug+'/';return href}
+export function legacyToolHref(href){const r=studioRoutes.find(t=>href===studioPath(t.id));if(r)return '/studio/#'+r.id;for(const [id,slug] of Object.entries(tradingSlugs))if(href==='/trading/'+slug+'/')return '/trading/#'+id;return href}

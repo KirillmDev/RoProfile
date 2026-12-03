@@ -28,8 +28,19 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  const page=await context.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));
  async function ready(path){await page.goto(base+path,{waitUntil:"domcontentloaded"});if(path.startsWith("/tools/")&&path!=="/tools/")await page.locator("#calc-results .calc-result").first().waitFor();if(path==="/catalog/")await page.locator(".catalog-filter-count").first().waitFor();if(path==="/")await page.locator('[data-stat="pageViews"]').filter({hasText:/^10$/}).waitFor();}
  for(const width of [360,390,768,1440]){await page.setViewportSize({width,height:900});for(const [name,path] of [["home","/"],["catalog","/catalog/"],["devex","/tools/devex/"]]){await ready(path);const sizes=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:document.documentElement.clientWidth}));assert.ok(sizes.scroll<=sizes.width+2,name+" at "+width+"px: "+JSON.stringify(sizes));if(width===390||width===1440)await page.screenshot({path:resolve(out,name+"-"+width+".png"),fullPage:true,animations:"disabled"})}}
- await ready("/catalog/");assert.equal(await page.locator(".catalog-card:not([hidden])").count(),46);await page.locator("#catalog-query").fill("devex");assert.equal(await page.locator('.catalog-card[href="/tools/devex/"]:not([hidden])').count(),1);await page.locator("#catalog-query").fill("no-such-tool-xyz");assert.equal(await page.locator(".catalog-card:not([hidden])").count(),0);assert.ok(await page.locator("#catalog-empty").isVisible());await page.locator("#catalog-reset").click();assert.equal(await page.locator(".catalog-card:not([hidden])").count(),46);
+ await ready("/catalog/");assert.equal(await page.locator(".catalog-card:not([hidden])").count(),49);await page.locator("#catalog-query").fill("devex");assert.equal(await page.locator('.catalog-card[href="/tools/devex/"]:not([hidden])').count(),1);await page.locator("#catalog-query").fill("no-such-tool-xyz");assert.equal(await page.locator(".catalog-card:not([hidden])").count(),0);assert.ok(await page.locator("#catalog-empty").isVisible());await page.locator("#catalog-reset").click();assert.equal(await page.locator(".catalog-card:not([hidden])").count(),49);
  for(const k of ["tax","reversetax","devex","split","revenue","ugcprofit"]){await ready("/tools/"+k+"/");assert.ok(await page.locator("#calc-copy").isEnabled());assert.equal(await page.locator(".calc-fx select option").count(),20)}
+ // Native dropdowns share the global skin; their actual options and change events stay native.
+ const pickerSupport=await page.evaluate(()=>CSS.supports("appearance:base-select"));
+ for(const [route,selector] of [["/tools/devex/",".calc-fx select"],["/playground/","#endpoint"],["/workspace/","#ws-sort"]]){
+  await ready(route);if(route==="/workspace/")await page.locator('[data-ws-mode="resources"]').click();
+  const control=page.locator(selector).first();await control.waitFor();
+  assert.ok(await page.locator("#rp-select-style").count(),route);
+  const style=await control.evaluate(n=>({radius:parseFloat(getComputedStyle(n).borderRadius),appearance:getComputedStyle(n).appearance,options:n.options.length}));
+  assert.ok(style.radius>0&&style.options>0,route);
+  if(pickerSupport)assert.equal(style.appearance,"base-select",route);
+ }
+ console.log("Global dropdown controls: "+(pickerSupport?"custom native picker supported":"native fallback on this Chromium build"));
  await ready("/tools/devex/");assert.match(await page.locator("#calc-results").innerText(),/\$114\.00/);failFX=true;await page.locator(".calc-fx select").selectOption("UAH");await page.locator(".calc-fx-retry").waitFor({state:"visible"});assert.match(await page.locator("#calc-results").innerText(),/\$114\.00/);await page.locator(".calc-fx-retry").click();await page.locator(".calc-fx-result").waitFor();assert.match(await page.locator(".calc-fx-result").innerText(),/4,560/);assert.equal(fxCalls,2);await page.locator("#calc-inputs input").first().fill("60000");assert.match(await page.locator("#calc-results").innerText(),/\$228\.00/);assert.match(await page.locator(".calc-fx-result").innerText(),/9,120/);
  await page.locator("#calc-inputs input").first().fill("abc");await page.locator(".calc-error").waitFor();assert.ok(await page.locator("#calc-copy").isDisabled());
  for(const [language,label] of [["uk","Орієнтовна сума USD до відрахувань"],["ru","Примерная сумма USD до вычетов"]]){await page.evaluate(language=>{const p=JSON.parse(localStorage.getItem("roprofile.appearance.v1"));localStorage.setItem("roprofile.appearance.v1",JSON.stringify({...p,theme:"light",language}));localStorage.setItem("roprofile.currency.v1","USD")},language);await page.setViewportSize({width:390,height:900});await ready("/tools/devex/");assert.equal(await page.locator(".calc-result-primary > span").innerText(),label);await page.locator("#calc-inputs input").first().fill("60000");assert.equal(await page.locator(".calc-result-primary > span").innerText(),label);assert.match(await page.locator("#calc-results").innerText(),/\$228\.00/);await page.screenshot({path:resolve(out,"devex-light-"+language+".png"),fullPage:true,animations:"disabled"})}
@@ -111,7 +122,7 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
    await page.screenshot({path:resolve(out,"design-catalog-"+theme+"-"+width+".png"),fullPage:true,animations:"disabled"});
    // Directory actions should span the available card width and remain readable.
-   for(const [route,card,action,count] of [["/catalog/",".catalog-card",".catalog-open",46],["/explorer/",".ex-tool-card",".ex-tool-link",9]]){
+   for(const [route,card,action,count] of [["/catalog/",".catalog-card",".catalog-open",49],["/explorer/",".ex-tool-card",".ex-tool-link",9]]){
     await ready(route);
     assert.equal(await page.locator(card+" "+action).count(),count);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),route+" "+theme+" "+width);
@@ -357,6 +368,15 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  assert.equal(new URL(page.url()).pathname,"/studio/udim2-editor/");
  await ready("/studio/#udim2");await page.locator("#studio-tool .st-output").filter({hasText:"UDim2.new"}).waitFor();
 
+ // Trading Hub canonical pages, legacy fragments and new local tools.
+ await ready("/trading/");assert.equal(await page.locator("[data-trade-tool]").count(),10);
+ for(const [id,slug] of [["history","market-history"],["inventory","public-inventory-viewer"],["compare","limited-comparison"],["trade","trade-calculator"],["resale","resale-calculator"],["watch","watchlist"],["journal","trade-journal"],["rap-change","rap-change"],["inventory-file","inventory-file-analyzer"],["id-list","limited-id-list"]]){
+  await ready("/trading/"+slug+"/");await page.locator("#trade-host > *").first().waitFor();assert.equal(await page.locator('[data-trade-tool="'+id+'"]').getAttribute("aria-current"),"true");assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),slug);
+ }
+ await ready("/trading/#rap-change");await page.locator("#trade-host .tr-summary").waitFor();assert.match(await page.locator("#trade-host").innerText(),/20.00%/);
+ await ready("/trading/inventory-file-analyzer/");await page.getByRole("button",{name:"Example",exact:true}).click();assert.match(await page.locator("#trade-host").innerText(),/1\/2/);
+ await ready("/trading/limited-id-list/");await page.locator("#trade-host textarea").first().fill("42, 42, 43");await page.getByRole("button",{name:"Normalize IDs",exact:true}).click();assert.equal(await page.locator("#trade-host textarea[readonly]").inputValue(),"42\n43");
+
  // About: real static story, linked sections, themes and all three languages.
  for(const [lang,heading] of [["en","About RoProfile"],["uk","Про RoProfile"],["ru","О RoProfile"]]){
   await page.evaluate(language=>{const p=JSON.parse(localStorage.getItem("roprofile.appearance.v1")||"{}");localStorage.setItem("roprofile.appearance.v1",JSON.stringify({...p,language,theme:language==="uk"?"light":"dark"}))},lang);
@@ -445,6 +465,6 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
  await page.evaluate(()=>window.simulateLogout());await page.locator("#ws-cloud-preferences").waitFor({state:"hidden"});
  await page.unroute("**/assets/workspace-auth.mjs?*");
- assert.deepEqual(errors,[]);console.log("Browser smoke: 12 responsive layouts, 46 catalog entries, six calculators, FX failure/retry, invalid input; all API responses mocked.");
+ assert.deepEqual(errors,[]);console.log("Browser smoke: 12 responsive layouts, 49 catalog entries, six calculators, FX failure/retry, invalid input; all API responses mocked.");
  await context.close();
 }finally{await browser?.close();await new Promise(r=>server.close(r))}
