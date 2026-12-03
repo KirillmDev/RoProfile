@@ -1,5 +1,10 @@
 # Changelog
 
+## RoProfile Connected Tools — 2026-12-03
+- Connected Explorer, Workspace and API Playground using validated public identifiers and explicit confirmation before saving or sending requests.
+- Added calculator links with validated inputs and currency, sales-price handoffs from Explorer, and full calculator links from Workspace widgets.
+- Updated the optional offline pack and added regression tests without caching account data or increasing backend limits.
+
 ## Workspace — Responsive & Analytics Polish — 2026-12-03
 - Expanded translations for analytics, collection dialogs, tracking states and empty views.
 - Improved narrow-screen controls, keyboard focus and chart table overflow handling.
