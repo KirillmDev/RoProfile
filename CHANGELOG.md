@@ -1,14 +1,19 @@
 # Changelog
 
+## RoProfile Status 1.1 — 2026-12-03
+- Added indexable HTML, canonical URL, title and description, Open Graph and social card metadata, structured data, favicon, robots.txt and a dedicated sitemap.
+- Added localized explanatory content and a crawlable homepage footer link. The JSON status endpoint remains crawlable for rendering but is marked noindex.
+- Added independent SEO regression tests and status-only deployment checks. Monitoring, KV storage, main API source and configuration remain unchanged.
+
 ## RoProfile Status 1.0.1 — 2026-12-03
 - Isolate the browser script from Wrangler's server bundle to prevent missing helper references at runtime.
 - Execute the served script in regression tests and explicitly target only `roprofile-status` in CI.
 - Revalidate HTML on refresh; preserve existing monitoring storage, domain and schedule.
 
-## RoProfile Status 1.0 — 2026-12-03 (deployment pending)
+## RoProfile Status 1.0 — 2026-12-03
 - Added a standalone Cloudflare Worker status page, five-minute public endpoint probes, cached KV snapshots, 90-day observed availability history and recent status changes.
 - Added responsive EN/UK/RU UI, automatic light/dark theme and stale-data detection. Independently unverified integrations remain explicitly unmonitored.
-- Manual deployment to status.roprofile.fun required; no changes to the main API or Supabase.
+- Initially deployed manually to status.roprofile.fun; automatic deployment was subsequently configured in GitHub Actions.
 
 ## Explorer 3.3 — 2026-12-03
 - Added UGC sale location information to Asset and Limited Explorer using public Roblox metadata when available.
