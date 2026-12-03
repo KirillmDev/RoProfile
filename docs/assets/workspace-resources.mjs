@@ -1,4 +1,4 @@
-import {matchesView,resourceTypes} from "./workspace-views.mjs?v=1";
+import {matchesView,resourceTypes} from "./workspace-views.mjs?v=2";
 export const SORTS=["saved","name","playing","visits","updated"];
 export const WORKSPACE_LIMIT=10;
 const finite=v=>{if(typeof v==="string"&&/^\d+(?:,\d{3})*$/.test(v))v=Number(v.replaceAll(",",""));return typeof v==="number"&&Number.isFinite(v)&&v>=0?v:null};

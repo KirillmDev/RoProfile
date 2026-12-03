@@ -236,13 +236,42 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  await ready("/workspace/");await page.locator('[data-ws-mode="settings"]').click();assert.ok(await page.locator("#ws-cloud-preferences").isHidden());
  const authStub=`const id="00000000-0000-4000-8000-000000000001",user={id,identities:[],user_metadata:{}};
  const callbacks=[];window.preferenceCalls=[];window.simulateLogout=()=>callbacks.forEach(f=>f("SIGNED_OUT",null));
- let saved=null;const ok=data=>({data,error:null});
+ let saved=null,failResources=true;const ok=data=>({data,error:null});
+ const c1="00000000-0000-4000-8000-000000000010",c2="00000000-0000-4000-8000-000000000011",r1="00000000-0000-4000-8000-000000000020",r2="00000000-0000-4000-8000-000000000021";
+ const resources=[{id:r1,kind:"game",roblox_id:42,favorite:true,collection_id:null},{id:r2,kind:"game",roblox_id:43,favorite:false,collection_id:c1}],collections=[{id:c1,name:"Games"},{id:c2,name:"Archive"}];
+ window.collectionMoves=[];window.stubResources=resources;
+ function workspaceQuery(table){let mode="read",input,owner,ids=[];const run=()=>{
+  if(table==="workspace_resources"){
+   if(mode==="update"){if(owner!==id)return {data:null,error:{message:"owner filter required"}};const changed=resources.filter(x=>ids.includes(x.id));for(const x of changed)x.collection_id=input.collection_id;window.collectionMoves.push({owner,ids,target:input.collection_id});return ok(changed.map(x=>({id:x.id})))}
+   if(failResources){failResources=false;return {data:null,error:{message:"temporary cloud error"}}}
+   return ok(resources.map(x=>({...x})))
+  }
+  if(table==="workspace_collections")return ok(collections.map(x=>({...x})));
+  if(table==="workspace_settings")return ok({inactivity_days:14});
+  if(table==="workspace_tracking")return ok([]);
+  return ok([])
+ };const q={select(){return q},eq(k,v){if(k==="user_id")owner=v;return q},in(k,v){if(k==="id")ids=v;return q},order(){return q},limit(){return q},single(){return q},upsert(v){mode="upsert";input=v;return q},update(v){mode="update";input=v;return q},then(resolve,reject){return Promise.resolve().then(run).then(resolve,reject)}};return q}
+
  export const sb={auth:{getSession:async()=>ok({session:{user}}),getUser:async()=>ok({user}),onAuthStateChange:f=>{callbacks.push(f);return{data:{subscription:{unsubscribe(){}}}}},signOut:async()=>ok(null)},
- from(table){if(table!=="account_preferences")return {select(){return this},eq(){return this},order(){return this},limit:async()=>({data:null,error:{message:"stub Workspace unavailable"}})};
+ from(table){if(table!=="account_preferences")return workspaceQuery(table);
  let op="read",input;const q={select(){return q},eq(){return q},insert(v){op="insert";input=v;return q},update(v){op="update";input=v;return q},delete(){op="delete";return q},async maybeSingle(){window.preferenceCalls.push(op);if(op==="insert"||op==="update"){saved={snapshot:input.snapshot,revision:"00000000-0000-4000-8000-000000000002",updated_at:"2026-12-03T00:00:00Z"}}else if(op==="delete"){const previous=saved;saved=null;return ok(previous?{revision:previous.revision}:null)}return ok(saved)}};return q}};
  export const login=async()=>ok(null);`;
  await page.route("**/assets/workspace-auth.mjs?*",r=>r.fulfill({contentType:"text/javascript",body:authStub}));
- await ready("/workspace/");await page.locator('[data-ws-mode="settings"]').click();await page.locator("#ws-cloud-preferences").waitFor();
+ await ready("/workspace/");await page.locator("#account-status").filter({hasText:"Cloud unavailable. Use Sync to retry."}).waitFor();
+ assert.ok(await page.locator("#roblox-logout").isEnabled());assert.ok(await page.locator("#sync").isEnabled());
+ await page.locator("#sync").click();await page.locator("#workspace-status").filter({hasText:"Workspace synced."}).waitFor();
+ await page.locator('[data-ws-mode="resources"]').click();await page.locator("#workspace-list .ws-resource").first().waitFor();
+ await page.locator("#ws-collection-search").fill("arch");assert.equal(await page.locator("#ws-collections button").count(),1);
+ await page.locator("#ws-collection-search").fill("");
+ await page.locator('[data-view="unassigned"]').click();assert.equal(await page.locator("#workspace-list .ws-resource").count(),1);
+ await page.locator("#ws-bulk-move").click();
+ await page.locator("#ws-move-target").selectOption("00000000-0000-4000-8000-000000000011");
+ await page.locator("#ws-move-submit").click();await page.locator("#workspace-status").filter({hasText:"Resources moved."}).waitFor();
+ assert.deepEqual(await page.evaluate(()=>window.collectionMoves.map(m=>m.ids)),[["00000000-0000-4000-8000-000000000020"]]);
+ assert.deepEqual(await page.evaluate(()=>window.stubResources.map(x=>x.collection_id)),["00000000-0000-4000-8000-000000000011","00000000-0000-4000-8000-000000000010"]);
+ assert.equal(await page.locator("#workspace-list .ws-resource").count(),0);
+ await page.locator("#ws-collections button").filter({hasText:"Archive"}).click();assert.equal(await page.locator("#workspace-list .ws-resource").count(),1);
+ await page.locator('[data-ws-mode="settings"]').click();await page.locator("#ws-cloud-preferences").waitFor();
  assert.deepEqual(await page.evaluate(()=>window.preferenceCalls),[]);
  await page.locator("#ws-cloud-preferences>summary").click();
  await page.getByRole("button",{name:"Check cloud settings",exact:true}).waitFor();
