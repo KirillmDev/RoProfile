@@ -1,6 +1,7 @@
 # Changelog
 
 ## Developer Studio — UI Toolkit — 2026-12-03
+- Added bidirectional XYZ CFrame conversion and a localization audit for empty translations and simple placeholder mismatches.
 - Added UDim2, ColorSequence, NumberSequence, TweenInfo, UI Preview and UIGradient tools with validated Luau output.
 - Added interactive previews, catalog entries, localized controls and optional offline support; all processing stays in the browser.
 - Fixed a localization editor rendering error and preserved local favorites for new tools without changing the cloud storage contract.
