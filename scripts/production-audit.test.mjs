@@ -1,0 +1,8 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import {classifyHTTP,probe,run} from "./production-audit.mjs";
+const check={name:"Test",url:"https://api.roprofile.fun/example",type:"json",cors:true,validate:v=>v.ok===true};
+const response=(v,status=200,cors="https://roprofile.fun")=>Response.json(v,{status,headers:{"Access-Control-Allow-Origin":cors}});
+test("HTTP access, rate limits and expected error codes remain distinct",()=>{assert.equal(classifyHTTP(403),"access-blocked");assert.equal(classifyHTTP(429),"rate-limited");assert.equal(classifyHTTP(400,400),"inspect");assert.equal(classifyHTTP(503),"unexpected-http")});
+test("actual JSON schema and CORS are checked; transport failures are inconclusive",async()=>{assert.equal((await probe(check,async()=>response({ok:true}))).state,"pass");assert.equal((await probe(check,async()=>response({ok:false}))).state,"schema-mismatch");assert.equal((await probe(check,async()=>response({ok:true},200,"null"))).state,"cors-mismatch");assert.equal((await probe(check,async()=>{throw Error("network")})).state,"network-error");assert.equal((await probe(check,async()=>new Response("HTML",{status:200,headers:{"Content-Type":"text/html","Access-Control-Allow-Origin":"*"}}))).state,"invalid-response")});
+test("rate limit stops requests to that host without stopping independent hosts",async()=>{let n=0;const rows=await run([check,{...check,name:"Second"},{...check,name:"Independent",url:"https://status.roprofile.fun/test"}],async()=>{n++;return n===1?response({},429):response({ok:true})},async()=>{});assert.deepEqual(rows.map(r=>r.state),["rate-limited","skipped","pass"]);assert.equal(n,2)});
