@@ -654,5 +654,21 @@
   "Improved request deduplication and rate-limit handling, preserved legacy guest bookmarks, and added regression coverage.": {
     "uk": "Покращено об’єднання повторних запитів і обробку лімітів API, збережено старі гостьові закладки й додано регресійні перевірки.",
     "ru": "Улучшены объединение повторных запросов и обработка лимитов API, сохранены старые гостевые закладки и добавлены регрессионные проверки."
+  },
+  "Workspace — Collections & Analytics Quality — 2026-12-03": {
+    "uk": "Workspace — колекції та якість аналітики — 2026-12-03",
+    "ru": "Workspace — коллекции и качество аналитики — 2026-12-03"
+  },
+  "Added collection search, an unassigned-resource view, and confirmed bulk moves limited to the visible resources.": {
+    "uk": "Додано пошук колекцій, перегляд ресурсів без колекції та підтверджуване масове переміщення лише видимих ресурсів.",
+    "ru": "Добавлены поиск коллекций, просмотр ресурсов без коллекции и массовое перемещение только видимых ресурсов с подтверждением."
+  },
+  "Improved analytics with exact period coverage, missing-data handling, unique-universe totals and weighted daily averages.": {
+    "uk": "Покращено аналітику: точне покриття періоду, обробка відсутніх даних, підсумки унікальних ігор та зважені середні за день.",
+    "ru": "Улучшена аналитика: точное покрытие периода, обработка отсутствующих данных, подсчёт уникальных игр и взвешенные средние за день."
+  },
+  "Added cloud connection recovery, guarded account transitions and regression tests without changing storage limits.": {
+    "uk": "Додано відновлення хмарного з'єднання, захист під час зміни акаунта та регресійні тести без змін лімітів сховища.",
+    "ru": "Добавлены восстановление облачного подключения, защита при смене аккаунта и регрессионные тесты без изменения лимитов хранилища."
   }
 }
