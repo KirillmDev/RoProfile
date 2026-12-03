@@ -48,3 +48,5 @@ test("malformed cloud response and duplicate insert do not become successful wri
  c.reply={data:{snapshot:{...a,token:"bad"},revision:revision(1),updated_at:"2026-12-03T00:00:00Z"},error:null};await assert.rejects(svc.read(),/invalid-cloud/);
  c.reply={data:null,error:{code:"23505"}};await assert.rejects(svc.save(a,null),/conflict/);
 });
+
+test("first insert explicitly binds account even during token transitions",async()=>{const c=fakeClient(),svc=preferenceService(c,id);c.reply={data:{snapshot:a,revision:revision(1),updated_at:"2026-12-03T00:00:00Z"},error:null};await svc.save(a,null);assert.deepEqual(c.calls,[["from","account_preferences"],["insert",{user_id:id,snapshot:a}],["select","snapshot,revision,updated_at"]])});
