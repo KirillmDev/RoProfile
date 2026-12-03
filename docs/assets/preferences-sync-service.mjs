@@ -40,7 +40,7 @@ export function preferenceService(client,owner){
   save:(snapshot,revision)=>perform(async()=>{
    const clean=validatePreferenceSnapshot(snapshot);if(!clean)throw Error("invalid-snapshot");
    if(revision!==null&&!uuid.test(revision))throw Error("invalid-revision");
-   const q=revision===null?client.from(TABLE).insert({snapshot:clean}):client.from(TABLE).update({snapshot:clean}).eq("user_id",owner).eq("revision",revision);
+   const q=revision===null?client.from(TABLE).insert({user_id:owner,snapshot:clean}):client.from(TABLE).update({snapshot:clean}).eq("user_id",owner).eq("revision",revision);
    const value=await resultOf(q.select(FIELDS).maybeSingle());if(value===null)throw Error("conflict");return row(value)
   }),
   remove:revision=>perform(async()=>{if(!uuid.test(revision))throw Error("invalid-revision");const result=await resultOf(client.from(TABLE).delete().eq("user_id",owner).eq("revision",revision).select("revision").maybeSingle());if(!result)throw Error("conflict");return true}),
