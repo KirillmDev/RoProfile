@@ -1,5 +1,9 @@
 # Changelog
 
+## Changelog localization — 2026-12-03
+- Localized all release titles and notes in Ukrainian and Russian, while preserving original dates, version identifiers and commit links.
+- Added language-aware release search and mandatory translation coverage in changelog generation.
+
 ## RoProfile App — Offline Tools — 2026-12-03
 - Added a web app manifest and optional offline download controls for supported browsers.
 - Added an explicit static offline package for Developer Studio and all six calculators, without caching API responses, accounts or Workspace.

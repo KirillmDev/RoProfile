@@ -1,0 +1,626 @@
+{
+  "RoProfile App — Offline Tools — 2026-12-03": {
+    "ru": "RoProfile App — офлайн-инструменты — 2026-12-03",
+    "uk": "RoProfile App — офлайн-інструменти — 2026-12-03"
+  },
+  "Added a web app manifest and optional offline download controls for supported browsers.": {
+    "ru": "Добавлены манифест веб-приложения и добровольная загрузка офлайн-файлов в поддерживаемых браузерах.",
+    "uk": "Додано маніфест вебзастосунку та добровільне завантаження офлайн-файлів у сумісних браузерах."
+  },
+  "Added an explicit static offline package for Developer Studio and all six calculators, without caching API responses, accounts or Workspace.": {
+    "ru": "Добавлен статический офлайн-пакет Developer Studio и всех шести калькуляторов без кеширования ответов API, аккаунтов и Workspace.",
+    "uk": "Додано статичний офлайн-пакет Developer Studio та всіх шести калькуляторів без кешування відповідей API, акаунтів і Workspace."
+  },
+  "Added a real Chromium offline test and static precache validation. Currency updates and online resource searches still require internet.": {
+    "ru": "Добавлены реальный офлайн-тест Chromium и проверка предварительного кеша. Обновление курсов валют и онлайн-поиск требуют интернета.",
+    "uk": "Додано реальний офлайн-тест Chromium і перевірку попереднього кешу. Оновлення курсів валют та онлайн-пошук потребують інтернету."
+  },
+  "Professional Tools — Experience Comparison & API Documentation — 2026-12-03": {
+    "ru": "Профессиональные инструменты — сравнение игр и документация API — 2026-12-03",
+    "uk": "Професійні інструменти — порівняння ігор і документація API — 2026-12-03"
+  },
+  "Added Experience Comparison for up to four public Roblox experiences with explicit Place and Universe identifiers, existing cached Game Explorer requests, observation times and missing-value handling.": {
+    "ru": "Добавлено сравнение до четырёх публичных игр Roblox с явными Place ID и Universe ID, существующими кешированными запросами Game Explorer, временем наблюдений и обработкой отсутствующих значений.",
+    "uk": "Додано порівняння до чотирьох публічних ігор Roblox із явними Place ID та Universe ID, наявними кешованими запитами Game Explorer, часом спостережень і обробкою відсутніх значень."
+  },
+  "Added standalone API Documentation for 16 existing read-only routes, supported parameters, Playground endpoints, admission limits, caching and errors.": {
+    "ru": "Добавлена отдельная документация 16 существующих маршрутов API только для чтения, параметров, эндпоинтов Playground, ограничений, кеширования и ошибок.",
+    "uk": "Додано окрему документацію 16 наявних маршрутів API лише для читання, параметрів, ендпоінтів Playground, обмежень, кешування та помилок."
+  },
+  "Integrated both tools into the catalog, global search, favorites, related-tool links and sitemap; added responsive styles and EN, UK and RU UI strings.": {
+    "ru": "Оба инструмента добавлены в каталог, глобальный поиск, избранное, связанные ссылки и sitemap; добавлены адаптивные стили и строки EN/UK/RU.",
+    "uk": "Обидва інструменти додано до каталогу, глобального пошуку, обраного, пов'язаних посилань і sitemap; додано адаптивні стилі та рядки EN/UK/RU."
+  },
+  "Added typed identifier and rating regression cases and mocked browser checks for the comparison and documentation pages. No new Worker routes, increased limits or database changes.": {
+    "ru": "Добавлены регрессионные тесты типизированных ID и рейтинга и браузерные проверки сравнения и документации с тестовыми данными. Без новых маршрутов Worker, повышения лимитов и изменений базы данных.",
+    "uk": "Додано регресійні тести типізованих ID і рейтингу та браузерні перевірки порівняння й документації з тестовими даними. Без нових маршрутів Worker, підвищення лімітів і змін бази даних."
+  },
+  "Infrastructure & Performance — Phase 4 — 2026-12-03": {
+    "ru": "Инфраструктура и производительность — этап 4 — 2026-12-03",
+    "uk": "Інфраструктура та продуктивність — етап 4 — 2026-12-03"
+  },
+  "Added a compact service status footer using a cached projection of the scheduled monitoring snapshot, with explicit stale and unavailable states.": {
+    "ru": "Добавлен компактный статус сервисов в подвале на основе кешированной сводки планового мониторинга с явными состояниями устаревших и недоступных данных.",
+    "uk": "Додано компактний статус сервісів у футері на основі кешованого зведення планового моніторингу з явними станами застарілих і недоступних даних."
+  },
+  "Hardened cache record validation and rechecked upstream cooldowns after waiting for capacity.": {
+    "ru": "Усилена проверка записей кеша и повторная проверка пауз upstream после ожидания свободной мощности.",
+    "uk": "Посилено перевірку записів кешу та повторну перевірку пауз upstream після очікування вільної потужності."
+  },
+  "Separated status Worker tests from the API Worker and restricted production deployment triggers to runtime dependencies.": {
+    "ru": "Тесты status Worker отделены от API Worker; триггеры публикации ограничены зависимостями среды выполнения.",
+    "uk": "Тести status Worker відокремлено від API Worker; тригери публікації обмежено залежностями середовища виконання."
+  },
+  "Added local simulated traffic tests for 10, 25 and 50 simultaneous clients, preserving existing admission limits and avoiding live upstream load.": {
+    "ru": "Добавлены локальные имитационные тесты 10, 25 и 50 одновременных клиентов без повышения лимитов и нагрузки на реальные внешние сервисы.",
+    "uk": "Додано локальні імітаційні тести 10, 25 і 50 одночасних клієнтів без підвищення лімітів і навантаження на реальні зовнішні сервіси."
+  },
+  "Added browser checks for status cache reuse and stale observation handling.": {
+    "ru": "Добавлены браузерные проверки повторного использования кеша статуса и обработки устаревших наблюдений.",
+    "uk": "Додано браузерні перевірки повторного використання кешу статусу та обробки застарілих спостережень."
+  },
+  "Design System 3.0 — Navigation & Composition — 2026-12-03": {
+    "ru": "Design System 3.0 — навигация и компоновка — 2026-12-03",
+    "uk": "Design System 3.0 — навігація та компонування — 2026-12-03"
+  },
+  "Balanced the six homepage tool cards into two equal rows on desktop and refined shared chart panels, warnings and empty states.": {
+    "ru": "Шесть карточек инструментов главной страницы распределены в два равных ряда на ПК; улучшены общие панели графиков, предупреждения и пустые состояния.",
+    "uk": "Шість карток інструментів головної сторінки розподілено у два рівні ряди на ПК; покращено спільні панелі графіків, попередження та порожні стани."
+  },
+  "Added a global quick navigation dialog with Ctrl/Cmd+K and a mobile header search button, covering all 36 catalog tools and six main destinations.": {
+    "ru": "Добавлена глобальная быстрая навигация Ctrl/Cmd+K и мобильная кнопка поиска для 36 инструментов каталога и шести основных разделов.",
+    "uk": "Додано глобальну швидку навігацію Ctrl/Cmd+K та мобільну кнопку пошуку для 36 інструментів каталогу й шести основних розділів."
+  },
+  "Added local favorite tools with pin, remove and reorder controls, homepage shortcuts and access from the catalog.": {
+    "ru": "Добавлено локальное избранное с закреплением, удалением, изменением порядка и ярлыками на главной и в каталоге.",
+    "uk": "Додано локальне обране із закріпленням, видаленням, зміною порядку та ярликами на головній і в каталозі."
+  },
+  "Added local Explorer history for successful resource visits, using typed identifiers, a 30-entry cap and 30-day retention, with deletion and clear controls.": {
+    "ru": "Добавлена локальная история успешных посещений Explorer с типизированными ID, лимитом 30 записей, сроком 30 дней и возможностью удаления и очистки.",
+    "uk": "Додано локальну історію успішних відвідувань Explorer із типізованими ID, лімітом 30 записів, строком 30 днів і можливістю видалення та очищення."
+  },
+  "Added catalog index consistency and browser regression tests for search, favorite persistence, resource history and mobile layout. No new API requests or database changes.": {
+    "ru": "Добавлены проверка согласованности индекса каталога и браузерные тесты поиска, сохранения избранного, истории и мобильной вёрстки. Без новых запросов API и изменений базы.",
+    "uk": "Додано перевірку узгодженості індексу каталогу та браузерні тести пошуку, збереження обраного, історії й мобільної верстки. Без нових запитів API та змін бази."
+  },
+  "Design System 3.0 — Foundation — 2026-12-03": {
+    "ru": "Design System 3.0 — основа — 2026-12-03",
+    "uk": "Design System 3.0 — основа — 2026-12-03"
+  },
+  "Introduced shared spacing, corner radius, surface, focus and interaction tokens across all 29 sitemap pages.": {
+    "ru": "Введены общие токены отступов, скругления, поверхностей, фокуса и взаимодействий на 29 страницах sitemap.",
+    "uk": "Запроваджено спільні токени відступів, заокруглень, поверхонь, фокуса та взаємодій на 29 сторінках sitemap."
+  },
+  "Unified primary and secondary buttons, panel styling, selected controls, page typography and responsive card spacing while preserving existing page layouts.": {
+    "ru": "Унифицированы основные и вторичные кнопки, панели, выбранные элементы, типографика и адаптивные отступы карточек с сохранением существующей вёрстки.",
+    "uk": "Уніфіковано основні й другорядні кнопки, панелі, вибрані елементи, типографіку та адаптивні відступи карток зі збереженням наявної верстки."
+  },
+  "Improved primary button contrast for all existing theme and accent combinations, compact density and reduced-motion behavior.": {
+    "ru": "Улучшен контраст основных кнопок во всех сочетаниях тем и акцентов, компактный режим и поведение при уменьшенном движении.",
+    "uk": "Покращено контраст основних кнопок в усіх поєднаннях тем і акцентів, компактний режим і поведінку при зменшеному русі."
+  },
+  "Extended browser regression checks for computed styling, mobile and desktop layouts, theme switching and accessibility.": {
+    "ru": "Расширены браузерные проверки вычисленных стилей, мобильной и настольной вёрстки, переключения тем и доступности.",
+    "uk": "Розширено браузерні перевірки обчислених стилів, мобільної та настільної верстки, перемикання тем і доступності."
+  },
+  "Website Quality Audit — Phase 1D — 2026-12-03": {
+    "ru": "Аудит качества сайта — этап 1D — 2026-12-03",
+    "uk": "Аудит якості сайту — етап 1D — 2026-12-03"
+  },
+  "Improved responsive layouts and keyboard focus in Developer Studio, Workspace and API Playground.": {
+    "ru": "Улучшены адаптивная вёрстка и клавиатурный фокус в Developer Studio, Workspace и API Playground.",
+    "uk": "Покращено адаптивну верстку та клавіатурний фокус у Developer Studio, Workspace і API Playground."
+  },
+  "Cleared obsolete local editor results on input changes and prevented asynchronous file imports from updating a different tool.": {
+    "ru": "Устаревшие результаты локального редактора очищаются при изменении ввода; асинхронный импорт файлов не обновляет другой инструмент.",
+    "uk": "Застарілі результати локального редактора очищаються при зміні вводу; асинхронний імпорт файлів не оновлює інший інструмент."
+  },
+  "Improved Workspace resource identity checks, image fallbacks, local guest recovery and handling of unknown manual history values.": {
+    "ru": "Улучшены проверка идентичности ресурсов Workspace, резервные изображения, восстановление гостевого режима и обработка неизвестных значений ручной истории.",
+    "uk": "Покращено перевірку ідентичності ресурсів Workspace, резервні зображення, відновлення гостьового режиму та обробку невідомих значень ручної історії."
+  },
+  "Improved Playground handling of non-JSON HTTP errors, saved request history and obsolete conversion messages.": {
+    "ru": "Улучшена обработка HTTP-ошибок не в JSON, истории сохранённых запросов и устаревших сообщений конвертации в Playground.",
+    "uk": "Покращено обробку HTTP-помилок не в JSON, історії збережених запитів і застарілих повідомлень конвертації у Playground."
+  },
+  "Added Ukrainian and Russian translations for editor operations and Workspace recovery; extended mocked browser regression coverage.": {
+    "ru": "Добавлены украинские и русские переводы операций редактора и восстановления Workspace; расширены браузерные регрессионные тесты с тестовыми данными.",
+    "uk": "Додано українські та російські переклади операцій редактора й відновлення Workspace; розширено браузерні регресійні тести з тестовими даними."
+  },
+  "Website Quality Audit — Phase 1C — 2026-12-03": {
+    "ru": "Аудит качества сайта — этап 1C — 2026-12-03",
+    "uk": "Аудит якості сайту — етап 1C — 2026-12-03"
+  },
+  "Refined responsive Explorer field grids, connected resource cards, mobile actions and verified identity presentation.": {
+    "ru": "Улучшены адаптивные сетки полей Explorer, карточки связанных ресурсов, мобильные действия и отображение проверенной идентичности.",
+    "uk": "Покращено адаптивні сітки полів Explorer, картки пов'язаних ресурсів, мобільні дії та відображення перевіреної ідентичності."
+  },
+  "Improved Explorer response validation, image fallbacks and typed identifier links; preserved compact mode and existing public endpoints.": {
+    "ru": "Улучшены проверка ответов Explorer, резервные изображения и ссылки с типизированными ID; сохранены компактный режим и публичные эндпоинты.",
+    "uk": "Покращено перевірку відповідей Explorer, резервні зображення та посилання з типізованими ID; збережено компактний режим і публічні ендпоінти."
+  },
+  "Fixed Trading Hub stale responses after tab changes and comparison clearing, thumbnail fallback caching and unknown RAP totals.": {
+    "ru": "Исправлены устаревшие ответы Trading Hub после смены вкладки и очистки сравнения, кеш резервных миниатюр и неизвестные суммы RAP.",
+    "uk": "Виправлено застарілі відповіді Trading Hub після зміни вкладки й очищення порівняння, кеш резервних мініатюр і невідомі суми RAP."
+  },
+  "Preserved fractional recorded sale prices, UTC day boundaries and missing-day chart gaps; distinguished recorded zero volume from missing observations.": {
+    "ru": "Сохранены дробные цены продаж, границы дней UTC и разрывы графика в дни без данных; нулевой объём отличён от отсутствующих наблюдений.",
+    "uk": "Збережено дробові ціни продажів, межі днів UTC та розриви графіка в дні без даних; нульовий обсяг відокремлено від відсутніх спостережень."
+  },
+  "Extended static and browser regression coverage for resource routing, owner links, inventory pagination and market charts with mocked API data.": {
+    "ru": "Расширены статические и браузерные тесты маршрутизации ресурсов, ссылок владельцев, пагинации инвентаря и графиков рынка с тестовыми данными API.",
+    "uk": "Розширено статичні та браузерні тести маршрутизації ресурсів, посилань власників, пагінації інвентарю й ринкових графіків із тестовими даними API."
+  },
+  "Website Quality Audit — Phase 1B — 2026-12-03": {
+    "ru": "Аудит качества сайта — этап 1B — 2026-12-03",
+    "uk": "Аудит якості сайту — етап 1B — 2026-12-03"
+  },
+  "Refined homepage spacing, tool cards, responsive catalog filters and all six calculator interfaces.": {
+    "ru": "Улучшены отступы главной страницы, карточки инструментов, адаптивные фильтры каталога и интерфейсы шести калькуляторов.",
+    "uk": "Покращено відступи головної сторінки, картки інструментів, адаптивні фільтри каталогу та інтерфейси шести калькуляторів."
+  },
+  "Localized calculator input validation, recalculated results and statistics messages; added currency loading and failure recovery controls while preserving base calculations.": {
+    "ru": "Локализованы проверка ввода калькуляторов, пересчитанные результаты и сообщения статистики; добавлены загрузка курса и восстановление после ошибок без изменения базовых расчётов.",
+    "uk": "Локалізовано перевірку вводу калькуляторів, перераховані результати й повідомлення статистики; додано завантаження курсу та відновлення після помилок без зміни базових розрахунків."
+  },
+  "Added search category counts and verified the catalog's local destinations and icons with regression tests.": {
+    "ru": "Добавлены счётчики категорий поиска и регрессионные проверки локальных ссылок и иконок каталога.",
+    "uk": "Додано лічильники категорій пошуку й регресійні перевірки локальних посилань та іконок каталогу."
+  },
+  "Added a browser audit workflow with mocked API responses for responsive layouts, calculator interaction and language/theme checks. No additional production monitoring or database requests.": {
+    "ru": "Добавлен браузерный аудит с тестовыми ответами API для адаптивности, калькуляторов, языка и темы. Без дополнительного мониторинга и запросов к базе в production.",
+    "uk": "Додано браузерний аудит із тестовими відповідями API для адаптивності, калькуляторів, мови й теми. Без додаткового моніторингу та запитів до бази у production."
+  },
+  "Website Quality Audit — 2026-12-03": {
+    "ru": "Аудит качества сайта — 2026-12-03",
+    "uk": "Аудит якості сайту — 2026-12-03"
+  },
+  "Synchronized shared navigation, appearance, localization and interface asset versions across all 29 sitemap pages.": {
+    "ru": "Синхронизированы версии общих файлов навигации, оформления, локализации и интерфейса на 29 страницах sitemap.",
+    "uk": "Синхронізовано версії спільних файлів навігації, оформлення, локалізації та інтерфейсу на 29 сторінках sitemap."
+  },
+  "Improved homepage statistics card alignment and narrow-screen layout, mobile settings controls and keyboard focus restoration.": {
+    "ru": "Улучшены выравнивание карточек статистики главной, вёрстка узких экранов, мобильные настройки и восстановление фокуса клавиатуры.",
+    "uk": "Покращено вирівнювання карток статистики головної, верстку вузьких екранів, мобільні налаштування та відновлення фокуса клавіатури."
+  },
+  "Fixed Playground saved-request normalization, comparison refresh and filtered change counts; compacted mobile panels.": {
+    "ru": "Исправлены нормализация сохранённых запросов Playground, обновление сравнения и подсчёт отфильтрованных изменений; мобильные панели стали компактнее.",
+    "uk": "Виправлено нормалізацію збережених запитів Playground, оновлення порівняння та підрахунок відфільтрованих змін; мобільні панелі стали компактнішими."
+  },
+  "Recorded static audit findings and remaining live-browser verification work without changing Workers, Supabase or public API behavior.": {
+    "ru": "Зафиксированы результаты статического аудита и оставшиеся браузерные проверки без изменений Workers, Supabase и поведения публичного API.",
+    "uk": "Зафіксовано результати статичного аудиту й решту браузерних перевірок без змін Workers, Supabase та поведінки публічного API."
+  },
+  "API Playground 2.0 / Currency System 1.0 — 2026-12-03": {
+    "ru": "API Playground 2.0 / Система валют 1.0 — 2026-12-03",
+    "uk": "API Playground 2.0 / Система валют 1.0 — 2026-12-03"
+  },
+  "Expanded the fixed public endpoint catalog to 11 endpoints, with category filters, local saved requests, syntax-highlighted JSON, request metrics, cache details and public API documentation.": {
+    "ru": "Каталог фиксированных публичных эндпоинтов расширен до 11; добавлены фильтры категорий, локальные сохранённые запросы, подсветка JSON, метрики, сведения о кеше и документация API.",
+    "uk": "Каталог фіксованих публічних ендпоінтів розширено до 11; додано фільтри категорій, локальні збережені запити, підсвічування JSON, метрики, відомості про кеш і документацію API."
+  },
+  "Added 20 display currencies to web calculators using USD reference rates from Frankfurter, a shared daily cache and explicit rate dates. Original Robux and DevEx USD calculations remain unchanged; conversions are illustrative only.": {
+    "ru": "Добавлены 20 валют отображения в веб-калькуляторах по справочным курсам USD от Frankfurter, общий дневной кеш и даты курсов. Расчёты Robux и DevEx в USD не изменились; конвертация приблизительная.",
+    "uk": "Додано 20 валют відображення у вебкалькуляторах за довідковими курсами USD від Frankfurter, спільний денний кеш і дати курсів. Розрахунки Robux і DevEx у USD не змінено; конвертація приблизна."
+  },
+  "Added shared currency preferences, localized controls and a public release history generated from this changelog.": {
+    "ru": "Добавлены общие настройки валют, локализованные элементы управления и публичная история релизов, генерируемая из changelog.",
+    "uk": "Додано спільні налаштування валют, локалізовані елементи керування та публічну історію релізів, згенеровану з changelog."
+  },
+  "Added regression coverage for allowlisted requests, currency conversion and changelog consistency. No changes to Supabase or the separate status Worker.": {
+    "ru": "Добавлены регрессионные проверки разрешённых запросов, конвертации валют и согласованности changelog. Без изменений Supabase и отдельного status Worker.",
+    "uk": "Додано регресійні перевірки дозволених запитів, конвертації валют та узгодженості changelog. Без змін Supabase й окремого status Worker."
+  },
+  "RoProfile Status 1.2 — 2026-12-03": {
+    "ru": "RoProfile Status 1.2 — 2026-12-03",
+    "uk": "RoProfile Status 1.2 — 2026-12-03"
+  },
+  "Redesigned service overview, identity cards, status badges and responsive history layout.": {
+    "ru": "Переработаны обзор сервисов, карточки идентичности, значки статуса и адаптивная история.",
+    "uk": "Перероблено огляд сервісів, картки ідентичності, позначки статусу та адаптивну історію."
+  },
+  "Added 7/30/90-day history controls and keyboard/touch daily inspection using recorded data only.": {
+    "ru": "Добавлены периоды истории 7/30/90 дней и просмотр дневных данных клавиатурой и касанием только по реальным записям.",
+    "uk": "Додано періоди історії 7/30/90 днів і перегляд денних даних клавіатурою та дотиком лише за реальними записами."
+  },
+  "Added snapshot age, scheduled-check clock, persistent theme and motion preferences with reduced-motion support.": {
+    "ru": "Добавлены возраст снимка, время плановой проверки, сохраняемые настройки темы и движения с поддержкой уменьшенного движения.",
+    "uk": "Додано вік знімка, час планової перевірки, збережені налаштування теми та руху з підтримкою зменшеного руху."
+  },
+  "Retain the previous snapshot when refresh fails and display stale data warnings. No new polling, KV writes or monitoring probes; SEO preserved.": {
+    "ru": "При ошибке обновления сохраняется прошлый снимок и показывается предупреждение. Без новых опросов, записей KV и проб мониторинга; SEO сохранено.",
+    "uk": "При помилці оновлення зберігається попередній знімок і показується попередження. Без нових опитувань, записів KV і проб моніторингу; SEO збережено."
+  },
+  "Added isolated interaction tests; main API Worker unchanged.": {
+    "ru": "Добавлены изолированные тесты взаимодействий; основной API Worker не изменён.",
+    "uk": "Додано ізольовані тести взаємодій; основний API Worker не змінено."
+  },
+  "RoProfile Status 1.1 — 2026-12-03": {
+    "ru": "RoProfile Status 1.1 — 2026-12-03",
+    "uk": "RoProfile Status 1.1 — 2026-12-03"
+  },
+  "Added indexable HTML, canonical URL, title and description, Open Graph and social card metadata, structured data, favicon, robots.txt and a dedicated sitemap.": {
+    "ru": "Добавлены индексируемый HTML, canonical URL, заголовок и описание, Open Graph и соцкарточки, структурированные данные, favicon, robots.txt и отдельный sitemap.",
+    "uk": "Додано індексований HTML, canonical URL, заголовок і опис, Open Graph і соцкартки, структуровані дані, favicon, robots.txt та окремий sitemap."
+  },
+  "Added localized explanatory content and a crawlable homepage footer link. The JSON status endpoint remains crawlable for rendering but is marked noindex.": {
+    "ru": "Добавлены локализованные пояснения и доступная поисковым роботам ссылка в подвале главной. JSON-эндпоинт статуса доступен для рендеринга, но помечен noindex.",
+    "uk": "Додано локалізовані пояснення й доступне пошуковим роботам посилання у футері головної. JSON-ендпоінт статусу доступний для рендерингу, але позначений noindex."
+  },
+  "Added independent SEO regression tests and status-only deployment checks. Monitoring, KV storage, main API source and configuration remain unchanged.": {
+    "ru": "Добавлены независимые SEO-тесты и проверки публикации только статуса. Мониторинг, KV, основной API и конфигурация не изменены.",
+    "uk": "Додано незалежні SEO-тести й перевірки публікації лише статусу. Моніторинг, KV, основний API та конфігурацію не змінено."
+  },
+  "RoProfile Status 1.0.1 — 2026-12-03": {
+    "ru": "RoProfile Status 1.0.1 — 2026-12-03",
+    "uk": "RoProfile Status 1.0.1 — 2026-12-03"
+  },
+  "Isolate the browser script from Wrangler's server bundle to prevent missing helper references at runtime.": {
+    "ru": "Браузерный скрипт отделён от серверной сборки Wrangler, чтобы предотвратить отсутствие вспомогательных функций при выполнении.",
+    "uk": "Браузерний скрипт відокремлено від серверної збірки Wrangler, щоб запобігти відсутності допоміжних функцій під час виконання."
+  },
+  "Execute the served script in regression tests and explicitly target only `roprofile-status` in CI.": {
+    "ru": "Скрипт запускается в регрессионных тестах; CI явно нацелен только на `roprofile-status`.",
+    "uk": "Скрипт запускається в регресійних тестах; CI явно націлений лише на `roprofile-status`."
+  },
+  "Revalidate HTML on refresh; preserve existing monitoring storage, domain and schedule.": {
+    "ru": "HTML перепроверяется при обновлении; хранилище мониторинга, домен и расписание сохранены.",
+    "uk": "HTML повторно перевіряється при оновленні; сховище моніторингу, домен і розклад збережено."
+  },
+  "RoProfile Status 1.0 — 2026-12-03": {
+    "ru": "RoProfile Status 1.0 — 2026-12-03",
+    "uk": "RoProfile Status 1.0 — 2026-12-03"
+  },
+  "Added a standalone Cloudflare Worker status page, five-minute public endpoint probes, cached KV snapshots, 90-day observed availability history and recent status changes.": {
+    "ru": "Добавлена отдельная страница статуса Cloudflare Worker, проверки публичных эндпоинтов каждые пять минут, кешированные снимки KV, история наблюдаемой доступности за 90 дней и недавние изменения статуса.",
+    "uk": "Додано окрему сторінку статусу Cloudflare Worker, перевірки публічних ендпоінтів кожні п'ять хвилин, кешовані знімки KV, історію спостережуваної доступності за 90 днів і недавні зміни статусу."
+  },
+  "Added responsive EN/UK/RU UI, automatic light/dark theme and stale-data detection. Independently unverified integrations remain explicitly unmonitored.": {
+    "ru": "Добавлены адаптивный интерфейс EN/UK/RU, автоматическая светлая/тёмная тема и обнаружение устаревших данных. Независимо не проверенные интеграции явно не мониторятся.",
+    "uk": "Додано адаптивний інтерфейс EN/UK/RU, автоматичну світлу/темну тему й виявлення застарілих даних. Незалежно не перевірені інтеграції явно не моніторяться."
+  },
+  "Initially deployed manually to status.roprofile.fun; automatic deployment was subsequently configured in GitHub Actions.": {
+    "ru": "Первоначально опубликовано вручную на status.roprofile.fun; позже настроена автоматическая публикация GitHub Actions.",
+    "uk": "Спочатку опубліковано вручну на status.roprofile.fun; згодом налаштовано автоматичну публікацію GitHub Actions."
+  },
+  "Explorer 3.3 — 2026-12-03": {
+    "ru": "Explorer 3.3 — 2026-12-03",
+    "uk": "Explorer 3.3 — 2026-12-03"
+  },
+  "Added UGC sale location information to Asset and Limited Explorer using public Roblox metadata when available.": {
+    "ru": "В Asset и Limited Explorer добавлена информация о местах продажи UGC по публичным метаданным Roblox при наличии.",
+    "uk": "В Asset і Limited Explorer додано інформацію про місця продажу UGC за публічними метаданими Roblox за наявності."
+  },
+  "Resolve explicit eligible universe IDs in a cached batch and link to Game Explorer and Roblox when a root place is known.": {
+    "ru": "Явные допустимые Universe ID разрешаются кешированным пакетным запросом; при известном корневом Place добавляются ссылки на Game Explorer и Roblox.",
+    "uk": "Явні допустимі Universe ID визначаються кешованим пакетним запитом; за відомого кореневого Place додаються посилання на Game Explorer і Roblox."
+  },
+  "Preserve unknown sale types, distinguish configured sale locations from actual availability, and add responsive localized UI and regression coverage.": {
+    "ru": "Сохранены неизвестные типы продаж; настроенные места продаж отличаются от фактической доступности, добавлены адаптивный локализованный интерфейс и регрессионные тесты.",
+    "uk": "Збережено невідомі типи продажів; налаштовані місця продажу відрізняються від фактичної доступності, додано адаптивний локалізований інтерфейс і регресійні тести."
+  },
+  "Connected Explorer 3.2 — 2026-12-03": {
+    "ru": "Connected Explorer 3.2 — связанные ресурсы — 2026-12-03",
+    "uk": "Connected Explorer 3.2 — пов'язані ресурси — 2026-12-03"
+  },
+  "Added clickable creator and owner fields with typed profile and community links, and responsive identity cards with verified badges, avatars/icons and public member/follower counts when available.": {
+    "ru": "Добавлены кликабельные поля создателя и владельца с типизированными ссылками на профили и сообщества, адаптивные карточки с галочками, аватарами/иконками и публичными числами участников/подписчиков при наличии.",
+    "uk": "Додано клікабельні поля автора й власника з типізованими посиланнями на профілі та спільноти, адаптивні картки з позначками верифікації, аватарами/іконками та публічними числами учасників/підписників за наявності."
+  },
+  "Added explicit Universe ID search to Game Explorer, badge-to-experience navigation, and cross-links between place/universe identifiers.": {
+    "ru": "Добавлены явный поиск Universe ID в Game Explorer, переход от значка к игре и перекрёстные ссылки Place/Universe.",
+    "uk": "Додано явний пошук Universe ID у Game Explorer, перехід від значка до гри та перехресні посилання Place/Universe."
+  },
+  "Added links to included bundle assets and to prefilled Trading Hub market history and public inventory searches.": {
+    "ru": "Добавлены ссылки на ресурсы внутри bundle и предзаполненные запросы истории рынка и публичного инвентаря Trading Hub.",
+    "uk": "Додано посилання на ресурси всередині bundle та попередньо заповнені запити історії ринку й публічного інвентарю Trading Hub."
+  },
+  "Added public game approval rating, genre, access price and copying permission when available.": {
+    "ru": "Добавлены публичный рейтинг одобрения игры, жанр, цена доступа и разрешение копирования при наличии.",
+    "uk": "Додано публічний рейтинг схвалення гри, жанр, ціну доступу та дозвіл копіювання за наявності."
+  },
+  "Updated Ukrainian and Russian translations, cache versions and regression tests. Related detail lookup failures do not block primary results; unsupported ID namespaces remain unlinked.": {
+    "ru": "Обновлены украинские и русские переводы, версии кеша и тесты. Ошибки связанных запросов не блокируют основные результаты; неподдерживаемые пространства ID остаются без ссылок.",
+    "uk": "Оновлено українські й російські переклади, версії кешу та тести. Помилки пов'язаних запитів не блокують основні результати; непідтримувані простори ID залишаються без посилань."
+  },
+  "Tool catalog / Trading Hub 1.3 — 2026-12-03": {
+    "ru": "Каталог инструментов / Trading Hub 1.3 — 2026-12-03",
+    "uk": "Каталог інструментів / Trading Hub 1.3 — 2026-12-03"
+  },
+  "Added a searchable catalog of 36 direct tool and utility links with category filters, multilingual search and responsive cards. Existing pages remain independent.": {
+    "ru": "Добавлен каталог 36 прямых ссылок на инструменты с фильтрами категорий, многоязычным поиском и адаптивными карточками. Существующие страницы независимы.",
+    "uk": "Додано каталог 36 прямих посилань на інструменти з фільтрами категорій, багатомовним пошуком та адаптивними картками. Наявні сторінки незалежні."
+  },
+  "Aligned inventory card layouts and improved desktop width and mobile sizing.": {
+    "ru": "Выровнены карточки инвентаря, улучшены ширина на ПК и размеры на мобильных устройствах.",
+    "uk": "Вирівняно картки інвентарю, покращено ширину на ПК і розміри на мобільних пристроях."
+  },
+  "Market price charts connect observed values with dashed segments across missing dates; no synthetic daily values are added.": {
+    "ru": "Графики рыночных цен соединяют наблюдаемые значения пунктиром через пропущенные даты; искусственные дневные значения не добавляются.",
+    "uk": "Графіки ринкових цін з'єднують спостережувані значення пунктиром через пропущені дати; штучні денні значення не додаються."
+  },
+  "Extended preference-aware animations to inventory cards, catalog and trading charts.": {
+    "ru": "Анимации с учётом настроек распространены на карточки инвентаря, каталог и графики торговли.",
+    "uk": "Анімації з урахуванням налаштувань поширено на картки інвентарю, каталог і графіки торгівлі."
+  },
+  "Added English, Ukrainian and Russian catalog and chart labels.": {
+    "ru": "Добавлены английские, украинские и русские подписи каталога и графиков.",
+    "uk": "Додано англійські, українські та російські підписи каталогу й графіків."
+  },
+  "Restored the changelog from verified commit history. Historical sections without a confirmed release number are dated rather than assigned invented versions.": {
+    "ru": "Changelog восстановлен по проверенной истории коммитов. Исторические разделы без подтверждённой версии датированы, а не получают выдуманные номера.",
+    "uk": "Changelog відновлено за перевіреною історією комітів. Історичні розділи без підтвердженої версії датовано, а не надано вигадані номери."
+  },
+  "Trading Hub 1.2.1 — 2026-12-02": {
+    "ru": "Trading Hub 1.2.1 — 2026-12-02",
+    "uk": "Trading Hub 1.2.1 — 2026-12-02"
+  },
+  "Fixed hidden lazy-loaded thumbnails, compacted cards and linked Limited Explorer directly.": {
+    "ru": "Исправлены скрытые миниатюры с отложенной загрузкой, уплотнены карточки и добавлены прямые ссылки на Limited Explorer.",
+    "uk": "Виправлено приховані мініатюри з відкладеним завантаженням, ущільнено картки й додано прямі посилання на Limited Explorer."
+  },
+  "Added verified asset-type routing and actionable wrong-explorer warnings; preserve ambiguous numeric ID handling.": {
+    "ru": "Добавлены проверенная маршрутизация по типу ресурса и полезные предупреждения о неверном Explorer; сохранена обработка неоднозначных числовых ID.",
+    "uk": "Додано перевірену маршрутизацію за типом ресурсу та корисні попередження про невірний Explorer; збережено обробку неоднозначних числових ID."
+  },
+  "Added Trading Hub and Explorer routing localization (EN/UK/RU), regression tests and AGENTS.md.": {
+    "ru": "Добавлены локализация маршрутизации Trading Hub и Explorer (EN/UK/RU), регрессионные тесты и AGENTS.md.",
+    "uk": "Додано локалізацію маршрутизації Trading Hub та Explorer (EN/UK/RU), регресійні тести й AGENTS.md."
+  },
+  "Reference: [3a36c3c](https://github.com/KirillmDev/RoProfile/commit/3a36c3c).": {
+    "ru": "Коммит: [3a36c3c](https://github.com/KirillmDev/RoProfile/commit/3a36c3c)",
+    "uk": "Коміт: [3a36c3c](https://github.com/KirillmDev/RoProfile/commit/3a36c3c)"
+  },
+  "Trading Hub 1.2 — 2026-12-02": {
+    "ru": "Trading Hub 1.2 — 2026-12-02",
+    "uk": "Trading Hub 1.2 — 2026-12-02"
+  },
+  "Added inventory search, filtering, sorting, eight-card pagination, thumbnail batches, asset links and extra market metadata.": {
+    "ru": "Добавлены поиск, фильтрация и сортировка инвентаря, пагинация по восемь карточек, пакетная загрузка миниатюр, ссылки на ресурсы и дополнительные рыночные метаданные.",
+    "uk": "Додано пошук, фільтрацію й сортування інвентарю, пагінацію по вісім карток, пакетне завантаження мініатюр, посилання на ресурси й додаткові ринкові метадані."
+  },
+  "Distinguished recorded price points and volume bars; added cached, rate-limited thumbnail API and mock concurrency tests.": {
+    "ru": "Разделены записанные цены и столбцы объёма; добавлены кешируемый API миниатюр с ограничением запросов и имитационные тесты параллельности.",
+    "uk": "Розділено записані ціни та стовпці обсягу; додано кешований API мініатюр з обмеженням запитів та імітаційні тести паралельності."
+  },
+  "Reference: [9e748b9](https://github.com/KirillmDev/RoProfile/commit/9e748b9).": {
+    "ru": "Коммит: [9e748b9](https://github.com/KirillmDev/RoProfile/commit/9e748b9)",
+    "uk": "Коміт: [9e748b9](https://github.com/KirillmDev/RoProfile/commit/9e748b9)"
+  },
+  "Trading Hub 1.1 / 1.1.1 — 2026-12-02": {
+    "ru": "Trading Hub 1.1 / 1.1.1 — 2026-12-02",
+    "uk": "Trading Hub 1.1 / 1.1.1 — 2026-12-02"
+  },
+  "Expanded the initial trading tools with public inventory and Roblox sale history; corrected modern collectible RAP using Marketplace Sales.": {
+    "ru": "Первые торговые инструменты расширены публичным инвентарём и историей продаж Roblox; исправлен RAP современных коллекционных предметов через Marketplace Sales.",
+    "uk": "Перші торгові інструменти розширено публічним інвентарем та історією продажів Roblox; виправлено RAP сучасних колекційних предметів через Marketplace Sales."
+  },
+  "Parallelized metadata retrieval, increased client timeout, bounded server requests and added deployment checks.": {
+    "ru": "Получение метаданных распараллелено, увеличен клиентский таймаут, ограничены серверные запросы и добавлены проверки публикации.",
+    "uk": "Отримання метаданих розпаралелено, збільшено клієнтський таймаут, обмежено серверні запити й додано перевірки публікації."
+  },
+  "References: [c6ec14b](https://github.com/KirillmDev/RoProfile/commit/c6ec14b), [3fec2c4](https://github.com/KirillmDev/RoProfile/commit/3fec2c4).": {
+    "ru": "Коммиты: [c6ec14b](https://github.com/KirillmDev/RoProfile/commit/c6ec14b), [3fec2c4](https://github.com/KirillmDev/RoProfile/commit/3fec2c4)",
+    "uk": "Коміти: [c6ec14b](https://github.com/KirillmDev/RoProfile/commit/c6ec14b), [3fec2c4](https://github.com/KirillmDev/RoProfile/commit/3fec2c4)"
+  },
+  "Trading Hub 1.0 and platform polish — 2026-12-02": {
+    "ru": "Trading Hub 1.0 и улучшения платформы — 2026-12-02",
+    "uk": "Trading Hub 1.0 та покращення платформи — 2026-12-02"
+  },
+  "Launched Limited comparison, trade and resale calculations, local watchlist and journal ([0e1b08c](https://github.com/KirillmDev/RoProfile/commit/0e1b08c)).": {
+    "ru": "Запущены сравнение Limited, расчёты обмена и перепродажи, локальный список наблюдения и журнал. [0e1b08c](https://github.com/KirillmDev/RoProfile/commit/0e1b08c)",
+    "uk": "Запущено порівняння Limited, розрахунки обміну й перепродажу, локальний список спостереження та журнал. [0e1b08c](https://github.com/KirillmDev/RoProfile/commit/0e1b08c)"
+  },
+  "Improved SEO metadata, structured data, tool guides and IndexNow delivery ([8b52a8a](https://github.com/KirillmDev/RoProfile/commit/8b52a8a)).": {
+    "ru": "Улучшены SEO-метаданные, структурированные данные, инструкции по инструментам и доставка IndexNow. [8b52a8a](https://github.com/KirillmDev/RoProfile/commit/8b52a8a)",
+    "uk": "Покращено SEO-метадані, структуровані дані, інструкції до інструментів і доставку IndexNow. [8b52a8a](https://github.com/KirillmDev/RoProfile/commit/8b52a8a)"
+  },
+  "Added preference-aware motion, refreshed favicon, unified footer, calculator number formatting and validation, and reversible analytics consent.": {
+    "ru": "Добавлены анимации с учётом настроек, обновлён favicon, унифицирован подвал, улучшены форматирование чисел и валидация калькуляторов, добавлена возможность отозвать согласие на аналитику.",
+    "uk": "Додано анімації з урахуванням налаштувань, оновлено favicon, уніфіковано футер, покращено форматування чисел і валідацію калькуляторів, додано можливість відкликати згоду на аналітику."
+  },
+  "Redesigned Explorer cards, resource icons and actions ([c6420ca](https://github.com/KirillmDev/RoProfile/commit/c6420ca)).": {
+    "ru": "Переработаны карточки Explorer, иконки ресурсов и действия. [c6420ca](https://github.com/KirillmDev/RoProfile/commit/c6420ca)",
+    "uk": "Перероблено картки Explorer, іконки ресурсів і дії. [c6420ca](https://github.com/KirillmDev/RoProfile/commit/c6420ca)"
+  },
+  "Launched Developer Studio with eight browser utilities and improved CSV and large JSON identifier handling ([be99efb](https://github.com/KirillmDev/RoProfile/commit/be99efb)).": {
+    "ru": "Запущен Developer Studio с восемью браузерными инструментами, улучшена обработка CSV и больших ID в JSON. [be99efb](https://github.com/KirillmDev/RoProfile/commit/be99efb)",
+    "uk": "Запущено Developer Studio з вісьмома браузерними інструментами, покращено обробку CSV і великих ID у JSON. [be99efb](https://github.com/KirillmDev/RoProfile/commit/be99efb)"
+  },
+  "Rebuilt API Playground with JSON inspection, comparisons, request history and ID resolution ([4bef1cf](https://github.com/KirillmDev/RoProfile/commit/4bef1cf)).": {
+    "ru": "Перестроен API Playground с просмотром JSON, сравнением, историей запросов и разрешением ID. [4bef1cf](https://github.com/KirillmDev/RoProfile/commit/4bef1cf)",
+    "uk": "Перебудовано API Playground з переглядом JSON, порівнянням, історією запитів і визначенням ID. [4bef1cf](https://github.com/KirillmDev/RoProfile/commit/4bef1cf)"
+  },
+  "Upgraded Workspace analytics charts, trends and data health; removed OAuth approval notices following launch.": {
+    "ru": "Улучшены графики аналитики Workspace, тренды и состояние данных; уведомления об одобрении OAuth удалены после запуска.",
+    "uk": "Покращено графіки аналітики Workspace, тренди та стан даних; сповіщення про схвалення OAuth видалено після запуску."
+  },
+  "Separated web platform and Discord product pages and introduced public aggregate platform statistics and command counters.": {
+    "ru": "Разделены страницы веб-платформы и Discord-продукта, добавлены публичная агрегированная статистика платформы и счётчики команд.",
+    "uk": "Розділено сторінки вебплатформи та Discord-продукту, додано публічну агреговану статистику платформи й лічильники команд."
+  },
+  "Workspace, Explorer and localization — 2026-12-01": {
+    "ru": "Workspace, Explorer и локализация — 2026-12-01",
+    "uk": "Workspace, Explorer і локалізація — 2026-12-01"
+  },
+  "Added public game, community, asset, Limited, bundle, badge and game pass explorers, compact reports, universal search and Place-to-Universe conversion.": {
+    "ru": "Добавлены публичные Explorer для игр, сообществ, ресурсов, Limited, bundle, значков и game pass, компактные отчёты, универсальный поиск и конвертация Place в Universe.",
+    "uk": "Додано публічні Explorer для ігор, спільнот, ресурсів, Limited, bundle, значків і game pass, компактні звіти, універсальний пошук і конвертацію Place в Universe."
+  },
+  "Added shared English, Ukrainian and Russian interface/Discord translations, shared icon packs and categorized command directory.": {
+    "ru": "Добавлены общие английские, украинские и русские переводы интерфейса и Discord, общие наборы иконок и каталог команд по категориям.",
+    "uk": "Додано спільні англійські, українські та російські переклади інтерфейсу й Discord, спільні набори іконок і каталог команд за категоріями."
+  },
+  "Introduced API Playground and Developer Workspace; connected Roblox OIDC and private Supabase bookmarks ([a76b073](https://github.com/KirillmDev/RoProfile/commit/a76b073)).": {
+    "ru": "Представлены API Playground и Developer Workspace; подключены Roblox OIDC и приватные закладки Supabase. [a76b073](https://github.com/KirillmDev/RoProfile/commit/a76b073)",
+    "uk": "Представлено API Playground і Developer Workspace; підключено Roblox OIDC та приватні закладки Supabase. [a76b073](https://github.com/KirillmDev/RoProfile/commit/a76b073)"
+  },
+  "Added resource collections, private analytics, opt-in experience tracking, activity heatmaps, comparisons, milestones, local goals and calculator widgets.": {
+    "ru": "Добавлены коллекции ресурсов, приватная аналитика, добровольное отслеживание игр, тепловые карты активности, сравнение, вехи, локальные цели и виджеты калькуляторов.",
+    "uk": "Додано колекції ресурсів, приватну аналітику, добровільне відстеження ігор, теплові карти активності, порівняння, віхи, локальні цілі й віджети калькуляторів."
+  },
+  "Improved Workspace navigation, cached metadata, touch/keyboard widget reordering, mobile menus and responsive layouts.": {
+    "ru": "Улучшены навигация Workspace, кешированные метаданные, перестановка виджетов касанием и клавиатурой, мобильные меню и адаптивность.",
+    "uk": "Покращено навігацію Workspace, кешовані метадані, перестановку віджетів дотиком і клавіатурою, мобільні меню й адаптивність."
+  },
+  "Rebuilt homepage around the developer platform and universal search ([ca45b04](https://github.com/KirillmDev/RoProfile/commit/ca45b04)).": {
+    "ru": "Главная страница перестроена вокруг платформы разработчика и универсального поиска. [ca45b04](https://github.com/KirillmDev/RoProfile/commit/ca45b04)",
+    "uk": "Головну сторінку перебудовано навколо платформи розробника та універсального пошуку. [ca45b04](https://github.com/KirillmDev/RoProfile/commit/ca45b04)"
+  },
+  "Added IndexNow deployment integration, domain contact links and community invite updates; improved API cooldown handling and optional provider support.": {
+    "ru": "Добавлены интеграция IndexNow при публикации, контактные ссылки домена и обновления приглашения сообщества; улучшена обработка пауз API и поддержка опционального провайдера.",
+    "uk": "Додано інтеграцію IndexNow при публікації, контактні посилання домену й оновлення запрошення спільноти; покращено обробку пауз API та підтримку опційного провайдера."
+  },
+  "1.8.1 — Responsive Design (2026-11-30)": {
+    "ru": "1.8.1 — Адаптивный дизайн (2026-11-30)",
+    "uk": "1.8.1 — Адаптивний дизайн (2026-11-30)"
+  },
+  "Constrain decorative overflow and intrinsic grid widths; improve mobile navigation, touch targets, form sizing and small-screen layouts.": {
+    "ru": "Ограничены декоративные переполнения и внутренние ширины сеток; улучшены мобильная навигация, области касания, размеры форм и вёрстка малых экранов.",
+    "uk": "Обмежено декоративні переповнення й внутрішні ширини сіток; покращено мобільну навігацію, області дотику, розміри форм і верстку малих екранів."
+  },
+  "Refresh website asset versions. Backend remains 1.8.0.": {
+    "ru": "Обновлены версии файлов сайта. Backend остаётся 1.8.0.",
+    "uk": "Оновлено версії файлів сайту. Backend залишається 1.8.0."
+  },
+  "1.8.0 — Roblox Calculators (2026-11-30)": {
+    "ru": "1.8.0 — Калькуляторы Roblox (2026-11-30)",
+    "uk": "1.8.0 — Калькулятори Roblox (2026-11-30)"
+  },
+  "Six local web calculators, dedicated indexable pages, navigation and sitemap.": {
+    "ru": "Шесть локальных веб-калькуляторов, отдельные индексируемые страницы, навигация и sitemap.",
+    "uk": "Шість локальних вебкалькуляторів, окремі індексовані сторінки, навігація та sitemap."
+  },
+  "Shared integer-arithmetic engine and six Discord interaction handlers; separate registration required.": {
+    "ru": "Общий движок целочисленной арифметики и шесть обработчиков Discord; требуется отдельная регистрация.",
+    "uk": "Спільний рушій цілочисельної арифметики та шість обробників Discord; потрібна окрема реєстрація."
+  },
+  "Explicit fee assumptions, DevEx rate selection, rounding and validation tests.": {
+    "ru": "Явные предположения о комиссиях, выбор курса DevEx, округление и тесты валидации.",
+    "uk": "Явні припущення щодо комісій, вибір курсу DevEx, округлення та тести валідації."
+  },
+  "No new paid infrastructure, storage or external API requests for calculations.": {
+    "ru": "Без новой платной инфраструктуры, хранилища или внешних API-запросов для расчётов.",
+    "uk": "Без нової платної інфраструктури, сховища чи зовнішніх API-запитів для розрахунків."
+  },
+  "1.7.1 — Custom domain (2026-11-30)": {
+    "ru": "1.7.1 — Собственный домен (2026-11-30)",
+    "uk": "1.7.1 — Власний домен (2026-11-30)"
+  },
+  "Canonical website moved to https://roprofile.fun/ and public API to https://api.roprofile.fun/.": {
+    "ru": "Канонический сайт перенесён на https://roprofile.fun/, публичный API — на https://api.roprofile.fun/.",
+    "uk": "Канонічний сайт перенесено на https://roprofile.fun/, публічний API — на https://api.roprofile.fun/."
+  },
+  "Updated sitemap, robots.txt, Open Graph, structured data, favicon and Discord website links.": {
+    "ru": "Обновлены sitemap, robots.txt, Open Graph, структурированные данные, favicon и ссылки Discord.",
+    "uk": "Оновлено sitemap, robots.txt, Open Graph, структуровані дані, favicon і посилання Discord."
+  },
+  "Retained the legacy Discord interactions endpoint, allowed the old web origin during migration, and declared the API custom domain in Wrangler.": {
+    "ru": "Сохранён старый эндпоинт взаимодействий Discord, разрешён старый веб-origin при миграции, собственный домен API объявлен в Wrangler.",
+    "uk": "Збережено старий ендпоінт взаємодій Discord, дозволено старий веб-origin під час міграції, власний домен API оголошено у Wrangler."
+  },
+  "Existing KV binding and secret-preservation settings retained.": {
+    "ru": "Сохранены привязка KV и настройки сохранения секретов.",
+    "uk": "Збережено прив'язку KV й налаштування збереження секретів."
+  },
+  "1.7.0 — Cloud infrastructure (2026-11-30)": {
+    "ru": "1.7.0 — Облачная инфраструктура (2026-11-30)",
+    "uk": "1.7.0 — Хмарна інфраструктура (2026-11-30)"
+  },
+  "Optional global Workers KV cache with automatic expiration and local fallback.": {
+    "ru": "Опциональный глобальный кеш Workers KV с автоматическим истечением срока и локальным резервом.",
+    "uk": "Опційний глобальний кеш Workers KV з автоматичним завершенням строку та локальним резервом."
+  },
+  "Open Cloud headshot generation with bounded polling and legacy fallback; full-body avatars retain the public API pending compatibility verification.": {
+    "ru": "Генерация headshot через Open Cloud с ограниченным опросом и резервным старым API; полноразмерные аватары используют публичный API до проверки совместимости.",
+    "uk": "Генерація headshot через Open Cloud з обмеженим опитуванням і резервним старим API; повнорозмірні аватари використовують публічний API до перевірки сумісності."
+  },
+  "Health endpoint reports configured integrations, not upstream connectivity.": {
+    "ru": "Health-эндпоинт показывает настроенные интеграции, а не подключение к внешним сервисам.",
+    "uk": "Health-ендпоінт показує налаштовані інтеграції, а не підключення до зовнішніх сервісів."
+  },
+  "Added mocked integration tests.": {
+    "ru": "Добавлены интеграционные тесты с тестовыми данными.",
+    "uk": "Додано інтеграційні тести з тестовими даними."
+  },
+  "1.6.0 — API reliability (2026-11-30)": {
+    "ru": "1.6.0 — Надёжность API (2026-11-30)",
+    "uk": "1.6.0 — Надійність API (2026-11-30)"
+  },
+  "Shared public-data cache for Discord and web, request deduplication, bounded stale fallback, upstream cooldown and retry handling.": {
+    "ru": "Общий кеш публичных данных для Discord и сайта, дедупликация запросов, ограниченный резерв устаревших данных, обработка пауз и повторов upstream.",
+    "uk": "Спільний кеш публічних даних для Discord і сайту, дедуплікація запитів, обмежений резерв застарілих даних, обробка пауз і повторів upstream."
+  },
+  "Best-effort API request protection and freshness metadata.": {
+    "ru": "Защита запросов API по возможности и метаданные актуальности.",
+    "uk": "Захист запитів API за можливості та метадані актуальності."
+  },
+  "Automated cache tests and pre-deployment checks.": {
+    "ru": "Автоматические тесты кеша и проверки перед публикацией.",
+    "uk": "Автоматичні тести кешу й перевірки перед публікацією."
+  },
+  "Open Cloud migration remains optional and pending compatibility validation.": {
+    "ru": "Миграция Open Cloud остаётся опциональной до проверки совместимости.",
+    "uk": "Міграція Open Cloud залишається опційною до перевірки сумісності."
+  },
+  "1.5.1 — Website": {
+    "ru": "1.5.1 — Сайт",
+    "uk": "1.5.1 — Сайт"
+  },
+  "Lookup input fixes and creator credits.": {
+    "ru": "Исправления ввода поиска и указание авторов.",
+    "uk": "Виправлення вводу пошуку та зазначення авторів."
+  },
+  "1.5.0 — Website": {
+    "ru": "1.5.0 — Сайт",
+    "uk": "1.5.0 — Сайт"
+  },
+  "Appearance preferences, themes, responsive layout and motion controls.": {
+    "ru": "Настройки внешнего вида, темы, адаптивная вёрстка и управление анимациями.",
+    "uk": "Налаштування зовнішнього вигляду, теми, адаптивна верстка й керування анімаціями."
+  },
+  "1.4.2 — Bot": {
+    "ru": "1.4.2 — Бот",
+    "uk": "1.4.2 — Бот"
+  },
+  "Expanded application emoji support, command directory and bot information.": {
+    "ru": "Расширена поддержка эмодзи приложения, каталог команд и информация о боте.",
+    "uk": "Розширено підтримку емодзі застосунку, каталог команд та інформацію про бота."
+  },
+  "1.4.0": {
+    "ru": "1.4.0",
+    "uk": "1.4.0"
+  },
+  "Report presentation controls and web comparison tools.": {
+    "ru": "Настройки представления отчётов и веб-инструменты сравнения.",
+    "uk": "Налаштування представлення звітів і вебінструменти порівняння."
+  },
+  "1.3.0": {
+    "ru": "1.3.0",
+    "uk": "1.3.0"
+  },
+  "GitHub Pages, Cloudflare API and nine Discord commands.": {
+    "ru": "GitHub Pages, Cloudflare API и девять команд Discord.",
+    "uk": "GitHub Pages, Cloudflare API та дев'ять команд Discord."
+  },
+  "1.0.0": {
+    "ru": "1.0.0",
+    "uk": "1.0.0"
+  },
+  "Initial Discord bot.": {
+    "ru": "Первая версия Discord-бота.",
+    "uk": "Перша версія Discord-бота."
+  },
+  "Changelog localization — 2026-12-03": {
+    "ru": "Локализация истории обновлений — 2026-12-03",
+    "uk": "Локалізація історії оновлень — 2026-12-03"
+  },
+  "Localized all release titles and notes in Ukrainian and Russian, while preserving original dates, version identifiers and commit links.": {
+    "ru": "Переведены все заголовки и заметки релизов на украинский и русский с сохранением оригинальных дат, номеров версий и ссылок на коммиты.",
+    "uk": "Перекладено всі заголовки й нотатки релізів українською та російською зі збереженням оригінальних дат, номерів версій і посилань на коміти."
+  },
+  "Added language-aware release search and mandatory translation coverage in changelog generation.": {
+    "ru": "Добавлены поиск релизов с учётом языка и обязательная проверка полноты переводов при генерации changelog.",
+    "uk": "Додано пошук релізів з урахуванням мови й обов'язкову перевірку повноти перекладів під час генерації changelog."
+  }
+}
