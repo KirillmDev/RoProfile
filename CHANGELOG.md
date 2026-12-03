@@ -1,5 +1,12 @@
 # Changelog
 
+## Website Quality Audit — Phase 1C — 2026-12-03
+- Refined responsive Explorer field grids, connected resource cards, mobile actions and verified identity presentation.
+- Improved Explorer response validation, image fallbacks and typed identifier links; preserved compact mode and existing public endpoints.
+- Fixed Trading Hub stale responses after tab changes and comparison clearing, thumbnail fallback caching and unknown RAP totals.
+- Preserved fractional recorded sale prices, UTC day boundaries and missing-day chart gaps; distinguished recorded zero volume from missing observations.
+- Extended static and browser regression coverage for resource routing, owner links, inventory pagination and market charts with mocked API data.
+
 ## Website Quality Audit — Phase 1B — 2026-12-03
 - Refined homepage spacing, tool cards, responsive catalog filters and all six calculator interfaces.
 - Localized calculator input validation, recalculated results and statistics messages; added currency loading and failure recovery controls while preserving base calculations.
