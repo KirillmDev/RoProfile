@@ -1,0 +1,36 @@
+/* Shared directory actions, matching the calculator directory without nested links. */
+body :is(.ex-page .ex-tool-card,.rp-catalog .catalog-card){
+  gap:12px;
+}
+body :is(.ex-page .ex-tool-card,.rp-catalog .catalog-card) p{
+  flex:1;min-width:0;overflow-wrap:anywhere;
+}
+body :is(.ex-page .ex-tool-card .ex-tool-link,.rp-catalog .catalog-card .catalog-open){
+  display:flex;align-items:center;justify-content:center;align-self:stretch;
+  gap:8px;width:100%;min-width:0;min-height:48px;box-sizing:border-box;
+  margin-top:auto;padding:10px 12px;
+  border:1px solid var(--panel-border);border-radius:10px;
+  background:var(--control-bg);color:var(--text);
+  font-size:13px;font-weight:650;line-height:1.35;text-align:center;text-decoration:none;
+}
+body .ex-page .ex-tool-card .ex-tool-link img{flex:none}
+body .rp-catalog .catalog-card .catalog-open>span:last-child{flex:none}
+body .ex-page .ex-tool-card .ex-tool-link:focus-visible{
+  outline:2px solid var(--rp-focus,var(--accent));outline-offset:3px;
+}
+body .ex-page .ex-tool-card:focus-within{border-color:var(--accent)}
+body .rp-catalog .catalog-card:focus-visible .catalog-open,
+body .ex-page .ex-tool-card .ex-tool-link:focus-visible{
+  border-color:var(--accent);background:var(--rp-interactive-bg);
+}
+@media(hover:hover){
+  body .rp-catalog .catalog-card:hover .catalog-open,
+  body .ex-page .ex-tool-card .ex-tool-link:hover{
+    border-color:var(--accent);background:var(--rp-interactive-bg);color:var(--text);
+  }
+}
+@media(max-width:560px){
+  body :is(.ex-page .ex-tool-card,.rp-catalog .catalog-card){gap:10px}
+}
+[data-density=compact] body :is(.ex-page .ex-tool-card,.rp-catalog .catalog-card){gap:9px}
+[data-density=compact] body :is(.ex-page .ex-tool-card .ex-tool-link,.rp-catalog .catalog-card .catalog-open){min-height:44px}
