@@ -117,3 +117,13 @@
 .ws .ws-picker-search{display:grid;gap:5px}
 .ws .ws-picker-search input{width:100%;min-width:0}
 @media(max-width:550px){.ws .ws-widget-bar .button,.ws .ws-widget-options summary,.ws .ws-picker-packs button{min-height:44px}.ws .ws-widget-toolbar>.ws-toolbar{width:100%}.ws .ws-widget-option-body .button{flex:1 1 110px}.ws .ws-widget-title{flex-basis:100px}}
+
+/* Final responsive Workspace pass. */
+.ws [hidden]{display:none!important}
+.ws .ws-toolbar,.ws .ws-history-controls,.ws .ws-analytics-tabs{min-width:0;flex-wrap:wrap}
+.ws .ws-history-controls label,.ws .ws-history-controls select{min-width:0;max-width:100%}
+.ws .ws-observed-values{max-width:100%;overflow-x:auto}
+.ws .ws-analytics-kpi,.ws .ws-insight-panel,.ws .ws-health-row{min-width:0;overflow-wrap:anywhere}
+.ws .ws-insight-panel .ws-health-row strong{max-width:60%;text-align:right}
+.ws .ws-mode-nav button:focus-visible,.ws .ws-overview-link:focus-visible,.ws summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+@media(max-width:550px){.ws .ws-mode-nav{grid-template-columns:repeat(3,minmax(0,1fr))}.ws .ws-history-controls{display:grid;grid-template-columns:minmax(0,1fr)}.ws .ws-analytics-tabs button{flex:1 1 120px;min-height:44px}.ws .ws-toolbar .button{white-space:normal;min-height:44px}.ws .ws-health-row{align-items:flex-start}.ws .ws-overview-link{min-height:64px}}
