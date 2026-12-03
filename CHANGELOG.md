@@ -1,5 +1,10 @@
 # Changelog
 
+## Cloud Preferences — 2026-12-03
+- Added optional manual cloud saving and restoration of appearance, language, currency and favorite tool shortcuts for signed-in Workspace users.
+- Added owner-isolated storage, revision conflict checks, explicit confirmation and cloud deletion without changing guest mode or analytics retention.
+- Localized the responsive preference panel and privacy notice in English, Ukrainian and Russian.
+
 ## Changelog localization — 2026-12-03
 - Localized all release titles and notes in Ukrainian and Russian, while preserving original dates, version identifiers and commit links.
 - Added language-aware release search and mandatory translation coverage in changelog generation.
