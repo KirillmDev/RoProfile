@@ -22,7 +22,7 @@ test("every public page has unique, consistent metadata and valid JSON-LD",()=>{
  const canonical=[...head.matchAll(/<link\b[^>]*rel="canonical"[^>]*>/g)];assert.equal(canonical.length,1,path);assert.ok(canonical[0][0].includes('href="'+url+'"'),path);
  const img=meta(head,"property","og:image");assert.equal(img.length,1,path);assert.ok(img[0].startsWith(host+"/")&&existsSync(join(root,img[0].slice(host.length+1))),path);assert.deepEqual(meta(head,"name","twitter:image"),img,path);
  const blocks=[...head.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];assert.equal(blocks.length,1,path);
- const data=JSON.parse(blocks[0][1]);assert.equal(data["@context"],"https://schema.org");const graph=data["@graph"];assert.ok(graph.some(n=>n.url===url&&["WebPage","CollectionPage"].includes(n["@type"])),path);
+ const data=JSON.parse(blocks[0][1]);assert.equal(data["@context"],"https://schema.org");const graph=data["@graph"];assert.ok(graph.some(n=>n.url===url&&(rel==="about/"?n["@type"]==="AboutPage":["WebPage","CollectionPage"].includes(n["@type"]))),path);
  if(rel){const crumbs=graph.find(n=>n["@type"]==="BreadcrumbList");assert.ok(crumbs,path);assert.equal(crumbs.itemListElement.at(-1).item,url,path);assert.match(html,/<nav class="rp-seo-breadcrumb" aria-label="Breadcrumb">/,path);for(const [i,c] of crumbs.itemListElement.entries()){assert.equal(c.position,i+1);assert.ok(urls.includes(c.item),path)}}
  else{assert.ok(graph.some(n=>n["@type"]==="WebSite"));assert.ok(graph.some(n=>n["@type"]==="Organization"))}
  if(/^(tools|explorer)\/[^/]+\//.test(rel)){assert.ok(graph.some(n=>n["@type"]==="WebApplication"),path);assert.match(html,/<section class="rp-seo-guide"/,path)}
