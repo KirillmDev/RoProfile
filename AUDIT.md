@@ -22,3 +22,16 @@ Started 2026-12-03. Phase 1A: static inventory and shared UI fixes.
 - Audit link and asset targets, 404/legacy routes, full catalog coverage, live endpoint responses including current FX, all calculator outputs, Explorer errors and links, Trading Hub, Studio, Workspace guest/authenticated modes, Discord integration and status subdomain.
 - Do not mark the full audit complete until these have been checked or explicitly recorded as blocked.
 - Continue phase 1 in smaller groups: shared UI/home/catalog/calculators; Explorer/Trading; Playground/Studio/Workspace; cross-site SEO/live verification. Fix confirmed issues and rerun relevant tests after each group.
+
+## Phase 1B — Homepage, catalog and calculators (2026-12-03)
+| ID | Scope | Severity | Finding and correction |
+|---|---|---|---|
+| B01 | Six calculators | Medium | Dynamic results and validation could lose localization on recalculation. Translate at creation and on every update, including copied text. |
+| B02 | Currency panel | Medium | Failed initial FX fetch had no explicit recovery action. Add retry for failed requests; preserve original USD/Robux results and label cached rates on refresh failure. |
+| B03 | Calculator layout | Low | Currency selector, actions and related links lacked consistent narrow-screen treatment. Align panels and actions, improve focus and compact layout. |
+| B04 | Tool catalog | Low | Category buttons lacked matching result counts and reset remained enabled at default. Add live local counts, empty state and improved mobile controls. |
+| B05 | Homepage | Low | Refine hero, tool card hierarchy and mobile spacing; respect reduced motion. |
+| B06 | Statistics | Medium | Dynamic labels/notes lacked localization and absent daily counter data could appear as zero. Translate messages and preserve unknown values. |
+| B07 | Calculator directory | Low | Unused calculator UI script and stale CSS version. Remove the unused import and align styles. |
+
+Verification: static catalog test checks 36 entries, existing destinations, tab identifiers and icons. Browser audit workflow exercises local HTML using mocked API responses, four viewport widths, dark/light themes and EN/UK/RU calculator recalculation; it saves screenshots. Real production FX and live page access remain unverified: direct web access could not open the URLs. No claim of visual review of screenshots or real service load. Phase 1A post-merge Validate, Website Audit, Worker deploy and IndexNow completed successfully (47120504550, 47120504795, 47120504797, 47120504668).
