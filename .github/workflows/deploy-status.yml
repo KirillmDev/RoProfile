@@ -24,7 +24,7 @@ jobs:
         with:
           node-version: '22'
       - name: Validate status Worker
-        run: node --check status-worker/index.mjs && node --test worker/test/status.test.mjs
+        run: node --check status-worker/index.mjs && node --test worker/test/status.test.mjs status-worker/test/seo.test.mjs
       - name: Resolve existing status KV binding
         run: |
           python - <<'PY'
@@ -79,11 +79,16 @@ jobs:
           for attempt in range(4):
               try:
                   with urllib.request.urlopen("https://status.roprofile.fun/", timeout=15) as r:
-                      assert "RoProfile Status" in r.read().decode()
+                      html=r.read().decode()
+                      assert "RoProfile Status" in html and 'rel="canonical"' in html
                   with urllib.request.urlopen("https://status.roprofile.fun/api/status", timeout=15) as r:
                       data=json.load(r)
                       assert "checkedAt" in data and "services" in data
-                  print("Status page and KV-backed API responding.")
+                  with urllib.request.urlopen("https://status.roprofile.fun/robots.txt", timeout=15) as r:
+                      assert "https://status.roprofile.fun/sitemap.xml" in r.read().decode()
+                  with urllib.request.urlopen("https://status.roprofile.fun/sitemap.xml", timeout=15) as r:
+                      assert "<loc>https://status.roprofile.fun/</loc>" in r.read().decode()
+                  print("Status page, KV-backed API and SEO endpoints responding.")
                   break
               except Exception:
                   if attempt == 3:
