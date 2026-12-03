@@ -1,0 +1,47 @@
+import assert from "node:assert/strict";
+import {createServer} from "node:http";
+import {readFile,stat} from "node:fs/promises";
+import {resolve,extname,sep} from "node:path";
+import {fileURLToPath} from "node:url";
+import {chromium} from "playwright";
+const root=fileURLToPath(new URL("../docs/",import.meta.url));
+const types={".html":"text/html; charset=utf-8",".js":"text/javascript; charset=utf-8",".mjs":"text/javascript; charset=utf-8",".css":"text/css; charset=utf-8",".svg":"image/svg+xml",".png":"image/png",".webmanifest":"application/manifest+json"};
+const server=createServer(async(req,res)=>{try{let path=resolve(root,"."+decodeURIComponent(new URL(req.url,"http://localhost").pathname));if(path!==resolve(root)&&!path.startsWith(resolve(root)+sep))throw Error("path");if((await stat(path)).isDirectory())path=resolve(path,"index.html");res.writeHead(200,{"Content-Type":types[extname(path)]||"application/octet-stream"});res.end(await readFile(path))}catch{res.writeHead(404);res.end("Not found")}});
+await new Promise(r=>server.listen(0,"127.0.0.1",r));
+const base="http://127.0.0.1:"+server.address().port;
+let browser;
+try{
+ browser=await chromium.launch({headless:true});
+ const context=await browser.newContext({serviceWorkers:"allow",viewport:{width:390,height:844}});
+ await context.route("**/*",route=>new URL(route.request().url()).origin===base?route.continue():route.abort());
+ const page=await context.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));
+ await page.goto(base+"/tools/",{waitUntil:"domcontentloaded"});
+ assert.equal(await page.evaluate(()=>navigator.serviceWorker.controller),null);
+ await page.getByRole("button",{name:"Enable offline tools",exact:true}).click();
+ await page.locator("[data-offline-status]").filter({hasText:"Offline tools ready."}).waitFor({timeout:60000});
+ assert.ok(await page.evaluate(()=>!!navigator.serviceWorker.controller));
+ const entries=await page.evaluate(async()=>{const cache=await caches.open("roprofile-offline-v1");return(await cache.keys()).map(r=>new URL(r.url).pathname+new URL(r.url).search)});
+ assert.ok(entries.includes("/tools/devex/"));assert.ok(entries.includes("/studio/"));assert.ok(entries.every(x=>x.startsWith("/assets/")||x.startsWith("/tools/")||["/studio/","/favicon.png","/manifest.webmanifest"].includes(x)));
+ assert.ok(!entries.some(x=>/workspace|oauth|\/api\/|supabase/i.test(x)));
+ await context.setOffline(true);
+ for(const key of ["devex","tax","reversetax","revenue","split","ugcprofit"]){
+  await page.goto(base+"/tools/"+key+"/",{waitUntil:"domcontentloaded"});
+  await page.locator("#calc-results .calc-result").first().waitFor();
+  assert.ok(await page.locator("#calc-copy").isEnabled(),key);
+ }
+ await page.goto(base+"/tools/devex/",{waitUntil:"domcontentloaded"});
+ await page.locator("#calc-inputs input").first().fill("60000");
+ assert.match(await page.locator("#calc-results").innerText(),/\$228\.00/);
+ await page.locator(".calc-fx select").selectOption("UAH");
+ await page.locator(".calc-fx-retry").waitFor({state:"visible"});
+ assert.match(await page.locator("#calc-results").innerText(),/\$228\.00/);
+ await page.goto(base+"/studio/#json",{waitUntil:"domcontentloaded"});
+ await page.getByRole("button",{name:"Example",exact:true}).click();
+ await page.getByRole("button",{name:"Format JSON",exact:true}).click();
+ assert.match(await page.locator("#studio-tool textarea[readonly]").inputValue(),/Example/);
+ await page.goto(base+"/tools/",{waitUntil:"domcontentloaded"});
+ await page.locator("[data-offline-status]").filter({hasText:"Offline tools ready."}).waitFor();
+ assert.deepEqual(errors,[]);
+ console.log("Offline pack installed in Chromium: six calculators and Studio work without network. FX remains unavailable, and no private or API responses are stored.");
+ await context.close();
+}finally{await browser?.close();await new Promise(r=>server.close(r))}
