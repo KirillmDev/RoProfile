@@ -34,3 +34,17 @@ for(const count of [10,50,100,500,1000])test("mock concurrent cached reads: "+co
  const results=await Promise.all(Array.from({length:count},()=>c.read("same",async()=>{calls++;return 42;})));
  assert.equal(calls,1);assert.equal(results.length,count);
 });
+
+test("invalid shared and KV entries are ignored",async()=>{
+ const now=1000,broken={value:123,storedAt:900,freshUntil:3000,expiresAt:2000};
+ const c=createCache({clock:()=>now,shared:()=>({match:async()=>Response.json(broken),put:async()=>{}})});
+ let calls=0;const r=await c.read("invalid",async()=>{calls++;return 7},{kv:{get:async()=>broken,put:async()=>{}}});
+ assert.equal(r.value,7);assert.equal(calls,1);
+});
+test("queued requests recheck cooldown before upstream fetch",async()=>{
+ let now=1000,calls=0,release;
+ const gate=new Promise(r=>release=r);
+ const c=createCache({clock:()=>now,shared:()=>null,wait:async()=>{await gate},fetcher:async()=>{calls++;if(calls===1)return new Response(null,{status:429,headers:{"Retry-After":"10"}});return Response.json({ok:true})}});
+ await assert.rejects(c.request("https://users.roblox.com/test"),{status:429});
+ release();await assert.rejects(c.request("https://users.roblox.com/other"),{status:429});assert.equal(calls,1);
+});
