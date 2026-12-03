@@ -28,3 +28,9 @@ export function calculatorIntent(search,definition,currencies=[]){
  const code=p.get("currency");return {values,currency:p.getAll("currency").length===1&&currencies.includes(code)?code:null}
 }
 export function calculatorHref(kind,definition,values,currency,currencies){const q=new URLSearchParams();for(const [key] of definition.inputs){const v=values[key];if(v!==undefined)q.set(key,String(v))}if(currencies.includes(currency))q.set("currency",currency);const clean=calculatorIntent(q,definition,currencies),out=new URLSearchParams(clean.values);if(clean.currency)out.set("currency",clean.currency);return "/tools/"+kind+"/"+(out.size?"?"+out:"")}
+
+export function playgroundExplorerLink(endpoint,value){
+ const id=publicId(value);if(!id)return null;
+ const kinds={user:"profile",friends:"profile",followers:"profile",following:"profile",game:"game",votes:"game",universe:"universe",group:"group",asset:"asset",badge:"badge",bundle:"bundle"};
+ if(!Object.hasOwn(kinds,endpoint))return null;return path("/explorer/"+kinds[endpoint]+"/",["game","votes"].includes(endpoint)?{universeId:id}:{id})
+}
