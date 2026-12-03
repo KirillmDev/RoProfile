@@ -39,12 +39,12 @@ Read with [AGENTS.md](AGENTS.md). This is the implementation order, not a claim 
 - [x] Standalone API documentation: supported endpoints, schemas, errors, limits, cache semantics, examples, Playground integration and status links; no arbitrary URL proxy.
 - [ ] Incremental improvements to Explorer, Trading Hub, Developer Workspace and Studio based on audit findings. Do not duplicate working tools.
 
-## Current focus: Phase 6 — RoProfile App
-- [ ] PWA manifest, icons, install UX and versioned service worker.
-- [ ] Offline support for explicitly local calculators and Studio utilities; label stale FX; never cache authenticated/private responses or claim remote APIs work offline.
+## Phase 6 — RoProfile App
+- [x] PWA manifest, icons, install UX and versioned service worker. Native installation still needs device verification.
+- [x] Offline support for explicitly local calculators and Studio utilities; label stale FX; never cache authenticated/private responses or claim remote APIs work offline.
 - [ ] Optional account settings sync; minimize database reads/writes, check RLS, data retention, logout and guest compatibility before enabling.
 
-## Phase 7 — SEO & public release
+## Current focus: Phase 7 — SEO & public release
 - [ ] Check canonical URLs, redirects, crawlable content, robots, sitemap, status subdomain, social metadata, structured data and Search Console findings. No indexing guarantees.
 - [ ] Validate public Changelog against CHANGELOG.md and update developer documentation.
 - [ ] Prepare accurate screenshots, DevForum/Discord release notes and demonstration materials.
@@ -78,3 +78,5 @@ Read with [AGENTS.md](AGENTS.md). This is the implementation order, not a claim 
 - Phase 5A: Experience Comparison and public API documentation, catalog/navigation integration and SEO. Phase 4 merged and Pages/main API deployment succeeded; status Worker uploaded but live smoke check returned 403 (47135621744). Remaining Phase 5: verify permitted UGC discovery capabilities; do not invent market data or bypass provider restrictions. PWA and final SEO follow.
 
 - Phase 5A Pages/Validate/Website Audit/IndexNow succeeded (47138312968, 47138313462, 47138313571, 47138313514). Phase 5B official Marketplace API documentation confirmed, live endpoint unavailable through current access; leave implementation open. Phase 6 offline package and manifest implemented in feat/pwa-phase-6; check PR tests and deployment. Account settings sync remains separate. Next Phase 7 SEO and final verification, with remaining UGC work explicitly open.
+
+- Phase 6 PR #21 merged (197e5ed010b7277c9710a6d59f93c7eb9170f494); PR and push validation passed, including Chromium offline tests. IndexNow 47141149867 verified 35 live files and accepted 31 URLs. Phase 7 SEO source review covered 31 sitemap pages; metadata regression test and entry-page sitemap dates added on feat/seo-release-phase-7. Await PR checks, then continue remaining live verification and release preparation. UGC Discovery and optional account sync remain open.
