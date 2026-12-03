@@ -1,3 +1,4 @@
+import {cleanWidgets,newWidget,duplicateWidget,addPack,defaultsFor,WIDGET_LIMIT} from "./workspace-widgets.mjs?v=1";
 import {series,spark,interactiveChart,exportData,metricNames} from "./workspace-charts.mjs?v=3.1";
 import {summarize,heatmap,milestones} from "./workspace-insights.mjs?v=2";
 import {allowedTypes,matchesView,collectionFor} from "./workspace-views.mjs?v=2";
@@ -5,7 +6,7 @@ import {moveWidget,attachWidgetDrag} from "./workspace-reorder.mjs?v=1";
 import {classify} from "./search-core.mjs";
 import {definitions,calculate,rateLabels} from "./calculators.mjs";
 import {attachNumber,calculatorValue} from "./calculator-number.mjs?v=1.2";
-import {tr as translate} from "./locales.mjs?v=2.4.16";
+import {tr as translate} from "./locales.mjs?v=2.4.17";
 import {portfolioSummary,analyticsWindow,withinWindow,coverage,workspaceStats as stats,normalizeObservations,collectionName,moveCandidates} from "./workspace-quality.mjs?v=1";
 import {visibleResources,createResourceQueue,refreshResources,publicExport,cleanGuestItems,WORKSPACE_LIMIT,SORTS} from "./workspace-resources.mjs?v=2";
 const language=()=>{try{const value=JSON.parse(localStorage.getItem("roprofile.appearance.v1")||"{}").language;return ["en","uk","ru"].includes(value)?value:"en"}catch{return "en"}},tr=s=>translate(language(),s);
@@ -155,15 +156,80 @@ const editDialog=$("ws-collection-dialog");
 function openCollectionEdit(mode){if(!ready||busy)return;const c=collections.find(x=>"collection:"+x.id===view);if(!c)return;editMode=mode;editId=c.id;$("ws-collection-dialog-title").textContent=mode==="delete"?"Delete collection?":"Rename collection";$("ws-collection-message").textContent=mode==="delete"?"Delete “"+c.name+"”? Your resources and analytics will remain in All resources.":"Choose a new collection name.";$("ws-collection-edit-label").hidden=mode==="delete";$("ws-collection-edit-name").required=mode!=="delete";$("ws-collection-edit-name").value=c.name;$("ws-collection-edit-submit").textContent=mode==="delete"?"Delete collection":"Save changes";editDialog.showModal()}
 $("ws-rename").onclick=()=>openCollectionEdit("rename");$("ws-delete-collection").onclick=()=>openCollectionEdit("delete");$("ws-collection-edit-cancel").onclick=()=>editDialog.close();$("ws-collection-edit").onsubmit=e=>{e.preventDefault();run(async()=>{if(!account)return;const name=collectionName($("ws-collection-edit-name").value);if(editMode==="delete"){check(await cloud.from("workspace_collections").delete().eq("id",editId).eq("user_id",account.id));view="all"}else{if(!name)return;check(await cloud.from("workspace_collections").update({name}).eq("id",editId).eq("user_id",account.id))}editDialog.close();await loadCloud();status(editMode==="delete"?"Collection deleted. Resources retained.":"Collection renamed.")})};
 
-let widgets=read("roprofile.workspace.widgets.v1",[{kind:"devex",values:{}}]);if(!Array.isArray(widgets))widgets=[];widgets=widgets.filter(x=>x&&Object.hasOwn(definitions,x.kind)).slice(0,8);
-
-function reorderWidget(from,to){if(to<0||to>=widgets.length||from===to)return;widgets=moveWidget(widgets,from,to);write("roprofile.workspace.widgets.v1",widgets);renderWidgets();$("ws-widget-announcement").textContent=definitions[widgets[to].kind].title+" moved to position "+(to+1);$("ws-widgets").querySelectorAll(".ws-grip")[to]?.focus({preventScroll:true})}
-function renderWidgets(){const host=$("ws-widgets");host.replaceChildren();$("ws-widget-count").textContent=widgets.length+" / 8 widgets";$("ws-add-widget").disabled=widgets.length>=8;if(!widgets.length)host.append(make("p","No widgets yet. Use Add widget to customize your dashboard.","ws-empty"));for(const [i,w] of widgets.entries()){const d=definitions[w.kind],card=make("article",null,"ws-widget"),head=make("div",null,"ws-section-head");const grip=button("⠿",()=>{});grip.className="ws-grip";grip.setAttribute("aria-label","Reorder "+d.title+" with arrow keys or drag");grip.title="Drag to reorder";const controls=make("div",null,"ws-widget-controls");const prev=button("↑",()=>reorderWidget(i,i-1)),next=button("↓",()=>reorderWidget(i,i+1));prev.setAttribute("aria-label","Move widget earlier");next.setAttribute("aria-label","Move widget later");prev.disabled=i===0;next.disabled=i===widgets.length-1;controls.append(prev,next);head.append(grip,make("h3",tr(d.title)),controls,button("Remove",()=>{widgets.splice(i,1);write("roprofile.workspace.widgets.v1",widgets);renderWidgets()}));card.append(head);const form=make("form"),out=make("div",null,"ws-result"),values={};for(const [k,l,def,min,max] of d.inputs){const label=make("label",tr(l)),input=make(Array.isArray(min)?"select":"input");if(Array.isArray(min)){for(const option of min)input.append(new Option(tr(rateLabels[option]||option),option))}else{attachNumber(input,w.values?.[k]??def,min,max,tr)}if(Array.isArray(min))input.value=w.values?.[k]??def;values[k]=input;label.append(input);form.append(label)}function update(){out.replaceChildren();try{w.values=Object.fromEntries(Object.entries(values).map(([k,v])=>[k,calculatorValue(v)]));write("roprofile.workspace.widgets.v1",widgets);const r=calculate(w.kind,w.values);out.append(make("small",tr(r.rows[0][0])),make("strong",tr(r.rows[0][1])));const dl=make("dl");for(const [k,v] of r.rows.slice(1)){const x=make("div");x.append(make("dt",tr(k)),make("dd",tr(v)));dl.append(x)}out.append(dl,make("small",tr(r.note)))}catch(e){out.append(make("small",tr(e.message)))}}form.oninput=update;form.onsubmit=e=>{e.preventDefault();update()};card.append(form,out);host.append(card);attachWidgetDrag(grip,card,host,i,reorderWidget);update()}}
+const widgetKey="roprofile.workspace.widgets.v1";
+let widgets=cleanWidgets(read(widgetKey,[{kind:"devex",values:{}}]));
+let widgetQuery="";
+function persistWidgets(){write(widgetKey,cleanWidgets(widgets))}
+function widgetCount(){return widgets.length+" / "+WIDGET_LIMIT}
+function reorderWidget(from,to){
+ if(to<0||to>=widgets.length||from===to)return;
+ widgets=moveWidget(widgets,from,to);persistWidgets();renderWidgets();
+ $("ws-widget-announcement").textContent=tr("Widget moved to position")+": "+(to+1);
+ $("ws-widgets").querySelectorAll(".ws-grip")[to]?.focus({preventScroll:true})
+}
+function widgetFocus(index){const card=$("ws-widgets").children[index];(card?.querySelector(".ws-grip")||$("ws-add-widget")).focus({preventScroll:true})}
+function renderWidgets(){
+ const host=$("ws-widgets");host.replaceChildren();$("ws-widget-count").textContent=widgetCount()+" "+tr("widgets");
+ $("ws-add-widget").disabled=widgets.length>=WIDGET_LIMIT;
+ $("ws-collapse-widgets").disabled=!widgets.length;$("ws-expand-widgets").disabled=!widgets.length;
+ if(!widgets.length)host.append(make("p",tr("No widgets yet. Use Add widget to customize your dashboard."),"ws-empty"));
+ for(const [i,w] of widgets.entries()){
+  const d=definitions[w.kind],card=make("article",null,"ws-widget"),head=make("div",null,"ws-section-head");
+  card.dataset.widgetKind=w.kind;
+  const grip=button("⠿",()=>{});grip.className="ws-grip";grip.setAttribute("aria-label",tr("Reorder widget with arrow keys or drag"));grip.title=tr("Drag to reorder");
+  const title=make("div",null,"ws-widget-title"),h=make("h3",w.label||tr(d.title));if(w.label)h.setAttribute("data-no-translate","");title.append(h);
+  if(w.label)title.append(make("small",tr(d.title)));
+  const controls=make("div",null,"ws-widget-controls"),prev=button("↑",()=>reorderWidget(i,i-1)),next=button("↓",()=>reorderWidget(i,i+1));
+  prev.setAttribute("aria-label",tr("Move widget earlier"));next.setAttribute("aria-label",tr("Move widget later"));prev.disabled=i===0;next.disabled=i===widgets.length-1;controls.append(prev,next);
+  head.append(grip,title,controls);card.append(head);
+  const form=make("form"),out=make("div",null,"ws-result"),values={};form.id="ws-widget-fields-"+i;
+  for(const [k,l,def,min,max] of d.inputs){
+   const label=make("label",tr(l)),input=make(Array.isArray(min)?"select":"input");input.name=k;
+   if(Array.isArray(min)){for(const option of min)input.append(new Option(tr(rateLabels[option]||option),option));input.value=w.values?.[k]??def}
+   else attachNumber(input,w.values?.[k]??def,min,max,tr);
+   values[k]=input;label.append(input);form.append(label)
+  }
+  const options=make("details",null,"ws-widget-options"),summary=make("summary",tr("Widget options")),optionBody=make("div",null,"ws-widget-option-body"),label=make("label",tr("Custom title")),name=make("input");
+  name.type="text";name.maxLength=60;name.value=w.label||"";name.placeholder=tr(d.title);label.append(name);optionBody.append(label);
+  const labelSave=button("Save title",()=>{w.label=name.value.trim().slice(0,60);persistWidgets();renderWidgets();widgetFocus(i)});
+  const clone=button("Duplicate widget",()=>{widgets=duplicateWidget(widgets,i);persistWidgets();renderWidgets();widgetFocus(i+1)});clone.disabled=widgets.length>=WIDGET_LIMIT;
+  const reset=button("Reset inputs",()=>{w.values=defaultsFor(w.kind);persistWidgets();renderWidgets();widgetFocus(i)});
+  const remove=button("Remove",()=>{widgets.splice(i,1);persistWidgets();renderWidgets();widgetFocus(Math.min(i,widgets.length-1))});
+  const actionRow=make("div",null,"ws-toolbar");actionRow.append(labelSave,clone,reset,remove);optionBody.append(actionRow);options.append(summary,optionBody);
+  const toggle=button(w.collapsed?"Expand widget":"Collapse widget",()=>{w.collapsed=!w.collapsed;persistWidgets();form.hidden=w.collapsed;toggle.textContent=tr(w.collapsed?"Expand widget":"Collapse widget");toggle.setAttribute("aria-expanded",String(!w.collapsed))});
+  toggle.classList.add("ws-widget-collapse");toggle.setAttribute("aria-controls",form.id);toggle.setAttribute("aria-expanded",String(!w.collapsed));form.hidden=w.collapsed;
+  const bar=make("div",null,"ws-widget-bar");bar.append(toggle,options);card.append(bar,form,out);host.append(card);
+  function update(save=false){
+   out.replaceChildren();const inputValues=Object.fromEntries(Object.entries(values).map(([k,v])=>[k,calculatorValue(v)]));
+   try{const r=calculate(w.kind,inputValues);if(save){w.values=inputValues;persistWidgets()}
+    out.append(make("small",tr(r.rows[0][0])),make("strong",tr(r.rows[0][1])));const dl=make("dl");
+    for(const [k,v] of r.rows.slice(1)){const x=make("div");x.append(make("dt",tr(k)),make("dd",tr(v)));dl.append(x)}
+    out.append(dl,make("small",tr(r.note)))
+   }catch(e){out.append(make("small",tr(e.message)))}
+  }
+  form.oninput=()=>update(true);form.onsubmit=e=>{e.preventDefault();update(true)};
+  attachWidgetDrag(grip,card,host,i,reorderWidget);update()
+ }
+}
 const picker=$("ws-widget-dialog");
-function renderPicker(){const host=$("ws-widget-picker");host.replaceChildren();$("ws-picker-count").textContent=widgets.length+" of 8 slots used";for(const [kind,d] of Object.entries(definitions)){const card=make("article",null,"ws-picker-card");const count=widgets.filter(w=>w.kind===kind).length;card.append(make("strong",tr(d.title)),make("p",tr(d.description)),make("small",count?count+" on dashboard":"Not added"));const b=button("+ Add to dashboard",()=>{if(widgets.length>=8)return;widgets.push({kind,values:{}});write("roprofile.workspace.widgets.v1",widgets);renderWidgets();renderPicker();const next=[...host.querySelectorAll("button")].find(el=>el.dataset.kind===kind&&!el.disabled);(next||$("ws-dialog-done")).focus()});b.dataset.kind=kind;b.disabled=widgets.length>=8;card.append(b);host.append(card)}}
-$("ws-add-widget").onclick=()=>{renderPicker();picker.showModal();$("ws-dialog-close").focus()};
+function renderPicker(){
+ const host=$("ws-widget-picker");host.replaceChildren();$("ws-picker-count").textContent=widgetCount()+" "+tr("slots used");
+ for(const [kind,d] of Object.entries(definitions)){
+  if(widgetQuery&&![d.title,d.description,tr(d.title),tr(d.description)].join(" ").toLocaleLowerCase(language()).includes(widgetQuery))continue;
+  const card=make("article",null,"ws-picker-card"),count=widgets.filter(w=>w.kind===kind).length;
+  card.append(make("strong",tr(d.title)),make("p",tr(d.description)),make("small",count?count+" "+tr("on dashboard"):tr("Not added")));
+  const b=button("+ Add to dashboard",()=>{if(widgets.length>=WIDGET_LIMIT)return;widgets.push(newWidget(kind));persistWidgets();renderWidgets();renderPicker();const next=[...host.querySelectorAll("button")].find(el=>el.dataset.kind===kind&&!el.disabled);(next||$("ws-dialog-done")).focus()});
+  b.dataset.kind=kind;b.disabled=widgets.length>=WIDGET_LIMIT;card.append(b);host.append(card)
+ }
+ if(!host.children.length)host.append(make("p",tr("No matching calculators"),"ws-empty"));
+ for(const b of document.querySelectorAll("[data-widget-pack]"))b.disabled=addPack(widgets,b.dataset.widgetPack).length===widgets.length
+}
+$("ws-widget-search").oninput=e=>{widgetQuery=e.target.value.trim().toLocaleLowerCase(language());renderPicker()};
+for(const b of document.querySelectorAll("[data-widget-pack]"))b.onclick=()=>{widgets=addPack(widgets,b.dataset.widgetPack);persistWidgets();renderWidgets();renderPicker();$("ws-dialog-done").focus()};
+for(const [id,collapsed] of [["ws-collapse-widgets",true],["ws-expand-widgets",false]])$(id).onclick=()=>{for(const w of widgets)w.collapsed=collapsed;persistWidgets();renderWidgets()};
+$("ws-add-widget").onclick=()=>{widgetQuery="";$("ws-widget-search").value="";renderPicker();picker.showModal();$("ws-widget-search").focus()};
 $("ws-dialog-close").onclick=$("ws-dialog-done").onclick=()=>picker.close();
-picker.addEventListener("close",()=>{if(!$("ws-add-widget").disabled)$("ws-add-widget").focus()});
+picker.addEventListener("close",()=>{($("ws-add-widget").disabled?$("ws-collapse-widgets"):$("ws-add-widget")).focus()});
 $("ws-new-collection").onclick=()=>{$("ws-collection-form").hidden=false;$("ws-new-collection").hidden=true;$("ws-collection-name").focus()};
 $("ws-cancel-collection").onclick=()=>{$("ws-collection-form").hidden=true;$("ws-new-collection").hidden=false;$("ws-new-collection").focus()};
 let workspaceMode="overview";
