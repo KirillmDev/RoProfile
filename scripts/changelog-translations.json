@@ -758,5 +758,17 @@
   "Completed Ukrainian and Russian Studio guides and added a language selector with inline country flags in Settings.": {
     "uk": "Завершено українські та російські інструкції Studio й додано вибір мови з вбудованими прапорами країн у налаштуваннях.",
     "ru": "Завершены украинские и русские инструкции Studio и добавлен выбор языка со встроенными флагами стран в настройках."
+  },
+  "About RoProfile — 2026-12-03": {
+    "uk": "Про RoProfile — 2026-12-03",
+    "ru": "О RoProfile — 2026-12-03"
+  },
+  "Added a dedicated About page explaining the origin of RoProfile, its name, and how the Discord bot evolved into a developer platform.": {
+    "uk": "Додано окрему сторінку про походження RoProfile, його назву та розвиток від Discord-бота до платформи розробників.",
+    "ru": "Добавлена отдельная страница о происхождении RoProfile, его названии и развитии от Discord-бота до платформы разработчиков."
+  },
+  "Added English, Ukrainian and Russian story content, links to the main tools, crawlable metadata and a sitemap entry.": {
+    "uk": "Додано історію англійською, українською та російською мовами, посилання на основні інструменти, доступні пошуковикам метадані й запис у sitemap.",
+    "ru": "Добавлена история на английском, украинском и русском языках, ссылки на основные инструменты, доступные поисковикам метаданные и запись в sitemap."
   }
 }
