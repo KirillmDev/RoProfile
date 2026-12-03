@@ -1,3 +1,5 @@
+import {connectedLinks,workspaceIntent,playgroundIntent,calculatorIntent,calculatorHref} from "../docs/assets/connected-tools.mjs";
+import {definitions} from "../docs/assets/calculators.mjs";
 import {cleanWidgets,newWidget,duplicateWidget,defaultsFor,addPack} from "../docs/assets/workspace-widgets.mjs";
 import {analyticsWindow,withinWindow,coverage,workspaceStats,portfolioSummary,collectionName,moveCandidates} from "../docs/assets/workspace-quality.mjs";
 import {visibleResources,publicExport,cleanGuestItems,createResourceQueue,retryDelay,refreshResources} from "../docs/assets/workspace-resources.mjs";
@@ -46,7 +48,7 @@ test("all 38 catalog entries resolve to existing local pages, tab keys and icons
  }
 });
 test("all six calculators share updated UI and CSS; directory does not run unused calculator code",()=>{
- for(const k of ["tax","reversetax","devex","split","revenue","ugcprofit"]){const h=read("tools/"+k+"/index.html");assert.ok(h.includes('data-calculator="'+k+'"'));assert.ok(h.includes("calculator-ui.mjs?v=2.3"));assert.ok(h.includes("calculators.css?v=2.2"))}
+ for(const k of ["tax","reversetax","devex","split","revenue","ugcprofit"]){const h=read("tools/"+k+"/index.html");assert.ok(h.includes('data-calculator="'+k+'"'));assert.ok(h.includes("calculator-ui.mjs?v=2.4"));assert.ok(h.includes("calculators.css?v=2.2"))}
  assert.doesNotMatch(read("tools/index.html"),/src="[^"]*calculator-ui\.mjs/);
 });
 
@@ -70,7 +72,7 @@ test("explorer links preserve verified kinds and reject fake collectible IDs and
  assert.equal(safeRobloxUrl("https://tr.rbxcdn.com.evil.test/item",true),null);
 });
 test("all explorer routes share updated interface assets",()=>{
- for(const k of ["","game/","group/","asset/","limited/","bundle/","badge/","gamepass/","profile/","universe/"]){const h=read("explorer/"+k+"index.html");assert.ok(h.includes("explorer.css?v=3.4"),k);assert.ok(h.includes("explorer.mjs?v=3.7"),k);}
+ for(const k of ["","game/","group/","asset/","limited/","bundle/","badge/","gamepass/","profile/","universe/"]){const h=read("explorer/"+k+"index.html");assert.ok(h.includes("explorer.css?v=3.4"),k);assert.ok(h.includes("explorer.mjs?v=3.8"),k);}
 });
 
 test("Design System 3.0 exposes shared spacing, card, focus and theme tokens",()=>{const css=read("assets/interface.css");for(const key of ["--rp-design-version:3","--rp-card-padding","--rp-control-radius","--rp-action-bg","--rp-focus","--rp-selected-bg","data-density=compact","prefers-reduced-motion"])assert.ok(css.includes(key),key)});
@@ -243,4 +245,18 @@ test("workspace widget migration preserves valid values and limits local data",(
  assert.deepEqual(addPack(rows,"earnings").map(x=>x.kind),["devex","tax","revenue","split"]);
  assert.equal(addPack(Array.from({length:7},()=>newWidget("tax")),"earnings").length,8);
  assert.deepEqual(addPack(rows,"invalid"),rows);
+});
+
+test("Connected Tools preserves Place and Universe namespaces and rejects invalid links",()=>{
+ const links=connectedLinks("game",{id:100,fields:{"Universe ID":100,"Root Place ID":42}});
+ assert.deepEqual(links.map(x=>x.href),["/workspace/?kind=game&id=42","/playground/?endpoint=game&id=100"]);
+ assert.deepEqual(connectedLinks("game",{id:100,fields:{"Universe ID":100}}).map(x=>x.href),["/playground/?endpoint=game&id=100"]);
+ assert.deepEqual(workspaceIntent("?kind=game&id=42"),{kind:"game",id:"42"});
+ for(const q of ["?kind=profile&id=1","?kind=game&id=0","?kind=game&id=9007199254740992","?kind=game&id=42&id=43","?kind=__proto__&id=1"])assert.equal(workspaceIntent(q),null);
+ assert.equal(playgroundIntent("?endpoint=evil&id=1",endpointURL),null);
+ assert.deepEqual(playgroundIntent("?endpoint=game&id=100",endpointURL),{endpoint:"game",id:"100"});
+ assert.equal(connectedLinks("gamepass",{id:4,fields:{"Price (Robux)":0}}).at(-1).href,"/tools/revenue/?price=0");
+ assert.deepEqual(calculatorIntent("?amount=100000&rate=legacy&currency=UAH",definitions.devex,["USD","UAH"]),{values:{amount:"100000",rate:"legacy"},currency:"UAH"});
+ assert.deepEqual(calculatorIntent("?amount=-1&rate=bad&currency=XXX",definitions.devex,["USD","UAH"]),{values:{},currency:null});
+ assert.equal(calculatorHref("devex",definitions.devex,{amount:"100000",rate:"legacy"},"UAH",["USD","UAH"]),"/tools/devex/?amount=100000&rate=legacy&currency=UAH");
 });
