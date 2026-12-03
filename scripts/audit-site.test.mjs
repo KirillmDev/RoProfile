@@ -1,3 +1,4 @@
+import {visibleResources,publicExport,cleanGuestItems,createResourceQueue,retryDelay,refreshResources} from "../docs/assets/workspace-resources.mjs";
 import {makePreferenceSnapshot,validatePreferenceSnapshot,reconcilePreferences} from "../docs/assets/preferences-sync-core.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
@@ -171,4 +172,27 @@ test("account preference storage allowlists match the current client catalog and
  const arrays=[...sql.matchAll(/any\(array\[([^\]]+)\]\)/g)].map(m=>[...m[1].matchAll(/'([^']+)'/g)].map(x=>x[1]));
  assert.deepEqual(arrays,[currencies,urls]);
  assert.ok(sql.includes("jsonb_array_length(p->'favorites') <= "+urls.length));
+});
+
+test("workspace filters, stable sorts and export preserve identifier namespaces and missing values",()=>{
+ const rows=[{kind:"game",id:"1",name:"Game 10",fields:{Playing:0,Visits:9}},{kind:"game",id:"2",name:"Game 2",fields:{Playing:20,Visits:null}},{kind:"group",id:"1",name:"Community",favorite:true,fields:{Playing:900},rowId:"private",collectionId:"private"},{kind:"game",id:"3",name:"Game 3",fields:{}}];
+ assert.deepEqual(visibleResources(rows,{sort:"playing"}).map(x=>x.id),["2","1","1","3"]);
+ assert.deepEqual(visibleResources(rows,{view:"game",sort:"name"}).map(x=>x.id),["2","3","1"]);
+ assert.deepEqual(visibleResources(rows,{query:"game 2"}).map(x=>x.id),["2"]);
+ assert.equal(visibleResources(rows,{view:"favorites"}).length,1);
+ assert.equal(publicExport([rows[2]])[0].rowId,undefined);assert.equal(publicExport([rows[2]])[0].collectionId,undefined);
+ assert.deepEqual(cleanGuestItems([{kind:"game",id:"001",rowId:"private",favorite:true},{kind:"group",id:"1"},{kind:"game",id:"1"},{kind:"bad",id:"3"}]),[{kind:"game",id:"1",favorite:true},{kind:"group",id:"1",favorite:false}]);
+ assert.equal(cleanGuestItems(Array.from({length:15},(_,i)=>({kind:"game",id:String(i+1)}))).length,10);
+});
+test("workspace resource queue deduplicates and respects Retry-After without issuing extra requests",async()=>{
+ let clock=1000,calls=0;const queue=createResourceQueue({clock:()=>clock,request:async x=>{calls++;if(x.id==="2")throw Object.assign(Error("limited"),{httpStatus:429,retryAfter:"15"});return x.id}});
+ const x={kind:"game",id:"1"};assert.equal(queue.get(x),queue.get(x));assert.equal(await queue.get(x),"1");assert.equal(calls,1);
+ await assert.rejects(queue.get({kind:"game",id:"2"}),e=>e.httpStatus===429);
+ await assert.rejects(queue.get({kind:"game",id:"3"}),e=>e.retryAt===16000);assert.equal(calls,2);
+ clock=16000;assert.equal(await queue.get({kind:"game",id:"3"}),"3");assert.equal(calls,3);
+ assert.equal(retryDelay(null),60000);assert.equal(retryDelay("0"),1000);
+});
+test("bulk refresh stops on rate limit and does not discard completed work",async()=>{
+ const requested=[],result=await refreshResources([1,2,3,4],async x=>{requested.push(x);if(x===2)throw Object.assign(Error("limited"),{httpStatus:429})});
+ assert.deepEqual(requested,[1,2]);assert.equal(result.completed,1);assert.equal(result.remaining,3);assert.equal(result.limited,true);
 });
