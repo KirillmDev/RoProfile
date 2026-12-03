@@ -1,5 +1,12 @@
 # Changelog
 
+## Website Quality Audit — Phase 1D — 2026-12-03
+- Improved responsive layouts and keyboard focus in Developer Studio, Workspace and API Playground.
+- Cleared obsolete local editor results on input changes and prevented asynchronous file imports from updating a different tool.
+- Improved Workspace resource identity checks, image fallbacks, local guest recovery and handling of unknown manual history values.
+- Improved Playground handling of non-JSON HTTP errors, saved request history and obsolete conversion messages.
+- Added Ukrainian and Russian translations for editor operations and Workspace recovery; extended mocked browser regression coverage.
+
 ## Website Quality Audit — Phase 1C — 2026-12-03
 - Refined responsive Explorer field grids, connected resource cards, mobile actions and verified identity presentation.
 - Improved Explorer response validation, image fallbacks and typed identifier links; preserved compact mode and existing public endpoints.

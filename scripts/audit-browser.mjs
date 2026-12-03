@@ -20,6 +20,7 @@ try{
  else if(u.pathname==="/api/limited"){const id=Number(u.searchParams.get("id")),d=new Date(),prev=new Date(d.getTime()-3*86400000).toISOString().slice(0,10);json={kind:"limited",id,name:"Audit collectible "+id,image:null,fields:{"Recent average price (RAP)":10.25},history:{price:[{date:prev,value:8.5},{date:day,value:10.25}],volume:[{date:prev,value:0},{date:day,value:3}]}}}
  else if(u.pathname==="/api/public-inventory")json={userId:"9",items:Array.from({length:10},(_,i)=>({id:String(i+1),name:"Audit item "+(i+1),rap:null})),nextCursor:null};
  else if(u.pathname==="/api/asset-thumbnails")json={images:{}};
+ else if(u.pathname==="/api/playground"){if(u.searchParams.get("id")==="999")return route.fulfill({status:503,headers,contentType:"text/plain",body:"Service unavailable"});json={url:"https://users.roblox.com/v1/users/1",data:{id:1,name:"Audit user"},cache:{stale:false,updatedAt:new Date().toISOString()}};}
 return route.fulfill({status:200,headers,json})}return route.abort()});
  await context.addInitScript(()=>{if(!localStorage.getItem("roprofile.appearance.v1"))localStorage.setItem("roprofile.appearance.v1",JSON.stringify({theme:"dark",language:"en",motion:"off",density:"comfortable",accent:"blue"}));if(!localStorage.getItem("roprofile.currency.v1"))localStorage.setItem("roprofile.currency.v1","USD")});
  const page=await context.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));
@@ -62,6 +63,39 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
   assert.equal(await page.locator(".tr-inventory .tr-panel").count(),2);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
   await page.screenshot({path:resolve(out,"trading-inventory-"+width+".png"),fullPage:true,animations:"disabled"});
+ }
+
+ for(const width of [360,1440]){
+  await page.setViewportSize({width,height:900});
+  await ready("/studio/#json");
+  await page.getByRole("button",{name:"Example",exact:true}).click();
+  await page.getByRole("button",{name:"Format JSON",exact:true}).click();
+  assert.match(await page.locator("#studio-tool textarea[readonly]").inputValue(),/Example/);
+  await page.locator("#studio-tool textarea").first().fill("{");
+  assert.equal(await page.locator("#studio-tool textarea[readonly]").inputValue(),"");
+  await page.getByRole("button",{name:"Format JSON",exact:true}).click();
+  assert.equal(await page.locator("#studio-status").getAttribute("data-error"),"true");
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
+  await page.screenshot({path:resolve(out,"studio-"+width+".png"),fullPage:true,animations:"disabled"});
+  await ready("/playground/");
+  await page.locator("#endpoint").selectOption("user");
+  await page.locator("#identifier").fill("1");
+  await page.locator("#pg-send").click();
+  await page.locator("#api-output").filter({hasText:"Audit user"}).waitFor();
+  assert.equal(await page.locator("#api-form").getAttribute("aria-busy"),null);
+  await page.locator("#identifier").fill("999");
+  await page.locator("#pg-send").click();
+  await page.locator("#api-output").filter({hasText:"Non-JSON error response"}).waitFor();
+  assert.match(await page.locator("#pg-metrics").innerText(),/503/);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
+  await page.screenshot({path:resolve(out,"playground-"+width+".png"),fullPage:true,animations:"disabled"});
+  await ready("/workspace/");
+  await page.locator("#account-status").filter({hasText:"Cloud unavailable. Local workspace remains available."}).waitFor();
+  assert.ok(await page.locator("#workspace-form button").isEnabled());
+  await page.locator('[data-ws-mode="calculators"]').click();
+  await page.locator("#ws-widgets .ws-widget").first().waitFor();
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
+  await page.screenshot({path:resolve(out,"workspace-"+width+".png"),fullPage:true,animations:"disabled"});
  }
  assert.deepEqual(errors,[]);console.log("Browser smoke: 12 responsive layouts, 36 catalog entries, six calculators, FX failure/retry, invalid input; all API responses mocked.");
  await context.close();
