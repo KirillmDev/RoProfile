@@ -638,5 +638,21 @@
   "Localized the responsive preference panel and privacy notice in English, Ukrainian and Russian.": {
     "uk": "Адаптивну панель налаштувань і повідомлення про конфіденційність локалізовано англійською, українською та російською.",
     "ru": "Адаптивная панель настроек и уведомление о конфиденциальности локализованы на английском, украинском и русском языках."
+  },
+  "Workspace — Resource Management & Navigation — 2026-12-03": {
+    "uk": "Workspace — керування ресурсами й навігація — 2026-12-03",
+    "ru": "Workspace — управление ресурсами и навигация — 2026-12-03"
+  },
+  "Redesigned Workspace navigation with dedicated settings, overview shortcuts, responsive resource cards and list layout.": {
+    "uk": "Оновлено навігацію Workspace: окремі налаштування, швидкі переходи з огляду, адаптивні картки й список ресурсів.",
+    "ru": "Обновлена навигация Workspace: отдельные настройки, быстрые переходы с обзора, адаптивные карточки и список ресурсов."
+  },
+  "Added persistent local resource sorting, search clearing, filtered refresh and export, and visible progress.": {
+    "uk": "Додано локальне збереження сортування, очищення пошуку, оновлення й експорт відфільтрованих ресурсів та індикатор прогресу.",
+    "ru": "Добавлены локальное сохранение сортировки, очистка поиска, обновление и экспорт отфильтрованных ресурсов и индикатор прогресса."
+  },
+  "Improved request deduplication and rate-limit handling, preserved legacy guest bookmarks, and added regression coverage.": {
+    "uk": "Покращено об’єднання повторних запитів і обробку лімітів API, збережено старі гостьові закладки й додано регресійні перевірки.",
+    "ru": "Улучшены объединение повторных запросов и обработка лимитов API, сохранены старые гостевые закладки и добавлены регрессионные проверки."
   }
 }
