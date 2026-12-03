@@ -1,5 +1,11 @@
 # Changelog
 
+## Professional Tools — Experience Comparison & API Documentation — 2026-12-03
+- Added Experience Comparison for up to four public Roblox experiences with explicit Place and Universe identifiers, existing cached Game Explorer requests, observation times and missing-value handling.
+- Added standalone API Documentation for 16 existing read-only routes, supported parameters, Playground endpoints, admission limits, caching and errors.
+- Integrated both tools into the catalog, global search, favorites, related-tool links and sitemap; added responsive styles and EN, UK and RU UI strings.
+- Added typed identifier and rating regression cases and mocked browser checks for the comparison and documentation pages. No new Worker routes, increased limits or database changes.
+
 ## Infrastructure & Performance — Phase 4 — 2026-12-03
 - Added a compact service status footer using a cached projection of the scheduled monitoring snapshot, with explicit stale and unavailable states.
 - Hardened cache record validation and rechecked upstream cooldowns after waiting for capacity.
