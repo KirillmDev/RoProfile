@@ -1,3 +1,4 @@
+import {cleanWidgets,newWidget,duplicateWidget,defaultsFor,addPack} from "../docs/assets/workspace-widgets.mjs";
 import {analyticsWindow,withinWindow,coverage,workspaceStats,portfolioSummary,collectionName,moveCandidates} from "../docs/assets/workspace-quality.mjs";
 import {visibleResources,publicExport,cleanGuestItems,createResourceQueue,retryDelay,refreshResources} from "../docs/assets/workspace-resources.mjs";
 import {makePreferenceSnapshot,validatePreferenceSnapshot,reconcilePreferences} from "../docs/assets/preferences-sync-core.mjs";
@@ -231,4 +232,15 @@ test("workspace collection moves are scoped to distinct selected rows and valida
  assert.equal(collectionName("  Games  "),"Games");assert.equal(collectionName(" "),null);assert.equal(collectionName("x".repeat(81)),null);
  assert.deepEqual(moveCandidates([{rowId:"a",collectionId:"c"},{rowId:"b",collectionId:null},{rowId:"a",collectionId:"c"},{kind:"game"}],null),["a"]);
  assert.deepEqual(moveCandidates([{rowId:"a",collectionId:"c"},{rowId:"b",collectionId:null}],"c"),["b"]);
+});
+
+test("workspace widget migration preserves valid values and limits local data",()=>{
+ const rows=cleanWidgets([{kind:"devex",values:{amount:"50000",rate:"legacy",secret:"x"},label:" My plan ",collapsed:true},{kind:"tax",values:{amount:-1,fee:101}},{kind:"unknown"}]);
+ assert.deepEqual(rows,[{kind:"devex",values:{amount:"50000",rate:"legacy"},label:"My plan",collapsed:true},{kind:"tax",values:{},label:"",collapsed:false}]);
+ assert.equal(cleanWidgets(Array.from({length:20},()=>({kind:"devex"}))).length,8);
+ const duplicated=duplicateWidget(rows,0);assert.equal(duplicated.length,3);assert.equal(duplicated[1].collapsed,false);assert.notEqual(duplicated[1].values,rows[0].values);assert.deepEqual(duplicated[1].values,rows[0].values);
+ assert.deepEqual(defaultsFor("tax"),{amount:"1000",fee:"30"});
+ assert.deepEqual(addPack(rows,"earnings").map(x=>x.kind),["devex","tax","revenue","split"]);
+ assert.equal(addPack(Array.from({length:7},()=>newWidget("tax")),"earnings").length,8);
+ assert.deepEqual(addPack(rows,"invalid"),rows);
 });

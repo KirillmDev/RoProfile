@@ -96,3 +96,24 @@
 .ws .ws-insight-panel progress{width:100%;height:9px;accent-color:var(--accent);margin:12px 0 4px}
 .ws #ws-move-dialog select{width:100%;min-height:44px}
 .ws #ws-move-dialog p{overflow-wrap:anywhere}
+
+/* Workspace widget customization. */
+.ws .ws-widget-title{min-width:0;flex:1 1 160px;overflow-wrap:anywhere}
+.ws .ws-widget-title small{display:block;font-size:12px;color:var(--secondary-text);margin-top:3px}
+.ws .ws-widget-toolbar,.ws .ws-widget-bar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px}
+.ws .ws-widget-toolbar .ws-toolbar{margin:0}
+.ws .ws-widget-bar{align-items:flex-start}
+.ws .ws-widget-options{flex:1;min-width:0}
+.ws .ws-widget-options>summary{cursor:pointer;font-size:13px;color:var(--secondary-text);padding:9px 4px;text-align:right}
+.ws .ws-widget-options[open]{flex-basis:100%}
+.ws .ws-widget-option-body{padding:12px;border:1px solid var(--panel-border);border-radius:10px;display:grid;gap:10px}
+.ws .ws-widget-option-body label{display:grid;gap:6px}
+.ws .ws-widget-option-body input{width:100%;min-width:0}
+.ws .ws-widget-option-body .ws-toolbar{justify-content:flex-start;flex-wrap:wrap}
+.ws .ws-widget form[hidden]{display:none}
+.ws .ws-picker-packs{padding:14px;border:1px solid var(--panel-border);border-radius:12px;margin:14px 0;background:var(--control-bg,var(--panel))}
+.ws .ws-picker-packs h3{font-size:15px;margin:0 0 6px}
+.ws .ws-picker-packs p{font-size:13px;color:var(--secondary-text);margin:0 0 10px}
+.ws .ws-picker-search{display:grid;gap:5px}
+.ws .ws-picker-search input{width:100%;min-width:0}
+@media(max-width:550px){.ws .ws-widget-bar .button,.ws .ws-widget-options summary,.ws .ws-picker-packs button{min-height:44px}.ws .ws-widget-toolbar>.ws-toolbar{width:100%}.ws .ws-widget-option-body .button{flex:1 1 110px}.ws .ws-widget-title{flex-basis:100px}}

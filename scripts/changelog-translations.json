@@ -670,5 +670,21 @@
   "Added cloud connection recovery, guarded account transitions and regression tests without changing storage limits.": {
     "uk": "Додано відновлення хмарного з'єднання, захист під час зміни акаунта та регресійні тести без змін лімітів сховища.",
     "ru": "Добавлены восстановление облачного подключения, защита при смене аккаунта и регрессионные тесты без изменения лимитов хранилища."
+  },
+  "Workspace — Customizable Calculator Widgets — 2026-12-03": {
+    "uk": "Workspace — налаштовувані віджети калькуляторів — 2026-12-03",
+    "ru": "Workspace — настраиваемые виджеты калькуляторов — 2026-12-03"
+  },
+  "Added custom widget titles, duplication, input reset and individual or global collapsing while keeping results visible.": {
+    "uk": "Додано власні назви віджетів, дублювання, скидання значень та згортання окремих або всіх віджетів зі збереженням результатів.",
+    "ru": "Добавлены собственные названия виджетов, дублирование, сброс значений и сворачивание отдельных или всех виджетов с сохранением результатов."
+  },
+  "Added calculator search and Earnings and Sales starter packs without replacing existing widgets or exceeding the eight-widget limit.": {
+    "uk": "Додано пошук калькуляторів і стартові набори доходів та продажів без заміни наявних віджетів або перевищення ліміту восьми віджетів.",
+    "ru": "Добавлены поиск калькуляторов и стартовые наборы доходов и продаж без замены существующих виджетов или превышения лимита восьми виджетов."
+  },
+  "Expanded Ukrainian and Russian Workspace localization and added browser tests for local widget persistence and customization.": {
+    "uk": "Розширено українську й російську локалізацію Workspace та додано браузерні тести локального збереження й налаштування віджетів.",
+    "ru": "Расширена украинская и русская локализация Workspace и добавлены браузерные тесты локального сохранения и настройки виджетов."
   }
 }
