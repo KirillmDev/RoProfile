@@ -3,7 +3,7 @@ import {definitions} from "../docs/assets/calculators.mjs";
 import {cleanWidgets,newWidget,duplicateWidget,defaultsFor,addPack} from "../docs/assets/workspace-widgets.mjs";
 import {analyticsWindow,withinWindow,coverage,workspaceStats,portfolioSummary,collectionName,moveCandidates} from "../docs/assets/workspace-quality.mjs";
 import {visibleResources,publicExport,cleanGuestItems,createResourceQueue,retryDelay,refreshResources} from "../docs/assets/workspace-resources.mjs";
-import {makePreferenceSnapshot,validatePreferenceSnapshot,reconcilePreferences} from "../docs/assets/preferences-sync-core.mjs";
+import {makePreferenceSnapshot,validatePreferenceSnapshot,reconcilePreferences,CLOUD_FAVORITES,localOnlyFavorites} from "../docs/assets/preferences-sync-core.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
@@ -174,8 +174,8 @@ test("account preference storage allowlists match the current client catalog and
  const urls=[...read("assets/tool-index.mjs").matchAll(/"href": "([^"]+)"/g)].map(m=>m[1]);
  const currencies=JSON.parse(read("assets/currency.mjs").match(/Object.freeze\((\[[^\]]+\])\)/)[1]);
  const arrays=[...sql.matchAll(/any\(array\[([^\]]+)\]\)/g)].map(m=>[...m[1].matchAll(/'([^']+)'/g)].map(x=>x[1]));
- assert.deepEqual(arrays,[currencies,urls]);
- assert.ok(sql.includes("jsonb_array_length(p->'favorites') <= "+urls.length));
+ assert.deepEqual(arrays,[currencies,CLOUD_FAVORITES]);assert.ok(CLOUD_FAVORITES.every(x=>urls.includes(x)));
+ assert.ok(sql.includes("jsonb_array_length(p->'favorites') <= "+CLOUD_FAVORITES.length));
 });
 
 test("workspace filters, stable sorts and export preserve identifier namespaces and missing values",()=>{
@@ -260,3 +260,5 @@ test("Connected Tools preserves Place and Universe namespaces and rejects invali
  assert.deepEqual(calculatorIntent("?amount=-1&rate=bad&currency=XXX",definitions.devex,["USD","UAH"]),{values:{},currency:null});
  assert.equal(calculatorHref("devex",definitions.devex,{amount:"100000",rate:"legacy"},"UAH",["USD","UAH"]),"/tools/devex/?amount=100000&rate=legacy&currency=UAH");
 });
+
+test("new local-only Studio favorites do not invalidate cloud v1",()=>{assert.deepEqual(localOnlyFavorites(["/studio/#udim2","/studio/#json","https://example.com"]),["/studio/#udim2"]);assert.deepEqual(makePreferenceSnapshot({},"USD",["/studio/#udim2","/studio/#json"]).favorites,["/studio/#json"])});
