@@ -345,3 +345,5 @@ test("local trading utilities preserve unknown values, reject bad input and dedu
 });
 
 test("Trading Hub guide text has Ukrainian and Russian translations",()=>{for(const t of tradingRoutes)for(const lang of ["uk","ru"])for(const key of ["description","instructions","limit"])assert.notEqual(translateStudio(lang,t[key]),t[key],t.id+" "+lang+" "+key)});
+
+test("trading route aliases preserve existing cloud favorites and local new tools",()=>{for(const t of tradingRoutes){const legacy="/trading/#"+t.id,path=tradingPath(t.id);assert.equal(canonicalToolHref(legacy),path);assert.equal(legacyToolHref(path),legacy)}const snapshot=makePreferenceSnapshot({theme:"dark"},"USD",["/trading/watchlist/","/trading/rap-change/"]);assert.deepEqual(snapshot.favorites,["/trading/#watch"]);assert.deepEqual(localOnlyFavorites(["/trading/rap-change/"]),["/trading/#rap-change"])});
