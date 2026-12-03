@@ -1,3 +1,5 @@
+import {studioRoutes,studioPath,canonicalToolHref,legacyToolHref} from "../docs/assets/studio-routes.mjs";
+import {renderStudioPage} from "./render-studio-pages.mjs";
 import {cframeFromEuler,cframeToEuler,localizationAudit} from "../docs/assets/studio-extra-core.mjs";
 import {udim2,fromPixels,sequence,tweenInfo,uiFrame,gradient} from "../docs/assets/studio-ui-core.mjs";
 import {connectedLinks,workspaceIntent,playgroundIntent,calculatorIntent,calculatorHref} from "../docs/assets/connected-tools.mjs";
@@ -101,8 +103,8 @@ test("comparison uses explicit typed identifiers and preserves unknown statistic
 test("offline pack contains only static public local-tool files",()=>{
  const manifest=JSON.parse(read("manifest.webmanifest")),worker=read("service-worker.js");
  const pages=JSON.parse(worker.match(/const PAGES=new Set\((\[.*?\])\);/)[1]),assets=JSON.parse(worker.match(/const ASSETS=new Set\((\[.*?\])\);/)[1]);
- assert.equal(manifest.start_url,"/tools/");assert.equal(manifest.scope,"/");assert.equal(manifest.display,"standalone");assert.equal(pages.length,8);
- for(const p of pages){assert.match(p,/^\/(?:tools\/(?:devex\/|tax\/|reversetax\/|revenue\/|split\/|ugcprofit\/)?|studio\/)$/);const html=read(p.slice(1)+"index.html");for(const m of html.matchAll(/(?:src|href)="([^"]+)"/g)){const u=new URL(m[1],"https://roprofile.fun"+p);if(u.origin==="https://roprofile.fun"&&/\.(?:css|m?js|svg|png|webp|ico|webmanifest)$/.test(u.pathname))assert.ok(assets.includes(u.pathname+u.search),p+" "+u.pathname+u.search)}}
+ assert.equal(manifest.start_url,"/tools/");assert.equal(manifest.scope,"/");assert.equal(manifest.display,"standalone");assert.equal(pages.length,24);
+ for(const p of pages){assert.ok(/^\/(?:tools\/(?:devex\/|tax\/|reversetax\/|revenue\/|split\/|ugcprofit\/)?|studio\/)$/ .test(p)||studioRoutes.some(t=>studioPath(t.id)===p),p);const html=read(p.slice(1)+"index.html");for(const m of html.matchAll(/(?:src|href)="([^"]+)"/g)){const u=new URL(m[1],"https://roprofile.fun"+p);if(u.origin==="https://roprofile.fun"&&/\.(?:css|m?js|svg|png|webp|ico|webmanifest)$/.test(u.pathname))assert.ok(assets.includes(u.pathname+u.search),p+" "+u.pathname+u.search)}}
  for(const p of assets){assert.match(p,/^\/(?:assets\/[A-Za-z0-9_.\/-]+\.(?:css|m?js|svg|png|webp)(?:\?v=[\d.]+)?|favicon\.png|manifest\.webmanifest)$/);assert.ok(readFileSync(new URL(p.slice(1).split("?")[0],docs)).length>0,p)}
  assert.equal(new Set(assets).size,assets.length);
  for(const icon of manifest.icons){const png=readFileSync(new URL(icon.src.slice(1),docs));assert.equal(icon.sizes,png.readUInt32BE(16)+"x"+png.readUInt32BE(20))}
@@ -176,7 +178,7 @@ test("account preference storage allowlists match the current client catalog and
  const urls=[...read("assets/tool-index.mjs").matchAll(/"href": "([^"]+)"/g)].map(m=>m[1]);
  const currencies=JSON.parse(read("assets/currency.mjs").match(/Object.freeze\((\[[^\]]+\])\)/)[1]);
  const arrays=[...sql.matchAll(/any\(array\[([^\]]+)\]\)/g)].map(m=>[...m[1].matchAll(/'([^']+)'/g)].map(x=>x[1]));
- assert.deepEqual(arrays,[currencies,CLOUD_FAVORITES]);assert.ok(CLOUD_FAVORITES.every(x=>urls.includes(x)));
+ assert.deepEqual(arrays,[currencies,CLOUD_FAVORITES]);assert.ok(CLOUD_FAVORITES.every(x=>urls.includes(canonicalToolHref(x))));
  assert.ok(sql.includes("jsonb_array_length(p->'favorites') <= "+CLOUD_FAVORITES.length));
 });
 
@@ -289,4 +291,22 @@ test("CFrame XYZ matrix round trip and localization audit",()=>{
  assert.throws(()=>cframeToEuler([0,0,0],[1,0,0,0,1,0,0,0,-1]));
  const a=localizationAudit([["Key","Source","en","uk"],["A","Hi {name}","Hi {name}",""],["B","{x} {x}","{x}","{x} {x}"]]);
  assert.equal(a.issueCount,2);assert.equal(a.summary[0].placeholderMismatch,1);assert.equal(a.summary[1].missing,1);
+});
+
+test("all 16 Studio routes have unique static SEO pages, canonical links, and compatible favorite keys",()=>{
+ const hub=read("studio/index.html"),sitemap=read("sitemap.xml"),catalog=read("catalog/index.html");
+ assert.equal(studioRoutes.length,16);
+ assert.equal(new Set(studioRoutes.map(t=>t.slug)).size,16);
+ for(const t of studioRoutes){
+  const path=studioPath(t.id),legacy="/studio/#"+t.id,html=read(path.slice(1)+"index.html");
+  assert.equal(html,renderStudioPage(hub,t),path+" generated page");
+  assert.ok(html.includes('data-initial-tool="'+t.id+'"'),path);
+  assert.ok(hub.includes('href="'+path+'" data-studio-tool="'+t.id+'"'),path);
+  assert.ok(catalog.includes('href="'+path+'"'),path);
+  assert.ok(sitemap.includes("<loc>https://roprofile.fun"+path+"</loc>"),path);
+  assert.equal(canonicalToolHref(legacy),path);assert.equal(legacyToolHref(path),legacy);
+ }
+ assert.deepEqual(makePreferenceSnapshot({},"USD",["/studio/json-formatter/","/studio/#json"]).favorites,["/studio/#json"]);
+ assert.deepEqual(localOnlyFavorites(["/studio/udim2-editor/","/studio/#udim2"]),["/studio/#udim2"]);
+ assert.equal(canonicalToolHref("/studio/#unknown"),"/studio/#unknown");
 });
