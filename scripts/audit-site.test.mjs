@@ -1,3 +1,4 @@
+import {udim2,fromPixels,sequence,tweenInfo,uiFrame,gradient} from "../docs/assets/studio-ui-core.mjs";
 import {connectedLinks,workspaceIntent,playgroundIntent,calculatorIntent,calculatorHref} from "../docs/assets/connected-tools.mjs";
 import {definitions} from "../docs/assets/calculators.mjs";
 import {cleanWidgets,newWidget,duplicateWidget,defaultsFor,addPack} from "../docs/assets/workspace-widgets.mjs";
@@ -262,3 +263,19 @@ test("Connected Tools preserves Place and Universe namespaces and rejects invali
 });
 
 test("new local-only Studio favorites do not invalidate cloud v1",()=>{assert.deepEqual(localOnlyFavorites(["/studio/#udim2","/studio/#json","https://example.com"]),["/studio/#udim2"]);assert.deepEqual(makePreferenceSnapshot({},"USD",["/studio/#udim2","/studio/#json"]).favorites,["/studio/#json"])});
+
+test("Studio UI generators validate coordinates, keypoints and easing",()=>{
+ const u=udim2(.5,12,.25,-5,800,400);assert.deepEqual(u,{x:412,y:95,code:"UDim2.new(0.5, 12, 0.25, -5)"});
+ assert.deepEqual(fromPixels(400,100,800,400),{x:.5,y:.25});
+ assert.throws(()=>udim2(.5,1.5,0,0,800,400));
+ assert.throws(()=>udim2("",0,0,0,800,400));
+ assert.match(sequence([{time:1,value:"#fff"},{time:0,value:"#000"}]).code,/ColorSequenceKeypoint.new\(0, Color3.fromRGB\(0, 0, 0\)\)/);
+ assert.throws(()=>sequence([{time:.1,value:"#fff"},{time:1,value:"#000"}]));
+ assert.throws(()=>sequence([{time:0,value:0,envelope:-1},{time:1,value:1}],"number"));
+ assert.match(sequence([{time:0,value:0,envelope:2},{time:1,value:1}],"number").code,/NumberSequenceKeypoint.new\(0, 0, 2\)/);
+ assert.equal(tweenInfo(.5,"Quad","Out",0,false,0),"TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, 0)");
+ assert.throws(()=>tweenInfo(.5,"bad","Out",0,false,0));
+ const r=uiFrame({width:800,height:400,x:.5,ox:0,y:.5,oy:0,sx:.5,sw:0,sy:.5,sh:0,ax:.5,ay:.5,radius:12,color:"#123456",text:'a"b'});
+ assert.equal(r.x,200);assert.equal(r.y,100);assert.equal(r.width,400);assert.match(r.code,/label.AnchorPoint = Vector2.new\(0.5, 0.5\)/);
+ assert.match(gradient([{time:0,value:"#000"},{time:1,value:"#fff"}],90).code,/gradient.Rotation = 90/);
+});
