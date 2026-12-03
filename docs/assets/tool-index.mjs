@@ -249,7 +249,7 @@ export const tools = [
     "icon": "/assets/icons/Language.svg"
   },
   {
-    "href": "/trading/#history",
+    "href": "/trading/market-history/",
     "category": "trade",
     "keywords": "rap price chart",
     "title": "Market history",
@@ -257,7 +257,7 @@ export const tools = [
     "icon": "/assets/icons/Chart.svg"
   },
   {
-    "href": "/trading/#inventory",
+    "href": "/trading/public-inventory-viewer/",
     "category": "trade",
     "keywords": "inventory limited ugc",
     "title": "Public Inventory Viewer",
@@ -265,7 +265,7 @@ export const tools = [
     "icon": "/assets/icons/Package.svg"
   },
   {
-    "href": "/trading/#compare",
+    "href": "/trading/limited-comparison/",
     "category": "trade",
     "keywords": "rap value",
     "title": "Limited comparison",
@@ -273,7 +273,7 @@ export const tools = [
     "icon": "/assets/icons/Compare.svg"
   },
   {
-    "href": "/trading/#trade",
+    "href": "/trading/trade-calculator/",
     "category": "trade",
     "keywords": "offer receive",
     "title": "Trade calculator",
@@ -281,7 +281,7 @@ export const tools = [
     "icon": "/assets/icons/Calculator.svg"
   },
   {
-    "href": "/trading/#resale",
+    "href": "/trading/resale-calculator/",
     "category": "trade",
     "keywords": "fee sales",
     "title": "Resale calculator",
@@ -289,7 +289,7 @@ export const tools = [
     "icon": "/assets/icons/Wallet.svg"
   },
   {
-    "href": "/trading/#watch",
+    "href": "/trading/watchlist/",
     "category": "trade",
     "keywords": "favorites saved",
     "title": "Watchlist",
@@ -297,12 +297,36 @@ export const tools = [
     "icon": "/assets/icons/Bookmark.svg"
   },
   {
-    "href": "/trading/#journal",
+    "href": "/trading/trade-journal/",
     "category": "trade",
     "keywords": "notes",
     "title": "Trade journal",
     "description": "Keep private notes.",
     "icon": "/assets/icons/History.svg"
+  },
+  {
+    "href": "/trading/rap-change/",
+    "category": "trade",
+    "keywords": "rap historical difference percentage",
+    "title": "RAP Change Calculator",
+    "description": "Compare two recorded RAP figures.",
+    "icon": "/assets/icons/Chart.svg"
+  },
+  {
+    "href": "/trading/inventory-file-analyzer/",
+    "category": "trade",
+    "keywords": "inventory json export analyzer",
+    "title": "Inventory File Analyzer",
+    "description": "Inspect exported inventory data locally.",
+    "icon": "/assets/icons/Package.svg"
+  },
+  {
+    "href": "/trading/limited-id-list/",
+    "category": "trade",
+    "keywords": "limited asset id list deduplicate",
+    "title": "Limited ID List",
+    "description": "Clean and deduplicate asset identifiers.",
+    "icon": "/assets/icons/Asset.svg"
   },
   {
     "href": "/playground/",
