@@ -1,0 +1,25 @@
+name: Marketplace Capability Audit
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - 'scripts/marketplace-capability.mjs'
+      - '.github/workflows/marketplace-capability.yml'
+permissions:
+  contents: read
+concurrency:
+  group: roprofile-marketplace-capability
+  cancel-in-progress: false
+jobs:
+  probe:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check scripts/marketplace-capability.mjs
+      - name: Observe public marketplace schema
+        run: node scripts/marketplace-capability.mjs
