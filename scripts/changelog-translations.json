@@ -686,5 +686,21 @@
   "Expanded Ukrainian and Russian Workspace localization and added browser tests for local widget persistence and customization.": {
     "uk": "Розширено українську й російську локалізацію Workspace та додано браузерні тести локального збереження й налаштування віджетів.",
     "ru": "Расширена украинская и русская локализация Workspace и добавлены браузерные тесты локального сохранения и настройки виджетов."
+  },
+  "Workspace — Responsive & Analytics Polish — 2026-12-03": {
+    "uk": "Workspace — адаптивність та вдосконалення аналітики — 2026-12-03",
+    "ru": "Workspace — адаптивность и улучшение аналитики — 2026-12-03"
+  },
+  "Expanded translations for analytics, collection dialogs, tracking states and empty views.": {
+    "uk": "Розширено переклади аналітики, діалогів колекцій, станів відстеження та порожніх екранів.",
+    "ru": "Расширены переводы аналитики, диалогов коллекций, состояний отслеживания и пустых экранов."
+  },
+  "Improved narrow-screen controls, keyboard focus and chart table overflow handling.": {
+    "uk": "Покращено елементи керування на вузьких екранах, фокус клавіатури та прокручування таблиць графіків.",
+    "ru": "Улучшены элементы управления на узких экранах, клавиатурный фокус и прокрутка таблиц графиков."
+  },
+  "Added browser checks for all five Workspace modes and synthetic automatic analytics, comparison, activity and goals.": {
+    "uk": "Додано браузерні перевірки всіх п’яти режимів Workspace та тестової автоматичної аналітики, порівняння, активності й цілей.",
+    "ru": "Добавлены браузерные проверки всех пяти режимов Workspace и тестовой автоматической аналитики, сравнения, активности и целей."
   }
 }
