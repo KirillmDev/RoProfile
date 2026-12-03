@@ -97,6 +97,36 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
   await page.screenshot({path:resolve(out,"workspace-"+width+".png"),fullPage:true,animations:"disabled"});
  }
+
+ // Design foundation: actual computed values, not only CSS source assertions.
+ for(const width of [390,1440]){
+  await page.setViewportSize({width,height:900});
+  for(const theme of ["dark","light"]){
+   await page.evaluate(theme=>{const p=JSON.parse(localStorage.getItem("roprofile.appearance.v1"));localStorage.setItem("roprofile.appearance.v1",JSON.stringify({...p,theme,accent:"blue",density:"comfortable",motion:"off",language:"en"}))},theme);
+   await ready("/catalog/");
+   assert.equal(await page.evaluate(()=>getComputedStyle(document.documentElement).getPropertyValue("--rp-design-version").trim()),"3");
+   assert.equal(await page.locator(".catalog-card").first().evaluate(e=>getComputedStyle(e).borderTopLeftRadius),"16px");
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
+   await page.screenshot({path:resolve(out,"design-catalog-"+theme+"-"+width+".png"),fullPage:true,animations:"disabled"});
+   await ready("/tools/devex/");
+   assert.equal(await page.locator(".calc-panel").first().evaluate(e=>getComputedStyle(e).borderTopLeftRadius),"16px");
+   await page.locator(".settings-trigger").click();
+   await page.locator("#preferences[open]").waitFor();
+   for(const accent of ["blue","violet","teal"]){
+    await page.locator('#preferences [data-choice="accent"][data-value="'+accent+'"]').click();
+    const ratio=await page.evaluate(()=>{
+     const b=document.createElement("button");b.className="button button-primary";document.body.append(b);const s=getComputedStyle(b),canvas=document.createElement("canvas"),ctx=canvas.getContext("2d");canvas.width=canvas.height=1;
+     const lum=c=>{ctx.clearRect(0,0,1,1);ctx.fillStyle=c;ctx.fillRect(0,0,1,1);return [...ctx.getImageData(0,0,1,1).data].slice(0,3).map(v=>v/255).map(v=>v<=.04045?v/12.92:((v+.055)/1.055)**2.4).reduce((n,v,i)=>n+v*[.2126,.7152,.0722][i],0)};
+     const l=[lum(s.color),lum(s.backgroundColor)].sort((a,b)=>b-a);b.remove();return (l[0]+.05)/(l[1]+.05)
+    });assert.ok(ratio>=4.5,theme+" "+accent+" primary contrast "+ratio);
+   }
+   await page.locator("#rp-density").selectOption("compact");
+   assert.equal(await page.locator(".calc-panel").first().evaluate(e=>getComputedStyle(e).paddingTop),width===390?"12px":"14px");
+   await page.screenshot({path:resolve(out,"design-settings-"+theme+"-"+width+".png"),fullPage:true,animations:"disabled"});
+   await page.keyboard.press("Escape");
+   assert.equal(await page.locator("#preferences").evaluate(e=>e.open),false);
+  }
+ }
  assert.deepEqual(errors,[]);console.log("Browser smoke: 12 responsive layouts, 36 catalog entries, six calculators, FX failure/retry, invalid input; all API responses mocked.");
  await context.close();
 }finally{await browser?.close();await new Promise(r=>server.close(r))}

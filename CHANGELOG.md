@@ -1,5 +1,11 @@
 # Changelog
 
+## Design System 3.0 — Foundation — 2026-12-03
+- Introduced shared spacing, corner radius, surface, focus and interaction tokens across all 29 sitemap pages.
+- Unified primary and secondary buttons, panel styling, selected controls, page typography and responsive card spacing while preserving existing page layouts.
+- Improved primary button contrast for all existing theme and accent combinations, compact density and reduced-motion behavior.
+- Extended browser regression checks for computed styling, mobile and desktop layouts, theme switching and accessibility.
+
 ## Website Quality Audit — Phase 1D — 2026-12-03
 - Improved responsive layouts and keyboard focus in Developer Studio, Workspace and API Playground.
 - Cleared obsolete local editor results on input changes and prevented asynchronous file imports from updating a different tool.

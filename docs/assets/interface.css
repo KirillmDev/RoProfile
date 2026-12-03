@@ -71,3 +71,67 @@ button,a,input,select{ -webkit-tap-highlight-color:transparent}
 
 /* Shared settings and compact navigation at narrow viewports. */
 .rp-setting-row select{min-width:0;flex:0 1 46%;max-width:48%;text-overflow:ellipsis}.rp-setting-row>div:first-child{overflow-wrap:anywhere}.rp-settings button:focus-visible,.rp-settings select:focus-visible,.mobile-toggle:focus-visible,.settings-trigger:focus-visible{outline:2px solid var(--accent);outline-offset:3px}.rp-nav-menu>a{white-space:normal;overflow-wrap:anywhere}.rp-compact-nav.open .rp-nav-menu>a{min-height:44px;display:flex;align-items:center}@media(max-width:420px){.rp-setting-row:has(select){align-items:stretch;flex-direction:column;gap:8px}.rp-setting-row select{width:100%;max-width:100%;min-height:44px;font-size:16px}.rp-theme-options{gap:6px}.rp-theme-options button>span:last-child{font-size:12px;flex-wrap:wrap}.rp-settings-footer .preferences-actions button{min-width:0;white-space:normal}}
+
+/* Design System 3.0 / Foundation. Keep layout ownership in each tool stylesheet.
+   Shared tokens adapt to the existing theme, accent and density preferences. */
+:root{
+ --rp-design-version:3;
+ --rp-space-1:4px;--rp-space-2:8px;--rp-space-3:12px;--rp-space-4:16px;--rp-space-5:20px;--rp-space-6:24px;
+ --rp-radius:16px;--rp-control-radius:10px;--rp-inset-radius:10px;
+ --rp-card-padding:clamp(16px,2vw,24px);--rp-gap:16px;
+ --rp-interactive-bg:color-mix(in srgb,var(--accent) 9%,var(--panel));
+ --rp-selected-bg:color-mix(in srgb,var(--accent) 13%,var(--panel));
+ --rp-action-bg:color-mix(in srgb,var(--accent-strong) 72%,#000);
+ --rp-action-hover:color-mix(in srgb,var(--accent-strong) 80%,#000);
+ --rp-action-text:#fff;
+ --rp-elevation:0 2px 8px #0001,0 12px 28px #0002;
+ --rp-focus:var(--accent);
+ --rp-danger:#f39a9f;
+}
+:root[data-theme=light]{--rp-elevation:0 2px 6px #22395708,0 10px 24px #2239570b;--rp-danger:#a32d3b}
+:root[data-density=compact]{--rp-card-padding:14px;--rp-gap:10px}
+body .page-title{font-size:clamp(30px,4vw,48px);line-height:1.15;letter-spacing:-.04em;overflow-wrap:anywhere}
+body .page-lead{font-size:clamp(14px,1.5vw,17px);line-height:1.65;max-width:76ch;text-wrap:pretty;color:var(--secondary-text)}
+body .eyebrow{letter-spacing:.115em;line-height:1.4}
+body :is(.command-card,.feature-card,.use-card,.lookup-panel,.catalog-card,.catalog-controls,.calc-panel,.pg-panel,.st-panel,.ws-panel,.ws-sidebar,.ws-resource,.ws-widget,.ws-account,.ws-kpi,.release-card,.rp-home-tool,.rp-home-workspace,.rp-home-overview,.rp-home-discord,.rp-home-end){border-radius:var(--rp-radius);border-color:var(--panel-border);min-width:0}
+body :is(.command-card,.feature-card,.use-card,.lookup-panel,.catalog-controls,.calc-panel,.pg-panel,.st-panel,.ws-panel,.ws-sidebar,.release-card){box-shadow:none}
+body :is(.catalog-card,.rp-home-tool,.ws-resource,.ws-widget,.ws-kpi,.tr-panel,.ex-relation-card){box-shadow:none}
+body :is(.catalog-grid,.command-grid,.calc-layout,.pg-layout,.st-layout,.ws-layout,.ws-metrics){gap:var(--rp-gap)}
+body :is(.catalog-controls,.calc-panel,.pg-panel,.st-panel,.ws-panel,.ws-sidebar,.release-card){padding:var(--rp-card-padding)}
+body :is(.calc-panel,.pg-panel,.st-panel,.ws-panel) h2{letter-spacing:-.015em;line-height:1.35;overflow-wrap:anywhere}
+body :is(.tr-panel,.ex-field,.ex-relation-card,.calc-fx,.pg-change,.ws-interactive-chart,.ws-insight-panel,.ws-analytics-kpi,.ws-result){border-radius:var(--rp-inset-radius)}
+body :is(.catalog-icon,.feature-icon,.rp-home-icon-wrap){border-radius:var(--rp-control-radius)}
+body .button{border-radius:var(--rp-control-radius);gap:8px;line-height:1.35;white-space:normal;text-align:center;box-shadow:none}
+body .button.button-primary{background:var(--rp-action-bg);border:1px solid var(--rp-action-bg);color:var(--rp-action-text);box-shadow:none}
+body .button.button-primary:not(:disabled):hover{background:var(--rp-action-hover);border-color:var(--rp-action-hover);box-shadow:none}
+body .button.button-outline{color:var(--text);background:var(--control-bg);border-color:var(--panel-border)}
+body .button.button-outline:not(:disabled):hover{border-color:var(--accent);background:var(--rp-interactive-bg)}
+body .button:disabled{cursor:not-allowed;opacity:.55;transform:none}
+body :is(.calc-layout,.pg,.rp-studio,.rp-trading,.ws,.ex-page,.rp-catalog,.rp-settings) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea){border-radius:var(--rp-control-radius);color:var(--text);min-width:0}
+body :is(.calc-layout,.pg,.rp-studio,.rp-trading,.ws,.ex-page,.rp-catalog,.rp-settings) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=color]):not([type=file]),select,textarea):focus-visible{outline:2px solid var(--rp-focus);outline-offset:2px}
+body :is(.catalog-filters,.rp-command-tabs,.pg-tabs,.ws-mode-nav,.ws-sidebar,.ex-switcher,.st-sidebar) :is(button[aria-pressed=true],a[aria-current=page],a[aria-current=true]){background:var(--rp-selected-bg);color:var(--accent)}
+body :is(.catalog-card,.rp-home-tool,.calc-links a,.ex-relation-card):hover{border-color:var(--accent);box-shadow:none}
+body :is(.calc-error,#studio-status[data-error=true],#trade-status[data-error=true]){color:var(--rp-danger)}
+body :is(.rp-settings,.ws-dialog){border-radius:var(--rp-radius);box-shadow:var(--rp-elevation);overscroll-behavior:contain}
+body .rp-settings-footer{position:sticky;bottom:0;z-index:1}
+body .rp-settings .preferences-heading h2{line-height:1.2}
+body .rp-nav-menu{border-radius:var(--rp-control-radius);box-shadow:var(--rp-elevation)}
+body .site-nav :is(a,.rp-nav-dropdown>summary):focus-visible{outline:2px solid var(--rp-focus);outline-offset:2px}
+body :is(.catalog-card,.rp-home-tool,.calc-links a,.ex-relation-card,button,summary):focus-visible{outline:2px solid var(--rp-focus);outline-offset:3px}
+body .rp-developer-footer .rp-footer-legal a:hover{text-decoration:underline;text-underline-offset:3px}
+@media(max-width:600px){
+ :root{--rp-card-padding:14px;--rp-gap:12px}
+ :root[data-density=compact]{--rp-card-padding:12px;--rp-gap:8px}
+ body .page-title{font-size:clamp(28px,7.3vw,36px)}
+ body .page-lead{font-size:14px}
+ body :is(.catalog-grid,.command-grid,.calc-layout,.pg-layout,.st-layout,.ws-layout){gap:var(--rp-gap)}
+ body .rp-settings-footer{position:static}
+ body :is(.calc-layout,.pg,.rp-studio,.rp-trading,.ws,.ex-page,.rp-catalog) .button{min-height:42px}
+ body .rp-nav-menu{box-shadow:none}
+}
+@media(hover:none){body .button:hover{transform:none}}
+:root[data-motion=off] body :is(.button,.catalog-card,.rp-home-tool,.calc-links a,.command-card):hover{transform:none}
+@media(prefers-reduced-motion:reduce){body :is(.button,.catalog-card,.rp-home-tool,.calc-links a,.command-card):hover{transform:none}}
+
+/* Compact density must win over legacy page-specific calculator padding. */
+:root[data-density=compact] body .calc-layout .calc-panel{padding:var(--rp-card-padding)}

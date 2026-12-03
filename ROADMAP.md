@@ -2,7 +2,7 @@
 Agreed 2026-12-03. Working title: RoProfile 3.0 (planning milestone, not a released version).
 Read with [AGENTS.md](AGENTS.md). This is the implementation order, not a claim that work has been completed. Keep checkboxes and evidence current across chats. New ideas go into the backlog unless they fix an urgent regression. Do not ship all phases in a single production change.
 
-## Current focus: Phase 1 — Full Website Audit
+## Phase 1 — Full Website Audit (remaining live verification)
 - [ ] Verify production deployment of API Playground 2.0, Currency System and public Changelog; confirm real FX responses, not only mocks.
 - [ ] Inventory all public routes from sitemap, catalog, actual docs pages and shared navigation; include status subdomain, legacy redirects, API routes, Discord integration and authenticated Workspace.
 - [ ] Record baseline screenshots and issues by URL, viewport, severity, steps, expected/actual result, and fix/test evidence in AUDIT.md. Mark blocked or untested scenarios explicitly.
@@ -11,8 +11,8 @@ Read with [AGENTS.md](AGENTS.md). This is the implementation order, not a claim 
 - [ ] Check 360, 390, 768, 1440px widths, light/dark/system themes, EN/UK/RU, motion enabled/disabled, keyboard navigation, reduced motion and text scaling. Use actual browser checks where available; static checks are not visual verification.
 - [ ] Fix critical functionality/security/data correctness issues first, then usability issues. Retest affected routes and neighboring features. Keep an explicit list of unverified items.
 
-## Phase 2 — Design System 3.0
-- [ ] Inventory shared tokens/components and inconsistent page-specific styles. Preserve existing brand and navigation; avoid gratuitous redesign.
+## Current focus: Phase 2 — Design System 3.0
+- [x] Inventory shared tokens/components and inconsistent page-specific styles. Preserve existing brand and navigation; avoid gratuitous redesign.
 - [ ] Standardize typography, spacing, card alignment, buttons, inputs, tabs, icons, dialogs, responsive grids, empty/error/loading/skeleton states and charts.
 - [ ] Eliminate unused space, uneven rows, horizontal scrolling, clipped labels, awkward breakpoints, inconsistent link affordances and redundant metrics.
 - [ ] Reuse docs/assets/icons; add matching accessible icons only where useful. Use shared theme and motion preferences, no forced animation.
@@ -68,3 +68,5 @@ Read with [AGENTS.md](AGENTS.md). This is the implementation order, not a claim 
 - Phase 1C: Explorer and Trading Hub polish, verified resource links, thumbnail fallback/cache, obsolete request handling and market-history correctness. Regression tests added; check CI and deployment separately. Next scoped pass: Phase 1D (Workspace, Playground and Studio).
 
 - Phase 1D: local editor correctness, Workspace guest recovery and metadata checks, Playground HTTP error handling, responsive and localization improvements. Added mocked browser regression coverage. Phase 1C GitHub Pages deployment confirmed (47125355166). Next scoped pass: finish remaining audit verification and begin Phase 2 shared design system. Do not mark the full audit complete before live/authenticated checks are verified or explicitly documented as blocked.
+
+- Phase 2A: shared Design System 3.0 foundation across 29 sitemap pages; aligned controls, typography, radius, spacing, theme contrast, density and focus. Browser regression cases added; verify PR CI and Pages deployment separately. Next: Phase 2B page composition, cards, graph and empty/loading states. Phase 1D Pages deployment succeeded (47127567104). Outstanding production API and authenticated Workspace checks remain documented in AUDIT.md.
