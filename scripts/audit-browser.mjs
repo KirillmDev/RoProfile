@@ -231,6 +231,32 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
 
  await page.screenshot({path:resolve(out,"workspace-resource-list-mobile.png"),fullPage:true,animations:"disabled"});
  await page.evaluate(()=>{localStorage.removeItem("roprofile.workspace.v1");localStorage.removeItem("roprofile.workspace.public-cache.v1")});
+
+ // Local widget workflow, including persistent custom titles and localized controls.
+ await page.evaluate(()=>localStorage.setItem("roprofile.workspace.widgets.v1",JSON.stringify([{kind:"devex",values:{amount:"50000",rate:"legacy"}}])));
+ await ready("/workspace/");await page.locator('[data-ws-mode="calculators"]').click();
+ const widget=page.locator("#ws-widgets .ws-widget").first();
+ await widget.locator(".ws-widget-options summary").click();await widget.getByLabel("Custom title").fill("My release plan");
+ await widget.getByRole("button",{name:"Save title",exact:true}).click();
+ assert.equal(await widget.locator("h3").textContent(),"My release plan");
+ await widget.locator(".ws-widget-options summary").click();await widget.getByRole("button",{name:"Duplicate widget",exact:true}).click();
+ assert.equal(await page.locator("#ws-widgets .ws-widget").count(),2);
+ await page.locator("#ws-collapse-widgets").click();assert.ok(await widget.locator("form").isHidden());assert.ok(await widget.locator(".ws-result").isVisible());
+ await page.reload();await page.locator('[data-ws-mode="calculators"]').click();assert.ok(await widget.locator("form").isHidden());assert.equal(await widget.locator("h3").textContent(),"My release plan");
+ await page.locator("#ws-expand-widgets").click();assert.ok(await widget.locator("form").isVisible());
+ await widget.locator(".ws-widget-options summary").click();await widget.getByRole("button",{name:"Reset inputs",exact:true}).click();assert.equal(await widget.locator('input[name="amount"]').inputValue(),"30,000");
+ await page.locator("#ws-add-widget").click();await page.locator("#ws-widget-search").fill("Reverse Tax");
+ assert.equal(await page.locator("#ws-widget-picker .ws-picker-card").count(),1);
+ await page.locator('[data-widget-pack="earnings"]').click();await page.locator("#ws-dialog-done").click();
+ assert.equal(await page.locator("#ws-widgets .ws-widget").count(),4);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
+ for(const [lang,title] of [["uk","Віджети калькуляторів"],["ru","Виджеты калькуляторов"]]){
+  await page.evaluate(lang=>{const p=JSON.parse(localStorage.getItem("roprofile.appearance.v1")||"{}");localStorage.setItem("roprofile.appearance.v1",JSON.stringify({...p,language:lang}))},lang);
+  await ready("/workspace/");await page.locator('[data-ws-mode="calculators"]').click();
+  assert.equal(await page.locator("#ws-calculators h2").textContent(),title);assert.equal(await widget.locator("h3").textContent(),"My release plan");
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
+ }
+ await page.evaluate(()=>{const p=JSON.parse(localStorage.getItem("roprofile.appearance.v1")||"{}");localStorage.setItem("roprofile.appearance.v1",JSON.stringify({...p,language:"en"}));localStorage.removeItem("roprofile.workspace.widgets.v1")});
  // Actual Workspace integration: anonymous mode remains hidden; signed-in UI is
  // exercised with an isolated auth and database stub (no production requests).
  await ready("/workspace/");await page.locator('[data-ws-mode="settings"]').click();assert.ok(await page.locator("#ws-cloud-preferences").isHidden());
