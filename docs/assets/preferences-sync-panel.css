@@ -1,0 +1,22 @@
+/* Cloud preferences preview: isolated, responsive, no global overrides. */
+.rp-pref-sync{min-width:0;display:grid;gap:14px}
+.rp-pref-sync h2,.rp-pref-sync h3,.rp-pref-sync p,.rp-pref-sync dl{margin:0}
+.rp-pref-sync-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.rp-pref-sync-grid section{min-width:0;padding:14px}
+.rp-pref-sync dl{display:grid;gap:8px;margin-top:12px}
+.rp-pref-sync dt,.rp-pref-sync dd{overflow-wrap:anywhere}
+.rp-pref-sync dd{margin:0;text-align:end}
+.rp-pref-sync .rp-setting-row{display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+.rp-pref-sync .preferences-actions{display:flex;flex-wrap:wrap;gap:8px}
+.rp-pref-sync button{max-width:100%;white-space:normal}
+.rp-pref-sync>div.calc-panel{display:flex;flex-wrap:wrap;gap:10px}
+.rp-pref-sync>div.calc-panel p{flex-basis:100%}
+@media(max-width:600px){.rp-pref-sync-grid{grid-template-columns:minmax(0,1fr)}.rp-pref-sync .preferences-actions button{flex:1 1 100%}}
+
+.rp-cloud-preferences{margin-top:16px;min-width:0;max-width:100%}
+.rp-cloud-preferences>summary{cursor:pointer;font-weight:650;padding:4px;overflow-wrap:anywhere}
+.rp-cloud-preferences[open]>summary{margin-bottom:14px}
+.rp-cloud-preferences .rp-pref-sync{padding:4px}
+.rp-pref-privacy [lang]{display:none}
+.rp-pref-privacy [lang="en"],html[lang="uk"] .rp-pref-privacy [lang="uk"],html[lang="ru"] .rp-pref-privacy [lang="ru"]{display:inline}
+html[lang="uk"] .rp-pref-privacy [lang="en"],html[lang="ru"] .rp-pref-privacy [lang="en"]{display:none}
