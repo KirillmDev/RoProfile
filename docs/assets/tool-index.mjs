@@ -1,0 +1,291 @@
+// Generated from docs/catalog/index.html. Verified by the static audit.
+export const tools = [
+  {
+    "href": "/explorer/profile/",
+    "category": "explore",
+    "keywords": "user username avatar",
+    "title": "Profile Explorer",
+    "description": "Inspect public Roblox accounts.",
+    "icon": "/assets/icons/Profile.svg"
+  },
+  {
+    "href": "/explorer/game/",
+    "category": "explore",
+    "keywords": "place experience universe",
+    "title": "Game Explorer",
+    "description": "Find experiences and public game statistics.",
+    "icon": "/assets/icons/Game.svg"
+  },
+  {
+    "href": "/explorer/group/",
+    "category": "explore",
+    "keywords": "group members",
+    "title": "Community Explorer",
+    "description": "Inspect public Roblox communities and groups.",
+    "icon": "/assets/icons/Community.svg"
+  },
+  {
+    "href": "/explorer/asset/",
+    "category": "explore",
+    "keywords": "ugc model sound decal mesh",
+    "title": "Asset Explorer",
+    "description": "Inspect avatar items, models, audio and decals.",
+    "icon": "/assets/icons/Asset.svg"
+  },
+  {
+    "href": "/explorer/limited/",
+    "category": "explore",
+    "keywords": "ugc rap catalog",
+    "title": "Limited Explorer",
+    "description": "Inspect collectibles and resale information.",
+    "icon": "/assets/icons/Limited.svg"
+  },
+  {
+    "href": "/explorer/bundle/",
+    "category": "explore",
+    "keywords": "ugc avatar",
+    "title": "Bundle Explorer",
+    "description": "Inspect avatar bundles and included items.",
+    "icon": "/assets/icons/Bundle.svg"
+  },
+  {
+    "href": "/explorer/badge/",
+    "category": "explore",
+    "keywords": "achievement",
+    "title": "Badge Explorer",
+    "description": "Inspect badges and award statistics.",
+    "icon": "/assets/icons/Badge.svg"
+  },
+  {
+    "href": "/explorer/gamepass/",
+    "category": "explore",
+    "keywords": "gamepass pass",
+    "title": "Game Pass Explorer",
+    "description": "Look up public game pass information.",
+    "icon": "/assets/icons/Gamepass.svg"
+  },
+  {
+    "href": "/explorer/universe/",
+    "category": "explore",
+    "keywords": "place game",
+    "title": "Universe ID Converter",
+    "description": "Convert a Place ID to a Universe ID.",
+    "icon": "/assets/icons/Universe.svg"
+  },
+  {
+    "href": "/tools/tax/",
+    "category": "calculate",
+    "keywords": "fee tax",
+    "title": "Robux Tax Calculator",
+    "description": "Calculate platform fees and net Robux.",
+    "icon": "/assets/icons/Calculator.svg"
+  },
+  {
+    "href": "/tools/reversetax/",
+    "category": "calculate",
+    "keywords": "fee gross",
+    "title": "Reverse Tax Calculator",
+    "description": "Find the gross price needed for a net amount.",
+    "icon": "/assets/icons/Compare.svg"
+  },
+  {
+    "href": "/tools/devex/",
+    "category": "calculate",
+    "keywords": "cashout dollar usd exchange",
+    "title": "DevEx Calculator",
+    "description": "Estimate Developer Exchange earnings.",
+    "icon": "/assets/icons/Wallet.svg"
+  },
+  {
+    "href": "/tools/split/",
+    "category": "calculate",
+    "keywords": "team shares",
+    "title": "Robux Split Calculator",
+    "description": "Plan team revenue distributions.",
+    "icon": "/assets/icons/Members.svg"
+  },
+  {
+    "href": "/tools/revenue/",
+    "category": "calculate",
+    "keywords": "sales profit",
+    "title": "Roblox Revenue Calculator",
+    "description": "Estimate sales revenue.",
+    "icon": "/assets/icons/Revenue.svg"
+  },
+  {
+    "href": "/tools/ugcprofit/",
+    "category": "calculate",
+    "keywords": "cost margin",
+    "title": "UGC Profit Calculator",
+    "description": "Estimate UGC item profitability.",
+    "icon": "/assets/icons/Package.svg"
+  },
+  {
+    "href": "/studio/#json",
+    "category": "studio",
+    "keywords": "pretty validate",
+    "title": "JSON Formatter",
+    "description": "Validate, format and minify JSON.",
+    "icon": "/assets/icons/Code.svg"
+  },
+  {
+    "href": "/studio/#diff",
+    "category": "studio",
+    "keywords": "diff",
+    "title": "JSON Compare",
+    "description": "Inspect structural differences between JSON documents.",
+    "icon": "/assets/icons/Compare.svg"
+  },
+  {
+    "href": "/studio/#localization",
+    "category": "studio",
+    "keywords": "translation csv",
+    "title": "Localization Editor",
+    "description": "Edit and validate Roblox localization CSV files.",
+    "icon": "/assets/icons/Language.svg"
+  },
+  {
+    "href": "/studio/#color",
+    "category": "studio",
+    "keywords": "hex rgb",
+    "title": "Color Converter",
+    "description": "Convert HEX, RGB and Roblox Color3 values.",
+    "icon": "/assets/icons/Image.svg"
+  },
+  {
+    "href": "/studio/#uuid",
+    "category": "studio",
+    "keywords": "guid",
+    "title": "UUID Generator",
+    "description": "Generate random UUIDs using browser cryptography.",
+    "icon": "/assets/icons/UserID.svg"
+  },
+  {
+    "href": "/studio/#timestamp",
+    "category": "studio",
+    "keywords": "date time",
+    "title": "Timestamp Converter",
+    "description": "Convert Unix timestamps, ISO dates and Luau DateTime.",
+    "icon": "/assets/icons/Clock.svg"
+  },
+  {
+    "href": "/studio/#links",
+    "category": "studio",
+    "keywords": "url id",
+    "title": "Roblox Link Inspector",
+    "description": "Extract supported Roblox identifiers and canonical links.",
+    "icon": "/assets/icons/Link.svg"
+  },
+  {
+    "href": "/studio/#luau",
+    "category": "studio",
+    "keywords": "lua code",
+    "title": "JSON to Luau",
+    "description": "Convert JSON values to Luau table literals.",
+    "icon": "/assets/icons/Terminal.svg"
+  },
+  {
+    "href": "/trading/#history",
+    "category": "trade",
+    "keywords": "rap price chart",
+    "title": "Market history",
+    "description": "Reported sale-price and volume charts.",
+    "icon": "/assets/icons/Chart.svg"
+  },
+  {
+    "href": "/trading/#inventory",
+    "category": "trade",
+    "keywords": "inventory limited ugc",
+    "title": "Public Inventory Viewer",
+    "description": "Browse visible collectibles and RAP subtotals.",
+    "icon": "/assets/icons/Package.svg"
+  },
+  {
+    "href": "/trading/#compare",
+    "category": "trade",
+    "keywords": "rap value",
+    "title": "Limited comparison",
+    "description": "Inspect and compare public item data.",
+    "icon": "/assets/icons/Compare.svg"
+  },
+  {
+    "href": "/trading/#trade",
+    "category": "trade",
+    "keywords": "offer receive",
+    "title": "Trade calculator",
+    "description": "Compare RAP and Robux totals.",
+    "icon": "/assets/icons/Calculator.svg"
+  },
+  {
+    "href": "/trading/#resale",
+    "category": "trade",
+    "keywords": "fee sales",
+    "title": "Resale calculator",
+    "description": "Estimate proceeds with a chosen fee.",
+    "icon": "/assets/icons/Wallet.svg"
+  },
+  {
+    "href": "/trading/#watch",
+    "category": "trade",
+    "keywords": "favorites saved",
+    "title": "Watchlist",
+    "description": "Save items on this device.",
+    "icon": "/assets/icons/Bookmark.svg"
+  },
+  {
+    "href": "/trading/#journal",
+    "category": "trade",
+    "keywords": "notes",
+    "title": "Trade journal",
+    "description": "Keep private notes.",
+    "icon": "/assets/icons/History.svg"
+  },
+  {
+    "href": "/playground/",
+    "category": "developer",
+    "keywords": "request endpoint",
+    "title": "API Playground",
+    "description": "Inspect public API responses and compare JSON.",
+    "icon": "/assets/icons/Code.svg"
+  },
+  {
+    "href": "/workspace/",
+    "category": "developer",
+    "keywords": "analytics projects ccu",
+    "title": "Developer Workspace",
+    "description": "Organize resources and track experience analytics.",
+    "icon": "/assets/icons/Chart.svg"
+  },
+  {
+    "href": "/?tool=compare#lookup",
+    "category": "developer",
+    "keywords": "users friends",
+    "title": "Profile comparison",
+    "description": "Compare two public Roblox profiles.",
+    "icon": "/assets/icons/Compare.svg"
+  },
+  {
+    "href": "/?tool=robux#lookup",
+    "category": "developer",
+    "keywords": "fictional simulated",
+    "title": "Fun report",
+    "description": "Create a clearly marked fictional Robux report.",
+    "icon": "/assets/icons/Wallet.svg"
+  },
+  {
+    "href": "/stats/",
+    "category": "developer",
+    "keywords": "views usage",
+    "title": "Platform statistics",
+    "description": "View aggregate RoProfile activity.",
+    "icon": "/assets/icons/Chart.svg"
+  },
+  {
+    "href": "/commands/",
+    "category": "developer",
+    "keywords": "bot slash commands",
+    "title": "Discord command directory",
+    "description": "Browse available Discord bot commands.",
+    "icon": "/assets/icons/Terminal.svg"
+  }
+];
