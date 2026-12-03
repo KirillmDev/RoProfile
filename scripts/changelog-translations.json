@@ -754,5 +754,9 @@
   "Expanded the opt-in offline pack to all 16 dedicated Studio pages and added route, metadata, compatibility and offline tests.": {
     "uk": "Розширено необов’язковий офлайн-пакет на всі 16 окремих сторінок Studio та додано тести маршрутів, метаданих, сумісності й офлайн-режиму.",
     "ru": "Расширен необязательный офлайн-пакет на все 16 отдельных страниц Studio и добавлены тесты маршрутов, метаданных, совместимости и офлайн-режима."
+  },
+  "Completed Ukrainian and Russian Studio guides and added a language selector with inline country flags in Settings.": {
+    "uk": "Завершено українські та російські інструкції Studio й додано вибір мови з вбудованими прапорами країн у налаштуваннях.",
+    "ru": "Завершены украинские и русские инструкции Studio и добавлен выбор языка со встроенными флагами стран в настройках."
   }
 }
