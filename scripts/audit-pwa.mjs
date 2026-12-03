@@ -21,7 +21,7 @@ try{
  await page.getByRole("button",{name:"Enable offline tools",exact:true}).click();
  await page.locator("[data-offline-status]").filter({hasText:"Offline tools ready."}).waitFor({timeout:60000});
  assert.ok(await page.evaluate(()=>!!navigator.serviceWorker.controller));
- const entries=await page.evaluate(async()=>{const cache=await caches.open("roprofile-offline-v4");return(await cache.keys()).map(r=>new URL(r.url).pathname+new URL(r.url).search)});
+ const entries=await page.evaluate(async()=>{const cache=await caches.open("roprofile-offline-v5");return(await cache.keys()).map(r=>new URL(r.url).pathname+new URL(r.url).search)});
  assert.ok(entries.includes("/tools/devex/"));assert.ok(entries.includes("/studio/"));assert.ok(entries.every(x=>x.startsWith("/assets/")||x.startsWith("/tools/")||studioRoutes.some(t=>studioPath(t.id)===x)||["/studio/","/favicon.png","/manifest.webmanifest"].includes(x)));
  assert.ok(!entries.some(x=>/workspace|oauth|\/api\/|supabase/i.test(x)));
  for(const t of studioRoutes)assert.ok(entries.includes(studioPath(t.id)),t.slug);
