@@ -194,9 +194,46 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
   await page.screenshot({path:resolve(out,"changelog-"+language+".png"),fullPage:false,animations:"disabled"});
  }
 
+
+ // Resource controls on the real Workspace page; mock public API responses only.
+ await page.evaluate(()=>{
+  localStorage.setItem("roprofile.workspace.v1",JSON.stringify([{kind:"game",id:"42",favorite:true},{kind:"game",id:"43"},{kind:"group",id:"42"}]));
+  localStorage.removeItem("roprofile.workspace.resource-view.v1");
+  const now=Date.now(),base={fetchedAt:now,updated:new Date(now).toISOString(),stale:false,image:null};
+  localStorage.setItem("roprofile.workspace.public-cache.v1",JSON.stringify({"game:42":{...base,name:"Alpha",fields:{Playing:0,Visits:100}},"game:43":{...base,name:"Beta",fields:{Playing:50,Visits:200}},"group:42":{...base,name:"Community",fields:{Members:99}}}));
+ });
+ await page.setViewportSize({width:360,height:900});await ready("/workspace/");
+ await page.locator("#account-status").filter({hasText:"Cloud unavailable. Local workspace remains available."}).waitFor();
+ await page.locator("#ws-sort").selectOption("playing");
+ assert.deepEqual(await page.locator("#workspace-list .ws-resource").evaluateAll(rows=>rows.map(r=>r.dataset.resourceId)),["game:43","game:42","group:42"]);
+ await page.locator("#ws-layout-list").click();assert.equal(await page.locator("#workspace-list").getAttribute("data-layout"),"list");
+ await page.locator("#ws-search").fill("Alpha");assert.equal(await page.locator("#workspace-list .ws-resource").count(),1);
+ await page.locator("#ws-clear-search").click();assert.equal(await page.locator("#workspace-list .ws-resource").count(),3);
+ await page.locator('[data-view="favorites"]').click();assert.equal(await page.locator("#workspace-list .ws-resource").count(),1);
+ await page.locator('[data-view="all"]').click();
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
+ await page.reload();await page.locator("#account-status").filter({hasText:"Cloud unavailable. Local workspace remains available."}).waitFor();await page.locator("#workspace-list .ws-resource").first().waitFor();
+ assert.equal(await page.locator("#ws-sort").inputValue(),"playing");assert.equal(await page.locator("#workspace-list").getAttribute("data-layout"),"list");
+ let refreshCalls=0;await page.route("https://api.roprofile.fun/api/game?*",r=>{refreshCalls++;return r.fulfill({status:429,headers:{"Access-Control-Allow-Origin":"*","Access-Control-Expose-Headers":"Retry-After","Retry-After":"60"},json:{error:"Rate limited"}})});
+ await page.locator("#refresh").click();await page.locator("#workspace-status").filter({hasText:"Refresh paused by the API rate limit."}).waitFor();
+ assert.equal(refreshCalls,1);assert.equal(await page.locator("#workspace-list .ws-resource").count(),3);
+ await page.locator("#refresh").click();await page.locator("#workspace-status").filter({hasText:"Refresh paused by the API rate limit."}).waitFor();assert.equal(refreshCalls,1);
+ await page.unroute("https://api.roprofile.fun/api/game?*");
+ await page.locator('[data-ws-open="settings"]').click();
+ await page.locator("#ws-settings").waitFor();
+ assert.ok(await page.locator("#workspace-list").isHidden());
+ await page.locator("#ws-reset-layout").click();
+ await page.locator('[data-ws-mode="resources"]').click();
+ assert.equal(await page.locator("#ws-sort").inputValue(),"saved");
+ assert.equal(await page.locator("#workspace-list").getAttribute("data-layout"),"grid");
+ await page.locator('[data-ws-mode="analytics"]').click();assert.ok(await page.locator("#ws-analytics").isVisible());assert.ok(await page.locator("#ws-resources").isHidden());
+ await page.locator('[data-ws-mode="overview"]').click();assert.ok(await page.locator("#ws-overview-guide").isVisible());assert.ok(await page.locator("#ws-analytics").isHidden());
+
+ await page.screenshot({path:resolve(out,"workspace-resource-list-mobile.png"),fullPage:true,animations:"disabled"});
+ await page.evaluate(()=>{localStorage.removeItem("roprofile.workspace.v1");localStorage.removeItem("roprofile.workspace.public-cache.v1")});
  // Actual Workspace integration: anonymous mode remains hidden; signed-in UI is
  // exercised with an isolated auth and database stub (no production requests).
- await ready("/workspace/");assert.ok(await page.locator("#ws-cloud-preferences").isHidden());
+ await ready("/workspace/");await page.locator('[data-ws-mode="settings"]').click();assert.ok(await page.locator("#ws-cloud-preferences").isHidden());
  const authStub=`const id="00000000-0000-4000-8000-000000000001",user={id,identities:[],user_metadata:{}};
  const callbacks=[];window.preferenceCalls=[];window.simulateLogout=()=>callbacks.forEach(f=>f("SIGNED_OUT",null));
  let saved=null;const ok=data=>({data,error:null});
@@ -205,7 +242,7 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  let op="read",input;const q={select(){return q},eq(){return q},insert(v){op="insert";input=v;return q},update(v){op="update";input=v;return q},delete(){op="delete";return q},async maybeSingle(){window.preferenceCalls.push(op);if(op==="insert"||op==="update"){saved={snapshot:input.snapshot,revision:"00000000-0000-4000-8000-000000000002",updated_at:"2026-12-03T00:00:00Z"}}else if(op==="delete"){const previous=saved;saved=null;return ok(previous?{revision:previous.revision}:null)}return ok(saved)}};return q}};
  export const login=async()=>ok(null);`;
  await page.route("**/assets/workspace-auth.mjs?*",r=>r.fulfill({contentType:"text/javascript",body:authStub}));
- await ready("/workspace/");await page.locator("#ws-cloud-preferences").waitFor();
+ await ready("/workspace/");await page.locator('[data-ws-mode="settings"]').click();await page.locator("#ws-cloud-preferences").waitFor();
  assert.deepEqual(await page.evaluate(()=>window.preferenceCalls),[]);
  await page.locator("#ws-cloud-preferences>summary").click();
  await page.getByRole("button",{name:"Check cloud settings",exact:true}).waitFor();
