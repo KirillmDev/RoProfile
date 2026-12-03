@@ -34,3 +34,16 @@ for(const count of [10,50,100,500,1000])test("mock concurrent cached reads: "+co
  const results=await Promise.all(Array.from({length:count},()=>c.read("same",async()=>{calls++;return 42;})));
  assert.equal(calls,1);assert.equal(results.length,count);
 });
+
+test("invalid shared and KV entries are ignored",async()=>{
+ const now=1000,broken={value:123,storedAt:900,freshUntil:3000,expiresAt:2000};
+ const c=createCache({clock:()=>now,shared:()=>({match:async()=>Response.json(broken),put:async()=>{}})});
+ let calls=0;const r=await c.read("invalid",async()=>{calls++;return 7},{kv:{get:async()=>broken,put:async()=>{}}});
+ assert.equal(r.value,7);assert.equal(calls,1);
+});
+test("queued requests recheck cooldown before upstream fetch",async()=>{
+ let calls=0,release;const gate=new Promise(r=>release=r);let wake,resume;const waiting=new Promise(r=>wake=r),queuedGate=new Promise(r=>resume=r);
+ const c=createCache({clock:()=>1000,shared:()=>null,wait:async()=>{wake();await queuedGate},fetcher:async()=>{const n=++calls;await gate;return n===1?new Response(null,{status:429,headers:{"Retry-After":"10"}}):Response.json({ok:true})}});
+ const busy=Array.from({length:16},()=>c.request("https://users.roblox.com/test"));const settled=Promise.allSettled(busy);
+ const queued=c.request("https://users.roblox.com/other");const check=assert.rejects(queued,{status:429});await waiting;release();await settled;resume();await check;assert.equal(calls,16);
+});

@@ -12,8 +12,8 @@ const base="http://127.0.0.1:"+server.address().port,day=new Date().toISOString(
 let browser;
 try{
  await mkdir(out,{recursive:true});browser=await chromium.launch({headless:true});const context=await browser.newContext({reducedMotion:"reduce",locale:"en-US"});
- let fxCalls=0,failFX=false;
- await context.route("**/*",async route=>{const u=new URL(route.request().url());if(u.origin===base)return route.continue();if(u.hostname==="api.roprofile.fun"){const headers={"Access-Control-Allow-Origin":"*"};let json={};if(u.pathname==="/api/exchange-rates"){fxCalls++;if(failFX){failFX=false;return route.fulfill({status:503,headers,json:{error:"Exchange rates unavailable"}})}json={base:"USD",source:"Frankfurter",rates:{UAH:{rate:40,date:day}},cache:{stale:false,updatedAt:new Date().toISOString()}}}else if(u.pathname==="/api/platform-stats")json={started:day,updatedAt:new Date().toISOString(),daily:[{day,pageViews:10,apiRequests:20,discordLookups:1,discordCommands:1}]};else if(u.pathname==="/api/stats")json={servers:7,updatedAt:new Date().toISOString()};
+ let fxCalls=0,failFX=false,statusCalls=0;
+ await context.route("**/*",async route=>{const u=new URL(route.request().url());if(u.origin===base)return route.continue();if(u.hostname==="status.roprofile.fun"&&u.pathname==="/api/summary"){statusCalls++;return route.fulfill({status:200,headers:{"Access-Control-Allow-Origin":"*"},json:{state:"operational",checkedAt:Date.now()}})}if(u.hostname==="api.roprofile.fun"){const headers={"Access-Control-Allow-Origin":"*"};let json={};if(u.pathname==="/api/exchange-rates"){fxCalls++;if(failFX){failFX=false;return route.fulfill({status:503,headers,json:{error:"Exchange rates unavailable"}})}json={base:"USD",source:"Frankfurter",rates:{UAH:{rate:40,date:day}},cache:{stale:false,updatedAt:new Date().toISOString()}}}else if(u.pathname==="/api/platform-stats")json={started:day,updatedAt:new Date().toISOString(),daily:[{day,pageViews:10,apiRequests:20,discordLookups:1,discordCommands:1}]};else if(u.pathname==="/api/stats")json={servers:7,updatedAt:new Date().toISOString()};
  else if(u.pathname==="/api/group")json={kind:"group",id:42,name:"Audit Community",relations:{Owner:{kind:"profile",id:9,name:"AuditOwner"}},fields:{"Community ID":42,Owner:"AuditOwner",Members:10,Verified:true},url:"https://www.roblox.com/communities/42",image:null};
  else if(u.pathname==="/api/profile")json={user:{id:9,username:"AuditOwner",displayName:"Audit Owner",verified:true,created:"2020-01-01"},stats:{followers:42,connections:10,following:1}};
  else if(u.pathname==="/api/asset")json={kind:"asset",id:Number(u.searchParams.get("id")),name:"Audit asset",fields:{"Asset type ID":9}};
@@ -157,6 +157,10 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
  await page.screenshot({path:resolve(out,"navigation-mobile.png"),fullPage:true,animations:"disabled"});
  await page.keyboard.press("Escape");assert.equal(await page.locator("#rp-tool-palette").evaluate(e=>e.open),false);
+ await ready("/");await page.locator('.rp-footer-status[data-state="operational"]').waitFor();const beforeStatus=statusCalls;
+ await ready("/catalog/");await page.locator('.rp-footer-status[data-state="operational"]').waitFor();assert.equal(statusCalls,beforeStatus);
+ await page.evaluate(()=>sessionStorage.setItem("roprofile.status-summary.v1",JSON.stringify({fetchedAt:Date.now(),data:{state:"operational",checkedAt:Date.now()-901000}})));
+ await ready("/");await page.locator('.rp-footer-status[data-state="unknown"]').waitFor();assert.equal(statusCalls,beforeStatus);
  assert.deepEqual(errors,[]);console.log("Browser smoke: 12 responsive layouts, 36 catalog entries, six calculators, FX failure/retry, invalid input; all API responses mocked.");
  await context.close();
 }finally{await browser?.close();await new Promise(r=>server.close(r))}

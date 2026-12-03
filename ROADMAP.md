@@ -18,13 +18,13 @@ Read with [AGENTS.md](AGENTS.md). This is the implementation order, not a claim 
 - [ ] Reuse docs/assets/icons; add matching accessible icons only where useful. Use shared theme and motion preferences, no forced animation.
 - [ ] Roll out page groups incrementally, verify representative screenshots and browser interactions before moving to the next group.
 
-## Current focus: Phase 3 — Navigation & Personalization
+## Phase 3 — Navigation & Personalization
 - [ ] Global Command Palette (Ctrl/Cmd+K, accessible mobile search trigger), using the existing tool catalog as source of truth.
 - [ ] Universal History for intentional Explorer visits, local only by default, bounded retention, clear/delete controls; no private query data or automatic server logging.
 - [ ] Favorite Tools: pin/unpin/reorder, local storage, accessible controls, homepage and catalog integration.
 - [ ] Integrate all preferences without breaking older stored settings.
 
-## Phase 4 — Infrastructure & Performance
+## Current focus: Phase 4 — Infrastructure & Performance
 - [ ] Establish baseline of latency, error rates, request counts, cache hit rates and Cloudflare/Supabase quota usage.
 - [ ] Test 10/25/50 virtual clients against mocks or a controlled staging environment; distinguish simulated results from real production users. No unsolicited third-party load tests.
 - [ ] Check admission control, bounded concurrency, cache TTL/stale behavior, deduplication, deadlines, retry/backoff, and RoTunnel behavior only within approved provider and upstream rate-limit rules.
@@ -72,3 +72,5 @@ Read with [AGENTS.md](AGENTS.md). This is the implementation order, not a claim 
 - Phase 2A: shared Design System 3.0 foundation across 29 sitemap pages; aligned controls, typography, radius, spacing, theme contrast, density and focus. Browser regression cases added; verify PR CI and Pages deployment separately. Next: Phase 2B page composition, cards, graph and empty/loading states. Phase 1D Pages deployment succeeded (47127567104). Outstanding production API and authenticated Workspace checks remain documented in AUDIT.md.
 
 - Phase 2B / 3: balanced homepage layout, chart panels and empty states; added global search (Ctrl/Cmd+K), favorites with ordering/home shortcuts and local typed Explorer history. Phase 2A deployment confirmed (47129629586). Verify new PR and Pages deployment before advancing. Next: Phase 4 infrastructure/performance, then professional tools, PWA and final SEO. Outstanding real-service verification remains in AUDIT.md.
+
+- Phase 4: cached footer status, stricter cache validation, cooldown protection, separated deployment/test triggers and mock 10/25/50 client cases. Previous release Pages confirmed (47132700035). Real telemetry/quota baseline and independent monitoring remain open. Next Phase 5 professional tools, with live API verification where possible.
