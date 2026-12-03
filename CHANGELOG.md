@@ -1,5 +1,10 @@
 # Changelog
 
+## Workspace — Customizable Calculator Widgets — 2026-12-03
+- Added custom widget titles, duplication, input reset and individual or global collapsing while keeping results visible.
+- Added calculator search and Earnings and Sales starter packs without replacing existing widgets or exceeding the eight-widget limit.
+- Expanded Ukrainian and Russian Workspace localization and added browser tests for local widget persistence and customization.
+
 ## Workspace — Collections & Analytics Quality — 2026-12-03
 - Added collection search, an unassigned-resource view, and confirmed bulk moves limited to the visible resources.
 - Improved analytics with exact period coverage, missing-data handling, unique-universe totals and weighted daily averages.
