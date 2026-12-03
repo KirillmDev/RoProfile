@@ -166,11 +166,9 @@ test("preference sync conflict handling never silently replaces device settings"
 
 test("account preference storage allowlists match the current client catalog and currency list",()=>{
  const sql=readFileSync(new URL("../database/previews/account_preferences.sql",import.meta.url),"utf8");
- const toolSource=read("assets/tool-index.mjs");
- const urls=[...toolSource.matchAll(/"href": "([^"]+)"/g)].map(m=>m[1]);
- const currencySource=read("assets/currency.mjs");
- const currencies=JSON.parse(currencySource.match(/Object.freeze\\((\\[[^\\]]+\\])\\)/)[1]);
- const arrays=[...sql.matchAll(/any\\(array\\[([^\\]]+)\\]\\)/g)].map(m=>[...m[1].matchAll(/'([^']+)'/g)].map(x=>x[1]));
+ const urls=[...read("assets/tool-index.mjs").matchAll(/"href": "([^"]+)"/g)].map(m=>m[1]);
+ const currencies=JSON.parse(read("assets/currency.mjs").match(/Object.freeze\((\[[^\]]+\])\)/)[1]);
+ const arrays=[...sql.matchAll(/any\(array\[([^\]]+)\]\)/g)].map(m=>[...m[1].matchAll(/'([^']+)'/g)].map(x=>x[1]));
  assert.deepEqual(arrays,[currencies,urls]);
  assert.ok(sql.includes("jsonb_array_length(p->'favorites') <= "+urls.length));
 });
