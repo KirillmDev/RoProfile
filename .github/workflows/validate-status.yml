@@ -1,0 +1,18 @@
+name: Validate Status Worker
+on:
+  pull_request:
+    paths:
+      - 'status-worker/**'
+      - '.github/workflows/validate-status.yml'
+      - '.github/workflows/deploy-status.yml'
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: node --check status-worker/index.mjs && node --test status-worker/test/*.test.mjs
