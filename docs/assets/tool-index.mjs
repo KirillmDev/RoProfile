@@ -121,7 +121,7 @@ export const tools = [
     "icon": "/assets/icons/Package.svg"
   },
   {
-    "href": "/studio/#json",
+    "href": "/studio/json-formatter/",
     "category": "studio",
     "keywords": "pretty validate",
     "title": "JSON Formatter",
@@ -129,7 +129,7 @@ export const tools = [
     "icon": "/assets/icons/Code.svg"
   },
   {
-    "href": "/studio/#diff",
+    "href": "/studio/json-compare/",
     "category": "studio",
     "keywords": "diff",
     "title": "JSON Compare",
@@ -137,7 +137,7 @@ export const tools = [
     "icon": "/assets/icons/Compare.svg"
   },
   {
-    "href": "/studio/#localization",
+    "href": "/studio/localization-editor/",
     "category": "studio",
     "keywords": "translation csv",
     "title": "Localization Editor",
@@ -145,7 +145,7 @@ export const tools = [
     "icon": "/assets/icons/Language.svg"
   },
   {
-    "href": "/studio/#color",
+    "href": "/studio/color-converter/",
     "category": "studio",
     "keywords": "hex rgb",
     "title": "Color Converter",
@@ -153,7 +153,7 @@ export const tools = [
     "icon": "/assets/icons/Image.svg"
   },
   {
-    "href": "/studio/#uuid",
+    "href": "/studio/uuid-generator/",
     "category": "studio",
     "keywords": "guid",
     "title": "UUID Generator",
@@ -161,7 +161,7 @@ export const tools = [
     "icon": "/assets/icons/UserID.svg"
   },
   {
-    "href": "/studio/#timestamp",
+    "href": "/studio/timestamp-converter/",
     "category": "studio",
     "keywords": "date time",
     "title": "Timestamp Converter",
@@ -169,7 +169,7 @@ export const tools = [
     "icon": "/assets/icons/Clock.svg"
   },
   {
-    "href": "/studio/#links",
+    "href": "/studio/link-inspector/",
     "category": "studio",
     "keywords": "url id",
     "title": "Roblox Link Inspector",
@@ -177,7 +177,7 @@ export const tools = [
     "icon": "/assets/icons/Link.svg"
   },
   {
-    "href": "/studio/#luau",
+    "href": "/studio/json-to-luau/",
     "category": "studio",
     "keywords": "lua code",
     "title": "JSON to Luau",
@@ -185,7 +185,7 @@ export const tools = [
     "icon": "/assets/icons/Terminal.svg"
   },
   {
-    "href": "/studio/#udim2",
+    "href": "/studio/udim2-editor/",
     "category": "studio",
     "keywords": "scale offset pixels layout",
     "title": "UDim2 Editor",
@@ -193,7 +193,7 @@ export const tools = [
     "icon": "/assets/icons/Grid.svg"
   },
   {
-    "href": "/studio/#colorsequence",
+    "href": "/studio/colorsequence-editor/",
     "category": "studio",
     "keywords": "color keypoints gradient",
     "title": "ColorSequence Editor",
@@ -201,7 +201,7 @@ export const tools = [
     "icon": "/assets/icons/Image.svg"
   },
   {
-    "href": "/studio/#numbersequence",
+    "href": "/studio/numbersequence-editor/",
     "category": "studio",
     "keywords": "number keypoints envelope particles",
     "title": "NumberSequence Editor",
@@ -209,7 +209,7 @@ export const tools = [
     "icon": "/assets/icons/Chart.svg"
   },
   {
-    "href": "/studio/#tweeninfo",
+    "href": "/studio/tweeninfo-generator/",
     "category": "studio",
     "keywords": "tween animation easing",
     "title": "TweenInfo Generator",
@@ -217,7 +217,7 @@ export const tools = [
     "icon": "/assets/icons/Clock.svg"
   },
   {
-    "href": "/studio/#uipreview",
+    "href": "/studio/ui-preview/",
     "category": "studio",
     "keywords": "ui anchor size position label",
     "title": "Roblox UI Preview",
@@ -225,7 +225,7 @@ export const tools = [
     "icon": "/assets/icons/Grid.svg"
   },
   {
-    "href": "/studio/#gradient",
+    "href": "/studio/ui-gradient-generator/",
     "category": "studio",
     "keywords": "uigradient rotation color",
     "title": "UI Gradient Generator",
@@ -233,7 +233,7 @@ export const tools = [
     "icon": "/assets/icons/Image.svg"
   },
   {
-    "href": "/studio/#cframe",
+    "href": "/studio/cframe-converter/",
     "category": "studio",
     "keywords": "cframe euler rotation matrix",
     "title": "CFrame Converter",
@@ -241,7 +241,7 @@ export const tools = [
     "icon": "/assets/icons/Grid.svg"
   },
   {
-    "href": "/studio/#localization-audit",
+    "href": "/studio/localization-validator/",
     "category": "studio",
     "keywords": "csv translation validation",
     "title": "Localization Validator",

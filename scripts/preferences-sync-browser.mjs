@@ -14,7 +14,7 @@ const calls=[];window.calls=calls;window.readDevice=()=>readDevice(localStorage)
 const svc={read:async()=>{calls.push("read");return remote},save:async(snapshot,rev)=>{calls.push("save");if(rev!==remote?.revision)throw Error("conflict");return remote={snapshot,revision:"00000000-0000-4000-8000-000000000002",updatedAt:"2026-12-03T00:00:00Z"}},remove:async rev=>{calls.push("remove");if(rev!==remote?.revision)throw Error("conflict");remote=null;return true}};
 window.unmount=mountPreferencesSync(document.getElementById("preview"),preferenceController(svc,localStorage),{language:new URLSearchParams(location.search).get("lang"),reload:()=>calls.push("reload")});
 </script></body></html>`;
-const files=new Set(["preferences-sync-panel.css","preferences-sync-panel.mjs","preferences-sync-core.mjs","preferences-sync-service.mjs","tool-index.mjs","currency.mjs"]);
+const files=new Set(["preferences-sync-panel.css","preferences-sync-panel.mjs","preferences-sync-core.mjs","preferences-sync-service.mjs","tool-index.mjs","currency.mjs","studio-routes.mjs"]);
 const server=createServer(async(req,res)=>{try{const path=new URL(req.url,"http://localhost").pathname;if(path==="/"){res.writeHead(200,{"content-type":"text/html; charset=utf-8"});res.end(fixture);return}const name=path.slice("/assets/".length);if(!path.startsWith("/assets/")||!files.has(name)){res.writeHead(404);res.end();return}res.writeHead(200,{"content-type":name.endsWith(".css")?"text/css":"text/javascript"});res.end(await readFile(new URL(name,assets)))}catch{res.writeHead(500);res.end()}});
 await new Promise(r=>server.listen(0,"127.0.0.1",r));let browser;
 try{

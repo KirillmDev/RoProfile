@@ -1,3 +1,4 @@
+import {studioRoutes,studioPath} from "../docs/assets/studio-routes.mjs";
 import assert from "node:assert/strict";
 import {createServer} from "node:http";
 import {readFile,stat} from "node:fs/promises";
@@ -20,9 +21,10 @@ try{
  await page.getByRole("button",{name:"Enable offline tools",exact:true}).click();
  await page.locator("[data-offline-status]").filter({hasText:"Offline tools ready."}).waitFor({timeout:60000});
  assert.ok(await page.evaluate(()=>!!navigator.serviceWorker.controller));
- const entries=await page.evaluate(async()=>{const cache=await caches.open("roprofile-offline-v3");return(await cache.keys()).map(r=>new URL(r.url).pathname+new URL(r.url).search)});
- assert.ok(entries.includes("/tools/devex/"));assert.ok(entries.includes("/studio/"));assert.ok(entries.every(x=>x.startsWith("/assets/")||x.startsWith("/tools/")||["/studio/","/favicon.png","/manifest.webmanifest"].includes(x)));
+ const entries=await page.evaluate(async()=>{const cache=await caches.open("roprofile-offline-v4");return(await cache.keys()).map(r=>new URL(r.url).pathname+new URL(r.url).search)});
+ assert.ok(entries.includes("/tools/devex/"));assert.ok(entries.includes("/studio/"));assert.ok(entries.every(x=>x.startsWith("/assets/")||x.startsWith("/tools/")||studioRoutes.some(t=>studioPath(t.id)===x)||["/studio/","/favicon.png","/manifest.webmanifest"].includes(x)));
  assert.ok(!entries.some(x=>/workspace|oauth|\/api\/|supabase/i.test(x)));
+ for(const t of studioRoutes)assert.ok(entries.includes(studioPath(t.id)),t.slug);
  await context.setOffline(true);
  for(const key of ["devex","tax","reversetax","revenue","split","ugcprofit"]){
   await page.goto(base+"/tools/"+key+"/",{waitUntil:"domcontentloaded"});
@@ -40,6 +42,7 @@ try{
  await page.getByRole("button",{name:"Format JSON",exact:true}).click();
  assert.match(await page.locator("#studio-tool textarea[readonly]").inputValue(),/Example/);
  for(const [id,expected] of [["cframe","CFrame.new"],["localization-audit","Missing translation"],["udim2","UDim2.new"],["colorsequence","ColorSequence.new"],["numbersequence","NumberSequence.new"],["tweeninfo","TweenInfo.new"],["uipreview","Instance.new"],["gradient","UIGradient"]]){await page.goto(base+"/studio/#"+id,{waitUntil:"domcontentloaded"});await page.locator("#studio-tool .st-output").filter({hasText:expected}).waitFor()}
+ for(const t of studioRoutes){await page.goto(base+studioPath(t.id),{waitUntil:"domcontentloaded"});await page.locator("#studio-tool .st-actions").first().waitFor();assert.equal(await page.locator('#studio-library [aria-current="true"]').getAttribute("data-studio-tool"),t.id)}
  await page.goto(base+"/tools/",{waitUntil:"domcontentloaded"});
  await page.locator("[data-offline-status]").filter({hasText:"Offline tools ready."}).waitFor();
  assert.deepEqual(errors,[]);
