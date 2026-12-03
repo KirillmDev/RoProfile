@@ -1,6 +1,7 @@
 # Changelog
 
 ## Developer Studio — Dedicated Tool Pages — 2026-12-03
+- Completed Ukrainian and Russian Studio guides and added a language selector with inline country flags in Settings.
 - Added 16 directly accessible Studio pages with unique search metadata, canonical URLs, examples and usage notes, generated from one shared template.
 - Updated the catalog, quick navigation and sitemap while preserving old fragment links and compatible cloud favorite keys.
 - Expanded the opt-in offline pack to all 16 dedicated Studio pages and added route, metadata, compatibility and offline tests.
