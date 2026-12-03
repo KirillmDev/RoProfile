@@ -1,3 +1,4 @@
+import {analyticsWindow,withinWindow,coverage,workspaceStats,portfolioSummary,collectionName,moveCandidates} from "../docs/assets/workspace-quality.mjs";
 import {visibleResources,publicExport,cleanGuestItems,createResourceQueue,retryDelay,refreshResources} from "../docs/assets/workspace-resources.mjs";
 import {makePreferenceSnapshot,validatePreferenceSnapshot,reconcilePreferences} from "../docs/assets/preferences-sync-core.mjs";
 import test from "node:test";
@@ -201,4 +202,33 @@ test("bulk refresh stops on rate limit and does not discard completed work",asyn
 test("workspace serializes different requests and blocks queued requests after a rate limit",async()=>{
  let calls=[];const q=createResourceQueue({request:async x=>{calls.push(x.id);throw Object.assign(Error("limited"),{httpStatus:429,retryAfter:"10"})}});
  const out=await Promise.allSettled([q.get({kind:"game",id:"1"}),q.get({kind:"game",id:"2"})]);assert.deepEqual(calls,["1"]);assert.ok(out.every(x=>x.status==="rejected"&&x.reason.httpStatus===429));
+});
+
+test("workspace coverage uses exact aligned periods and rejects invalid or conflicting observations",()=>{
+ const now=Date.parse("2026-12-03T16:44:00Z"),w=analyticsWindow("24",now);
+ assert.equal(w.count,48);assert.equal(w.end,Date.parse("2026-12-03T16:30:00Z"));assert.equal(w.start,Date.parse("2026-12-02T17:00:00Z"));
+ const row=(t,p,visits=null)=>({bucket:new Date(t).toISOString(),playing:p,visits});
+ const rows=[row(w.start,0,100),row(w.end,10,140),row(w.end,10,140),row(w.start-1800000,200),row(w.end+1800000,999),row(w.start+1800000,5),row(w.start+1800000,7),row(w.start+1000,200)];
+ const selected=withinWindow(rows,w);assert.equal(selected.length,3);
+ assert.deepEqual(coverage(rows,w),{observed:2,expected:48,missing:46,percent:4});
+ const s=workspaceStats(selected);assert.equal(s.peak,10);assert.equal(s.low,0);assert.equal(s.visitsChange,40);assert.equal(s.count,2);
+ assert.equal(withinWindow(rows,w,true).length,1);
+ assert.equal(analyticsWindow("720",now).start,Date.parse("2026-11-04T00:00:00Z"));
+ assert.equal(analyticsWindow("168",now).count,336);
+});
+test("workspace statistics preserve missing values and daily sample weights",()=>{
+ const rows=[{day:"2026-12-02",average_ccu:10,sample_count:2,peak:null,low:null,last_playing:10,first_visits:100,last_visits:130},{day:"2026-12-03",average_ccu:20,sample_count:6,peak:null,low:null,last_playing:20,first_visits:130,last_visits:180}];
+ const s=workspaceStats(rows,true);assert.equal(s.avg,17.5);assert.equal(s.peak,null);assert.equal(s.low,null);assert.equal(s.visitsChange,80);assert.equal(s.count,8);assert.equal(s.favorites,null);
+ assert.equal(workspaceStats([{bucket:"2026-12-03T16:00:00Z",playing:null}]),null);
+ assert.equal(workspaceStats([rows[0]],true).visitsChange,30);
+});
+test("workspace overview counts a universe once and reports unresolved and stale bookmarks",()=>{
+ const now=Date.parse("2026-12-03T16:44:00Z");
+ const rows=[{kind:"game",id:"1",updated:"2026-12-03T16:00:00Z",fields:{"Universe ID":10,Playing:20,Visits:100}},{kind:"game",id:"2",updated:"2026-12-03T15:00:00Z",fields:{"Universe ID":10,Playing:19,Visits:99}},{kind:"game",id:"3",stale:true,updated:"2026-12-01T16:00:00Z",fields:{"Universe ID":11,Playing:0,Visits:200}},{kind:"game",id:"4",fields:{Playing:500}},{kind:"group",id:"5",fields:{Playing:500}}];
+ const s=portfolioSummary(rows,now);assert.equal(s.games,4);assert.equal(s.unique,2);assert.equal(s.unresolved,1);assert.deepEqual(s.playing,{value:20,loaded:2,cached:1,total:2,unresolved:1});assert.equal(s.visits.value,300);
+});
+test("workspace collection moves are scoped to distinct selected rows and validated names",()=>{
+ assert.equal(collectionName("  Games  "),"Games");assert.equal(collectionName(" "),null);assert.equal(collectionName("x".repeat(81)),null);
+ assert.deepEqual(moveCandidates([{rowId:"a",collectionId:"c"},{rowId:"b",collectionId:null},{rowId:"a",collectionId:"c"},{kind:"game"}],null),["a"]);
+ assert.deepEqual(moveCandidates([{rowId:"a",collectionId:"c"},{rowId:"b",collectionId:null}],"c"),["b"]);
 });
