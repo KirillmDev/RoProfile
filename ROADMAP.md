@@ -1,0 +1,63 @@
+# RoProfile roadmap — Quality & Expansion
+Agreed 2026-12-03. Working title: RoProfile 3.0 (planning milestone, not a released version).
+Read with [AGENTS.md](AGENTS.md). This is the implementation order, not a claim that work has been completed. Keep checkboxes and evidence current across chats. New ideas go into the backlog unless they fix an urgent regression. Do not ship all phases in a single production change.
+
+## Current focus: Phase 1 — Full Website Audit
+- [ ] Verify production deployment of API Playground 2.0, Currency System and public Changelog; confirm real FX responses, not only mocks.
+- [ ] Inventory all public routes from sitemap, catalog, actual docs pages and shared navigation; include status subdomain, legacy redirects, API routes, Discord integration and authenticated Workspace.
+- [ ] Record baseline screenshots and issues by URL, viewport, severity, steps, expected/actual result, and fix/test evidence in AUDIT.md. Mark blocked or untested scenarios explicitly.
+- [ ] Check homepage, header/footer, mobile menus, preferences, catalog, all Explorer types and their links, six calculators, Playground, Studio tools, Trading Hub tools, Workspace (guest and authorized test account where available), Discord/commands, statistics, release history, terms/privacy, 404 and status.
+- [ ] Exercise normal, loading, empty, invalid ID, unavailable/partial data, rate limit, timeout, recovery, and offline states where applicable. Check broken links/icons, thumbnail fallback, overflow, overlapping controls, focus, form errors, copy/export, graph interaction and mobile touch.
+- [ ] Check 360, 390, 768, 1440px widths, light/dark/system themes, EN/UK/RU, motion enabled/disabled, keyboard navigation, reduced motion and text scaling. Use actual browser checks where available; static checks are not visual verification.
+- [ ] Fix critical functionality/security/data correctness issues first, then usability issues. Retest affected routes and neighboring features. Keep an explicit list of unverified items.
+
+## Phase 2 — Design System 3.0
+- [ ] Inventory shared tokens/components and inconsistent page-specific styles. Preserve existing brand and navigation; avoid gratuitous redesign.
+- [ ] Standardize typography, spacing, card alignment, buttons, inputs, tabs, icons, dialogs, responsive grids, empty/error/loading/skeleton states and charts.
+- [ ] Eliminate unused space, uneven rows, horizontal scrolling, clipped labels, awkward breakpoints, inconsistent link affordances and redundant metrics.
+- [ ] Reuse docs/assets/icons; add matching accessible icons only where useful. Use shared theme and motion preferences, no forced animation.
+- [ ] Roll out page groups incrementally, verify representative screenshots and browser interactions before moving to the next group.
+
+## Phase 3 — Navigation & Personalization
+- [ ] Global Command Palette (Ctrl/Cmd+K, accessible mobile search trigger), using the existing tool catalog as source of truth.
+- [ ] Universal History for intentional Explorer visits, local only by default, bounded retention, clear/delete controls; no private query data or automatic server logging.
+- [ ] Favorite Tools: pin/unpin/reorder, local storage, accessible controls, homepage and catalog integration.
+- [ ] Integrate all preferences without breaking older stored settings.
+
+## Phase 4 — Infrastructure & Performance
+- [ ] Establish baseline of latency, error rates, request counts, cache hit rates and Cloudflare/Supabase quota usage.
+- [ ] Test 10/25/50 virtual clients against mocks or a controlled staging environment; distinguish simulated results from real production users. No unsolicited third-party load tests.
+- [ ] Check admission control, bounded concurrency, cache TTL/stale behavior, deduplication, deadlines, retry/backoff, and RoTunnel behavior only within approved provider and upstream rate-limit rules.
+- [ ] Separate main API and status test/deployment triggers; verify all backend dependency paths and production target names. Test bundled browser scripts and public endpoints.
+- [ ] Add low-cost cached footer status indicator, with clear unknown/stale state, no per-visitor upstream probes.
+- [ ] Assess safe independent monitoring for bot, OAuth, Supabase and provider; no exposure of private credentials, no synthetic uptime, no expensive recurring reads.
+- [ ] Improve mobile performance, accessibility and failure recovery; document rollback procedure.
+
+## Phase 5 — Professional Tools
+- [ ] Experience Comparison: up to four experiences, typed IDs, comparable real metrics, missing data explicitly unknown; reuse cached Explorer data.
+- [ ] UGC Discovery: verify permitted public endpoints, coverage and limitations first; filters, creator links, availability, resale and sale locations only when supported.
+- [ ] Standalone API documentation: supported endpoints, schemas, errors, limits, cache semantics, examples, Playground integration and status links; no arbitrary URL proxy.
+- [ ] Incremental improvements to Explorer, Trading Hub, Developer Workspace and Studio based on audit findings. Do not duplicate working tools.
+
+## Phase 6 — RoProfile App
+- [ ] PWA manifest, icons, install UX and versioned service worker.
+- [ ] Offline support for explicitly local calculators and Studio utilities; label stale FX; never cache authenticated/private responses or claim remote APIs work offline.
+- [ ] Optional account settings sync; minimize database reads/writes, check RLS, data retention, logout and guest compatibility before enabling.
+
+## Phase 7 — SEO & public release
+- [ ] Check canonical URLs, redirects, crawlable content, robots, sitemap, status subdomain, social metadata, structured data and Search Console findings. No indexing guarantees.
+- [ ] Validate public Changelog against CHANGELOG.md and update developer documentation.
+- [ ] Prepare accurate screenshots, DevForum/Discord release notes and demonstration materials.
+- [ ] Final regression and production smoke checks; document known limitations.
+
+## Definition of done (every phase / release)
+- Changes scoped to the current phase; no unrelated rewrites.
+- Tests cover meaningful new behaviors and regressions, with accessibility and localization checks where applicable.
+- Review changed files; CI succeeds for the actual PR head; merge when authorized; inspect GitHub Pages and relevant Worker deployment results, verify live routes and report anything not confirmed.
+- Update CHANGELOG.md and regenerate public history for user-facing releases. Update sitemap/catalog when new routes are added.
+- Update this roadmap with checked items only when evidence supports completion; include PR/commit/test/production links and remaining blockers. Never confuse a branch commit with production deployment.
+- Keep original functionality, privacy, exact calculations, existing authentication and storage intact. Avoid new paid services or broad infrastructure changes without agreement.
+
+## Progress
+- Roadmap created 2026-12-03. Audit and design work not yet completed.
+- Previous release merged in PR #11; verify live deployment before marking the first audit item complete.
