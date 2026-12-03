@@ -1,3 +1,4 @@
+import {canonicalToolHref,legacyToolHref} from "./studio-routes.mjs?v=1";
 // Shared contract for future opt-in account preference synchronization.
 // Pure data only: no database, network, browser storage or account session access.
 import {tools} from "./tool-index.mjs";
@@ -8,13 +9,13 @@ const options=Object.freeze({theme:["dark","light","system"],accent:["blue","vio
 // Version 1 mirrors the deployed database allowlist, not the expanding catalog.
 export const CLOUD_FAVORITES=Object.freeze(["/explorer/profile/","/explorer/game/","/explorer/group/","/explorer/asset/","/explorer/limited/","/explorer/bundle/","/explorer/badge/","/explorer/gamepass/","/explorer/universe/","/tools/tax/","/tools/reversetax/","/tools/devex/","/tools/split/","/tools/revenue/","/tools/ugcprofit/","/studio/#json","/studio/#diff","/studio/#localization","/studio/#color","/studio/#uuid","/studio/#timestamp","/studio/#links","/studio/#luau","/trading/#history","/trading/#inventory","/trading/#compare","/trading/#trade","/trading/#resale","/trading/#watch","/trading/#journal","/playground/","/workspace/","/?tool=compare#lookup","/?tool=robux#lookup","/stats/","/commands/","/compare/","/api-docs/"]);
 const favoritesAllowed=new Set(CLOUD_FAVORITES);
-export function localOnlyFavorites(value){const catalog=new Set(tools.map(t=>t.href));return [...new Set((Array.isArray(value)?value:[]).filter(x=>typeof x==="string"&&catalog.has(x)&&!favoritesAllowed.has(x)))]}
+export function localOnlyFavorites(value){const catalog=new Set(tools.map(t=>t.href));return [...new Set((Array.isArray(value)?value:[]).filter(x=>typeof x==="string"&&catalog.has(canonicalToolHref(x))&&!favoritesAllowed.has(legacyToolHref(x))).map(legacyToolHref))]}
 const plain=value=>value!==null&&typeof value==="object"&&!Array.isArray(value)&&(Object.getPrototypeOf(value)===Object.prototype||Object.getPrototypeOf(value)===null);
 const own=(o,k)=>plain(o)&&Object.hasOwn(o,k)?o[k]:undefined;
 export function makePreferenceSnapshot(appearance,currency,favorites){
  const clean={};
  for(const [key,values] of Object.entries(options)){const value=own(appearance,key);clean[key]=values.includes(value)?value:DEFAULT_APPEARANCE[key]}
- return {version:VERSION,appearance:clean,currency:validCurrency(currency)?currency:"USD",favorites:[...new Set((Array.isArray(favorites)?favorites:[]).slice(0,500).filter(v=>typeof v==="string"&&favoritesAllowed.has(v)))].slice(0,favoritesAllowed.size)};
+ return {version:VERSION,appearance:clean,currency:validCurrency(currency)?currency:"USD",favorites:[...new Set((Array.isArray(favorites)?favorites:[]).slice(0,500).filter(v=>typeof v==="string").map(legacyToolHref).filter(v=>favoritesAllowed.has(v)))].slice(0,favoritesAllowed.size)};
 }
 function exactKeys(value,keys){return plain(value)&&Object.keys(value).length===keys.length&&keys.every(k=>Object.hasOwn(value,k))}
 export function validatePreferenceSnapshot(value){
