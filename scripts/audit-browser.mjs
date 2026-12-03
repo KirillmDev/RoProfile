@@ -320,6 +320,12 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  await ready("/studio/#localization");await page.locator(".st-table").waitFor();
 
 
+ // The shared round favicon is used on every representative page.
+ for(const route of ["/","/catalog/","/explorer/profile/","/tools/devex/","/studio/json-formatter/","/trading/market-history/","/workspace/","/about/"]){
+  await ready(route);const logo=page.locator(".site-header a.brand > img");
+  assert.equal(await logo.getAttribute("src"),"/favicon.png",route);
+  assert.ok(await logo.evaluate(async n=>{await n.decode();return n.naturalWidth>0&&getComputedStyle(n).borderRadius==="50%"}),route);
+ }
  // The close icon is centered independently of font metrics in both themes.
  for(const theme of ["dark","light"]){
   await page.evaluate(theme=>{const p=JSON.parse(localStorage.getItem("roprofile.appearance.v1")||"{}");localStorage.setItem("roprofile.appearance.v1",JSON.stringify({...p,theme}))},theme);

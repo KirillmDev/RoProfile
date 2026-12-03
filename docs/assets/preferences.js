@@ -10,6 +10,10 @@ function apply(){root.dataset.theme=prefs.theme==="system"?(scheme.matches?"dark
 function save(){try{localStorage.setItem(key,JSON.stringify(prefs));}catch{}apply();}
 apply();scheme.addEventListener?.("change",apply);reduced.addEventListener?.("change",apply);
 document.addEventListener("DOMContentLoaded",()=>{
+ // Keep the site's shared header/footer branding in sync with the status page.
+ for(const image of document.querySelectorAll(".site-header a.brand > img,.site-footer a.brand > img")){
+  if(image.getAttribute("src")?.endsWith("/RoProfile_Logo.png"))image.setAttribute("src","/favicon.png");
+ }
  const trigger=document.querySelector(".settings-trigger")||document.createElement("button");
  if(!trigger.isConnected){trigger.type="button";trigger.className="settings-trigger";trigger.setAttribute("aria-label","Appearance settings");trigger.innerHTML='<img src="/assets/icons/Settings.svg" width="20" height="20" alt="">';const header=document.querySelector(".header-inner");if(header)header.insertBefore(trigger,header.querySelector(".desktop-install")||null);}
  let dialog=document.getElementById("preferences");if(!dialog){dialog=document.createElement("dialog");dialog.id="preferences";document.body.append(dialog);}
