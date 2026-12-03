@@ -39,6 +39,7 @@ try{
  await page.getByRole("button",{name:"Example",exact:true}).click();
  await page.getByRole("button",{name:"Format JSON",exact:true}).click();
  assert.match(await page.locator("#studio-tool textarea[readonly]").inputValue(),/Example/);
+ for(const [id,expected] of [["udim2","UDim2.new"],["colorsequence","ColorSequence.new"],["numbersequence","NumberSequence.new"],["tweeninfo","TweenInfo.new"],["uipreview","Instance.new"],["gradient","UIGradient"]]){await page.goto(base+"/studio/#"+id,{waitUntil:"domcontentloaded"});await page.locator("#studio-tool .st-output").filter({hasText:expected}).waitFor()}
  await page.goto(base+"/tools/",{waitUntil:"domcontentloaded"});
  await page.locator("[data-offline-status]").filter({hasText:"Offline tools ready."}).waitFor();
  assert.deepEqual(errors,[]);
