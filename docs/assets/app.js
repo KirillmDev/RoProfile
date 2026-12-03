@@ -105,3 +105,5 @@
     finally{if(current===requestId){button.disabled=false;form.removeAttribute("aria-busy");}}
   });
 })();
+// Local navigation: no API calls, no account required.
+import("/assets/navigation.mjs?v=1").catch(e=>console.warn("Navigation unavailable",e.message));

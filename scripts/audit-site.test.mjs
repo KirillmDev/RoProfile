@@ -15,7 +15,7 @@ test("sitemap pages have matching canonical, one heading, unique IDs and aligned
   assert.equal((html.match(/<h1\b/g)||[]).length,1,path);
   const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(new Set(ids).size,ids.length,path);
-  for(const [asset,version] of [["app.js","2.3.4"],["preferences.js","2.4.1"],["interface.css","3.0"],["i18n.js","2.4.8"]])assert.ok(html.includes("/assets/"+asset+"?v="+version),path+" "+asset);
+  for(const [asset,version] of [["app.js","3.0"],["preferences.js","2.4.1"],["interface.css","3.1"],["i18n.js","2.4.8"]])assert.ok(html.includes("/assets/"+asset+"?v="+version),path+" "+asset);
  }
 });
 test("saved request storage drops malformed and duplicate records and canonicalizes IDs",()=>{
@@ -66,7 +66,13 @@ test("explorer links preserve verified kinds and reject fake collectible IDs and
  assert.equal(safeRobloxUrl("https://tr.rbxcdn.com.evil.test/item",true),null);
 });
 test("all explorer routes share updated interface assets",()=>{
- for(const k of ["","game/","group/","asset/","limited/","bundle/","badge/","gamepass/","profile/","universe/"]){const h=read("explorer/"+k+"index.html");assert.ok(h.includes("explorer.css?v=3.4"),k);assert.ok(h.includes("explorer.mjs?v=3.4"),k);}
+ for(const k of ["","game/","group/","asset/","limited/","bundle/","badge/","gamepass/","profile/","universe/"]){const h=read("explorer/"+k+"index.html");assert.ok(h.includes("explorer.css?v=3.4"),k);assert.ok(h.includes("explorer.mjs?v=3.5"),k);}
 });
 
 test("Design System 3.0 exposes shared spacing, card, focus and theme tokens",()=>{const css=read("assets/interface.css");for(const key of ["--rp-design-version:3","--rp-card-padding","--rp-control-radius","--rp-action-bg","--rp-focus","--rp-selected-bg","data-density=compact","prefers-reduced-motion"])assert.ok(css.includes(key),key)});
+
+import {tools as navigationTools} from "../docs/assets/tool-index.mjs";
+test("quick navigation index matches the original catalog entries",()=>{
+ const cards=[...read("catalog/index.html").matchAll(/<a class="catalog-card" href="([^"]+)" data-category="([^"]+)" data-keywords="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map(([,href,category,keywords,html])=>({href,category,keywords,title:html.match(/<h2>(.*?)<\/h2>/)?.[1],description:html.match(/<p>(.*?)<\/p>/)?.[1],icon:html.match(/<img src="([^"]+)"/)?.[1]}));
+ assert.deepEqual(navigationTools,cards);
+});

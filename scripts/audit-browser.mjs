@@ -127,6 +127,36 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
    assert.equal(await page.locator("#preferences").evaluate(e=>e.open),false);
   }
  }
+
+ await page.setViewportSize({width:1440,height:900});await ready("/");
+ await page.locator(".rp-palette-trigger").waitFor();
+ assert.equal(await page.locator(".rp-home-tools").evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(" ").length),3);
+ await page.keyboard.press("Control+k");await page.locator("#rp-tool-palette[open]").waitFor();
+ await page.locator("#rp-tool-palette input").fill("DevEx");
+ const devexRow=page.locator(".rp-palette-row").filter({has:page.locator('a[href="/tools/devex/"]')});
+ assert.equal(await devexRow.count(),1);
+ await devexRow.getByRole("button",{name:"Add favorite · DevEx Calculator",exact:true}).click();
+ assert.equal(await page.locator(".rp-favorite-grid a[href='/tools/devex/']").count(),1);
+ await page.locator("#rp-tool-palette input").fill("JSON Formatter");
+ await page.locator(".rp-palette-row").filter({has:page.locator('a[href="/studio/#json"]')}).getByRole("button",{name:"Add favorite · JSON Formatter",exact:true}).click();
+ await page.locator('[data-mode="favorites"]').click();
+ assert.equal(await page.locator(".rp-palette-row").count(),2);
+ await page.getByRole("button",{name:"Move earlier · JSON Formatter",exact:true}).click();
+ assert.equal(await page.locator(".rp-palette-link").first().getAttribute("href"),"/studio/#json");
+ await page.screenshot({path:resolve(out,"navigation-favorites.png"),fullPage:true,animations:"disabled"});
+ await page.keyboard.press("Escape");await page.reload();await page.locator(".rp-favorite-grid a").first().waitFor();
+ assert.equal(await page.locator(".rp-favorite-grid a").first().getAttribute("href"),"/studio/#json");
+ await ready("/explorer/group/?id=42");await page.locator(".ex-relation-card").waitFor();
+ await page.locator(".rp-palette-trigger").click();await page.locator('[data-mode="history"]').click();
+ await page.locator('.rp-palette-link[href="/explorer/group/?id=42"]').waitFor();
+ await page.getByRole("button",{name:"Clear history",exact:true}).click();
+ assert.match(await page.locator(".rp-palette-list").innerText(),/No recently viewed resources/);
+ await page.keyboard.press("Escape");
+ await page.setViewportSize({width:360,height:900});await ready("/catalog/");await page.locator(".rp-palette-trigger").click();
+ await page.locator("#rp-tool-palette input").fill("JSON");assert.ok(await page.locator(".rp-palette-link").count()>=2);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
+ await page.screenshot({path:resolve(out,"navigation-mobile.png"),fullPage:true,animations:"disabled"});
+ await page.keyboard.press("Escape");assert.equal(await page.locator("#rp-tool-palette").evaluate(e=>e.open),false);
  assert.deepEqual(errors,[]);console.log("Browser smoke: 12 responsive layouts, 36 catalog entries, six calculators, FX failure/retry, invalid input; all API responses mocked.");
  await context.close();
 }finally{await browser?.close();await new Promise(r=>server.close(r))}

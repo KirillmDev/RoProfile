@@ -1,5 +1,12 @@
 # Changelog
 
+## Design System 3.0 — Navigation & Composition — 2026-12-03
+- Balanced the six homepage tool cards into two equal rows on desktop and refined shared chart panels, warnings and empty states.
+- Added a global quick navigation dialog with Ctrl/Cmd+K and a mobile header search button, covering all 36 catalog tools and six main destinations.
+- Added local favorite tools with pin, remove and reorder controls, homepage shortcuts and access from the catalog.
+- Added local Explorer history for successful resource visits, using typed identifiers, a 30-entry cap and 30-day retention, with deletion and clear controls.
+- Added catalog index consistency and browser regression tests for search, favorite persistence, resource history and mobile layout. No new API requests or database changes.
+
 ## Design System 3.0 — Foundation — 2026-12-03
 - Introduced shared spacing, corner radius, surface, focus and interaction tokens across all 29 sitemap pages.
 - Unified primary and secondary buttons, panel styling, selected controls, page typography and responsive card spacing while preserving existing page layouts.

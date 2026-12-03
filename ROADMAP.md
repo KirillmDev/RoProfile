@@ -11,14 +11,14 @@ Read with [AGENTS.md](AGENTS.md). This is the implementation order, not a claim 
 - [ ] Check 360, 390, 768, 1440px widths, light/dark/system themes, EN/UK/RU, motion enabled/disabled, keyboard navigation, reduced motion and text scaling. Use actual browser checks where available; static checks are not visual verification.
 - [ ] Fix critical functionality/security/data correctness issues first, then usability issues. Retest affected routes and neighboring features. Keep an explicit list of unverified items.
 
-## Current focus: Phase 2 — Design System 3.0
+## Phase 2 — Design System 3.0 (visual review remains)
 - [x] Inventory shared tokens/components and inconsistent page-specific styles. Preserve existing brand and navigation; avoid gratuitous redesign.
 - [ ] Standardize typography, spacing, card alignment, buttons, inputs, tabs, icons, dialogs, responsive grids, empty/error/loading/skeleton states and charts.
 - [ ] Eliminate unused space, uneven rows, horizontal scrolling, clipped labels, awkward breakpoints, inconsistent link affordances and redundant metrics.
 - [ ] Reuse docs/assets/icons; add matching accessible icons only where useful. Use shared theme and motion preferences, no forced animation.
 - [ ] Roll out page groups incrementally, verify representative screenshots and browser interactions before moving to the next group.
 
-## Phase 3 — Navigation & Personalization
+## Current focus: Phase 3 — Navigation & Personalization
 - [ ] Global Command Palette (Ctrl/Cmd+K, accessible mobile search trigger), using the existing tool catalog as source of truth.
 - [ ] Universal History for intentional Explorer visits, local only by default, bounded retention, clear/delete controls; no private query data or automatic server logging.
 - [ ] Favorite Tools: pin/unpin/reorder, local storage, accessible controls, homepage and catalog integration.
@@ -70,3 +70,5 @@ Read with [AGENTS.md](AGENTS.md). This is the implementation order, not a claim 
 - Phase 1D: local editor correctness, Workspace guest recovery and metadata checks, Playground HTTP error handling, responsive and localization improvements. Added mocked browser regression coverage. Phase 1C GitHub Pages deployment confirmed (47125355166). Next scoped pass: finish remaining audit verification and begin Phase 2 shared design system. Do not mark the full audit complete before live/authenticated checks are verified or explicitly documented as blocked.
 
 - Phase 2A: shared Design System 3.0 foundation across 29 sitemap pages; aligned controls, typography, radius, spacing, theme contrast, density and focus. Browser regression cases added; verify PR CI and Pages deployment separately. Next: Phase 2B page composition, cards, graph and empty/loading states. Phase 1D Pages deployment succeeded (47127567104). Outstanding production API and authenticated Workspace checks remain documented in AUDIT.md.
+
+- Phase 2B / 3: balanced homepage layout, chart panels and empty states; added global search (Ctrl/Cmd+K), favorites with ordering/home shortcuts and local typed Explorer history. Phase 2A deployment confirmed (47129629586). Verify new PR and Pages deployment before advancing. Next: Phase 4 infrastructure/performance, then professional tools, PWA and final SEO. Outstanding real-service verification remains in AUDIT.md.
