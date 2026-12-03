@@ -23,49 +23,57 @@ def urls(xml):
 def git(*args):
     return subprocess.check_output(["git", *args], text=True).strip()
 
-current = urls(Path("docs/sitemap.xml").read_text())
-base = os.environ.get("INDEXNOW_BASE", "")
-if base:
-    previous = urls(git("show", base + ":docs/sitemap.xml"))
-    changed = git("diff", "--name-only", base, "HEAD", "--", "docs").splitlines()
+def select_urls(current, previous, changed):
+    """Notify about changed canonical documents, not every CSS/JS/UI release."""
     selected = current ^ previous
-    shared = any(p.startswith("docs/assets/") or p in ("docs/favicon.png", "docs/robots.txt", "docs/CNAME") for p in changed)
-    if shared:
+    for path in changed:
+        if path.startswith("docs/") and path.endswith("index.html"):
+            url = "https://" + HOST + "/" + path[len("docs/"):-len("index.html")]
+            if url in current | previous:
+                selected.add(url)
+    # Global indexing directives affect crawler behavior across all pages.
+    if any(p in ("docs/robots.txt", "docs/CNAME") for p in changed):
         selected |= current
+    return selected
+
+def main():
+    current = urls(Path("docs/sitemap.xml").read_text())
+    base = os.environ.get("INDEXNOW_BASE", "")
+    if base:
+        previous = urls(git("show", base + ":docs/sitemap.xml"))
+        changed = git("diff", "--name-only", base, "HEAD", "--", "docs").splitlines()
+        selected = select_urls(current, previous, changed)
     else:
-        for path in changed:
-            if path.startswith("docs/") and path.endswith("index.html"):
-                url = "https://" + HOST + "/" + path[len("docs/"):-len("index.html")]
-                if url in current | previous:
-                    selected.add(url)
-else:
-    selected = current
+        selected = current
+    if not selected:
+        print("No changed public URLs.")
+        raise SystemExit(0)
 
-if not selected:
-    print("No changed public URLs.")
-    raise SystemExit(0)
+    for attempt in range(12):
+        try:
+            with urllib.request.urlopen(KEY_URL, timeout=15) as response:
+                if response.status == 200 and response.read().decode().strip() == KEY:
+                    break
+        except (OSError, ValueError):
+            pass
+        time.sleep(10)
+    else:
+        raise SystemExit("Public key file unavailable or incorrect; rerun after Pages deployment.")
 
-for attempt in range(12):
+    for url in sorted(selected):
+        print(url)
+    payload = json.dumps({"host": HOST, "key": KEY, "keyLocation": KEY_URL, "urlList": sorted(selected)}).encode()
+    request = urllib.request.Request("https://www.bing.com/indexnow", data=payload, headers={"Content-Type": "application/json; charset=utf-8", "User-Agent": "RoProfile-IndexNow/1.0"}, method="POST")
     try:
-        with urllib.request.urlopen(KEY_URL, timeout=15) as response:
-            if response.status == 200 and response.read().decode().strip() == KEY:
-                break
-    except (OSError, ValueError):
-        pass
-    time.sleep(10)
-else:
-    raise SystemExit("Public key file unavailable or incorrect; rerun after Pages deployment.")
+        with urllib.request.urlopen(request, timeout=30) as response:
+            print(f"Bing IndexNow HTTP {response.status}: {len(selected)} URLs")
+            if response.status == 202:
+                raise SystemExit("Bing accepted the request, but key validation is pending. The scheduled run will retry.")
+            if response.status != 200:
+                raise SystemExit("Unexpected response")
+    except urllib.error.HTTPError as error:
+        raise SystemExit(f"IndexNow HTTP {error.code}: {error.read().decode(errors='replace')}")
 
-for url in sorted(selected):
-    print(url)
-payload = json.dumps({"host": HOST, "key": KEY, "keyLocation": KEY_URL, "urlList": sorted(selected)}).encode()
-request = urllib.request.Request("https://www.bing.com/indexnow", data=payload, headers={"Content-Type": "application/json; charset=utf-8", "User-Agent": "RoProfile-IndexNow/1.0"}, method="POST")
-try:
-    with urllib.request.urlopen(request, timeout=30) as response:
-        print(f"Bing IndexNow HTTP {response.status}: {len(selected)} URLs")
-        if response.status == 202:
-            raise SystemExit("Bing accepted the request, but key validation is pending. The scheduled run will retry.")
-        if response.status != 200:
-            raise SystemExit("Unexpected response")
-except urllib.error.HTTPError as error:
-    raise SystemExit(f"IndexNow HTTP {error.code}: {error.read().decode(errors='replace')}")
+
+if __name__ == "__main__":
+    main()
