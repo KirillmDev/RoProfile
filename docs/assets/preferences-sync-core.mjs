@@ -5,7 +5,10 @@ import {validCurrency} from "./currency.mjs";
 export const VERSION=1;
 export const DEFAULT_APPEARANCE=Object.freeze({theme:"dark",accent:"blue",motion:"system",density:"comfortable",language:"en"});
 const options=Object.freeze({theme:["dark","light","system"],accent:["blue","violet","teal"],motion:["system","on","off"],density:["comfortable","compact"],language:["en","uk","ru"]});
-const favoritesAllowed=new Set(tools.map(t=>t.href));
+// Version 1 mirrors the deployed database allowlist, not the expanding catalog.
+export const CLOUD_FAVORITES=Object.freeze(["/explorer/profile/","/explorer/game/","/explorer/group/","/explorer/asset/","/explorer/limited/","/explorer/bundle/","/explorer/badge/","/explorer/gamepass/","/explorer/universe/","/tools/tax/","/tools/reversetax/","/tools/devex/","/tools/split/","/tools/revenue/","/tools/ugcprofit/","/studio/#json","/studio/#diff","/studio/#localization","/studio/#color","/studio/#uuid","/studio/#timestamp","/studio/#links","/studio/#luau","/trading/#history","/trading/#inventory","/trading/#compare","/trading/#trade","/trading/#resale","/trading/#watch","/trading/#journal","/playground/","/workspace/","/?tool=compare#lookup","/?tool=robux#lookup","/stats/","/commands/","/compare/","/api-docs/"]);
+const favoritesAllowed=new Set(CLOUD_FAVORITES);
+export function localOnlyFavorites(value){const catalog=new Set(tools.map(t=>t.href));return [...new Set((Array.isArray(value)?value:[]).filter(x=>typeof x==="string"&&catalog.has(x)&&!favoritesAllowed.has(x)))]}
 const plain=value=>value!==null&&typeof value==="object"&&!Array.isArray(value)&&(Object.getPrototypeOf(value)===Object.prototype||Object.getPrototypeOf(value)===null);
 const own=(o,k)=>plain(o)&&Object.hasOwn(o,k)?o[k]:undefined;
 export function makePreferenceSnapshot(appearance,currency,favorites){
