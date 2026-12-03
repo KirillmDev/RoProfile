@@ -179,3 +179,5 @@ body .ex-page .ex-result-warning{padding:12px;border-radius:var(--rp-inset-radiu
 @media(max-width:1120px){.rp-palette-key{display:none}.site-header .header-inner>.rp-palette-trigger{order:1;width:40px;height:44px;flex:0 0 40px;margin:0}}
 @media(max-width:780px){body .rp-home .rp-home-tools{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:480px){body .rp-home .rp-home-tools{grid-template-columns:1fr}.rp-palette{padding:12px}.rp-palette>input{font-size:16px}.rp-palette-row{gap:3px}.rp-palette-link{padding:8px;gap:7px}.rp-nav-action{min-width:36px;padding:6px}.rp-favorite-head{flex-wrap:wrap}.rp-favorite-head .button{min-height:40px}.rp-palette-trigger{width:38px}.site-header .header-inner{gap:6px}.rp-palette-link small{font-size:11px}}
+
+@media(min-width:1051px) and (max-width:1220px){.site-header:has(.rp-palette-trigger) .rp-palette-key{display:none}.site-header:has(.rp-palette-trigger) .header-inner{gap:8px}.site-header:has(.rp-palette-trigger) .rp-compact-nav>a,.site-header:has(.rp-palette-trigger) .rp-nav-dropdown>summary{padding-inline:7px}}
