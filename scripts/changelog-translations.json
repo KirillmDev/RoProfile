@@ -734,5 +734,9 @@
   "Fixed a localization editor rendering error and preserved local favorites for new tools without changing the cloud storage contract.": {
     "uk": "Виправлено помилку відображення редактора локалізації та збережено локальне обране нових інструментів без змін хмарного сховища.",
     "ru": "Исправлена ошибка отображения редактора локализации и сохранено локальное избранное новых инструментов без изменений облачного хранилища."
+  },
+  "Added bidirectional XYZ CFrame conversion and a localization audit for empty translations and simple placeholder mismatches.": {
+    "uk": "Додано двостороннє перетворення CFrame XYZ та перевірку порожніх перекладів і розбіжностей простих заповнювачів.",
+    "ru": "Добавлены двусторонняя конвертация CFrame XYZ и проверка пустых переводов и несовпадений простых плейсхолдеров."
   }
 }
