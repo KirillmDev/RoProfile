@@ -1,3 +1,4 @@
+import {studioRoutes,studioPath} from "../docs/assets/studio-routes.mjs";
 import assert from "node:assert/strict";
 import {createServer} from "node:http";
 import {readFile,stat,mkdir} from "node:fs/promises";
@@ -139,14 +140,14 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  await devexRow.getByRole("button",{name:"Add favorite · DevEx Calculator",exact:true}).click();
  assert.equal(await page.locator(".rp-favorite-grid a[href='/tools/devex/']").count(),1);
  await page.locator("#rp-tool-palette input").fill("JSON Formatter");
- await page.locator(".rp-palette-row").filter({has:page.locator('a[href="/studio/#json"]')}).getByRole("button",{name:"Add favorite · JSON Formatter",exact:true}).click();
+ await page.locator(".rp-palette-row").filter({has:page.locator('a[href="/studio/json-formatter/"]')}).getByRole("button",{name:"Add favorite · JSON Formatter",exact:true}).click();
  await page.locator('[data-mode="favorites"]').click();
  assert.equal(await page.locator(".rp-palette-row").count(),2);
  await page.getByRole("button",{name:"Move earlier · JSON Formatter",exact:true}).click();
- assert.equal(await page.locator(".rp-palette-link").first().getAttribute("href"),"/studio/#json");
+ assert.equal(await page.locator(".rp-palette-link").first().getAttribute("href"),"/studio/json-formatter/");
  await page.screenshot({path:resolve(out,"navigation-favorites.png"),fullPage:true,animations:"disabled"});
  await page.keyboard.press("Escape");await page.reload();await page.locator(".rp-favorite-grid a").first().waitFor();
- assert.equal(await page.locator(".rp-favorite-grid a").first().getAttribute("href"),"/studio/#json");
+ assert.equal(await page.locator(".rp-favorite-grid a").first().getAttribute("href"),"/studio/json-formatter/");
  await ready("/explorer/group/?id=42");await page.locator(".ex-relation-card").waitFor();
  await page.locator(".rp-palette-trigger").click();await page.locator('[data-mode="history"]').click();
  await page.locator('.rp-palette-link[href="/explorer/group/?id=42"]').waitFor();
@@ -285,6 +286,18 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  await page.getByRole("button",{name:"Add keypoint",exact:true}).click();
  assert.equal(await page.locator(".st-keypoint").count(),3);
  await ready("/studio/#localization");await page.locator(".st-table").waitFor();
+
+ // Dedicated Studio pages and old fragment links retain the same working tools.
+ for(const t of studioRoutes){
+  await ready(studioPath(t.id));await page.locator("#studio-tool .st-actions").first().waitFor();
+  assert.equal(await page.locator('#studio-library [aria-current="true"]').getAttribute("data-studio-tool"),t.id);
+  assert.equal(await page.locator("link[rel=canonical]").getAttribute("href"),"https://roprofile.fun"+studioPath(t.id));
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),t.id+" overflow");
+ }
+ await ready("/studio/");await page.locator("#studio-heading").filter({hasText:"Choose a developer tool"}).waitFor();
+ await page.locator('#studio-library a[data-studio-tool="udim2"]').click();await page.locator("#studio-tool .st-output").filter({hasText:"UDim2.new"}).waitFor();
+ assert.equal(new URL(page.url()).pathname,"/studio/udim2-editor/");
+ await ready("/studio/#udim2");await page.locator("#studio-tool .st-output").filter({hasText:"UDim2.new"}).waitFor();
  // Actual Workspace integration: anonymous mode remains hidden; signed-in UI is
  // exercised with an isolated auth and database stub (no production requests).
  await ready("/workspace/");await page.locator('[data-ws-mode="settings"]').click();assert.ok(await page.locator("#ws-cloud-preferences").isHidden());
