@@ -126,11 +126,11 @@ document.addEventListener("DOMContentLoaded",()=>{
     const g=opt.closest("optgroup");if(opt.hidden||g?.hidden)continue;
     if(g&&g!==group){const title=document.createElement("div");title.className="rp-select-group";title.textContent=g.label;title.setAttribute("role","presentation");popup.append(title)}group=g;
     const b=document.createElement("button");b.type="button";b.className="rp-select-option";b.setAttribute("role","option");b.dataset.index=String(i);b.dataset.value=opt.value;b.textContent=opt.label;b.disabled=opt.disabled||!!g?.disabled;b.setAttribute("aria-selected",String(i===select.selectedIndex));b.addEventListener("click",()=>{
-     closeGlobal(true);if(select.isConnected&&select.selectedIndex!==i){select.selectedIndex=i;select.dispatchEvent(new Event("input",{bubbles:true,composed:true}));select.dispatchEvent(new Event("change",{bubbles:true}))}
+     closeGlobal(true);if(select.isConnected&&select.options[i]===opt&&!opt.disabled&&!opt.closest("optgroup")?.disabled&&select.selectedIndex!==i){select.selectedIndex=i;select.dispatchEvent(new Event("input",{bubbles:true,composed:true}));select.dispatchEvent(new Event("change",{bubbles:true}))}
     });popup.append(b);
    }
    const options=()=>[...popup.querySelectorAll("button:not(:disabled)")];
-   const observer=new MutationObserver(()=>{if(!select.isConnected||!popup.isConnected||!eligible(select))closeGlobal()});
+   const observer=new MutationObserver(records=>{if(!select.isConnected||!popup.isConnected||!eligible(select)||records.some(r=>r.target===select||select.contains(r.target)))closeGlobal()});
    menu={select,popup,previous,observer};
    (select.closest("dialog[open]")||document.body).append(popup);popup.showPopover();positionGlobal();if(!menu)return;
    observer.observe(document.body,{childList:true,subtree:true});observer.observe(select,{attributes:true,childList:true,subtree:true});
