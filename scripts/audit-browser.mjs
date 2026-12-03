@@ -291,6 +291,23 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  }
  await page.evaluate(()=>{const p=JSON.parse(localStorage.getItem("roprofile.appearance.v1")||"{}");localStorage.setItem("roprofile.appearance.v1",JSON.stringify({...p,language:"en"}));localStorage.removeItem("roprofile.workspace.widgets.v1")});
 
+ // Direct Game Explorer links reveal the loaded result, not the search form.
+ for(const width of [390,1440]){
+  await page.setViewportSize({width,height:700});
+  await ready("/explorer/game/?id=111262527555232");
+  await page.locator("#explorer-result .explorer-result-header").waitFor();
+  await page.waitForFunction(()=>{const r=document.querySelector("#explorer-result").getBoundingClientRect();const h=document.querySelector(".site-header"),p=getComputedStyle(h).position;return scrollY>0&&Math.abs(r.top-((p==="sticky"||p==="fixed")?h.getBoundingClientRect().height:0)-16)<20});
+ }
+ await ready("/explorer/game/?universeId=42");
+ await page.locator("#explorer-result .explorer-result-header").waitFor();
+ await page.waitForFunction(()=>scrollY>0);
+ await ready("/explorer/game/");
+ await page.locator("#explorer-id").fill("42");
+ await page.evaluate(()=>{window.scrollTo(0,0);window.explorerScrollCalls=0;const original=window.scrollTo;window.scrollTo=function(...args){window.explorerScrollCalls++;return original.apply(this,args)};document.querySelector(".explorer-form").requestSubmit()});
+ await page.locator("#explorer-result .explorer-result-header").waitFor();
+ await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+ assert.equal(await page.evaluate(()=>window.explorerScrollCalls),0);
+ await page.setViewportSize({width:1440,height:900});
  // Connected Tools: validated public identifiers and manual confirmation.
  await ready("/explorer/game/?id=42");
  await page.locator('#explorer-result a[href="/workspace/?kind=game&id=42"]').waitFor();
