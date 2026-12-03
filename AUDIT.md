@@ -35,3 +35,14 @@ Started 2026-12-03. Phase 1A: static inventory and shared UI fixes.
 | B07 | Calculator directory | Low | Unused calculator UI script and stale CSS version. Remove the unused import and align styles. |
 
 Verification: static catalog test checks 36 entries, existing destinations, tab identifiers and icons. Browser audit workflow exercises local HTML using mocked API responses, four viewport widths, dark/light themes and EN/UK/RU calculator recalculation; it saves screenshots. Real production FX and live page access remain unverified: direct web access could not open the URLs. No claim of visual review of screenshots or real service load. Phase 1A post-merge Validate, Website Audit, Worker deploy and IndexNow completed successfully (47120504550, 47120504795, 47120504797, 47120504668).
+
+## Phase 1C — Explorer and Trading Hub (2026-12-03)
+| ID | Scope | Finding and correction |
+|---|---|---|
+| C01 | Explorer | Improved mobile field grids, copy controls and responsive resource relationships. |
+| C02 | Explorer | Validate response identity, keep correct ID namespaces, preserve image placeholders and accessible verified badges. |
+| C03 | Trading Hub | Abort obsolete tab requests; ignore late comparison results after clearing; bound local lookup caches. |
+| C04 | Trading Hub | Preserve thumbnail fallback and short negative cache; keep unknown RAP separate from recorded zero. |
+| C05 | Market history | Use UTC day windows, preserve fractional values and missing-day gaps; distinguish zero-volume observations. |
+
+Verification: static and Chromium regression cases added for typed links, owner relationships, market gaps, inventory pagination and unknown RAP. Tests use mocked API responses, not live Roblox data. Actual production thumbnail availability and real browser visual review remain unverified. Phase 1B PR #13 merged; post-merge Validate, Website Audit and IndexNow succeeded (47123268715, 47123268726, 47123269053).
