@@ -15,3 +15,5 @@ Read this file and [ROADMAP.md](ROADMAP.md) before changing any part of the proj
 
 - Regenerate the public release history after every CHANGELOG.md change with `node scripts/render-changelog.mjs`; preserve the original notes and keep SEO and navigation intact. Never invent missing historical versions or dates.
 - Currency rates are reference estimates: preserve exact Robux and base USD calculations, use a fixed allowlisted provider URL, cache rates, display observation dates and never substitute guessed rates.
+
+- For cross-chat continuation, read HANDOFF.md together with ROADMAP.md and AUDIT.md, then confirm current main, open PRs and CI/deploy state. Keep HANDOFF.md current with the next concrete action and blockers. The PWA is opt-in: cache only exact approved public static files and local tool pages. When offline dependencies or asset versions change, update docs/assets/offline-assets.js and increment its cache version; verify actual offline operation and cache removal. Never add authenticated or API responses to the offline cache.
