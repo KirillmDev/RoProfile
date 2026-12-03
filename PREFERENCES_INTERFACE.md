@@ -1,0 +1,5 @@
+# Preference interface continuation
+
+## Current package — Cloud preference interface preview
+- PR #27 merged at 55207879e88fa5b47226d7704622312eaf9ecf22; corrected static regex test; exact head a023db42f355f5daa81d727d09dec86efa61c639 passed Validate RoProfile 47149842908, Website Audit 47149842752 and isolated PostgreSQL contract 47149842790. Initial isolated SQL check also passed. Production database remains unchanged.
+- Branch feat/preferences-sync-interface adds owner-bound service, manual check/save/restore/delete controller, local-storage allowlist and rollback, EN/UK/RU responsive panel, Node tests and isolated Chromium fixture. No page imports or mounts it; no production migration or real session tests. The fixture uses a fake cloud backend. Check exact-head CI and merge only if successful. Before enabling: actual Supabase schema deployment with verified RLS and two test accounts, privacy disclosure, existing Workspace account/session integration, localized release entry and browser/production verification. Restore should reload promptly to avoid stale in-memory settings. UGC remains blocked by 400/429.
