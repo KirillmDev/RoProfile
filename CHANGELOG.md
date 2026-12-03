@@ -1,5 +1,9 @@
 # Changelog
 
+## About RoProfile — 2026-12-03
+- Added a dedicated About page explaining the origin of RoProfile, its name, and how the Discord bot evolved into a developer platform.
+- Added English, Ukrainian and Russian story content, links to the main tools, crawlable metadata and a sitemap entry.
+
 ## Developer Studio — Dedicated Tool Pages — 2026-12-03
 - Completed Ukrainian and Russian Studio guides and added a language selector with inline country flags in Settings.
 - Added 16 directly accessible Studio pages with unique search metadata, canonical URLs, examples and usage notes, generated from one shared template.
