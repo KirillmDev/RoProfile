@@ -35,9 +35,9 @@ test("public release history remains synchronized",()=>{
  assert.equal(replaceReleaseBlock(html,md),html);
 });
 
-test("all 38 catalog entries resolve to existing local pages, tab keys and icons",()=>{
+test("all 44 catalog entries resolve to existing local pages, tab keys and icons",()=>{
  const catalog=read("catalog/index.html"),cards=[...catalog.matchAll(/<a class="catalog-card" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
- assert.equal(cards.length,38);assert.equal(new Set(cards.map(m=>m[1])).size,38);
+ assert.equal(cards.length,44);assert.equal(new Set(cards.map(m=>m[1])).size,44);
  for(const [,href,body] of cards){
   const url=new URL(href,"https://roprofile.fun"),path=url.pathname.slice(1)+"index.html",html=read(path);
   assert.equal(url.origin,"https://roprofile.fun");
