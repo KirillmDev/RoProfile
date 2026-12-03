@@ -343,3 +343,5 @@ test("local trading utilities preserve unknown values, reject bad input and dedu
  assert.throws(()=>analyzeInventoryFile('{"items":[{"id":"42","rap":-1}]}'));assert.throws(()=>analyzeInventoryFile("bad"));
  assert.deepEqual(normalizeLimitedIds("42, 0042 https://www.roblox.com/catalog/43 invalid"),{ids:["42","43"],invalid:["invalid"],duplicates:1});
 });
+
+test("Trading Hub guide text has Ukrainian and Russian translations",()=>{for(const t of tradingRoutes)for(const lang of ["uk","ru"])for(const key of ["description","instructions","limit"])assert.notEqual(translateStudio(lang,t[key]),t[key],t.id+" "+lang+" "+key)});
