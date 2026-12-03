@@ -1,5 +1,10 @@
 # Changelog
 
+## RoProfile Status 1.0.1 — 2026-12-03
+- Isolate the browser script from Wrangler's server bundle to prevent missing helper references at runtime.
+- Execute the served script in regression tests and explicitly target only `roprofile-status` in CI.
+- Revalidate HTML on refresh; preserve existing monitoring storage, domain and schedule.
+
 ## RoProfile Status 1.0 — 2026-12-03 (deployment pending)
 - Added a standalone Cloudflare Worker status page, five-minute public endpoint probes, cached KV snapshots, 90-day observed availability history and recent status changes.
 - Added responsive EN/UK/RU UI, automatic light/dark theme and stale-data detection. Independently unverified integrations remain explicitly unmonitored.
