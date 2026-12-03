@@ -68,3 +68,24 @@
 .ws .ws-resource .ws-actions>.button{min-height:38px;padding:7px 10px;font-size:13px}
 .ws #ws-refresh-progress{width:100%;height:8px;accent-color:var(--accent);margin:8px 0}
 @media(max-width:550px){.ws-resource-controls .ws-filterbar{display:grid;grid-template-columns:minmax(0,1fr)}.ws-sort-label{width:100%}.ws-search-wrap{flex-basis:auto}.ws .ws-view-switch{width:100%}.ws .ws-view-switch button{flex:1;min-height:44px}.ws .ws-resource .ws-actions>.button{min-height:44px}.ws #workspace-list{grid-template-columns:minmax(0,1fr)}}
+
+/* Dedicated workspace modes and approachable home. */
+.ws .ws-mode-nav{width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:5px}
+.ws-mode-nav button{display:flex;align-items:center;justify-content:center;gap:8px;padding:10px 8px;min-width:0;overflow-wrap:anywhere}
+.ws-mode-nav button svg,.ws-overview-link svg{flex:none}
+.ws[data-mode=overview] #ws-analytics,.ws[data-mode=overview] #ws-calculators,.ws[data-mode=settings] .ws-layout,.ws[data-mode=settings] .ws-metrics{display:none}
+.ws-overview-guide{border:1px solid var(--panel-border);border-radius:16px;padding:20px;margin-bottom:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 7%,var(--panel)),var(--panel))}
+.ws-overview-guide h2{font-size:clamp(20px,2.5vw,28px);margin:6px 0}
+.ws-overview-guide p,.ws-setting-card p{font-size:14px;line-height:1.6;color:var(--secondary-text);margin:0}
+.ws-overview-links,.ws-setting-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,245px),1fr));gap:12px;margin-top:16px}
+.ws-overview-link,.ws-setting-card{min-width:0;border:1px solid var(--panel-border);background:var(--panel);border-radius:12px;padding:14px}
+.ws-overview-link{display:flex;align-items:center;gap:12px;font:inherit;text-align:left;color:var(--text);cursor:pointer}
+.ws-overview-link>svg{color:var(--accent)}
+.ws-overview-link>span:nth-child(2){display:grid;gap:5px;flex:1;min-width:0;overflow-wrap:anywhere}
+.ws-overview-link small{font-size:12px;line-height:1.5;color:var(--secondary-text)}
+.ws-overview-link:hover{border-color:var(--accent)}
+.ws-setting-card{display:grid;gap:10px;align-content:start}
+.ws-setting-card h3{font-size:16px;margin:0}
+.ws-setting-card .button{justify-self:start;white-space:normal}
+.ws #ws-settings{margin-bottom:20px}
+@media(max-width:650px){.ws .ws-mode-nav{grid-template-columns:repeat(3,minmax(0,1fr))}.ws-mode-nav button{flex-direction:column;font-size:12px;min-height:58px;gap:5px}.ws-overview-guide{padding:14px}.ws-overview-links{grid-template-columns:1fr}.ws-overview-link{padding:12px}.ws-setting-cards{grid-template-columns:1fr}}
