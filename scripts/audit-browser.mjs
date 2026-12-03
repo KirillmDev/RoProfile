@@ -177,6 +177,22 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  await ready("/api-docs/");assert.equal(await page.locator(".rp-api-routes article").count(),16);
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
  await page.screenshot({path:resolve(out,"api-documentation-mobile.png"),fullPage:true,animations:"disabled"});
+ // Release history: localized title, note, search, links and original-language restoration.
+ const releases=[["ru","Локализация истории обновлений","Заметки к релизам на русском","Переведены все заголовки"],["uk","Локалізація історії оновлень","Примітки до релізів українською","Перекладено всі заголовки"],["en","Changelog localization","Release notes in English","Localized all release titles"]];
+ for(const [language,title,note,query] of releases){
+  await page.evaluate(language=>{const p=JSON.parse(localStorage.getItem("roprofile.appearance.v1"));localStorage.setItem("roprofile.appearance.v1",JSON.stringify({...p,language}))},language);
+  await page.setViewportSize({width:language==="en"?1440:360,height:900});await ready("/changelog/");
+  await page.locator(".release-card h2 [data-release-lang='"+language+"']:not([hidden])").first().filter({hasText:title}).waitFor();
+  assert.equal(await page.locator("#release-language-note").innerText(),note);
+  const total=await page.locator(".release-card").count();assert.ok(total>=34);
+  assert.equal(await page.locator(".release-card [data-release-lang]:not([hidden])").count(),await page.locator(".release-card [data-release-lang]").count()/3);
+  await page.locator("#release-search").fill(query);assert.equal(await page.locator(".release-card:not([hidden])").count(),1);
+  await page.locator("#release-search").fill("no-such-release-xyz");assert.ok(await page.locator("#release-empty").isVisible());
+  await page.locator("#release-search").fill("");assert.equal(await page.locator(".release-card:not([hidden])").count(),total);
+  assert.ok(await page.locator('.release-card [data-release-lang="'+language+'"]:not([hidden]) a[href="https://github.com/KirillmDev/RoProfile/commit/3a36c3c"]').isVisible());
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
+  await page.screenshot({path:resolve(out,"changelog-"+language+".png"),fullPage:false,animations:"disabled"});
+ }
  assert.deepEqual(errors,[]);console.log("Browser smoke: 12 responsive layouts, 38 catalog entries, six calculators, FX failure/retry, invalid input; all API responses mocked.");
  await context.close();
 }finally{await browser?.close();await new Promise(r=>server.close(r))}
