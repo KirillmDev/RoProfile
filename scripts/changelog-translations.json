@@ -610,5 +610,17 @@
   "Initial Discord bot.": {
     "ru": "Первая версия Discord-бота.",
     "uk": "Перша версія Discord-бота."
+  },
+  "Changelog localization — 2026-12-03": {
+    "ru": "Локализация истории обновлений — 2026-12-03",
+    "uk": "Локалізація історії оновлень — 2026-12-03"
+  },
+  "Localized all release titles and notes in Ukrainian and Russian, while preserving original dates, version identifiers and commit links.": {
+    "ru": "Переведены все заголовки и заметки релизов на украинский и русский с сохранением оригинальных дат, номеров версий и ссылок на коммиты.",
+    "uk": "Перекладено всі заголовки й нотатки релізів українською та російською зі збереженням оригінальних дат, номерів версій і посилань на коміти."
+  },
+  "Added language-aware release search and mandatory translation coverage in changelog generation.": {
+    "ru": "Добавлены поиск релизов с учётом языка и обязательная проверка полноты переводов при генерации changelog.",
+    "uk": "Додано пошук релізів з урахуванням мови й обов'язкову перевірку повноти перекладів під час генерації changelog."
   }
 }
