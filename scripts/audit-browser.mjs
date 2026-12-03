@@ -287,6 +287,26 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  assert.equal(await page.locator(".st-keypoint").count(),3);
  await ready("/studio/#localization");await page.locator(".st-table").waitFor();
 
+
+ // Language picker: real flag artwork beside all three autonyms, selection persists.
+ await ready("/studio/udim2-editor/");
+ await page.setViewportSize({width:360,height:900});
+ await page.locator(".settings-trigger").click();
+ await page.locator("#rp-language-display").click();
+ assert.equal(await page.locator("#rp-language-options button svg").count(),3);
+ assert.deepEqual(await page.locator("#rp-language-options button").allTextContents(),["English","Українська","Русский"]);
+ assert.equal(await page.locator('[data-language-option="en"]').getAttribute("aria-pressed"),"true");
+ await Promise.all([page.waitForNavigation(),page.locator('[data-language-option="uk"]').click()]);
+ await page.locator(".st-about").filter({hasText:"Задайте ширину й висоту батьківського елемента"}).waitFor();
+ assert.equal(await page.locator("html").getAttribute("lang"),"uk");
+ assert.equal(await page.locator("#studio-library a[data-studio-tool=udim2] strong").textContent(),"Редактор UDim2");
+ await page.locator(".settings-trigger").click();await page.locator("#rp-language-display").click();
+ await Promise.all([page.waitForNavigation(),page.locator('[data-language-option="ru"]').click()]);
+ await page.locator(".st-about").filter({hasText:"Задайте ширину и высоту родительского элемента"}).waitFor();
+ assert.equal(await page.locator("html").getAttribute("lang"),"ru");
+ await page.locator(".settings-trigger").click();await page.locator("#rp-language-display").click();
+ await Promise.all([page.waitForNavigation(),page.locator('[data-language-option="en"]').click()]);
+ await page.locator("html[lang=en]").waitFor({state:"attached"});
  // Dedicated Studio pages and old fragment links retain the same working tools.
  for(const t of studioRoutes){
   await ready(studioPath(t.id));await page.locator("#studio-tool .st-actions").first().waitFor();
