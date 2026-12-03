@@ -33,3 +33,22 @@ const controls=$(".catalog-controls");if(controls){const b=button(tr("Manage fav
 document.addEventListener("rp-language-ready",()=>{trigger.setAttribute("aria-label",tr("Search tools"));h.textContent=tr("Quick navigation");renderHome()});}
 export function recordResource(value){const x=historyEntry({...value,at:Date.now()});if(!x)return;history=[x,...history.filter(h=>h.kind!==x.kind||h.id!==x.id)].slice(0,30);save(histKey,history);if(dialog?.open&&mode==="history")render()}
 
+
+/* Footer status is a read of the scheduled public snapshot. No polling or new probes. */
+const statusLabels={operational:"Monitored services operational",degraded:"Monitored services degraded",outage:"Some service checks failed",unknown:"Service status unavailable"};
+function statusState(data,now=Date.now()){return data&&Object.hasOwn(statusLabels,data.state)&&Number.isFinite(data.checkedAt)&&data.checkedAt>0&&data.checkedAt<=now+60000&&now-data.checkedAt<=900000?data.state:"unknown"}
+const footer=document.querySelector(".rp-developer-footer .rp-footer-contact");
+if(footer){
+ const link=document.createElement("a");link.href="https://status.roprofile.fun/";link.className="rp-footer-status";link.setAttribute("data-no-translate","");
+ const dot=document.createElement("span");dot.className="rp-status-dot";dot.setAttribute("aria-hidden","true");const label=document.createElement("span");link.append(dot,label);footer.append(link);
+ let state="unknown";const draw=()=>{link.dataset.state=state;label.textContent=tr(statusLabels[state]);link.title=tr("View service status")};draw();document.addEventListener("rp-language-ready",draw);
+ const key="roprofile.status-summary.v1";let cached;try{cached=JSON.parse(sessionStorage.getItem(key)||"null")}catch{}
+ const apply=data=>{state=statusState(data);draw()};
+ if(cached&&Number.isFinite(cached.fetchedAt)&&Date.now()-cached.fetchedAt>=0&&Date.now()-cached.fetchedAt<300000){apply(cached.data)}
+ else {
+  const load=async()=>{try{const r=await fetch("https://status.roprofile.fun/api/summary",{credentials:"omit",signal:AbortSignal.timeout(5000)});if(!r.ok)throw Error("unavailable");const data=await r.json();apply(data);try{sessionStorage.setItem(key,JSON.stringify({fetchedAt:Date.now(),data}))}catch{}}catch{apply(null);try{sessionStorage.setItem(key,JSON.stringify({fetchedAt:Date.now(),data:null}))}catch{}}};
+  if("requestIdleCallback" in window)window.requestIdleCallback(load,{timeout:2500});else setTimeout(load,1000)
+ }
+ // A long-open page must not keep displaying a green result past the observation TTL.
+ setInterval(()=>{if(state==="unknown")return;try{apply(JSON.parse(sessionStorage.getItem(key)||"null")?.data)}catch{apply(null)}},60000);
+}
