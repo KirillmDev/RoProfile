@@ -26,3 +26,13 @@ test("history expires after 90 calendar days and no data is fabricated",()=>{
  assert.deepEqual(Object.keys(d.services.api.history),["2026-12-03"]);assert.equal(d.services.api.history["2026-12-03"].outage,1);
  assert.equal(d.incidents.length,1);assert.deepEqual(d.services.bot.history,{});
 });
+
+test("served browser script executes initial render without server-side helpers",async()=>{
+ const html=await (await status.fetch(new Request("https://status.roprofile.fun/"),{})).text();
+ const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+ const node=()=>({children:[],dataset:{},textContent:"",append(...v){this.children.push(...v)},replaceChildren(){this.children=[]}});
+ const nodes=new Map(),document={documentElement:{},getElementById(id){if(!nodes.has(id))nodes.set(id,node());return nodes.get(id)},createElement:node,querySelectorAll(){return []}};
+ new Function("document","localStorage","navigator","fetch","setInterval",script)(document,{getItem:()=>null},{language:"en"},async()=>Response.json({checkedAt:null,services:{},incidents:[]}),()=>{});
+ assert.equal(nodes.get("rows").children.length,services.length);
+ assert.equal(nodes.get("changes").children.length,1);
+});
