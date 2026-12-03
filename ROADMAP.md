@@ -59,5 +59,6 @@ Read with [AGENTS.md](AGENTS.md). This is the implementation order, not a claim 
 - Keep original functionality, privacy, exact calculations, existing authentication and storage intact. Avoid new paid services or broad infrastructure changes without agreement.
 
 ## Progress
-- Roadmap created 2026-12-03. Audit and design work not yet completed.
-- Previous release merged in PR #11; verify live deployment before marking the first audit item complete.
+- Roadmap created 2026-12-03.
+- Phase 1A: static audit of 29 sitemap pages, shared asset versions synchronized, homepage statistics and settings/navigation polish, Playground comparison/storage fixes. Findings and remaining checks are recorded in [AUDIT.md](AUDIT.md). Full browser audit remains open.
+- Previous release merged in PR #11; Validate, Worker deploy and IndexNow succeeded. Live endpoint/FX verification remains blocked through the available web access; do not mark the first audit item complete.
