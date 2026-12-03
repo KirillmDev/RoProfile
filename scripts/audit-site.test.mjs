@@ -131,3 +131,12 @@ test("public sitemap pages retain crawlable metadata and valid structured data",
  }
  assert.match(read("404.html"),/<meta name="robots" content="noindex,follow"/);
 });
+
+test("release translations are complete, preserve links and keep the English default",()=>{
+ const html=read("changelog/index.html"),md=readFileSync(new URL("../CHANGELOG.md",import.meta.url),"utf8");
+ const total=md.split(/\r?\n/).filter(line=>/^## |^- /.test(line)).length;
+ for(const lang of ["en","uk","ru"]){assert.equal([...html.matchAll(new RegExp('data-release-lang="'+lang+'" lang="'+lang+'"'+(lang==="en"?"":" hidden"),"g"))].length,total)}
+ assert.throws(()=>replaceReleaseBlock(html,"## Untranslated update\n- Missing translation"),/Missing changelog translations/);
+ assert.match(html,/data-release-lang="ru" lang="ru" hidden>Локализация истории обновлений/);
+ assert.match(html,/data-release-lang="uk" lang="uk" hidden>Локалізація історії оновлень/);
+});
