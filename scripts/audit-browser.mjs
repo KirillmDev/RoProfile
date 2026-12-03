@@ -274,9 +274,10 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
   }
   if(table==="workspace_collections")return ok(collections.map(x=>({...x})));
   if(table==="workspace_settings")return ok({inactivity_days:14});
-  if(table==="workspace_tracking")return ok([]);
+  if(table==="workspace_tracking")return ok([{resource_id:r1,universe_id:42,enabled_at:new Date(Date.now()-86400000).toISOString()}]);
+  if(table==="workspace_game_samples"){const end=Math.floor(Date.now()/1800000)*1800000;return ok([{bucket:new Date(end-3600000).toISOString(),playing:0,visits:1000,favorites:null},{bucket:new Date(end).toISOString(),playing:20,visits:1050,favorites:5}])}
   return ok([])
- };const q={select(){return q},eq(k,v){if(k==="user_id")owner=v;return q},in(k,v){if(k==="id")ids=v;return q},order(){return q},limit(){return q},single(){return q},upsert(v){mode="upsert";input=v;return q},update(v){mode="update";input=v;return q},then(resolve,reject){return Promise.resolve().then(run).then(resolve,reject)}};return q}
+ };const q={select(){return q},eq(k,v){if(k==="user_id")owner=v;return q},in(k,v){if(k==="id")ids=v;return q},order(){return q},gte(){return q},limit(){return q},single(){return q},upsert(v){mode="upsert";input=v;return q},update(v){mode="update";input=v;return q},then(resolve,reject){return Promise.resolve().then(run).then(resolve,reject)}};return q}
 
  export const sb={auth:{getSession:async()=>ok({session:{user}}),getUser:async()=>ok({user}),onAuthStateChange:f=>{callbacks.push(f);return{data:{subscription:{unsubscribe(){}}}}},signOut:async()=>ok(null)},
  from(table){if(table!=="account_preferences")return workspaceQuery(table);
@@ -297,6 +298,26 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  assert.deepEqual(await page.evaluate(()=>window.stubResources.map(x=>x.collection_id)),["00000000-0000-4000-8000-000000000011","00000000-0000-4000-8000-000000000010"]);
  assert.equal(await page.locator("#workspace-list .ws-resource").count(),0);
  await page.locator("#ws-collections button").filter({hasText:"Archive"}).click();assert.equal(await page.locator("#workspace-list .ws-resource").count(),1);
+ await page.locator('[data-ws-mode="analytics"]').click();
+ await page.locator("#ws-history-game").selectOption("00000000-0000-4000-8000-000000000020");
+ await page.locator("#ws-history-period").selectOption("24");
+ await page.locator("#ws-history-status").filter({hasText:"Recorded samples loaded."}).waitFor();
+ assert.equal(await page.locator("#ws-history-chart .ws-analytics-kpi").count(),5);
+ assert.equal(await page.locator("#ws-history-chart progress").getAttribute("max"),"48");
+ assert.equal(await page.locator("#ws-history-chart progress").getAttribute("value"),"2");
+ await page.locator('[data-analytics="compare"]').click();await page.locator(".ws-compare-table").waitFor();assert.equal(await page.locator(".ws-compare-table tbody tr").count(),1);
+ await page.locator('[data-analytics="activity"]').click();await page.locator(".ws-heat-grid").waitFor();assert.equal(await page.locator(".ws-heat-cell").count(),168);
+ await page.locator('[data-analytics="goals"]').click();await page.locator(".ws-goals-form").waitFor();
+ await page.locator(".ws-goals-form input").fill("2000");await page.locator(".ws-goals-form button").click();assert.ok(await page.locator(".ws-goal-progress progress").isVisible());
+ await page.locator('[data-analytics="overview"]').click();
+ for(const width of [360,390,768,1440]){
+  await page.setViewportSize({width,height:900});
+  for(const mode of ["overview","resources","analytics","calculators","settings"]){
+   await page.locator('[data-ws-mode="'+mode+'"]').click();
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),"Workspace overflow: "+width+" "+mode);
+  }
+ }
+ await page.setViewportSize({width:360,height:900});
  await page.locator('[data-ws-mode="settings"]').click();await page.locator("#ws-cloud-preferences").waitFor();
  assert.deepEqual(await page.evaluate(()=>window.preferenceCalls),[]);
  await page.locator("#ws-cloud-preferences>summary").click();
