@@ -1,3 +1,4 @@
+import {makePreferenceSnapshot,validatePreferenceSnapshot,reconcilePreferences} from "../docs/assets/preferences-sync-core.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
@@ -139,4 +140,26 @@ test("release translations are complete, preserve links and keep the English def
  assert.throws(()=>replaceReleaseBlock(html,"## Untranslated update\n- Missing translation"),/Missing changelog translations/);
  assert.match(html,/data-release-lang="ru" lang="ru" hidden>Локализация истории обновлений/);
  assert.match(html,/data-release-lang="uk" lang="uk" hidden>Локалізація історії оновлень/);
+});
+
+test("preference sync contract excludes private data and unknown tools",()=>{
+ const local=makePreferenceSnapshot({theme:"light",language:"uk",accent:"teal",token:"secret",analytics:"allow"},"UAH",["/tools/devex/","https://example.com/","/tools/devex/","/explorer/profile/?id=1","/studio/#json"]);
+ assert.deepEqual(local,{version:1,appearance:{theme:"light",accent:"teal",motion:"system",density:"comfortable",language:"uk"},currency:"UAH",favorites:["/tools/devex/","/studio/#json"]});
+ assert.deepEqual(validatePreferenceSnapshot(local),local);
+ assert.equal(validatePreferenceSnapshot({...local,history:[]}),null);
+ assert.equal(validatePreferenceSnapshot({...local,appearance:{...local.appearance,language:"bad"}}),null);
+ assert.equal(validatePreferenceSnapshot({...local,version:2}),null);
+ assert.equal(validatePreferenceSnapshot({...local,currency:"bad"}),null);
+ assert.equal(validatePreferenceSnapshot({...local,favorites:["/workspace/?private=1"]}),null);
+ assert.equal(validatePreferenceSnapshot({...local,favorites:[...local.favorites,...local.favorites]}),null);
+ assert.deepEqual(makePreferenceSnapshot(null,null,null),{version:1,appearance:{theme:"dark",accent:"blue",motion:"system",density:"comfortable",language:"en"},currency:"USD",favorites:[]});
+});
+test("preference sync conflict handling never silently replaces device settings",()=>{
+ const a=makePreferenceSnapshot({theme:"dark"},"USD",[]);
+ const b=makePreferenceSnapshot({theme:"light"},"EUR",["/tools/devex/"]);
+ assert.equal(reconcilePreferences(a,null).state,"empty-cloud");
+ assert.equal(reconcilePreferences(a,a).state,"identical");
+ assert.deepEqual(reconcilePreferences(a,b),{state:"conflict",device:a,cloud:b});
+ assert.deepEqual(reconcilePreferences(a,{version:999}),{state:"invalid-cloud",device:a});
+ assert.equal(reconcilePreferences({},b).state,"invalid-local");
 });
