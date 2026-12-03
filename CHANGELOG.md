@@ -1,5 +1,11 @@
 # Changelog
 
+## Website Quality Audit — 2026-12-03
+- Synchronized shared navigation, appearance, localization and interface asset versions across all 29 sitemap pages.
+- Improved homepage statistics card alignment and narrow-screen layout, mobile settings controls and keyboard focus restoration.
+- Fixed Playground saved-request normalization, comparison refresh and filtered change counts; compacted mobile panels.
+- Recorded static audit findings and remaining live-browser verification work without changing Workers, Supabase or public API behavior.
+
 ## API Playground 2.0 / Currency System 1.0 — 2026-12-03
 - Expanded the fixed public endpoint catalog to 11 endpoints, with category filters, local saved requests, syntax-highlighted JSON, request metrics, cache details and public API documentation.
 - Added 20 display currencies to web calculators using USD reference rates from Frankfurter, a shared daily cache and explicit rate dates. Original Robux and DevEx USD calculations remain unchanged; conversions are illustrative only.
