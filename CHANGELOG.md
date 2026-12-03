@@ -1,5 +1,10 @@
 # Changelog
 
+## Developer Studio — UI Toolkit — 2026-12-03
+- Added UDim2, ColorSequence, NumberSequence, TweenInfo, UI Preview and UIGradient tools with validated Luau output.
+- Added interactive previews, catalog entries, localized controls and optional offline support; all processing stays in the browser.
+- Fixed a localization editor rendering error and preserved local favorites for new tools without changing the cloud storage contract.
+
 ## RoProfile Connected Tools — 2026-12-03
 - Connected Explorer, Workspace and API Playground using validated public identifiers and explicit confirmation before saving or sending requests.
 - Added calculator links with validated inputs and currency, sales-price handoffs from Explorer, and full calculator links from Workspace widgets.
