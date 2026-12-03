@@ -1,0 +1,40 @@
+name: Preference Storage Contract
+on:
+  pull_request:
+    paths:
+      - 'database/previews/account_preferences.sql'
+      - 'database/tests/preferences-*.sql'
+      - '.github/workflows/preference-storage.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: local-test-only
+          POSTGRES_DB: preferences_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      PGHOST: localhost
+      PGPORT: 5432
+      PGUSER: postgres
+      PGPASSWORD: local-test-only
+      PGDATABASE: preferences_test
+    steps:
+      - uses: actions/checkout@v4
+      - name: Test isolated database authorization and validation
+        run: |
+          psql -v ON_ERROR_STOP=1 -f database/tests/preferences-bootstrap.sql
+          psql -v ON_ERROR_STOP=1 -f database/previews/account_preferences.sql
+          psql -v ON_ERROR_STOP=1 -f database/tests/preferences-rls.sql
