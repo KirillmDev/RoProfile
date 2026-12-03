@@ -738,5 +738,21 @@
   "Added bidirectional XYZ CFrame conversion and a localization audit for empty translations and simple placeholder mismatches.": {
     "uk": "Додано двостороннє перетворення CFrame XYZ та перевірку порожніх перекладів і розбіжностей простих заповнювачів.",
     "ru": "Добавлены двусторонняя конвертация CFrame XYZ и проверка пустых переводов и несовпадений простых плейсхолдеров."
+  },
+  "Developer Studio — Dedicated Tool Pages — 2026-12-03": {
+    "uk": "Developer Studio — окремі сторінки інструментів — 2026-12-03",
+    "ru": "Developer Studio — отдельные страницы инструментов — 2026-12-03"
+  },
+  "Added 16 directly accessible Studio pages with unique search metadata, canonical URLs, examples and usage notes, generated from one shared template.": {
+    "uk": "Додано 16 окремих сторінок Studio з унікальними пошуковими метаданими, канонічними URL, прикладами та інструкціями, створених зі спільного шаблону.",
+    "ru": "Добавлены 16 отдельных страниц Studio с уникальными поисковыми метаданными, каноническими URL, примерами и инструкциями, созданных из общего шаблона."
+  },
+  "Updated the catalog, quick navigation and sitemap while preserving old fragment links and compatible cloud favorite keys.": {
+    "uk": "Оновлено каталог, швидку навігацію й sitemap зі збереженням старих посилань із фрагментами та сумісних ключів хмарного обраного.",
+    "ru": "Обновлены каталог, быстрая навигация и sitemap с сохранением старых ссылок с фрагментами и совместимых ключей облачного избранного."
+  },
+  "Expanded the opt-in offline pack to all 16 dedicated Studio pages and added route, metadata, compatibility and offline tests.": {
+    "uk": "Розширено необов’язковий офлайн-пакет на всі 16 окремих сторінок Studio та додано тести маршрутів, метаданих, сумісності й офлайн-режиму.",
+    "ru": "Расширен необязательный офлайн-пакет на все 16 отдельных страниц Studio и добавлены тесты маршрутов, метаданных, совместимости и офлайн-режима."
   }
 }
