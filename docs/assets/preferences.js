@@ -37,24 +37,17 @@ document.addEventListener("DOMContentLoaded",()=>{
  }
  body select:not([multiple]) option{color:var(--text);background-color:var(--control-bg)}
  body select:not([multiple]):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
- @supports (appearance:base-select){
-   body select:is(:not([size]),[size="1"]):not([multiple]):not([hidden]),
-   body select:is(:not([size]),[size="1"]):not([multiple]):not([hidden])::picker(select){appearance:base-select}
-   body select:is(:not([size]),[size="1"]):not([multiple]):not([hidden]){
-     gap:9px;align-items:center;min-width:0;min-height:40px;padding:8px 12px;cursor:pointer;font-family:inherit;
-   }
-   body select:is(:not([size]),[size="1"]):not([multiple]):not([hidden])::picker-icon{content:"⌄";color:var(--text);margin-inline-start:auto;flex:none}
-   body select:is(:not([size]),[size="1"]):not([multiple]):not([hidden])::picker(select){
-     color:var(--text);background:var(--control-bg);border:1px solid var(--panel-border);border-radius:10px;padding:5px;margin-block:5px;box-shadow:0 8px 26px #0005;max-height:min(320px,60dvh);max-width:calc(100vw - 16px);overflow:auto;overscroll-behavior:contain;box-sizing:border-box;
-   }
-   body select:is(:not([size]),[size="1"]):not([multiple]):not([hidden]) option{
-     display:flex;align-items:center;gap:9px;min-height:40px;padding:8px;border-radius:7px;white-space:normal;overflow-wrap:anywhere;cursor:pointer;
-   }
-   body select:is(:not([size]),[size="1"]):not([multiple]):not([hidden]) option:checked{background:color-mix(in srgb,var(--accent) 15%,var(--control-bg))}
-   body select:is(:not([size]),[size="1"]):not([multiple]):not([hidden]) option:is(:hover,:focus-visible){background:color-mix(in srgb,var(--accent) 23%,var(--control-bg))}
-   body select:is(:not([size]),[size="1"]):not([multiple]):not([hidden]) option:disabled{opacity:.45;cursor:default}
-   body select:is(:not([size]),[size="1"]):not([multiple]):not([hidden]):disabled{opacity:.55;cursor:default}
+ /* Global custom menus use native select controls as their unchanged layout anchors. */
+ .rp-custom-selects body select:not([multiple]):is(:not([size]),[size="0"],[size="1"]):not([hidden]):not([data-native-select]){
+   appearance:none!important;cursor:pointer;padding-inline-end:32px;
+   background-image:linear-gradient(45deg,transparent 50%,currentColor 50%),linear-gradient(135deg,currentColor 50%,transparent 50%);
+   background-position:calc(100% - 16px) 50%,calc(100% - 11px) 50%;
+   background-size:5px 5px;background-repeat:no-repeat;
  }
+ .rp-custom-selects body select:disabled{cursor:default}
+ .rp-custom-selects body select[aria-expanded=true]{outline:2px solid var(--accent);outline-offset:2px}
+ .rp-global-select-popup{min-width:0}
+ .rp-select-group{font-size:11px;color:var(--secondary-text);font-weight:650;padding:6px 8px 2px;overflow-wrap:anywhere}
  #preferences .settings-close{box-sizing:border-box;display:grid;place-items:center;width:40px;height:40px;min-width:40px;min-height:40px;flex:0 0 40px;padding:0;line-height:1}
  #preferences .settings-close>svg{display:block;width:18px;height:18px;margin:0;flex:none;pointer-events:none}
  .rp-select-wrap{min-width:0;position:relative}
@@ -96,6 +89,73 @@ document.addEventListener("DOMContentLoaded",()=>{
   select.addEventListener("change",sync);sync();return api;
  }
  window.rpEnhanceSelect=enhanceSelect;
+ // Delegated dropdowns cover static and dynamically rendered selects without
+ // moving or replacing controls, so form validation and existing handlers survive.
+ if(typeof HTMLElement.prototype.showPopover==="function"){
+  root.classList.add("rp-custom-selects");
+  let menu=null,sequence=0;
+  const eligible=n=>n instanceof HTMLSelectElement&&!n.multiple&&n.size<=1&&!n.hidden&&!n.closest(".rp-select-wrap")&&!n.hasAttribute("data-native-select")&&!n.matches(":disabled")&&n.options.length>0;
+  const findSelect=e=>e.target instanceof Element?e.target.closest("select"):null;
+  function closeGlobal(restore=false){
+   if(!menu)return;const m=menu;menu=null;m.observer.disconnect();
+   if(m.popup.matches(":popover-open"))m.popup.hidePopover();m.popup.remove();
+   for(const [attr,value] of Object.entries(m.previous)){if(value===null)m.select.removeAttribute(attr);else m.select.setAttribute(attr,value)}
+   if(restore&&m.select.isConnected)m.select.focus({preventScroll:true});
+  }
+  function positionGlobal(){
+   if(!menu)return;const {select,popup}=menu;
+   if(!select.isConnected||!eligible(select)||!select.getClientRects().length){closeGlobal();return}
+   const r=select.getBoundingClientRect(),d=select.closest("dialog[open]")?.getBoundingClientRect();
+   const top=Math.max(8,d?d.top+8:8),bottom=Math.min(innerHeight-8,d?d.bottom-8:innerHeight-8);
+   if(r.bottom<top||r.top>bottom||r.right<0||r.left>innerWidth){closeGlobal();return}
+   const down=Math.max(0,bottom-r.bottom-6),up=Math.max(0,r.top-top-6),above=down<Math.min(260,popup.scrollHeight+12)&&up>down;
+   const w=Math.min(Math.max(r.width,160),innerWidth-16),h=Math.max(20,Math.min(320,above?up:down));
+   popup.style.width=w+"px";popup.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+"px";popup.style.maxHeight=h+"px";
+   popup.style.top=Math.max(top,Math.min(above?r.top-6-popup.offsetHeight:r.bottom+6,bottom-popup.offsetHeight))+"px";
+  }
+  function openGlobal(select,preferLast=false){
+   if(menu?.select===select){closeGlobal(true);return}
+   closeGlobal();if(active)active.close(false);select.focus({preventScroll:true});
+   const popup=document.createElement("div");popup.className="rp-select-popup rp-global-select-popup";popup.id="rp-global-select-"+(++sequence);popup.setAttribute("popover","manual");popup.setAttribute("role","listbox");
+   const label=select.getAttribute("aria-label")||select.labels?.[0]?.textContent?.trim()||select.name||"Options";
+   popup.setAttribute("aria-label",label);
+   const previous=Object.fromEntries(["aria-expanded","aria-controls"].map(a=>[a,select.getAttribute(a)]));
+   select.setAttribute("aria-expanded","true");select.setAttribute("aria-controls",popup.id);
+   let group=null;
+   for(const [i,opt] of [...select.options].entries()){
+    const g=opt.closest("optgroup");if(opt.hidden||g?.hidden)continue;
+    if(g&&g!==group){const title=document.createElement("div");title.className="rp-select-group";title.textContent=g.label;title.setAttribute("role","presentation");popup.append(title)}group=g;
+    const b=document.createElement("button");b.type="button";b.className="rp-select-option";b.setAttribute("role","option");b.dataset.index=String(i);b.dataset.value=opt.value;b.textContent=opt.label;b.disabled=opt.disabled||!!g?.disabled;b.setAttribute("aria-selected",String(i===select.selectedIndex));b.addEventListener("click",()=>{
+     closeGlobal(true);if(select.isConnected&&select.selectedIndex!==i){select.selectedIndex=i;select.dispatchEvent(new Event("input",{bubbles:true,composed:true}));select.dispatchEvent(new Event("change",{bubbles:true}))}
+    });popup.append(b);
+   }
+   const options=()=>[...popup.querySelectorAll("button:not(:disabled)")];
+   const observer=new MutationObserver(()=>{if(!select.isConnected||!popup.isConnected||!eligible(select))closeGlobal()});
+   menu={select,popup,previous,observer};
+   (select.closest("dialog[open]")||document.body).append(popup);popup.showPopover();positionGlobal();if(!menu)return;
+   observer.observe(document.body,{childList:true,subtree:true});observer.observe(select,{attributes:true,childList:true,subtree:true});
+   const selected=options().find(b=>Number(b.dataset.index)===select.selectedIndex);
+   (selected||(preferLast?options().at(-1):options()[0])||popup).focus({preventScroll:true});if(selected)selected.scrollIntoView({block:"nearest",inline:"nearest"});
+   popup.addEventListener("keydown",e=>{
+    const opts=options(),i=opts.indexOf(document.activeElement);let target;
+    if(e.key==="Escape"){e.preventDefault();e.stopPropagation();closeGlobal(true);return}
+    if(e.key==="Tab"){closeGlobal(true);return}
+    if(e.key==="ArrowDown")target=opts[(i+1)%opts.length];else if(e.key==="ArrowUp")target=opts[(i-1+opts.length)%opts.length];else if(e.key==="Home")target=opts[0];else if(e.key==="End")target=opts.at(-1);
+    else if(e.key.length===1&&e.key!==" "&&!e.ctrlKey&&!e.metaKey)target=opts.slice(i+1).concat(opts.slice(0,i+1)).find(b=>b.textContent.trim().toLocaleLowerCase().startsWith(e.key.toLocaleLowerCase()));
+    if(target){e.preventDefault();target.focus({preventScroll:true});target.scrollIntoView({block:"nearest"})}
+   });
+  }
+  // Open on click, suppress the platform picker on pointerdown; this retains
+  // native selects in the DOM and works for newly inserted controls too.
+  document.addEventListener("pointerdown",e=>{const s=findSelect(e);if(menu&&!menu.popup.contains(e.target)&&menu.select!==s)closeGlobal();if(eligible(s)&&e.button===0){e.preventDefault();openGlobal(s)}},true);
+  document.addEventListener("click",e=>{const s=findSelect(e);if(eligible(s)){e.preventDefault();if(e.detail===0)openGlobal(s)}},true);
+  document.addEventListener("keydown",e=>{const s=findSelect(e);if(eligible(s)&&[" ","Enter","ArrowDown","ArrowUp","F4"].includes(e.key)){e.preventDefault();openGlobal(s,e.key==="ArrowUp")}},true);
+  document.addEventListener("change",e=>{if(menu?.select===e.target)closeGlobal()},true);
+  document.addEventListener("reset",()=>closeGlobal(),true);
+  document.addEventListener("close",e=>{if(menu&&e.target.contains(menu.select))closeGlobal()},true);
+  document.addEventListener("scroll",e=>{if(menu&&!menu.popup.contains(e.target))positionGlobal()},true);window.addEventListener("resize",positionGlobal);
+ }
+
  document.addEventListener("pointerdown",e=>{if(active&&!active.wrap.contains(e.target))active.close(false)},true);
  document.addEventListener("scroll",()=>active?.position(),true);window.addEventListener("resize",()=>active?.position());
  dialog.addEventListener("close",()=>active?.close(false));
