@@ -1,9 +1,11 @@
+import {cframeFromEuler,cframeToEuler,localizationAudit} from "../docs/assets/studio-extra-core.mjs";
+import {udim2,fromPixels,sequence,tweenInfo,uiFrame,gradient} from "../docs/assets/studio-ui-core.mjs";
 import {connectedLinks,workspaceIntent,playgroundIntent,calculatorIntent,calculatorHref} from "../docs/assets/connected-tools.mjs";
 import {definitions} from "../docs/assets/calculators.mjs";
 import {cleanWidgets,newWidget,duplicateWidget,defaultsFor,addPack} from "../docs/assets/workspace-widgets.mjs";
 import {analyticsWindow,withinWindow,coverage,workspaceStats,portfolioSummary,collectionName,moveCandidates} from "../docs/assets/workspace-quality.mjs";
 import {visibleResources,publicExport,cleanGuestItems,createResourceQueue,retryDelay,refreshResources} from "../docs/assets/workspace-resources.mjs";
-import {makePreferenceSnapshot,validatePreferenceSnapshot,reconcilePreferences} from "../docs/assets/preferences-sync-core.mjs";
+import {makePreferenceSnapshot,validatePreferenceSnapshot,reconcilePreferences,CLOUD_FAVORITES,localOnlyFavorites} from "../docs/assets/preferences-sync-core.mjs";
 import test from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
@@ -34,9 +36,9 @@ test("public release history remains synchronized",()=>{
  assert.equal(replaceReleaseBlock(html,md),html);
 });
 
-test("all 38 catalog entries resolve to existing local pages, tab keys and icons",()=>{
+test("all 46 catalog entries resolve to existing local pages, tab keys and icons",()=>{
  const catalog=read("catalog/index.html"),cards=[...catalog.matchAll(/<a class="catalog-card" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
- assert.equal(cards.length,38);assert.equal(new Set(cards.map(m=>m[1])).size,38);
+ assert.equal(cards.length,46);assert.equal(new Set(cards.map(m=>m[1])).size,46);
  for(const [,href,body] of cards){
   const url=new URL(href,"https://roprofile.fun"),path=url.pathname.slice(1)+"index.html",html=read(path);
   assert.equal(url.origin,"https://roprofile.fun");
@@ -174,8 +176,8 @@ test("account preference storage allowlists match the current client catalog and
  const urls=[...read("assets/tool-index.mjs").matchAll(/"href": "([^"]+)"/g)].map(m=>m[1]);
  const currencies=JSON.parse(read("assets/currency.mjs").match(/Object.freeze\((\[[^\]]+\])\)/)[1]);
  const arrays=[...sql.matchAll(/any\(array\[([^\]]+)\]\)/g)].map(m=>[...m[1].matchAll(/'([^']+)'/g)].map(x=>x[1]));
- assert.deepEqual(arrays,[currencies,urls]);
- assert.ok(sql.includes("jsonb_array_length(p->'favorites') <= "+urls.length));
+ assert.deepEqual(arrays,[currencies,CLOUD_FAVORITES]);assert.ok(CLOUD_FAVORITES.every(x=>urls.includes(x)));
+ assert.ok(sql.includes("jsonb_array_length(p->'favorites') <= "+CLOUD_FAVORITES.length));
 });
 
 test("workspace filters, stable sorts and export preserve identifier namespaces and missing values",()=>{
@@ -259,4 +261,32 @@ test("Connected Tools preserves Place and Universe namespaces and rejects invali
  assert.deepEqual(calculatorIntent("?amount=100000&rate=legacy&currency=UAH",definitions.devex,["USD","UAH"]),{values:{amount:"100000",rate:"legacy"},currency:"UAH"});
  assert.deepEqual(calculatorIntent("?amount=-1&rate=bad&currency=XXX",definitions.devex,["USD","UAH"]),{values:{},currency:null});
  assert.equal(calculatorHref("devex",definitions.devex,{amount:"100000",rate:"legacy"},"UAH",["USD","UAH"]),"/tools/devex/?amount=100000&rate=legacy&currency=UAH");
+});
+
+test("new local-only Studio favorites do not invalidate cloud v1",()=>{assert.deepEqual(localOnlyFavorites(["/studio/#udim2","/studio/#json","https://example.com"]),["/studio/#udim2"]);assert.deepEqual(makePreferenceSnapshot({},"USD",["/studio/#udim2","/studio/#json"]).favorites,["/studio/#json"])});
+
+test("Studio UI generators validate coordinates, keypoints and easing",()=>{
+ const u=udim2(.5,12,.25,-5,800,400);assert.deepEqual(u,{x:412,y:95,code:"UDim2.new(0.5, 12, 0.25, -5)"});
+ assert.deepEqual(fromPixels(400,100,800,400),{x:.5,y:.25});
+ assert.throws(()=>udim2(.5,1.5,0,0,800,400));
+ assert.throws(()=>udim2("",0,0,0,800,400));
+ assert.match(sequence([{time:1,value:"#fff"},{time:0,value:"#000"}]).code,/ColorSequenceKeypoint.new\(0, Color3.fromRGB\(0, 0, 0\)\)/);
+ assert.throws(()=>sequence([{time:.1,value:"#fff"},{time:1,value:"#000"}]));
+ assert.throws(()=>sequence([{time:0,value:0,envelope:-1},{time:1,value:1}],"number"));
+ assert.match(sequence([{time:0,value:0,envelope:2},{time:1,value:1}],"number").code,/NumberSequenceKeypoint.new\(0, 0, 2\)/);
+ assert.equal(tweenInfo(.5,"Quad","Out",0,false,0),"TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, 0)");
+ assert.throws(()=>tweenInfo(.5,"bad","Out",0,false,0));
+ const r=uiFrame({width:800,height:400,x:.5,ox:0,y:.5,oy:0,sx:.5,sw:0,sy:.5,sh:0,ax:.5,ay:.5,radius:12,color:"#123456",text:'a"b'});
+ assert.equal(r.x,200);assert.equal(r.y,100);assert.equal(r.width,400);assert.match(r.code,/label.AnchorPoint = Vector2.new\(0.5, 0.5\)/);
+ assert.match(gradient([{time:0,value:"#000"},{time:1,value:"#fff"}],90).code,/gradient.Rotation = 90/);
+});
+
+test("CFrame XYZ matrix round trip and localization audit",()=>{
+ for(const angles of [[20,30,40],[0,90,20],[30,-90,20],[0,0,0]]){
+  const a=cframeFromEuler([1,2,3],angles),b=cframeToEuler([1,2,3],a.matrix),c=cframeFromEuler([1,2,3],b.angles);
+  assert.ok(a.matrix.every((v,i)=>Math.abs(v-c.matrix[i])<1e-6));
+ }
+ assert.throws(()=>cframeToEuler([0,0,0],[1,0,0,0,1,0,0,0,-1]));
+ const a=localizationAudit([["Key","Source","en","uk"],["A","Hi {name}","Hi {name}",""],["B","{x} {x}","{x}","{x} {x}"]]);
+ assert.equal(a.issueCount,2);assert.equal(a.summary[0].placeholderMismatch,1);assert.equal(a.summary[1].missing,1);
 });

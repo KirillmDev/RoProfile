@@ -185,6 +185,70 @@ export const tools = [
     "icon": "/assets/icons/Terminal.svg"
   },
   {
+    "href": "/studio/#udim2",
+    "category": "studio",
+    "keywords": "scale offset pixels layout",
+    "title": "UDim2 Editor",
+    "description": "Resolve scale and offset visually and generate UDim2.",
+    "icon": "/assets/icons/Grid.svg"
+  },
+  {
+    "href": "/studio/#colorsequence",
+    "category": "studio",
+    "keywords": "color keypoints gradient",
+    "title": "ColorSequence Editor",
+    "description": "Edit color keypoints and preview the gradient.",
+    "icon": "/assets/icons/Image.svg"
+  },
+  {
+    "href": "/studio/#numbersequence",
+    "category": "studio",
+    "keywords": "number keypoints envelope particles",
+    "title": "NumberSequence Editor",
+    "description": "Plot numeric keypoints and envelope bounds.",
+    "icon": "/assets/icons/Chart.svg"
+  },
+  {
+    "href": "/studio/#tweeninfo",
+    "category": "studio",
+    "keywords": "tween animation easing",
+    "title": "TweenInfo Generator",
+    "description": "Configure easing, duration, repeats and delay.",
+    "icon": "/assets/icons/Clock.svg"
+  },
+  {
+    "href": "/studio/#uipreview",
+    "category": "studio",
+    "keywords": "ui anchor size position label",
+    "title": "Roblox UI Preview",
+    "description": "Preview a single Roblox UI label and export Luau.",
+    "icon": "/assets/icons/Grid.svg"
+  },
+  {
+    "href": "/studio/#gradient",
+    "category": "studio",
+    "keywords": "uigradient rotation color",
+    "title": "UI Gradient Generator",
+    "description": "Preview rotated color gradients and export UIGradient code.",
+    "icon": "/assets/icons/Image.svg"
+  },
+  {
+    "href": "/studio/#cframe",
+    "category": "studio",
+    "keywords": "cframe euler rotation matrix",
+    "title": "CFrame Converter",
+    "description": "Convert XYZ Euler angles and rotation matrices into CFrame code.",
+    "icon": "/assets/icons/Grid.svg"
+  },
+  {
+    "href": "/studio/#localization-audit",
+    "category": "studio",
+    "keywords": "csv translation validation",
+    "title": "Localization Validator",
+    "description": "Find missing translations and simple placeholder mismatches.",
+    "icon": "/assets/icons/Language.svg"
+  },
+  {
     "href": "/trading/#history",
     "category": "trade",
     "keywords": "rap price chart",

@@ -1,4 +1,4 @@
-import {makePreferenceSnapshot,validatePreferenceSnapshot,reconcilePreferences,samePreferences} from "./preferences-sync-core.mjs?v=1";
+import {makePreferenceSnapshot,validatePreferenceSnapshot,reconcilePreferences,samePreferences,localOnlyFavorites} from "./preferences-sync-core.mjs?v=1";
 const TABLE="account_preferences",FIELDS="snapshot,revision,updated_at";
 const uuid=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 export const LOCAL_KEYS=Object.freeze({appearance:"roprofile.appearance.v1",currency:"roprofile.currency.v1",favorites:"roprofile.favorite-tools.v1"});
@@ -8,7 +8,8 @@ export function readDevice(storage){
 }
 export function restoreDevice(storage,value){
  const snapshot=validatePreferenceSnapshot(value);if(!snapshot)throw Error("invalid-snapshot");
- const entries=[[LOCAL_KEYS.appearance,JSON.stringify(snapshot.appearance)],[LOCAL_KEYS.currency,snapshot.currency],[LOCAL_KEYS.favorites,JSON.stringify(snapshot.favorites)]];
+ let local=[];try{local=localOnlyFavorites(JSON.parse(storage.getItem(LOCAL_KEYS.favorites)||"[]"))}catch{}
+ const entries=[[LOCAL_KEYS.appearance,JSON.stringify(snapshot.appearance)],[LOCAL_KEYS.currency,snapshot.currency],[LOCAL_KEYS.favorites,JSON.stringify([...snapshot.favorites,...local])]];
  const previous=entries.map(([key])=>[key,storage.getItem(key)]);
  try{for(const [k,v] of entries)storage.setItem(k,v)}catch{
   let rollbackFailed=false;for(const [k,v] of previous){try{v===null?storage.removeItem(k):storage.setItem(k,v)}catch{rollbackFailed=true}}
