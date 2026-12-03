@@ -101,3 +101,33 @@ test("offline pack contains only static public local-tool files",()=>{
  assert.match(worker,/request\.method!=="GET"\|\|url\.origin!==self\.location\.origin/);
  assert.doesNotMatch(worker,/cache\.put\(/);
 });
+
+test("public sitemap pages retain crawlable metadata and valid structured data",()=>{
+ const sitemap=read("sitemap.xml"),urls=[...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
+ const dates=[...sitemap.matchAll(/<lastmod>(.*?)<\/lastmod>/g)].map(m=>m[1]);
+ assert.equal(dates.length,urls.length);
+ for(const date of dates){assert.match(date,/^\d{4}-\d{2}-\d{2}$/);assert.equal(new Date(date+"T00:00:00Z").toISOString().slice(0,10),date)}
+ assert.match(read("robots.txt"),/^Sitemap:\s*https:\/\/roprofile\.fun\/sitemap\.xml\s*$/m);
+ const titles=new Set(),descriptions=new Set();
+ for(const url of urls){
+  const u=new URL(url);assert.equal(u.origin,"https://roprofile.fun");assert.ok(u.pathname.endsWith("/"));assert.equal(u.search+u.hash,"");
+  const path=u.pathname.slice(1)+"index.html",html=read(path),head=html.split("</head>")[0],meta=new Map();
+  for(const match of head.matchAll(/<meta\s+([^>]+)>/g)){
+   const attrs=match[1],key=attrs.match(/(?:name|property)="([^"]+)"/)?.[1],value=attrs.match(/content="([^"]*)"/)?.[1];
+   if(key){assert.ok(!meta.has(key),path+" duplicate "+key);meta.set(key,value)}
+  }
+  const title=head.match(/<title>(.*?)<\/title>/)?.[1],desc=meta.get("description");
+  assert.ok(title?.trim(),path+" title");assert.ok(desc?.trim(),path+" description");
+  assert.ok(!titles.has(title),path+" duplicate title");titles.add(title);
+  assert.ok(!descriptions.has(desc),path+" duplicate description");descriptions.add(desc);
+  const robots=(meta.get("robots")||"").split(",").map(v=>v.trim());
+  assert.ok(robots.includes("index")&&robots.includes("follow")&&!robots.includes("noindex")&&!robots.includes("nofollow"),path+" robots");
+  assert.equal(meta.get("og:url"),url,path);
+  for(const key of ["og:title","og:description","og:image","og:image:alt","twitter:card","twitter:title","twitter:description","twitter:image","twitter:image:alt"])assert.ok(meta.get(key)?.trim(),path+" "+key);
+  for(const key of ["og:image","twitter:image"]){const image=new URL(meta.get(key));assert.equal(image.origin,u.origin,path+" "+key);assert.ok(readFileSync(new URL(image.pathname.slice(1),docs)).length>0,path+" "+key)}
+  const blocks=[...head.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  assert.ok(blocks.length,path+" JSON-LD");
+  for(const [,raw] of blocks){const data=JSON.parse(raw);assert.equal(data["@context"],"https://schema.org",path);const nodes=data["@graph"]||[data];assert.ok(nodes.length,path);for(const node of nodes)assert.ok(node["@type"],path+" structured data type")}
+ }
+ assert.match(read("404.html"),/<meta name="robots" content="noindex,follow"/);
+});
