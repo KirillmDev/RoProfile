@@ -1,4 +1,4 @@
-import {tr as translate} from "./locales.mjs?v=2.4.14";
+import {tr as translate} from "./locales.mjs?v=2.4.15";
 const $=s=>document.querySelector(s),enable=$("#pwa-enable"),install=$("#pwa-install"),remove=$("#pwa-remove"),status=$("#pwa-status"),prefix="roprofile-offline-";
 const tr=s=>translate(document.documentElement.lang,s);
 let pendingPrompt=null,lastMessage="Offline tools are not enabled.";
