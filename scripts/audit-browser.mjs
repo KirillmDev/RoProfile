@@ -13,7 +13,14 @@ let browser;
 try{
  await mkdir(out,{recursive:true});browser=await chromium.launch({headless:true});const context=await browser.newContext({reducedMotion:"reduce",locale:"en-US"});
  let fxCalls=0,failFX=false;
- await context.route("**/*",async route=>{const u=new URL(route.request().url());if(u.origin===base)return route.continue();if(u.hostname==="api.roprofile.fun"){const headers={"Access-Control-Allow-Origin":"*"};let json={};if(u.pathname==="/api/exchange-rates"){fxCalls++;if(failFX){failFX=false;return route.fulfill({status:503,headers,json:{error:"Exchange rates unavailable"}})}json={base:"USD",source:"Frankfurter",rates:{UAH:{rate:40,date:day}},cache:{stale:false,updatedAt:new Date().toISOString()}}}else if(u.pathname==="/api/platform-stats")json={started:day,updatedAt:new Date().toISOString(),daily:[{day,pageViews:10,apiRequests:20,discordLookups:1,discordCommands:1}]};else if(u.pathname==="/api/stats")json={servers:7,updatedAt:new Date().toISOString()};return route.fulfill({status:200,headers,json})}return route.abort()});
+ await context.route("**/*",async route=>{const u=new URL(route.request().url());if(u.origin===base)return route.continue();if(u.hostname==="api.roprofile.fun"){const headers={"Access-Control-Allow-Origin":"*"};let json={};if(u.pathname==="/api/exchange-rates"){fxCalls++;if(failFX){failFX=false;return route.fulfill({status:503,headers,json:{error:"Exchange rates unavailable"}})}json={base:"USD",source:"Frankfurter",rates:{UAH:{rate:40,date:day}},cache:{stale:false,updatedAt:new Date().toISOString()}}}else if(u.pathname==="/api/platform-stats")json={started:day,updatedAt:new Date().toISOString(),daily:[{day,pageViews:10,apiRequests:20,discordLookups:1,discordCommands:1}]};else if(u.pathname==="/api/stats")json={servers:7,updatedAt:new Date().toISOString()};
+ else if(u.pathname==="/api/group")json={kind:"group",id:42,name:"Audit Community",relations:{Owner:{kind:"profile",id:9,name:"AuditOwner"}},fields:{"Community ID":42,Owner:"AuditOwner",Members:10,Verified:true},url:"https://www.roblox.com/communities/42",image:null};
+ else if(u.pathname==="/api/profile")json={user:{id:9,username:"AuditOwner",displayName:"Audit Owner",verified:true,created:"2020-01-01"},stats:{followers:42,connections:10,following:1}};
+ else if(u.pathname==="/api/asset")json={kind:"asset",id:Number(u.searchParams.get("id")),name:"Audit asset",fields:{"Asset type ID":9}};
+ else if(u.pathname==="/api/limited"){const id=Number(u.searchParams.get("id")),d=new Date(),prev=new Date(d.getTime()-3*86400000).toISOString().slice(0,10);json={kind:"limited",id,name:"Audit collectible "+id,image:null,fields:{"Recent average price (RAP)":10.25},history:{price:[{date:prev,value:8.5},{date:day,value:10.25}],volume:[{date:prev,value:0},{date:day,value:3}]}}}
+ else if(u.pathname==="/api/public-inventory")json={userId:"9",items:Array.from({length:10},(_,i)=>({id:String(i+1),name:"Audit item "+(i+1),rap:null})),nextCursor:null};
+ else if(u.pathname==="/api/asset-thumbnails")json={images:{}};
+return route.fulfill({status:200,headers,json})}return route.abort()});
  await context.addInitScript(()=>{if(!localStorage.getItem("roprofile.appearance.v1"))localStorage.setItem("roprofile.appearance.v1",JSON.stringify({theme:"dark",language:"en",motion:"off",density:"comfortable",accent:"blue"}));if(!localStorage.getItem("roprofile.currency.v1"))localStorage.setItem("roprofile.currency.v1","USD")});
  const page=await context.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));
  async function ready(path){await page.goto(base+path,{waitUntil:"domcontentloaded"});if(path.startsWith("/tools/")&&path!=="/tools/")await page.locator("#calc-results .calc-result").first().waitFor();if(path==="/catalog/")await page.locator(".catalog-filter-count").first().waitFor();if(path==="/")await page.locator('[data-stat="pageViews"]').filter({hasText:/^10$/}).waitFor();}
@@ -23,6 +30,39 @@ try{
  await ready("/tools/devex/");assert.match(await page.locator("#calc-results").innerText(),/\$114\.00/);failFX=true;await page.locator(".calc-fx select").selectOption("UAH");await page.locator(".calc-fx-retry").waitFor({state:"visible"});assert.match(await page.locator("#calc-results").innerText(),/\$114\.00/);await page.locator(".calc-fx-retry").click();await page.locator(".calc-fx-result").waitFor();assert.match(await page.locator(".calc-fx-result").innerText(),/4,560/);assert.equal(fxCalls,2);await page.locator("#calc-inputs input").first().fill("60000");assert.match(await page.locator("#calc-results").innerText(),/\$228\.00/);assert.match(await page.locator(".calc-fx-result").innerText(),/9,120/);
  await page.locator("#calc-inputs input").first().fill("abc");await page.locator(".calc-error").waitFor();assert.ok(await page.locator("#calc-copy").isDisabled());
  for(const [language,label] of [["uk","Орієнтовна сума USD до відрахувань"],["ru","Примерная сумма USD до вычетов"]]){await page.evaluate(language=>{const p=JSON.parse(localStorage.getItem("roprofile.appearance.v1"));localStorage.setItem("roprofile.appearance.v1",JSON.stringify({...p,theme:"light",language}));localStorage.setItem("roprofile.currency.v1","USD")},language);await page.setViewportSize({width:390,height:900});await ready("/tools/devex/");assert.equal(await page.locator(".calc-result-primary > span").innerText(),label);await page.locator("#calc-inputs input").first().fill("60000");assert.equal(await page.locator(".calc-result-primary > span").innerText(),label);assert.match(await page.locator("#calc-results").innerText(),/\$228\.00/);await page.screenshot({path:resolve(out,"devex-light-"+language+".png"),fullPage:true,animations:"disabled"})}
+
+ await page.evaluate(()=>{const p=JSON.parse(localStorage.getItem("roprofile.appearance.v1"));localStorage.setItem("roprofile.appearance.v1",JSON.stringify({...p,language:"en",theme:"dark"}))});
+ for(const width of [360,1440]){
+  await page.setViewportSize({width,height:900});
+  await ready("/explorer/group/?id=42");
+  await page.locator(".ex-relation-card").waitFor();
+  assert.equal(await page.locator(".ex-relation-card").getAttribute("href"),"/explorer/profile/?id=9");
+  await page.locator(".ex-relation-stats").getByText(/42/).waitFor();
+  assert.ok(await page.locator(".ex-preview.ex-placeholder").count());
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
+  await page.screenshot({path:resolve(out,"explorer-group-"+width+".png"),fullPage:true,animations:"disabled"});
+  await ready("/explorer/asset/?id=123");
+  await page.locator('#explorer-status a[href="/explorer/game/?id=123"]').waitFor();
+  await page.locator("#explorer-id").fill("https://www.roblox.com/bundles/123/test");
+  await page.locator('.explorer-form button[type="submit"]').click();
+  await page.locator('#explorer-status a[href="/explorer/bundle/?id=123"]').waitFor();
+  await ready("/trading/?id=123#history");
+  await page.getByRole("button",{name:"Load market history",exact:true}).click();
+  await page.locator(".ws-market-gap").waitFor({state:"attached"});
+  assert.match(await page.locator(".ws-chart-readout strong").innerText(),/10\.25/);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
+  await page.screenshot({path:resolve(out,"trading-history-"+width+".png"),fullPage:true,animations:"disabled"});
+  await ready("/trading/?user=9#inventory");
+  await page.getByRole("button",{name:"Load inventory",exact:true}).click();
+  await page.locator(".tr-inventory .tr-panel").first().waitFor();
+  assert.equal(await page.locator(".tr-inventory .tr-panel").count(),8);
+  assert.match(await page.locator(".tr-summary").innerText(),/Unavailable/);
+  assert.ok(await page.locator('.tr-inventory a[href="/explorer/limited/?id=1"]').count());
+  await page.getByRole("button",{name:"Next",exact:true}).click();
+  assert.equal(await page.locator(".tr-inventory .tr-panel").count(),2);
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
+  await page.screenshot({path:resolve(out,"trading-inventory-"+width+".png"),fullPage:true,animations:"disabled"});
+ }
  assert.deepEqual(errors,[]);console.log("Browser smoke: 12 responsive layouts, 36 catalog entries, six calculators, FX failure/retry, invalid input; all API responses mocked.");
  await context.close();
 }finally{await browser?.close();await new Promise(r=>server.close(r))}

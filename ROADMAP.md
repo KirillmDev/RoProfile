@@ -64,3 +64,5 @@ Read with [AGENTS.md](AGENTS.md). This is the implementation order, not a claim 
 - Previous release merged in PR #11; Validate, Worker deploy and IndexNow succeeded. Live endpoint/FX verification remains blocked through the available web access; do not mark the first audit item complete.
 
 - Phase 1B: homepage/catalog/calculator polish, dynamic localization, FX retry, statistics missing-data semantics, static link/icon regression coverage and isolated browser audit workflow. See AUDIT.md. Browser CI and deployment results must be checked separately; live FX remains unverified. Next scoped pass: Phase 1C (Explorer and Trading Hub).
+
+- Phase 1C: Explorer and Trading Hub polish, verified resource links, thumbnail fallback/cache, obsolete request handling and market-history correctness. Regression tests added; check CI and deployment separately. Next scoped pass: Phase 1D (Workspace, Playground and Studio).
