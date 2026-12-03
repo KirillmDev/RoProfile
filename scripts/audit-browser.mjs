@@ -182,7 +182,7 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  for(const [language,title,note,query] of releases){
   await page.evaluate(language=>{const p=JSON.parse(localStorage.getItem("roprofile.appearance.v1"));localStorage.setItem("roprofile.appearance.v1",JSON.stringify({...p,language}))},language);
   await page.setViewportSize({width:language==="en"?1440:360,height:900});await ready("/changelog/");
-  await page.locator(".release-card h2 [data-release-lang='"+language+"']:not([hidden])").first().filter({hasText:title}).waitFor();
+  await page.locator(".release-card h2 [data-release-lang='"+language+"']:not([hidden])").filter({hasText:title}).waitFor();
   assert.equal(await page.locator("#release-language-note").innerText(),note);
   const total=await page.locator(".release-card").count();assert.ok(total>=34);
   assert.equal(await page.locator(".release-card [data-release-lang]:not([hidden])").count(),await page.locator(".release-card [data-release-lang]").count()/3);
@@ -193,6 +193,31 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
   await page.screenshot({path:resolve(out,"changelog-"+language+".png"),fullPage:false,animations:"disabled"});
  }
+
+ // Actual Workspace integration: anonymous mode remains hidden; signed-in UI is
+ // exercised with an isolated auth and database stub (no production requests).
+ await ready("/workspace/");assert.ok(await page.locator("#ws-cloud-preferences").isHidden());
+ const authStub=`const id="00000000-0000-4000-8000-000000000001",user={id,identities:[],user_metadata:{}};
+ const callbacks=[];window.preferenceCalls=[];window.simulateLogout=()=>callbacks.forEach(f=>f("SIGNED_OUT",null));
+ let saved=null;const ok=data=>({data,error:null});
+ export const sb={auth:{getSession:async()=>ok({session:{user}}),getUser:async()=>ok({user}),onAuthStateChange:f=>{callbacks.push(f);return{data:{subscription:{unsubscribe(){}}}}},signOut:async()=>ok(null)},
+ from(table){if(table!=="account_preferences")return {select(){return this},eq(){return this},order(){return this},limit:async()=>({data:null,error:{message:"stub Workspace unavailable"}})};
+ let op="read",input;const q={select(){return q},eq(){return q},insert(v){op="insert";input=v;return q},update(v){op="update";input=v;return q},delete(){op="delete";return q},async maybeSingle(){window.preferenceCalls.push(op);if(op==="insert"||op==="update"){saved={snapshot:input.snapshot,revision:"00000000-0000-4000-8000-000000000002",updated_at:"2026-12-03T00:00:00Z"}}else if(op==="delete"){const previous=saved;saved=null;return ok(previous?{revision:previous.revision}:null)}return ok(saved)}};return q}};
+ export const login=async()=>ok(null);`;
+ await page.route("**/assets/workspace-auth.mjs?*",r=>r.fulfill({contentType:"text/javascript",body:authStub}));
+ await ready("/workspace/");await page.locator("#ws-cloud-preferences").waitFor();
+ assert.deepEqual(await page.evaluate(()=>window.preferenceCalls),[]);
+ await page.locator("#ws-cloud-preferences>summary").click();
+ await page.getByRole("button",{name:"Check cloud settings",exact:true}).waitFor();
+ assert.deepEqual(await page.evaluate(()=>window.preferenceCalls),[]);
+ await page.getByRole("button",{name:"Check cloud settings",exact:true}).click();
+ await page.getByRole("button",{name:"Save this device to cloud",exact:true}).click();
+ await page.getByRole("button",{name:"Confirm",exact:true}).click();
+ await page.getByText("Cloud settings saved.",{exact:true}).waitFor();
+ assert.deepEqual(await page.evaluate(()=>window.preferenceCalls),["read","insert"]);
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
+ await page.evaluate(()=>window.simulateLogout());await page.locator("#ws-cloud-preferences").waitFor({state:"hidden"});
+ await page.unroute("**/assets/workspace-auth.mjs?*");
  assert.deepEqual(errors,[]);console.log("Browser smoke: 12 responsive layouts, 38 catalog entries, six calculators, FX failure/retry, invalid input; all API responses mocked.");
  await context.close();
 }finally{await browser?.close();await new Promise(r=>server.close(r))}
