@@ -9,7 +9,7 @@ export function mountPreferencesSync(host,controller,{language="en",reload=()=>l
  const make=(tag,text,cls)=>{const node=doc.createElement(tag);if(text)node.textContent=text;if(cls)node.className=cls;return node};
  const button=(label,fn)=>{const b=make("button",label,"button button-outline");b.type="button";b.onclick=fn;return b};
  let current={state:"unchecked"},busy=false,disposed=false,choice=null,notice="",restored=false;
- host.setAttribute("data-no-translate","");
+ host.classList.add("rp-pref-sync");host.setAttribute("data-no-translate","");
  host.setAttribute("aria-label",copy.title);
  function summary(snapshot,title){
   const section=make("section",null,"calc-panel"),dl=make("dl");section.append(make("h3",title),dl);
@@ -26,7 +26,7 @@ export function mountPreferencesSync(host,controller,{language="en",reload=()=>l
   const actions=make("div",null,"preferences-actions");host.append(actions);
   const controls=[];
   const add=(label,fn)=>{const b=button(label,fn);b.disabled=busy||!!choice;actions.append(b);controls.push(b);return b};
-  add(copy.check,()=>run("check"));
+  if(!restored)add(copy.check,()=>run("check"));
   if(["empty-cloud","conflict","identical"].includes(current.state)&&!restored){
    if(current.state!=="identical")add(copy.upload,()=>ask("upload"));
    if(current.state==="conflict")add(copy.download,()=>ask("download"));
