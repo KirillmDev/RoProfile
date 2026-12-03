@@ -233,6 +233,22 @@ export const tools = [
     "icon": "/assets/icons/Image.svg"
   },
   {
+    "href": "/studio/#cframe",
+    "category": "studio",
+    "keywords": "cframe euler rotation matrix",
+    "title": "CFrame Converter",
+    "description": "Convert XYZ Euler angles and rotation matrices into CFrame code.",
+    "icon": "/assets/icons/Grid.svg"
+  },
+  {
+    "href": "/studio/#localization-audit",
+    "category": "studio",
+    "keywords": "csv translation validation",
+    "title": "Localization Validator",
+    "description": "Find missing translations and simple placeholder mismatches.",
+    "icon": "/assets/icons/Language.svg"
+  },
+  {
     "href": "/trading/#history",
     "category": "trade",
     "keywords": "rap price chart",
