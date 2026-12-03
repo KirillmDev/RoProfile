@@ -88,8 +88,8 @@ if(path==="/api/playground"&&r.method==="GET"){
  if(!/^[a-z]+$/.test(q.get("endpoint")||"")||!/^\d{1,16}$/.test(q.get("id")||""))return Response.json({error:"Invalid endpoint or ID"},{status:400,headers:h});
  const a=await admission(e,"web",r.headers.get("CF-Connecting-IP"),null,2);
  if(!a.ok)return Response.json({error:"Request limit reached"},{status:429,headers:{...h,"Retry-After":String(a.retry)}});
- try{return Response.json(await playground(q.get("endpoint"),q.get("id"),e),{headers:h});}
- catch(err){const status=err.message==="Invalid endpoint or ID"?400:[400,403,404,429].includes(err.status)?err.status:503;return Response.json({error:status===400?"Invalid endpoint or ID":status===429?"Temporarily rate limited":"Roblox request unavailable"},{status,headers:h});}
+ try{return Response.json(await boundedRequest(playground(q.get("endpoint"),q.get("id"),e)),{headers:h});}
+ catch(err){const status=err.message==="Invalid endpoint or ID"?400:[400,403,404,429].includes(err.status)?err.status:503;return Response.json({error:status===400?"Invalid endpoint or ID":status===429?"Temporarily rate limited":"Roblox request unavailable"},{status,headers:{...h,...(status===429?{"Retry-After":String(retrySeconds(err.retryAfter))}:{})}});}
 }
 if(path==="/api/asset-thumbnails"&&r.method==="OPTIONS")return new Response(null,{status:204,headers:cors(r)});
 if(path==="/api/asset-thumbnails"&&r.method==="GET"){const h={...cors(r),"Access-Control-Expose-Headers":"Retry-After"};const a=await admission(e,"web",r.headers.get("CF-Connecting-IP"),null,1);if(!a.ok)return Response.json({error:"Request limit reached"},{status:429,headers:{...h,"Retry-After":String(a.retry),"Cache-Control":"no-store"}});try{return Response.json(await boundedRequest(assetThumbnails(new URL(r.url).searchParams,e)),{headers:h})}catch(err){const status=[400,429,504].includes(err.status)?err.status:503;return Response.json({error:status===400?"Invalid asset IDs":status===429?"Request limit reached":"Thumbnails unavailable"},{status,headers:{...h,"Cache-Control":"no-store",...(status===429?{"Retry-After":String(retrySeconds(err.retryAfter))}:{})}})}}
