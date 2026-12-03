@@ -15,7 +15,7 @@ test("sitemap pages have matching canonical, one heading, unique IDs and aligned
   assert.equal((html.match(/<h1\b/g)||[]).length,1,path);
   const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(new Set(ids).size,ids.length,path);
-  for(const [asset,version] of [["app.js","3.1"],["preferences.js","2.4.1"],["interface.css","3.2"],["i18n.js","2.4.8"]])assert.ok(html.includes("/assets/"+asset+"?v="+version),path+" "+asset);
+  for(const [asset,version] of [["app.js","3.2"],["preferences.js","2.4.1"],["interface.css","3.2"],["i18n.js","2.4.9"]])assert.ok(html.includes("/assets/"+asset+"?v="+version),path+" "+asset);
  }
 });
 test("saved request storage drops malformed and duplicate records and canonicalizes IDs",()=>{
@@ -28,9 +28,9 @@ test("public release history remains synchronized",()=>{
  assert.equal(replaceReleaseBlock(html,md),html);
 });
 
-test("all 36 catalog entries resolve to existing local pages, tab keys and icons",()=>{
+test("all 38 catalog entries resolve to existing local pages, tab keys and icons",()=>{
  const catalog=read("catalog/index.html"),cards=[...catalog.matchAll(/<a class="catalog-card" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
- assert.equal(cards.length,36);assert.equal(new Set(cards.map(m=>m[1])).size,36);
+ assert.equal(cards.length,38);assert.equal(new Set(cards.map(m=>m[1])).size,38);
  for(const [,href,body] of cards){
   const url=new URL(href,"https://roprofile.fun"),path=url.pathname.slice(1)+"index.html",html=read(path);
   assert.equal(url.origin,"https://roprofile.fun");
@@ -66,7 +66,7 @@ test("explorer links preserve verified kinds and reject fake collectible IDs and
  assert.equal(safeRobloxUrl("https://tr.rbxcdn.com.evil.test/item",true),null);
 });
 test("all explorer routes share updated interface assets",()=>{
- for(const k of ["","game/","group/","asset/","limited/","bundle/","badge/","gamepass/","profile/","universe/"]){const h=read("explorer/"+k+"index.html");assert.ok(h.includes("explorer.css?v=3.4"),k);assert.ok(h.includes("explorer.mjs?v=3.6"),k);}
+ for(const k of ["","game/","group/","asset/","limited/","bundle/","badge/","gamepass/","profile/","universe/"]){const h=read("explorer/"+k+"index.html");assert.ok(h.includes("explorer.css?v=3.4"),k);assert.ok(h.includes("explorer.mjs?v=3.7"),k);}
 });
 
 test("Design System 3.0 exposes shared spacing, card, focus and theme tokens",()=>{const css=read("assets/interface.css");for(const key of ["--rp-design-version:3","--rp-card-padding","--rp-control-radius","--rp-action-bg","--rp-focus","--rp-selected-bg","data-density=compact","prefers-reduced-motion"])assert.ok(css.includes(key),key)});
@@ -75,4 +75,17 @@ import {tools as navigationTools} from "../docs/assets/tool-index.mjs";
 test("quick navigation index matches the original catalog entries",()=>{
  const cards=[...read("catalog/index.html").matchAll(/<a class="catalog-card" href="([^"]+)" data-category="([^"]+)" data-keywords="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)].map(([,href,category,keywords,html])=>({href,category,keywords,title:html.match(/<h2>(.*?)<\/h2>/)?.[1],description:html.match(/<p>(.*?)<\/p>/)?.[1],icon:html.match(/<img src="([^"]+)"/)?.[1]}));
  assert.deepEqual(navigationTools,cards);
+});
+
+import {comparisonInput,validateExperience,metricValue,rating} from "../docs/assets/experience-compare-core.mjs";
+test("comparison uses explicit typed identifiers and preserves unknown statistics",()=>{
+ assert.deepEqual(comparisonInput("https://www.roblox.com/games/123/test","place"),{type:"place",id:"123"});
+ assert.deepEqual(comparisonInput("00042","universe"),{type:"universe",id:"42"});
+ assert.throws(()=>comparisonInput("https://www.roblox.com/games/42","universe"));
+ assert.throws(()=>comparisonInput("https://www.roblox.com/catalog/42","place"));
+ const game={kind:"game",id:42,name:"Audit",fields:{"Universe ID":42,Likes:1,Dislikes:3}};
+ assert.equal(validateExperience(game,{type:"universe",id:"42"}),game);
+ assert.throws(()=>validateExperience(game,{type:"universe",id:"43"}));
+ assert.equal(metricValue(null),null);assert.equal(metricValue(0),0);assert.equal(rating(game.fields),25);
+ assert.equal(rating({Likes:0,Dislikes:0}),null);assert.equal(rating({Likes:1,Dislikes:null}),null);
 });

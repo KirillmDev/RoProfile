@@ -287,5 +287,21 @@ export const tools = [
     "title": "Discord command directory",
     "description": "Browse available Discord bot commands.",
     "icon": "/assets/icons/Terminal.svg"
+  },
+  {
+    "href": "/compare/",
+    "category": "developer",
+    "keywords": "compare experience game universe statistics",
+    "title": "Experience Comparison",
+    "description": "Compare up to four Roblox experiences.",
+    "icon": "/assets/icons/Game.svg"
+  },
+  {
+    "href": "/api-docs/",
+    "category": "developer",
+    "keywords": "api reference endpoints documentation limits",
+    "title": "API Documentation",
+    "description": "Read public API routes, parameters and limits.",
+    "icon": "/assets/icons/Terminal.svg"
   }
 ];

@@ -24,7 +24,7 @@ Read with [AGENTS.md](AGENTS.md). This is the implementation order, not a claim 
 - [ ] Favorite Tools: pin/unpin/reorder, local storage, accessible controls, homepage and catalog integration.
 - [ ] Integrate all preferences without breaking older stored settings.
 
-## Current focus: Phase 4 — Infrastructure & Performance
+## Phase 4 — Infrastructure & Performance
 - [ ] Establish baseline of latency, error rates, request counts, cache hit rates and Cloudflare/Supabase quota usage.
 - [ ] Test 10/25/50 virtual clients against mocks or a controlled staging environment; distinguish simulated results from real production users. No unsolicited third-party load tests.
 - [ ] Check admission control, bounded concurrency, cache TTL/stale behavior, deduplication, deadlines, retry/backoff, and RoTunnel behavior only within approved provider and upstream rate-limit rules.
@@ -33,7 +33,7 @@ Read with [AGENTS.md](AGENTS.md). This is the implementation order, not a claim 
 - [ ] Assess safe independent monitoring for bot, OAuth, Supabase and provider; no exposure of private credentials, no synthetic uptime, no expensive recurring reads.
 - [ ] Improve mobile performance, accessibility and failure recovery; document rollback procedure.
 
-## Phase 5 — Professional Tools
+## Current focus: Phase 5 — Professional Tools
 - [ ] Experience Comparison: up to four experiences, typed IDs, comparable real metrics, missing data explicitly unknown; reuse cached Explorer data.
 - [ ] UGC Discovery: verify permitted public endpoints, coverage and limitations first; filters, creator links, availability, resale and sale locations only when supported.
 - [ ] Standalone API documentation: supported endpoints, schemas, errors, limits, cache semantics, examples, Playground integration and status links; no arbitrary URL proxy.
@@ -74,3 +74,5 @@ Read with [AGENTS.md](AGENTS.md). This is the implementation order, not a claim 
 - Phase 2B / 3: balanced homepage layout, chart panels and empty states; added global search (Ctrl/Cmd+K), favorites with ordering/home shortcuts and local typed Explorer history. Phase 2A deployment confirmed (47129629586). Verify new PR and Pages deployment before advancing. Next: Phase 4 infrastructure/performance, then professional tools, PWA and final SEO. Outstanding real-service verification remains in AUDIT.md.
 
 - Phase 4: cached footer status, stricter cache validation, cooldown protection, separated deployment/test triggers and mock 10/25/50 client cases. Previous release Pages confirmed (47132700035). Real telemetry/quota baseline and independent monitoring remain open. Next Phase 5 professional tools, with live API verification where possible.
+
+- Phase 5A: Experience Comparison and public API documentation, catalog/navigation integration and SEO. Phase 4 merged and Pages/main API deployment succeeded; status Worker uploaded but live smoke check returned 403 (47135621744). Remaining Phase 5: verify permitted UGC discovery capabilities; do not invent market data or bypass provider restrictions. PWA and final SEO follow.

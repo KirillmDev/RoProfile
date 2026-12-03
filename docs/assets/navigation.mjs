@@ -1,12 +1,12 @@
-import {tools} from "./tool-index.mjs?v=1";
-import {tr as translate} from "./locales.mjs?v=2.4.13";
+import {tools} from "./tool-index.mjs?v=2";
+import {tr as translate} from "./locales.mjs?v=2.4.14";
 const $=s=>document.querySelector(s),lang=()=>document.documentElement.lang||"en",tr=s=>translate(lang(),s);
 const sections=[{href:"/",title:"Home",icon:"/assets/icons/Grid.svg"},{href:"/catalog/",title:"Tool catalog",icon:"/assets/icons/Explorer.svg"},{href:"/discord/",title:"Discord Bot",icon:"/assets/icons/Terminal.svg"},{href:"/explorer/",title:"Roblox Explorer",icon:"/assets/icons/Explorer.svg"},{href:"/tools/",title:"Developer Calculators",icon:"/assets/icons/Calculator.svg"},{href:"/changelog/",title:"What's New",icon:"/assets/icons/History.svg"}];
 const all=[...sections,...tools],byHref=new Map(all.map(t=>[t.href,t])),allowed=new Set(tools.map(t=>t.href));
 const favKey="roprofile.favorite-tools.v1",histKey="roprofile.explorer-history.v1",kinds=new Set(["profile","game","group","asset","limited","bundle","badge","gamepass","universe"]);
 function read(key){try{const v=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(v)?v:[]}catch{return []}}
 function save(key,v){try{localStorage.setItem(key,JSON.stringify(v))}catch{}}
-let favorites=[...new Set(read(favKey).filter(x=>typeof x==="string"&&allowed.has(x)))].slice(0,36);
+let favorites=[...new Set(read(favKey).filter(x=>typeof x==="string"&&allowed.has(x)))].slice(0,tools.length);
 function historyEntry(x){if(!x||!kinds.has(x.kind)||!Number.isSafeInteger(Number(x.id))||Number(x.id)<=0||!Number.isFinite(x.at)||x.at>Date.now()+60000||Date.now()-x.at>30*86400000)return null;return {kind:x.kind,id:String(Number(x.id)),name:typeof x.name==="string"?x.name.slice(0,100):String(x.id),at:x.at}}
 let history=read(histKey).map(historyEntry).filter(Boolean).filter((x,i,a)=>a.findIndex(y=>y.kind===x.kind&&y.id===x.id)===i).slice(0,30);save(histKey,history);
 const normalize=s=>String(s).normalize("NFKC").toLocaleLowerCase().trim();
