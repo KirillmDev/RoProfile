@@ -1,5 +1,11 @@
 # Changelog
 
+## RoProfile App — Offline Tools (Phase 6A) — 2026-12-03
+- Added an app installation center, web manifest and dedicated app icon, with browser-dependent installation support.
+- Added opt-in offline preparation for six calculators and Developer Studio using an exact public static asset allowlist; no private data or API responses are stored by the service worker.
+- Added offline cache removal, status feedback, EN/UK/RU install UI, homepage/catalog links and an indexed app page.
+- Added static and offline-browser regression checks and a durable project handoff document. Live services and exchange-rate conversions still require a connection.
+
 ## Professional Tools — Experience Comparison & API Documentation — 2026-12-03
 - Added Experience Comparison for up to four public Roblox experiences with explicit Place and Universe identifiers, existing cached Game Explorer requests, observation times and missing-value handling.
 - Added standalone API Documentation for 16 existing read-only routes, supported parameters, Playground endpoints, admission limits, caching and errors.
