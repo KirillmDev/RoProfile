@@ -71,7 +71,7 @@ jobs:
           accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
           workingDirectory: status-worker
           wranglerVersion: '4'
-          command: deploy --config wrangler.generated.json
+          command: deploy --name roprofile-status --config wrangler.generated.json
       - name: Verify public status endpoints
         run: |
           python - <<'PY'
