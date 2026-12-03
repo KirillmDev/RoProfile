@@ -33,13 +33,13 @@ Read with [AGENTS.md](AGENTS.md). This is the implementation order, not a claim 
 - [ ] Assess safe independent monitoring for bot, OAuth, Supabase and provider; no exposure of private credentials, no synthetic uptime, no expensive recurring reads.
 - [ ] Improve mobile performance, accessibility and failure recovery; document rollback procedure.
 
-## Current focus: Phase 5 — Professional Tools
-- [ ] Experience Comparison: up to four experiences, typed IDs, comparable real metrics, missing data explicitly unknown; reuse cached Explorer data.
+## Phase 5 — Professional Tools (UGC verification remains)
+- [x] Experience Comparison: up to four experiences, typed IDs, comparable real metrics, missing data explicitly unknown; reuse cached Explorer data.
 - [ ] UGC Discovery: verify permitted public endpoints, coverage and limitations first; filters, creator links, availability, resale and sale locations only when supported.
-- [ ] Standalone API documentation: supported endpoints, schemas, errors, limits, cache semantics, examples, Playground integration and status links; no arbitrary URL proxy.
+- [x] Standalone API documentation: supported endpoints, schemas, errors, limits, cache semantics, examples, Playground integration and status links; no arbitrary URL proxy.
 - [ ] Incremental improvements to Explorer, Trading Hub, Developer Workspace and Studio based on audit findings. Do not duplicate working tools.
 
-## Phase 6 — RoProfile App
+## Current focus: Phase 6 — RoProfile App
 - [ ] PWA manifest, icons, install UX and versioned service worker.
 - [ ] Offline support for explicitly local calculators and Studio utilities; label stale FX; never cache authenticated/private responses or claim remote APIs work offline.
 - [ ] Optional account settings sync; minimize database reads/writes, check RLS, data retention, logout and guest compatibility before enabling.
@@ -76,3 +76,5 @@ Read with [AGENTS.md](AGENTS.md). This is the implementation order, not a claim 
 - Phase 4: cached footer status, stricter cache validation, cooldown protection, separated deployment/test triggers and mock 10/25/50 client cases. Previous release Pages confirmed (47132700035). Real telemetry/quota baseline and independent monitoring remain open. Next Phase 5 professional tools, with live API verification where possible.
 
 - Phase 5A: Experience Comparison and public API documentation, catalog/navigation integration and SEO. Phase 4 merged and Pages/main API deployment succeeded; status Worker uploaded but live smoke check returned 403 (47135621744). Remaining Phase 5: verify permitted UGC discovery capabilities; do not invent market data or bypass provider restrictions. PWA and final SEO follow.
+
+- Phase 6A: opt-in app installation center and offline local calculator/Studio shell, static allowlist and cache removal; HANDOFF.md added. Phase 5A Pages succeeded (47138312968). UGC Discovery remains open because actual Marketplace V2 responses could not be verified. Do not describe native installation or production offline behavior as verified by local Chromium alone. After PWA tests/deploy: verify production, finish remaining audit and SEO release tasks, resume UGC only with confirmed provider data. Account settings sync remains optional and not implemented.
