@@ -14,6 +14,8 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '22'
+      - name: Test IndexNow logic
+        run: python3 -m unittest discover -s scripts -p 'test_indexnow.py'
       - name: Check backend syntax
         run: cd worker && npm run check && npm test
       - name: Check frontend syntax
