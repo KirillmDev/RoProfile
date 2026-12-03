@@ -1,4 +1,5 @@
-import {tools} from "./tool-index.mjs?v=3";
+import {canonicalToolHref,legacyToolHref} from "./studio-routes.mjs?v=1";
+import {tools} from "./tool-index.mjs?v=4";
 import {tr as translate} from "./locales.mjs?v=2.4.20";
 const $=s=>document.querySelector(s),lang=()=>document.documentElement.lang||"en",tr=s=>translate(lang(),s);
 const sections=[{href:"/",title:"Home",icon:"/assets/icons/Grid.svg"},{href:"/catalog/",title:"Tool catalog",icon:"/assets/icons/Explorer.svg"},{href:"/discord/",title:"Discord Bot",icon:"/assets/icons/Terminal.svg"},{href:"/explorer/",title:"Roblox Explorer",icon:"/assets/icons/Explorer.svg"},{href:"/tools/",title:"Developer Calculators",icon:"/assets/icons/Calculator.svg"},{href:"/changelog/",title:"What's New",icon:"/assets/icons/History.svg"}];
@@ -6,7 +7,7 @@ const all=[...sections,...tools],byHref=new Map(all.map(t=>[t.href,t])),allowed=
 const favKey="roprofile.favorite-tools.v1",histKey="roprofile.explorer-history.v1",kinds=new Set(["profile","game","group","asset","limited","bundle","badge","gamepass","universe"]);
 function read(key){try{const v=JSON.parse(localStorage.getItem(key)||"[]");return Array.isArray(v)?v:[]}catch{return []}}
 function save(key,v){try{localStorage.setItem(key,JSON.stringify(v))}catch{}}
-let favorites=[...new Set(read(favKey).filter(x=>typeof x==="string"&&allowed.has(x)))].slice(0,tools.length);
+let favorites=[...new Set(read(favKey).filter(x=>typeof x==="string").map(canonicalToolHref).filter(x=>allowed.has(x)))].slice(0,tools.length);
 function historyEntry(x){if(!x||!kinds.has(x.kind)||!Number.isSafeInteger(Number(x.id))||Number(x.id)<=0||!Number.isFinite(x.at)||x.at>Date.now()+60000||Date.now()-x.at>30*86400000)return null;return {kind:x.kind,id:String(Number(x.id)),name:typeof x.name==="string"?x.name.slice(0,100):String(x.id),at:x.at}}
 let history=read(histKey).map(historyEntry).filter(Boolean).filter((x,i,a)=>a.findIndex(y=>y.kind===x.kind&&y.id===x.id)===i).slice(0,30);save(histKey,history);
 const normalize=s=>String(s).normalize("NFKC").toLocaleLowerCase().trim();
@@ -15,8 +16,8 @@ function button(label,fn,cls="rp-nav-action"){const b=el("button",label,cls);b.t
 function icon(path){const img=el("img");img.src=path;img.alt="";img.width=22;img.height=22;return img}
 function titleFor(t){return tr(t.title)}
 function restoreControl(label){if(dialog?.open){const target=[...list.querySelectorAll("button")].find(b=>b.getAttribute("aria-label")===label&&!b.disabled);if(target)target.focus();else if(mode==="search")query.focus();else tabs.querySelector('[aria-pressed="true"]')?.focus()}}
-function toggle(href){if(!allowed.has(href))return;favorites=favorites.includes(href)?favorites.filter(x=>x!==href):[...favorites,href];save(favKey,favorites);renderHome();render();restoreControl(tr(favorites.includes(href)?"Remove favorite":"Add favorite")+" · "+titleFor(byHref.get(href)))}
-function move(href,delta){const i=favorites.indexOf(href),j=i+delta;if(i<0||j<0||j>=favorites.length)return;[favorites[i],favorites[j]]=[favorites[j],favorites[i]];save(favKey,favorites);renderHome();render();restoreControl(tr(delta<0?"Move earlier":"Move later")+" · "+titleFor(byHref.get(href)))}
+function toggle(href){if(!allowed.has(href))return;favorites=favorites.includes(href)?favorites.filter(x=>x!==href):[...favorites,href];save(favKey,favorites.map(legacyToolHref));renderHome();render();restoreControl(tr(favorites.includes(href)?"Remove favorite":"Add favorite")+" · "+titleFor(byHref.get(href)))}
+function move(href,delta){const i=favorites.indexOf(href),j=i+delta;if(i<0||j<0||j>=favorites.length)return;[favorites[i],favorites[j]]=[favorites[j],favorites[i]];save(favKey,favorites.map(legacyToolHref));renderHome();render();restoreControl(tr(delta<0?"Move earlier":"Move later")+" · "+titleFor(byHref.get(href)))}
 const header=$(".header-inner");let trigger,dialog,query,list,tabs,active=0,mode="search",links=[],opener,home;
 function open(modeName="search"){if(!dialog)return;if(!dialog.open){opener=document.activeElement;dialog.showModal()}mode=modeName;query.value="";active=0;render();if(mode==="search")query.focus();else tabs.querySelector('[aria-pressed="true"]')?.focus()}
 function toolRow(t,{reorder=false}={}){const row=el("div",null,"rp-palette-row"),a=el("a",null,"rp-palette-link"),txt=el("span");a.href=t.href;a.append(icon(t.icon),txt);txt.append(el("strong",titleFor(t)));if(t.description)txt.append(el("small",tr(t.description)));row.append(a);links.push(a);if(allowed.has(t.href)){const f=favorites.includes(t.href),b=button(f?"★":"☆",()=>toggle(t.href));b.setAttribute("aria-label",tr(f?"Remove favorite":"Add favorite")+" · "+titleFor(t));b.setAttribute("aria-pressed",String(f));row.append(b);if(reorder){for(const [d,label,glyph] of [[-1,"Move earlier","↑"],[1,"Move later","↓"]]){const m=button(glyph,()=>move(t.href,d));m.setAttribute("aria-label",tr(label)+" · "+titleFor(t));m.disabled=favorites.indexOf(t.href)+d<0||favorites.indexOf(t.href)+d>=favorites.length;row.append(m)}}}return row}
