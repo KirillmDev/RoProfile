@@ -1,5 +1,6 @@
 import {studioRoutes,studioPath,canonicalToolHref,legacyToolHref} from "../docs/assets/studio-routes.mjs";
 import {renderStudioPage} from "./render-studio-pages.mjs";
+import {tr as translateStudio} from "../docs/assets/locales.mjs";
 import {cframeFromEuler,cframeToEuler,localizationAudit} from "../docs/assets/studio-extra-core.mjs";
 import {udim2,fromPixels,sequence,tweenInfo,uiFrame,gradient} from "../docs/assets/studio-ui-core.mjs";
 import {connectedLinks,workspaceIntent,playgroundIntent,calculatorIntent,calculatorHref} from "../docs/assets/connected-tools.mjs";
@@ -310,3 +311,5 @@ test("all 16 Studio routes have unique static SEO pages, canonical links, and co
  assert.deepEqual(localOnlyFavorites(["/studio/udim2-editor/","/studio/#udim2"]),["/studio/#udim2"]);
  assert.equal(canonicalToolHref("/studio/#unknown"),"/studio/#unknown");
 });
+
+test("Studio guide copy has both Ukrainian and Russian translations",()=>{for(const t of studioRoutes)for(const lang of ["uk","ru"])for(const key of ["description","instructions","limit"]){assert.notEqual(translateStudio(lang,t[key]),t[key],t.id+" "+lang+" "+key)}});
