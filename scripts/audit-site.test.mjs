@@ -163,3 +163,12 @@ test("preference sync conflict handling never silently replaces device settings"
  assert.deepEqual(reconcilePreferences(a,{version:999}),{state:"invalid-cloud",device:a});
  assert.equal(reconcilePreferences({},b).state,"invalid-local");
 });
+
+test("account preference storage allowlists match the current client catalog and currency list",()=>{
+ const sql=readFileSync(new URL("../database/previews/account_preferences.sql",import.meta.url),"utf8");
+ const urls=[...read("assets/tool-index.mjs").matchAll(/"href": "([^"]+)"/g)].map(m=>m[1]);
+ const currencies=JSON.parse(read("assets/currency.mjs").match(/Object.freeze\((\[[^\]]+\])\)/)[1]);
+ const arrays=[...sql.matchAll(/any\(array\[([^\]]+)\]\)/g)].map(m=>[...m[1].matchAll(/'([^']+)'/g)].map(x=>x[1]));
+ assert.deepEqual(arrays,[currencies,urls]);
+ assert.ok(sql.includes("jsonb_array_length(p->'favorites') <= "+urls.length));
+});
