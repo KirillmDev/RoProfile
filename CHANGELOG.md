@@ -1,5 +1,11 @@
 # Changelog
 
+## API Playground 2.0 / Currency System 1.0 — 2026-12-03
+- Expanded the fixed public endpoint catalog to 11 endpoints, with category filters, local saved requests, syntax-highlighted JSON, request metrics, cache details and public API documentation.
+- Added 20 display currencies to web calculators using USD reference rates from Frankfurter, a shared daily cache and explicit rate dates. Original Robux and DevEx USD calculations remain unchanged; conversions are illustrative only.
+- Added shared currency preferences, localized controls and a public release history generated from this changelog.
+- Added regression coverage for allowlisted requests, currency conversion and changelog consistency. No changes to Supabase or the separate status Worker.
+
 ## RoProfile Status 1.2 — 2026-12-03
 - Redesigned service overview, identity cards, status badges and responsive history layout.
 - Added 7/30/90-day history controls and keyboard/touch daily inspection using recorded data only.
