@@ -1,5 +1,10 @@
 # Changelog
 
+## RoProfile App — Offline Tools — 2026-12-03
+- Added a web app manifest and optional offline download controls for supported browsers.
+- Added an explicit static offline package for Developer Studio and all six calculators, without caching API responses, accounts or Workspace.
+- Added a real Chromium offline test and static precache validation. Currency updates and online resource searches still require internet.
+
 ## Professional Tools — Experience Comparison & API Documentation — 2026-12-03
 - Added Experience Comparison for up to four public Roblox experiences with explicit Place and Universe identifiers, existing cached Game Explorer requests, observation times and missing-value handling.
 - Added standalone API Documentation for 16 existing read-only routes, supported parameters, Playground endpoints, admission limits, caching and errors.
