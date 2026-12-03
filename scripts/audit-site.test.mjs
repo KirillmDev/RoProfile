@@ -45,3 +45,26 @@ test("all six calculators share updated UI and CSS; directory does not run unuse
  for(const k of ["tax","reversetax","devex","split","revenue","ugcprofit"]){const h=read("tools/"+k+"/index.html");assert.ok(h.includes('data-calculator="'+k+'"'));assert.ok(h.includes("calculator-ui.mjs?v=2.3"));assert.ok(h.includes("calculators.css?v=2.2"))}
  assert.doesNotMatch(read("tools/index.html"),/src="[^"]*calculator-ui\.mjs/);
 });
+
+import {historyPoints,assetId,inventorySummary} from "../docs/assets/trading-core.mjs";
+import {recommendedTool,relationHref,fieldRelation,safeRobloxUrl} from "../docs/assets/explorer-presentation.mjs";
+import {marketGaps} from "../docs/assets/workspace-charts.mjs";
+test("market history preserves recorded fractions, zeroes and missing UTC days",()=>{
+ const now=Date.parse("2026-12-03T12:00:00Z");
+ const pts=historyPoints({price:[{date:"2026-11-26",value:99},{date:"2026-11-27T08:00:00Z",value:10},{date:"2026-11-27T12:00:00Z",value:10.25},{date:"2026-12-01",value:0},{date:"2026-12-02",value:null},{date:"2026-12-04",value:20}]}, "price",7,now);
+ assert.deepEqual(pts,[{t:Date.parse("2026-11-27"),v:10.25},{t:Date.parse("2026-12-01"),v:0}]);assert.equal(marketGaps(pts,86400000).length,1);
+});
+test("canonical asset IDs and unknown RAP remain distinct from known zero",()=>{
+ assert.equal(assetId("000123"),"123");assert.throws(()=>assetId("https://www.roblox.com/games/123"));
+ const s=inventorySummary([{id:"001",rap:null},{id:1,rap:0},{id:2,rap:null},{id:0,rap:100}]);assert.equal(s.copies,3);assert.equal(s.unique,2);assert.equal(s.known,1);assert.equal(s.total,0);
+});
+test("explorer links preserve verified kinds and reject fake collectible IDs and URLs",()=>{
+ assert.deepEqual(recommendedTool("asset",{id:10,fields:{"Asset type ID":9}}),{kind:"game",id:"10"});
+ assert.equal(recommendedTool("asset",{id:10,collectibleItemId:"invalid",fields:{}}),null);
+ assert.deepEqual(recommendedTool("asset",{id:10,collectibleItemId:"12345678-abcd-1234-abcd-123456789abc",fields:{}}),{kind:"limited",id:"10"});
+ assert.equal(relationHref(fieldRelation("game","Universe ID",42,{})),"/explorer/game/?universeId=42");
+ assert.equal(safeRobloxUrl("https://tr.rbxcdn.com.evil.test/item",true),null);
+});
+test("all explorer routes share updated interface assets",()=>{
+ for(const k of ["","game/","group/","asset/","limited/","bundle/","badge/","gamepass/","profile/","universe/"]){const h=read("explorer/"+k+"index.html");assert.ok(h.includes("explorer.css?v=3.4"),k);assert.ok(h.includes("explorer.mjs?v=3.4"),k);}
+});
