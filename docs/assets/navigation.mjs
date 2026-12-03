@@ -1,5 +1,5 @@
 import {tools} from "./tool-index.mjs?v=1";
-import {tr as translate} from "./locales.mjs?v=2.4.12";
+import {tr as translate} from "./locales.mjs?v=2.4.13";
 const $=s=>document.querySelector(s),lang=()=>document.documentElement.lang||"en",tr=s=>translate(lang(),s);
 const sections=[{href:"/",title:"Home",icon:"/assets/icons/Grid.svg"},{href:"/catalog/",title:"Tool catalog",icon:"/assets/icons/Explorer.svg"},{href:"/discord/",title:"Discord Bot",icon:"/assets/icons/Terminal.svg"},{href:"/explorer/",title:"Roblox Explorer",icon:"/assets/icons/Explorer.svg"},{href:"/tools/",title:"Developer Calculators",icon:"/assets/icons/Calculator.svg"},{href:"/changelog/",title:"What's New",icon:"/assets/icons/History.svg"}];
 const all=[...sections,...tools],byHref=new Map(all.map(t=>[t.href,t])),allowed=new Set(tools.map(t=>t.href));
@@ -41,14 +41,14 @@ const footer=document.querySelector(".rp-developer-footer .rp-footer-contact");
 if(footer){
  const link=document.createElement("a");link.href="https://status.roprofile.fun/";link.className="rp-footer-status";link.setAttribute("data-no-translate","");
  const dot=document.createElement("span");dot.className="rp-status-dot";dot.setAttribute("aria-hidden","true");const label=document.createElement("span");link.append(dot,label);footer.append(link);
- let state="unknown";const draw=()=>{link.dataset.state=state;label.textContent=tr(statusLabels[state]);link.title=tr("View service status")};draw();document.addEventListener("rp-language-ready",draw);
+ let state="unknown",lastData=null;const draw=()=>{link.dataset.state=state;label.textContent=tr(statusLabels[state]);link.title=tr("View service status")};draw();document.addEventListener("rp-language-ready",draw);
  const key="roprofile.status-summary.v1";let cached;try{cached=JSON.parse(sessionStorage.getItem(key)||"null")}catch{}
- const apply=data=>{state=statusState(data);draw()};
+ const apply=data=>{lastData=data;state=statusState(data);draw()};
  if(cached&&Number.isFinite(cached.fetchedAt)&&Date.now()-cached.fetchedAt>=0&&Date.now()-cached.fetchedAt<300000){apply(cached.data)}
  else {
   const load=async()=>{try{const r=await fetch("https://status.roprofile.fun/api/summary",{credentials:"omit",signal:AbortSignal.timeout(5000)});if(!r.ok)throw Error("unavailable");const data=await r.json();apply(data);try{sessionStorage.setItem(key,JSON.stringify({fetchedAt:Date.now(),data}))}catch{}}catch{apply(null);try{sessionStorage.setItem(key,JSON.stringify({fetchedAt:Date.now(),data:null}))}catch{}}};
   if("requestIdleCallback" in window)window.requestIdleCallback(load,{timeout:2500});else setTimeout(load,1000)
  }
  // A long-open page must not keep displaying a green result past the observation TTL.
- setInterval(()=>{if(state==="unknown")return;try{apply(JSON.parse(sessionStorage.getItem(key)||"null")?.data)}catch{apply(null)}},60000);
+ setInterval(()=>{if(state!=="unknown")apply(lastData)},60000);
 }
