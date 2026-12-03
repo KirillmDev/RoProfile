@@ -312,6 +312,19 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  await ready("/studio/#localization");await page.locator(".st-table").waitFor();
 
 
+ // The close icon is centered independently of font metrics in both themes.
+ for(const theme of ["dark","light"]){
+  await page.evaluate(theme=>{const p=JSON.parse(localStorage.getItem("roprofile.appearance.v1")||"{}");localStorage.setItem("roprofile.appearance.v1",JSON.stringify({...p,theme}))},theme);
+  for(const width of [390,1440]){
+   await page.setViewportSize({width,height:900});await ready("/");
+   await page.locator(".settings-trigger").click();
+   const close=page.locator("#preferences .settings-close");
+   const geometry=await close.evaluate(b=>{const r=b.getBoundingClientRect(),i=b.querySelector("svg").getBoundingClientRect();return {dx:Math.abs((r.left+r.right-i.left-i.right)/2),dy:Math.abs((r.top+r.bottom-i.top-i.bottom)/2),w:r.width,h:r.height}});
+   assert.ok(geometry.dx<=1&&geometry.dy<=1&&geometry.w>=40&&geometry.h>=40,theme+" "+width+" "+JSON.stringify(geometry));
+   await close.click();assert.equal(await page.locator("#preferences").evaluate(d=>d.open),false);
+  }
+ }
+ await page.evaluate(()=>{const p=JSON.parse(localStorage.getItem("roprofile.appearance.v1")||"{}");localStorage.setItem("roprofile.appearance.v1",JSON.stringify({...p,theme:"dark"}))});
  // All settings selects use the same floating list without changing row geometry.
  for(const width of [390,1440]){
   await page.setViewportSize({width,height:900});await ready("/");
