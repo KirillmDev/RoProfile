@@ -132,3 +132,6 @@ body .rp-developer-footer .rp-footer-legal a:hover{text-decoration:underline;tex
 @media(hover:none){body .button:hover{transform:none}}
 :root[data-motion=off] body :is(.button,.catalog-card,.rp-home-tool,.calc-links a,.command-card):hover{transform:none}
 @media(prefers-reduced-motion:reduce){body :is(.button,.catalog-card,.rp-home-tool,.calc-links a,.command-card):hover{transform:none}}
+
+/* Compact density must win over legacy page-specific calculator padding. */
+:root[data-density=compact] body .calc-layout .calc-panel{padding:var(--rp-card-padding)}
