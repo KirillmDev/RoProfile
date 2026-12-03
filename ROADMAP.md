@@ -62,3 +62,5 @@ Read with [AGENTS.md](AGENTS.md). This is the implementation order, not a claim 
 - Roadmap created 2026-12-03.
 - Phase 1A: static audit of 29 sitemap pages, shared asset versions synchronized, homepage statistics and settings/navigation polish, Playground comparison/storage fixes. Findings and remaining checks are recorded in [AUDIT.md](AUDIT.md). Full browser audit remains open.
 - Previous release merged in PR #11; Validate, Worker deploy and IndexNow succeeded. Live endpoint/FX verification remains blocked through the available web access; do not mark the first audit item complete.
+
+- Phase 1B: homepage/catalog/calculator polish, dynamic localization, FX retry, statistics missing-data semantics, static link/icon regression coverage and isolated browser audit workflow. See AUDIT.md. Browser CI and deployment results must be checked separately; live FX remains unverified. Next scoped pass: Phase 1C (Explorer and Trading Hub).
