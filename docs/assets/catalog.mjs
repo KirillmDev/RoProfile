@@ -1,4 +1,4 @@
-import {tr as translate} from "./locales.mjs?v=2.4.14";
+import {tr as translate} from "./locales.mjs?v=2.4.20";
 const lang=()=>{try{return JSON.parse(localStorage.getItem("roprofile.appearance.v1")||"{}").language||"en"}catch{return "en"}};
 const tr=s=>translate(lang(),s),query=document.querySelector("#catalog-query"),cards=[...document.querySelectorAll(".catalog-card")],filters=[...document.querySelectorAll("[data-filter]")],count=document.querySelector("#catalog-count"),empty=document.querySelector("#catalog-empty");
 let category="all";const reset=document.querySelector("#catalog-reset"),filterLabels=new Map(filters.map(b=>[b,b.textContent.trim()]));
