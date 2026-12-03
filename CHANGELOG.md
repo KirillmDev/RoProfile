@@ -1,5 +1,12 @@
 # Changelog
 
+## Infrastructure & Performance — Phase 4 — 2026-12-03
+- Added a compact service status footer using a cached projection of the scheduled monitoring snapshot, with explicit stale and unavailable states.
+- Hardened cache record validation and rechecked upstream cooldowns after waiting for capacity.
+- Separated status Worker tests from the API Worker and restricted production deployment triggers to runtime dependencies.
+- Added local simulated traffic tests for 10, 25 and 50 simultaneous clients, preserving existing admission limits and avoiding live upstream load.
+- Added browser checks for status cache reuse and stale observation handling.
+
 ## Design System 3.0 — Navigation & Composition — 2026-12-03
 - Balanced the six homepage tool cards into two equal rows on desktop and refined shared chart panels, warnings and empty states.
 - Added a global quick navigation dialog with Ctrl/Cmd+K and a mobile header search button, covering all 36 catalog tools and six main destinations.
