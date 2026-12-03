@@ -1,0 +1,19 @@
+{
+  "id": "/app/",
+  "name": "RoProfile",
+  "short_name": "RoProfile",
+  "description": "Roblox developer tools and local utilities",
+  "start_url": "/app/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#070b16",
+  "theme_color": "#070b16",
+  "icons": [
+    {
+      "src": "/assets/pwa-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
