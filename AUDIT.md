@@ -46,3 +46,14 @@ Verification: static catalog test checks 36 entries, existing destinations, tab 
 | C05 | Market history | Use UTC day windows, preserve fractional values and missing-day gaps; distinguish zero-volume observations. |
 
 Verification: static and Chromium regression cases added for typed links, owner relationships, market gaps, inventory pagination and unknown RAP. Tests use mocked API responses, not live Roblox data. Actual production thumbnail availability and real browser visual review remain unverified. Phase 1B PR #13 merged; post-merge Validate, Website Audit and IndexNow succeeded (47123268715, 47123268726, 47123269053).
+
+## Phase 1D — Workspace, Playground and Studio (2026-12-03)
+| ID | Scope | Finding and correction |
+|---|---|---|
+| D01 | Studio | Clear obsolete editor outputs when input changes, and prevent completed file imports from mutating a different tool. |
+| D02 | Workspace | Validate public resource metadata, preserve non-root place links, handle failed images and recover guest mode when cloud authentication is unavailable. |
+| D03 | Workspace analytics | Distinguish missing observations from recorded zero values in manual history. |
+| D04 | Playground | Display HTTP status for non-JSON errors and prevent outdated conversion errors from replacing current input feedback. |
+| D05 | Interface | Refine responsive controls, keyboard focus and editor operation translations. |
+
+Verification: Phase 1C publication confirmed by GitHub Pages run 47125355166 (success); post-merge validation and IndexNow succeeded. Phase 1D browser scenarios added for Studio edits, Playground HTTP errors and Workspace cloud-unavailable recovery. Authenticated production Workspace and actual live Roblox responses still require direct verification. No Worker code or database changes.
