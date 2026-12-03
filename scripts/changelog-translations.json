@@ -702,5 +702,21 @@
   "Added browser checks for all five Workspace modes and synthetic automatic analytics, comparison, activity and goals.": {
     "uk": "Додано браузерні перевірки всіх п’яти режимів Workspace та тестової автоматичної аналітики, порівняння, активності й цілей.",
     "ru": "Добавлены браузерные проверки всех пяти режимов Workspace и тестовой автоматической аналитики, сравнения, активности и целей."
+  },
+  "RoProfile Connected Tools — 2026-12-03": {
+    "uk": "RoProfile — пов’язані інструменти — 2026-12-03",
+    "ru": "RoProfile — связанные инструменты — 2026-12-03"
+  },
+  "Connected Explorer, Workspace and API Playground using validated public identifiers and explicit confirmation before saving or sending requests.": {
+    "uk": "Пов’язано Explorer, Workspace та API Playground за допомогою перевірених публічних ідентифікаторів і явного підтвердження перед збереженням або надсиланням запитів.",
+    "ru": "Связаны Explorer, Workspace и API Playground с проверенными публичными идентификаторами и явным подтверждением перед сохранением или отправкой запросов."
+  },
+  "Added calculator links with validated inputs and currency, sales-price handoffs from Explorer, and full calculator links from Workspace widgets.": {
+    "uk": "Додано посилання на калькулятори з перевіреними значеннями та валютою, передачу ціни з Explorer і переходи до повних калькуляторів із віджетів Workspace.",
+    "ru": "Добавлены ссылки на калькуляторы с проверенными значениями и валютой, передача цены из Explorer и переходы к полным калькуляторам из виджетов Workspace."
+  },
+  "Updated the optional offline pack and added regression tests without caching account data or increasing backend limits.": {
+    "uk": "Оновлено необов’язковий офлайн-пакет і додано регресійні тести без кешування даних акаунта або збільшення серверних лімітів.",
+    "ru": "Обновлён необязательный офлайн-пакет и добавлены регрессионные тесты без кэширования данных аккаунта или увеличения серверных лимитов."
   }
 }
