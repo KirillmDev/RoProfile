@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import status,{services,probe,monitor,updateSnapshot} from "../index.mjs";
+import status,{services,probe,monitor,updateSnapshot,statusSummary} from "../index.mjs";
 const fetcher=async url=>url.includes("roprofile.fun/health")?Response.json({name:"RoProfile",status:"online"}):url.includes("users.roblox.com")?Response.json({id:1}):url.includes("discord.com")?Response.json({url:"wss://gateway.discord.gg"}):new Response("<title>RoProfile</title>");
 test("scheduled monitoring writes a single snapshot; public reads never probe",async()=>{
  let data=null,writes=0,requests=0;
@@ -35,4 +35,20 @@ test("served browser script executes initial render without server-side helpers"
  new Function("document","localStorage","navigator","fetch","setInterval",script)(document,{getItem:()=>null},{language:"en"},async()=>Response.json({checkedAt:null,services:{},incidents:[]}),()=>{});
  assert.equal(nodes.get("rows").children.length,services.length);
  assert.equal(nodes.get("changes").children.length,1);
+});
+
+test("summary exposes only recent monitored states and never runs probes",async()=>{
+ const now=Date.now(),snapshot={checkedAt:now,services:Object.fromEntries(services.filter(s=>s.url).map(s=>[s.id,{state:"operational"}]))};
+ assert.deepEqual(statusSummary(snapshot,now),{state:"operational",checkedAt:now});
+ assert.equal(statusSummary(snapshot,now+900001).state,"unknown");
+ snapshot.services.api.state="degraded";assert.equal(statusSummary(snapshot,now).state,"degraded");
+ snapshot.services.roblox.state="outage";assert.equal(statusSummary(snapshot,now).state,"outage");
+ snapshot.services.roblox.state="unknown";snapshot.services.api.state="operational";assert.equal(statusSummary(snapshot,now).state,"unknown");
+ let reads=0;const env={ROPROFILE_STATUS:{get:async()=>{reads++;return snapshot}}};
+ const response=await status.fetch(new Request("https://status.roprofile.fun/api/summary"),env);
+ assert.equal(response.headers.get("Access-Control-Allow-Origin"),"https://roprofile.fun");
+ assert.equal(response.headers.get("Cache-Control"),"public, max-age=60");
+ assert.deepEqual(await response.json(),{state:"unknown",checkedAt:now});
+ assert.equal(reads,1);
+ const head=await status.fetch(new Request("https://status.roprofile.fun/api/summary",{method:"HEAD"}),env);assert.equal(await head.text(),"");assert.equal(reads,1);
 });
