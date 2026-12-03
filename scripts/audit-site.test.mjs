@@ -1,3 +1,4 @@
+import {cframeFromEuler,cframeToEuler,localizationAudit} from "../docs/assets/studio-extra-core.mjs";
 import {udim2,fromPixels,sequence,tweenInfo,uiFrame,gradient} from "../docs/assets/studio-ui-core.mjs";
 import {connectedLinks,workspaceIntent,playgroundIntent,calculatorIntent,calculatorHref} from "../docs/assets/connected-tools.mjs";
 import {definitions} from "../docs/assets/calculators.mjs";
@@ -35,9 +36,9 @@ test("public release history remains synchronized",()=>{
  assert.equal(replaceReleaseBlock(html,md),html);
 });
 
-test("all 44 catalog entries resolve to existing local pages, tab keys and icons",()=>{
+test("all 46 catalog entries resolve to existing local pages, tab keys and icons",()=>{
  const catalog=read("catalog/index.html"),cards=[...catalog.matchAll(/<a class="catalog-card" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
- assert.equal(cards.length,44);assert.equal(new Set(cards.map(m=>m[1])).size,44);
+ assert.equal(cards.length,46);assert.equal(new Set(cards.map(m=>m[1])).size,46);
  for(const [,href,body] of cards){
   const url=new URL(href,"https://roprofile.fun"),path=url.pathname.slice(1)+"index.html",html=read(path);
   assert.equal(url.origin,"https://roprofile.fun");
@@ -278,4 +279,14 @@ test("Studio UI generators validate coordinates, keypoints and easing",()=>{
  const r=uiFrame({width:800,height:400,x:.5,ox:0,y:.5,oy:0,sx:.5,sw:0,sy:.5,sh:0,ax:.5,ay:.5,radius:12,color:"#123456",text:'a"b'});
  assert.equal(r.x,200);assert.equal(r.y,100);assert.equal(r.width,400);assert.match(r.code,/label.AnchorPoint = Vector2.new\(0.5, 0.5\)/);
  assert.match(gradient([{time:0,value:"#000"},{time:1,value:"#fff"}],90).code,/gradient.Rotation = 90/);
+});
+
+test("CFrame XYZ matrix round trip and localization audit",()=>{
+ for(const angles of [[20,30,40],[0,90,20],[30,-90,20],[0,0,0]]){
+  const a=cframeFromEuler([1,2,3],angles),b=cframeToEuler([1,2,3],a.matrix),c=cframeFromEuler([1,2,3],b.angles);
+  assert.ok(a.matrix.every((v,i)=>Math.abs(v-c.matrix[i])<1e-6));
+ }
+ assert.throws(()=>cframeToEuler([0,0,0],[1,0,0,0,1,0,0,0,-1]));
+ const a=localizationAudit([["Key","Source","en","uk"],["A","Hi {name}","Hi {name}",""],["B","{x} {x}","{x}","{x} {x}"]]);
+ assert.equal(a.issueCount,2);assert.equal(a.summary[0].placeholderMismatch,1);assert.equal(a.summary[1].missing,1);
 });
