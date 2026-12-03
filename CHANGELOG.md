@@ -1,5 +1,10 @@
 # Changelog
 
+## Workspace — Responsive & Analytics Polish — 2026-12-03
+- Expanded translations for analytics, collection dialogs, tracking states and empty views.
+- Improved narrow-screen controls, keyboard focus and chart table overflow handling.
+- Added browser checks for all five Workspace modes and synthetic automatic analytics, comparison, activity and goals.
+
 ## Workspace — Customizable Calculator Widgets — 2026-12-03
 - Added custom widget titles, duplication, input reset and individual or global collapsing while keeping results visible.
 - Added calculator search and Earnings and Sales starter packs without replacing existing widgets or exceeding the eight-widget limit.
