@@ -1,5 +1,12 @@
 # Changelog
 
+## RoProfile Status 1.2 — 2026-12-03
+- Redesigned service overview, identity cards, status badges and responsive history layout.
+- Added 7/30/90-day history controls and keyboard/touch daily inspection using recorded data only.
+- Added snapshot age, scheduled-check clock, persistent theme and motion preferences with reduced-motion support.
+- Retain the previous snapshot when refresh fails and display stale data warnings. No new polling, KV writes or monitoring probes; SEO preserved.
+- Added isolated interaction tests; main API Worker unchanged.
+
 ## RoProfile Status 1.1 — 2026-12-03
 - Added indexable HTML, canonical URL, title and description, Open Graph and social card metadata, structured data, favicon, robots.txt and a dedicated sitemap.
 - Added localized explanatory content and a crawlable homepage footer link. The JSON status endpoint remains crawlable for rendering but is marked noindex.
