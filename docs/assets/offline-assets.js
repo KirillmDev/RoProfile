@@ -40,6 +40,7 @@ self.RP_OFFLINE_ASSETS=[
   "/assets/interface.css?v=3.2",
   "/assets/locales.mjs?v=2.4.11",
   "/assets/locales.mjs?v=2.4.14",
+  "/assets/locales.mjs?v=2.4.15",
   "/assets/locales.mjs?v=2.4.9",
   "/assets/logos/RoProfile_Logo.png",
   "/assets/motion.css?v=1",
