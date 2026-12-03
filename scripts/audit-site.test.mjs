@@ -182,7 +182,8 @@ test("workspace filters, stable sorts and export preserve identifier namespaces 
  assert.equal(visibleResources(rows,{view:"favorites"}).length,1);
  assert.equal(publicExport([rows[2]])[0].rowId,undefined);assert.equal(publicExport([rows[2]])[0].collectionId,undefined);
  assert.deepEqual(cleanGuestItems([{kind:"game",id:"001",rowId:"private",favorite:true},{kind:"group",id:"1"},{kind:"game",id:"1"},{kind:"bad",id:"3"}]),[{kind:"game",id:"1",favorite:true},{kind:"group",id:"1",favorite:false}]);
- assert.equal(cleanGuestItems(Array.from({length:15},(_,i)=>({kind:"game",id:String(i+1)}))).length,10);
+ assert.equal(cleanGuestItems(Array.from({length:15},(_,i)=>({kind:"game",id:String(i+1)}))).length,15);
+ assert.equal(cleanGuestItems(Array.from({length:25},(_,i)=>({kind:"game",id:String(i+1)}))).length,20);
 });
 test("workspace resource queue deduplicates and respects Retry-After without issuing extra requests",async()=>{
  let clock=1000,calls=0;const queue=createResourceQueue({clock:()=>clock,request:async x=>{calls++;if(x.id==="2")throw Object.assign(Error("limited"),{httpStatus:429,retryAfter:"15"});return x.id}});
@@ -195,4 +196,9 @@ test("workspace resource queue deduplicates and respects Retry-After without iss
 test("bulk refresh stops on rate limit and does not discard completed work",async()=>{
  const requested=[],result=await refreshResources([1,2,3,4],async x=>{requested.push(x);if(x===2)throw Object.assign(Error("limited"),{httpStatus:429})});
  assert.deepEqual(requested,[1,2]);assert.equal(result.completed,1);assert.equal(result.remaining,3);assert.equal(result.limited,true);
+});
+
+test("workspace serializes different requests and blocks queued requests after a rate limit",async()=>{
+ let calls=[];const q=createResourceQueue({request:async x=>{calls.push(x.id);throw Object.assign(Error("limited"),{httpStatus:429,retryAfter:"10"})}});
+ const out=await Promise.allSettled([q.get({kind:"game",id:"1"}),q.get({kind:"game",id:"2"})]);assert.deepEqual(calls,["1"]);assert.ok(out.every(x=>x.status==="rejected"&&x.reason.httpStatus===429));
 });
