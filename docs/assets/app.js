@@ -106,4 +106,4 @@
   });
 })();
 // Local navigation: no API calls, no account required.
-import("/assets/navigation.mjs?v=2").catch(e=>console.warn("Navigation unavailable",e.message));
+import("/assets/navigation.mjs?v=3").catch(e=>console.warn("Navigation unavailable",e.message));
