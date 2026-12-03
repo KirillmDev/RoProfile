@@ -1,5 +1,5 @@
 # RoProfile development rules
-Read this file and [ROADMAP.md](ROADMAP.md) before changing any part of the project, including in new chats. Follow the current phase, update roadmap progress with verified evidence, and record remaining issues or untested scenarios. Prioritize audit and design consistency before expanding features.
+Read this file and [HANDOFF.md](HANDOFF.md), [ROADMAP.md](ROADMAP.md), [AUDIT.md](AUDIT.md) before changing any part of the project, including in new chats. Follow the current phase, update roadmap progress with verified evidence, and record remaining issues or untested scenarios. Prioritize audit and design consistency before expanding features.
  
 - Ship coherent, professional, responsive UI. Reuse existing design tokens, styles and icons in docs/assets/icons. Add matching icons only when necessary. Avoid redundant metrics, empty stretched blocks and horizontal overflow. Check desktop and mobile (360, 390, 768, 1440px), light and dark themes, keyboard access, loading, empty and error states.
 - Localize every new visible label, button, tooltip, placeholder, status, error and chart control in English, Ukrainian and Russian using docs/assets/locales.mjs and the existing i18n mechanism. Dynamic UI must translate at creation time. Keep Roblox-provided names, descriptions, user notes, IDs and data unchanged. Bump cache versions on affected imports and pages.
@@ -15,3 +15,5 @@ Read this file and [ROADMAP.md](ROADMAP.md) before changing any part of the proj
 
 - Regenerate the public release history after every CHANGELOG.md change with `node scripts/render-changelog.mjs`; preserve the original notes and keep SEO and navigation intact. Never invent missing historical versions or dates.
 - Currency rates are reference estimates: preserve exact Robux and base USD calculations, use a fixed allowlisted provider URL, cache rates, display observation dates and never substitute guessed rates.
+
+- Keep HANDOFF.md current after each work package, including unfinished branches, actual PR/CI/deployment evidence and the next task. Recheck current repository state when resuming in a new chat.
