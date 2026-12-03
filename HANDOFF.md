@@ -19,3 +19,7 @@ Updated 2026-12-03. Read AGENTS.md, ROADMAP.md, AUDIT.md and this file before ed
 - Update all shared asset versions consistently where necessary. Maintain catalog, generated tool index, sitemap and JSON-LD for new pages. Update CHANGELOG.md and regenerate public changelog with scripts/render-changelog.mjs. Keep tests meaningful; don't suppress real failures.
 - Existing GitHub Actions secrets handle deployment. Never request or expose credentials.
 - After each package update this file with branch/PR/commit, exact checks and next task. If interrupted, identify the in-progress branch before making a new one. In a new chat, the owner can simply ask: "Continue RoProfile in KirillmDev/RoProfile. Read AGENTS.md, HANDOFF.md, ROADMAP.md and AUDIT.md, check latest PRs and deployments, and resume the next unfinished task."
+
+## Current package — Changelog localization
+- Phase 7 SEO regression PR #22 merged at 531f7c64c99323e481832d57c0fd61d346a97d3f; PR Validate/Website Audit 47141616829/47141616882 passed. Verify push/deployment separately.
+- Branch fix/changelog-localization: 33 existing release entries and one new release translated into Ukrainian and Russian (156 titles/notes per language). English remains in the static HTML; localized spans selected from appearance preference; release search supports selected language and original English. Generated release anchors, dates, versions and original commit URLs retained. Translation coverage is mandatory in generator, static and browser regression tests. Check PR head CI and deployment before claiming live.
