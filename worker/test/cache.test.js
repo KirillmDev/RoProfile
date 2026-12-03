@@ -42,9 +42,8 @@ test("invalid shared and KV entries are ignored",async()=>{
  assert.equal(r.value,7);assert.equal(calls,1);
 });
 test("queued requests recheck cooldown before upstream fetch",async()=>{
- let now=1000,calls=0,release;
- const gate=new Promise(r=>release=r);
- const c=createCache({clock:()=>now,shared:()=>null,wait:async()=>{await gate},fetcher:async()=>{calls++;if(calls===1)return new Response(null,{status:429,headers:{"Retry-After":"10"}});return Response.json({ok:true})}});
- await assert.rejects(c.request("https://users.roblox.com/test"),{status:429});
- release();await assert.rejects(c.request("https://users.roblox.com/other"),{status:429});assert.equal(calls,1);
+ let calls=0,release;const gate=new Promise(r=>release=r);let wake;const waiting=new Promise(r=>wake=r);
+ const c=createCache({clock:()=>1000,shared:()=>null,wait:async()=>{wake();await gate},fetcher:async()=>{const n=++calls;await gate;return n===1?new Response(null,{status:429,headers:{"Retry-After":"10"}}):Response.json({ok:true})}});
+ const busy=Array.from({length:16},()=>c.request("https://users.roblox.com/test"));const settled=Promise.allSettled(busy);
+ const queued=c.request("https://users.roblox.com/other");const check=assert.rejects(queued,{status:429});await waiting;release();await settled;await check;assert.equal(calls,16);
 });
