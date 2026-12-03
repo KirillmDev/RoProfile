@@ -19,3 +19,5 @@ Read this file and [HANDOFF.md](HANDOFF.md), [ROADMAP.md](ROADMAP.md), [AUDIT.md
 - Keep HANDOFF.md current after each work package, including unfinished branches, actual PR/CI/deployment evidence and the next task. Recheck current repository state when resuming in a new chat.
 
 - PWA is opt-in. Keep service-worker.js limited to exact public static local-tool URLs, never cache API responses or authenticated pages. For offline-supported page or dependency changes, update the precache list and bump the offline cache version; run both static and real offline Chromium checks. Do not claim native installation verified from a browser offline test.
+
+- Changelog release titles and bullet notes require exact-source Ukrainian and Russian translations in scripts/changelog-translations.json. Keep commit links, versions and dates; regenerate public HTML with node scripts/render-changelog.mjs. CI rejects missing translations; do not silently fall back to English for a newly added release.
