@@ -1312,3 +1312,6 @@ Object.assign(dictionaries.ru,{
   "Roblox did not return a list of eligible experiences.": "Roblox не вернул список разрешённых игр.",
   "Sale locations indicate where original purchases are permitted, not whether copies are currently available or how to claim them.": "Места продажи показывают, где разрешена первоначальная покупка, а не наличие копий или способ получения."
 });
+
+dictionaries.uk["Service Status"]="Статус сервісів";
+dictionaries.ru["Service Status"]="Статус сервисов";
