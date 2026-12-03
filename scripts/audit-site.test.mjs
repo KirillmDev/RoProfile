@@ -39,9 +39,9 @@ test("public release history remains synchronized",()=>{
  assert.equal(replaceReleaseBlock(html,md),html);
 });
 
-test("all 46 catalog entries resolve to existing local pages, tab keys and icons",()=>{
+test("all 49 catalog entries resolve to existing local pages, tab keys and icons",()=>{
  const catalog=read("catalog/index.html"),cards=[...catalog.matchAll(/<a class="catalog-card" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
- assert.equal(cards.length,46);assert.equal(new Set(cards.map(m=>m[1])).size,46);
+ assert.equal(cards.length,49);assert.equal(new Set(cards.map(m=>m[1])).size,49);
  for(const [,href,body] of cards){
   const url=new URL(href,"https://roprofile.fun"),path=url.pathname.slice(1)+"index.html",html=read(path);
   assert.equal(url.origin,"https://roprofile.fun");
@@ -325,4 +325,21 @@ test("About page is crawlable, linked from the bot and home, and translated",()=
  assert.ok(read("sitemap.xml").includes("<loc>https://roprofile.fun/about/</loc>"));
  const main=html.match(/<main id="main"[\s\S]*?<\/main>/)[0];
  for(const [,key] of main.matchAll(/<(?:h1|h2|h3|p|small)(?:\s[^>]*)?>([^<>]+)<\/(?:h1|h2|h3|p|small)>/g))for(const lang of ["uk","ru"])assert.notEqual(translateStudio(lang,key),key,lang+" "+key);
+});
+
+import {tradingRoutes,tradingPath} from "../docs/assets/trading-routes.mjs";
+import {renderTradingPage} from "./render-trading-pages.mjs";
+import {rapChange,analyzeInventoryFile,normalizeLimitedIds} from "../docs/assets/trading-core.mjs";
+test("ten Trading Hub pages are reproducible, canonical and crawlable",()=>{
+ const hub=read("trading/index.html"),catalog=read("catalog/index.html"),sitemap=read("sitemap.xml");
+ assert.equal(tradingRoutes.length,10);
+ for(const t of tradingRoutes){const path=tradingPath(t.id),html=read(path.slice(1)+"index.html");assert.equal(html,renderTradingPage(hub,t),t.id);assert.ok(hub.includes('href="'+path+'" data-trade-tool="'+t.id+'"'));assert.ok(html.includes('data-initial-tool="'+t.id+'"'));assert.ok(html.includes('<link rel="canonical" href="https://roprofile.fun'+path+'">'));assert.ok(catalog.includes('href="'+path+'"'));assert.ok(sitemap.includes("<loc>https://roprofile.fun"+path+"</loc>"))}
+});
+test("local trading utilities preserve unknown values, reject bad input and deduplicate IDs",()=>{
+ assert.deepEqual(rapChange("1000","1200"),{before:1000,after:1200,difference:200,percent:20});
+ assert.equal(rapChange("0","12").percent,null);assert.throws(()=>rapChange("-1","2"));
+ const r=analyzeInventoryFile(JSON.stringify({partial:true,items:[{id:"42",rap:100},{id:"42",rap:null},{id:"43",rap:0}]}));
+ assert.equal(r.copies,3);assert.equal(r.unique,2);assert.equal(r.known,2);assert.equal(r.total,100);assert.equal(r.partial,true);
+ assert.throws(()=>analyzeInventoryFile('{"items":[{"id":"42","rap":-1}]}'));assert.throws(()=>analyzeInventoryFile("bad"));
+ assert.deepEqual(normalizeLimitedIds("42, 0042 https://www.roblox.com/catalog/43 invalid"),{ids:["42","43"],invalid:["invalid"],duplicates:1});
 });
