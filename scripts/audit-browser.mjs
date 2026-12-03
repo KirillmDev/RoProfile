@@ -274,6 +274,17 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  assert.equal(await page.locator('select[name="rate"]').inputValue(),"legacy");
  assert.equal(await page.locator(".calc-fx select").inputValue(),"UAH");
  assert.ok(await page.getByRole("button",{name:"Copy calculator link",exact:true}).isVisible());
+
+ // New local visual Studio tools: all routes render and output valid constructor shapes.
+ for(const [tool,expected] of [["udim2","UDim2.new"],["colorsequence","ColorSequence.new"],["numbersequence","NumberSequence.new"],["tweeninfo","TweenInfo.new"],["uipreview","Instance.new"],["gradient","UIGradient"]]){
+  await ready("/studio/#"+tool);
+  await page.locator("#studio-tool .st-output").filter({hasText:expected}).waitFor();
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),tool+" overflow");
+ }
+ await ready("/studio/#colorsequence");
+ await page.getByRole("button",{name:"Add keypoint",exact:true}).click();
+ assert.equal(await page.locator(".st-keypoint").count(),3);
+ await ready("/studio/#localization");await page.locator(".st-table").waitFor();
  // Actual Workspace integration: anonymous mode remains hidden; signed-in UI is
  // exercised with an isolated auth and database stub (no production requests).
  await ready("/workspace/");await page.locator('[data-ws-mode="settings"]').click();assert.ok(await page.locator("#ws-cloud-preferences").isHidden());
