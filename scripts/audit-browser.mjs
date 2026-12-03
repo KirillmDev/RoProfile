@@ -110,6 +110,19 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
    assert.equal(await page.locator(".catalog-card").first().evaluate(e=>getComputedStyle(e).borderTopLeftRadius),"16px");
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
    await page.screenshot({path:resolve(out,"design-catalog-"+theme+"-"+width+".png"),fullPage:true,animations:"disabled"});
+   // Directory actions should span the available card width and remain readable.
+   for(const [route,card,action,count] of [["/catalog/",".catalog-card",".catalog-open",46],["/explorer/",".ex-tool-card",".ex-tool-link",9]]){
+    await ready(route);
+    assert.equal(await page.locator(card+" "+action).count(),count);
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),route+" "+theme+" "+width);
+    const metrics=await page.locator(card+" "+action).evaluateAll(nodes=>nodes.map(n=>{
+     const parent=n.closest(".catalog-card,.ex-tool-card"),p=getComputedStyle(parent),s=getComputedStyle(n),r=n.getBoundingClientRect(),box=parent.getBoundingClientRect();
+     return {height:r.height,width:r.width,available:parent.clientWidth-parseFloat(p.paddingLeft)-parseFloat(p.paddingRight),bottom:box.bottom-r.bottom,border:parseFloat(s.borderTopWidth),center:s.justifyContent,scroll:n.scrollWidth,client:n.clientWidth};
+    }));
+    assert.ok(metrics.every(m=>m.height>=44&&Math.abs(m.width-m.available)<=2&&m.border>=1&&m.center==="center"&&m.scroll<=m.client+2),route+" action geometry "+JSON.stringify(metrics));
+    if(route==="/explorer/")assert.equal(await page.locator(".ex-tool-arrow").count(),0);
+    if(route==="/explorer/")await page.screenshot({path:resolve(out,"design-explorer-"+theme+"-"+width+".png"),fullPage:true,animations:"disabled"});
+   }
    await ready("/tools/devex/");
    assert.equal(await page.locator(".calc-panel").first().evaluate(e=>getComputedStyle(e).borderTopLeftRadius),"16px");
    await page.locator(".settings-trigger").click();
