@@ -1,5 +1,10 @@
 # Changelog
 
+## Workspace — Collections & Analytics Quality — 2026-12-03
+- Added collection search, an unassigned-resource view, and confirmed bulk moves limited to the visible resources.
+- Improved analytics with exact period coverage, missing-data handling, unique-universe totals and weighted daily averages.
+- Added cloud connection recovery, guarded account transitions and regression tests without changing storage limits.
+
 ## Workspace — Resource Management & Navigation — 2026-12-03
 - Redesigned Workspace navigation with dedicated settings, overview shortcuts, responsive resource cards and list layout.
 - Added persistent local resource sorting, search clearing, filtered refresh and export, and visible progress.
