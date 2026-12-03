@@ -135,7 +135,7 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
      const l=[lum(s.color),lum(s.backgroundColor)].sort((a,b)=>b-a);b.remove();return (l[0]+.05)/(l[1]+.05)
     });assert.ok(ratio>=4.5,theme+" "+accent+" primary contrast "+ratio);
    }
-   await page.locator("#rp-density").selectOption("compact");
+   await page.locator("#rp-density-display").click();await page.locator("#rp-density-options [data-value=compact]").click();
    assert.equal(await page.locator(".calc-panel").first().evaluate(e=>getComputedStyle(e).paddingTop),width===390?"12px":"14px");
    await page.screenshot({path:resolve(out,"design-settings-"+theme+"-"+width+".png"),fullPage:true,animations:"disabled"});
    await page.keyboard.press("Escape");
@@ -300,6 +300,31 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  assert.equal(await page.locator(".st-keypoint").count(),3);
  await ready("/studio/#localization");await page.locator(".st-table").waitFor();
 
+
+ // All settings selects use the same floating list without changing row geometry.
+ for(const width of [390,1440]){
+  await page.setViewportSize({width,height:900});await ready("/");
+  assert.equal(await page.locator(".rp-home-tool .rp-home-open").count(),6);
+  assert.ok(await page.locator(".rp-home-tool .rp-home-open").evaluateAll(nodes=>nodes.every(n=>{const s=getComputedStyle(n),p=n.parentElement,c=getComputedStyle(p);return n.offsetHeight>=44&&s.justifyContent==="center"&&parseFloat(s.borderTopWidth)>=1&&Math.abs(n.offsetWidth-(p.clientWidth-parseFloat(c.paddingLeft)-parseFloat(c.paddingRight)))<=2})));
+  assert.match(await page.locator('.rp-home-tool[href="/studio/"] .rp-home-tag').innerText(),/16/);
+  await page.locator(".settings-trigger").click();await page.locator("#rp-currency-display").waitFor();
+  for(const key of ["language","motion","density","currency"]){
+   const control=page.locator("#rp-"+key+"-display"),popup=page.locator("#rp-"+key+"-options");
+   await control.scrollIntoViewIfNeeded();
+   const before=await page.locator(".rp-setting-row").evaluateAll(rows=>rows.map(r=>[r.offsetTop,r.offsetHeight]));
+   await control.click();await popup.waitFor();
+   assert.ok(await popup.evaluate(el=>el.matches(":popover-open")));
+   assert.deepEqual(await page.locator(".rp-setting-row").evaluateAll(rows=>rows.map(r=>[r.offsetTop,r.offsetHeight])),before);
+   assert.ok(await popup.evaluate(el=>{const r=el.getBoundingClientRect();return r.left>=0&&r.right<=innerWidth+1&&r.top>=0&&r.bottom<=innerHeight+1}));
+   await page.keyboard.press("Escape");assert.equal(await control.getAttribute("aria-expanded"),"false");assert.ok(await page.locator("#preferences").evaluate(e=>e.open));
+  }
+  await page.locator("#rp-motion-display").focus();await page.keyboard.press("ArrowDown");await page.keyboard.press("End");await page.keyboard.press("Enter");assert.equal(await page.locator("#rp-motion").inputValue(),"off");
+  await page.locator("#rp-motion-display").click();await page.locator("#rp-motion-options [data-value=system]").click();
+  await page.locator("#rp-currency-display").click();await page.locator("#rp-currency-options [data-value=EUR]").click();assert.equal(await page.locator("#rp-currency").inputValue(),"EUR");
+  await page.locator("#rp-currency-display").click();await page.locator("#rp-currency-options [data-value=USD]").click();
+  await page.locator("#rp-density-display").click();await page.locator("#rp-density-options [data-value=comfortable]").click();
+  await page.locator("[data-close-preferences]").click();
+ }
 
  // Language picker: real flag artwork beside all three autonyms, selection persists.
  await ready("/studio/udim2-editor/");
