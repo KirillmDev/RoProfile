@@ -4,11 +4,12 @@ Updated 2026-12-03. Read AGENTS.md, ROADMAP.md, AUDIT.md and this file before ed
 
 ## Resume here
 - Repository: KirillmDev/RoProfile. Website: https://roprofile.fun/ (GitHub Pages, docs/). Main API: https://api.roprofile.fun/ (Cloudflare Worker, worker/). Separate status service: https://status.roprofile.fun/ (status-worker/).
-- Last verified feature release: PR #19, main b79e724870395175cbd318c91befddb1991668a3. Pages 47138312968, Validate 47138313462, Website Audit 47138313571, IndexNow 47138313514 all succeeded. 31 sitemap pages, 38 tools.
+- Last verified feature release: PR #21, main 197e5ed010b7277c9710a6d59f93c7eb9170f494. PR Validate/Website Audit 47140609829 and 47140609610 passed, including Chromium offline tests. Push Validate/Website Audit/IndexNow 47141150136, 47141149871, 47141149867 succeeded; IndexNow logs verified 35 live files and HTTP 200 for 31 URLs. 31 sitemap pages, 38 catalog tools.
 - Phases 1A–1D, 2A–2B, 3 implemented and deployed, but some live and visual verification remains. Phase 4 PR #18 merged; Pages and API Worker deploy succeeded; status Worker upload succeeded but smoke check received HTTP 403 (47135621744). Do not weaken Cloudflare security to make a test pass.
 - Phase 5A: Experience Comparison (/compare/) and API Documentation (/api-docs/) published. Uses existing endpoints; browser tests mock API responses, not proof of live functionality.
 - Phase 5B research: official Marketplace search documented at https://create.roblox.com/docs/projects/assets/api; live response unavailable, so no production discovery feature shipped.
-- In progress: feat/pwa-phase-6. Explicit opt-in static offline package, manifest, installation controls, and Chromium offline tests. Verify actual PR CI/deploy before marking done. Next Phase 7, then remaining live UGC verification and optional account sync.
+- Phase 6 shipped; static offline package is opt-in. Native installation and optional account settings sync remain unverified/not implemented.
+- In progress: feat/seo-release-phase-7; static SEO review of all 31 pages, new SEO regression test and sitemap lastmod corrections. Find the PR and confirm exact-head CI before merging; verify publication, then continue remaining live API/status/FX and release preparation.
 - Remaining Phase 5B UGC Discovery: first verify permitted public search API and supported filters/metadata, then implement a bounded cached read-only feature only where evidence supports it. Do not invent data or circumvent authentication/rate limits. If blocked, document precise reason and move to Phase 6 PWA. Phase 6 offline support limited to local tools, no caching private or authenticated data. Phase 7 SEO, regression and release.
 - Still open: real FX, live comparison and other API checks; authenticated Workspace; real telemetry and quota baseline, independent monitoring, remaining visual review. Check AUDIT.md.
 
