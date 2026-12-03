@@ -17,3 +17,5 @@ Read this file and [HANDOFF.md](HANDOFF.md), [ROADMAP.md](ROADMAP.md), [AUDIT.md
 - Currency rates are reference estimates: preserve exact Robux and base USD calculations, use a fixed allowlisted provider URL, cache rates, display observation dates and never substitute guessed rates.
 
 - Keep HANDOFF.md current after each work package, including unfinished branches, actual PR/CI/deployment evidence and the next task. Recheck current repository state when resuming in a new chat.
+
+- PWA is opt-in. Keep service-worker.js limited to exact public static local-tool URLs, never cache API responses or authenticated pages. For offline-supported page or dependency changes, update the precache list and bump the offline cache version; run both static and real offline Chromium checks. Do not claim native installation verified from a browser offline test.

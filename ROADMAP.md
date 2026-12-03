@@ -19,27 +19,27 @@ Read with [AGENTS.md](AGENTS.md). This is the implementation order, not a claim 
 - [ ] Roll out page groups incrementally, verify representative screenshots and browser interactions before moving to the next group.
 
 ## Phase 3 — Navigation & Personalization
-- [ ] Global Command Palette (Ctrl/Cmd+K, accessible mobile search trigger), using the existing tool catalog as source of truth.
-- [ ] Universal History for intentional Explorer visits, local only by default, bounded retention, clear/delete controls; no private query data or automatic server logging.
-- [ ] Favorite Tools: pin/unpin/reorder, local storage, accessible controls, homepage and catalog integration.
+- [x] Global Command Palette (Ctrl/Cmd+K, accessible mobile search trigger), using the existing tool catalog as source of truth.
+- [x] Universal History for intentional Explorer visits, local only by default, bounded retention, clear/delete controls; no private query data or automatic server logging.
+- [x] Favorite Tools: pin/unpin/reorder, local storage, accessible controls, homepage and catalog integration.
 - [ ] Integrate all preferences without breaking older stored settings.
 
 ## Phase 4 — Infrastructure & Performance
 - [ ] Establish baseline of latency, error rates, request counts, cache hit rates and Cloudflare/Supabase quota usage.
-- [ ] Test 10/25/50 virtual clients against mocks or a controlled staging environment; distinguish simulated results from real production users. No unsolicited third-party load tests.
+- [x] Test 10/25/50 virtual clients against mocks or a controlled staging environment; distinguish simulated results from real production users. No unsolicited third-party load tests.
 - [ ] Check admission control, bounded concurrency, cache TTL/stale behavior, deduplication, deadlines, retry/backoff, and RoTunnel behavior only within approved provider and upstream rate-limit rules.
 - [ ] Separate main API and status test/deployment triggers; verify all backend dependency paths and production target names. Test bundled browser scripts and public endpoints.
-- [ ] Add low-cost cached footer status indicator, with clear unknown/stale state, no per-visitor upstream probes.
+- [x] Add low-cost cached footer status indicator, with clear unknown/stale state, no per-visitor upstream probes.
 - [ ] Assess safe independent monitoring for bot, OAuth, Supabase and provider; no exposure of private credentials, no synthetic uptime, no expensive recurring reads.
 - [ ] Improve mobile performance, accessibility and failure recovery; document rollback procedure.
 
-## Current focus: Phase 5 — Professional Tools
-- [ ] Experience Comparison: up to four experiences, typed IDs, comparable real metrics, missing data explicitly unknown; reuse cached Explorer data.
+## Phase 5 — Professional Tools (UGC live verification remains)
+- [x] Experience Comparison: up to four experiences, typed IDs, comparable real metrics, missing data explicitly unknown; reuse cached Explorer data.
 - [ ] UGC Discovery: verify permitted public endpoints, coverage and limitations first; filters, creator links, availability, resale and sale locations only when supported.
-- [ ] Standalone API documentation: supported endpoints, schemas, errors, limits, cache semantics, examples, Playground integration and status links; no arbitrary URL proxy.
+- [x] Standalone API documentation: supported endpoints, schemas, errors, limits, cache semantics, examples, Playground integration and status links; no arbitrary URL proxy.
 - [ ] Incremental improvements to Explorer, Trading Hub, Developer Workspace and Studio based on audit findings. Do not duplicate working tools.
 
-## Phase 6 — RoProfile App
+## Current focus: Phase 6 — RoProfile App
 - [ ] PWA manifest, icons, install UX and versioned service worker.
 - [ ] Offline support for explicitly local calculators and Studio utilities; label stale FX; never cache authenticated/private responses or claim remote APIs work offline.
 - [ ] Optional account settings sync; minimize database reads/writes, check RLS, data retention, logout and guest compatibility before enabling.
@@ -76,3 +76,5 @@ Read with [AGENTS.md](AGENTS.md). This is the implementation order, not a claim 
 - Phase 4: cached footer status, stricter cache validation, cooldown protection, separated deployment/test triggers and mock 10/25/50 client cases. Previous release Pages confirmed (47132700035). Real telemetry/quota baseline and independent monitoring remain open. Next Phase 5 professional tools, with live API verification where possible.
 
 - Phase 5A: Experience Comparison and public API documentation, catalog/navigation integration and SEO. Phase 4 merged and Pages/main API deployment succeeded; status Worker uploaded but live smoke check returned 403 (47135621744). Remaining Phase 5: verify permitted UGC discovery capabilities; do not invent market data or bypass provider restrictions. PWA and final SEO follow.
+
+- Phase 5A Pages/Validate/Website Audit/IndexNow succeeded (47138312968, 47138313462, 47138313571, 47138313514). Phase 5B official Marketplace API documentation confirmed, live endpoint unavailable through current access; leave implementation open. Phase 6 offline package and manifest implemented in feat/pwa-phase-6; check PR tests and deployment. Account settings sync remains separate. Next Phase 7 SEO and final verification, with remaining UGC work explicitly open.

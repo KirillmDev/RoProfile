@@ -1,0 +1,29 @@
+{
+  "id": "/",
+  "name": "RoProfile — Developer Tools",
+  "short_name": "RoProfile",
+  "description": "Local Roblox developer utilities and calculators",
+  "start_url": "/tools/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#070b16",
+  "theme_color": "#070b16",
+  "icons": [
+    {
+      "src": "/favicon.png",
+      "sizes": "1254x1254",
+      "type": "image/png",
+      "purpose": "any"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Developer Studio",
+      "url": "/studio/"
+    },
+    {
+      "name": "Roblox Calculators",
+      "url": "/tools/"
+    }
+  ]
+}
