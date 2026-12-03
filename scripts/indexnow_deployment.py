@@ -42,13 +42,15 @@ def public_url(path):
         rel = rel.removesuffix("index.html")
     return f"https://{HOST}/" + quote(rel, safe="/")
 
-def verification_paths(sitemap, changed):
+def verification_paths(sitemap, changed, full=True):
     files = {"docs/sitemap.xml", f"docs/{KEY}.txt", "docs/index.html"}
     for node in ET.fromstring(sitemap).findall("s:url/s:loc", NS):
         parsed = urlsplit(node.text.strip())
         if parsed.scheme != "https" or parsed.netloc != HOST or not parsed.path.endswith("/"):
             raise ValueError("Unexpected sitemap URL")
-        files.add("docs/" + parsed.path.lstrip("/") + "index.html")
+        path = "docs/" + parsed.path.lstrip("/") + "index.html"
+        if full or path in changed:
+            files.add(path)
     files.update(p for p in changed if (p.startswith("docs/assets/") and p.endswith((".js", ".mjs", ".css"))) or p in ("docs/favicon.png", "docs/robots.txt"))
     return sorted(files)
 
@@ -84,7 +86,7 @@ def main():
     base = prior_confirmed(revision)
     changed = git("diff", "--name-only", base, revision, "--", "docs").splitlines() if base else []
     if not base or changed:
-        files = verification_paths(Path("docs/sitemap.xml").read_bytes(), changed)
+        files = verification_paths(Path("docs/sitemap.xml").read_bytes(), changed, full=not base)
         # Removed shared assets are not required to exist; sitemap pages and key must.
         files = [p for p in files if Path(p).is_file() or not p.startswith("docs/assets/")]
         wait_for_publication(files, revision)
