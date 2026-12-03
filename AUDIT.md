@@ -57,3 +57,6 @@ Verification: static and Chromium regression cases added for typed links, owner 
 | D05 | Interface | Refine responsive controls, keyboard focus and editor operation translations. |
 
 Verification: Phase 1C publication confirmed by GitHub Pages run 47125355166 (success); post-merge validation and IndexNow succeeded. Phase 1D browser scenarios added for Studio edits, Playground HTTP errors and Workspace cloud-unavailable recovery. Authenticated production Workspace and actual live Roblox responses still require direct verification. No Worker code or database changes.
+
+## Phase 2A — Design System 3.0 foundation
+The shared interface layer now defines consistent spacing, radius, control, focus, selected state and surface tokens across all 29 sitemap pages. Retains existing brand, theme/accent settings, density, responsive layouts, native controls and reduced-motion support. Browser cases measure actual primary-button contrast in both themes with all three accents and verify compact panel padding and mobile overflow. No new network requests or Worker/database modifications. Phase 1D Pages deployment confirmed: run 47127567104. Live production API and authenticated Workspace checks remain outstanding. The next design pass should address individual page composition and shared graph/empty/loading presentation; do not claim the entire design phase is complete.
