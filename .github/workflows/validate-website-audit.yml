@@ -25,3 +25,22 @@ jobs:
           node-version: '22'
       - run: node --check docs/assets/app.js && node --check docs/assets/preferences.js && node --check docs/assets/playground.mjs
       - run: node --test scripts/audit-site.test.mjs
+  browser:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: npm install --no-save --no-package-lock playwright@1.51.1
+      - run: npx playwright install --with-deps chromium
+      - run: node scripts/audit-browser.mjs
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: website-audit-screenshots
+          path: audit-screenshots/
+          if-no-files-found: ignore
+          retention-days: 7
