@@ -318,6 +318,21 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  await page.locator('#studio-library a[data-studio-tool="udim2"]').click();await page.locator("#studio-tool .st-output").filter({hasText:"UDim2.new"}).waitFor();
  assert.equal(new URL(page.url()).pathname,"/studio/udim2-editor/");
  await ready("/studio/#udim2");await page.locator("#studio-tool .st-output").filter({hasText:"UDim2.new"}).waitFor();
+
+ // About: real static story, linked sections, themes and all three languages.
+ for(const [lang,heading] of [["en","About RoProfile"],["uk","Про RoProfile"],["ru","О RoProfile"]]){
+  await page.evaluate(language=>{const p=JSON.parse(localStorage.getItem("roprofile.appearance.v1")||"{}");localStorage.setItem("roprofile.appearance.v1",JSON.stringify({...p,language,theme:language==="uk"?"light":"dark"}))},lang);
+  for(const width of [360,1440]){
+   await page.setViewportSize({width,height:900});await ready("/about/");
+   await page.locator("h1").filter({hasText:heading}).waitFor();
+   assert.equal(await page.locator(".rp-story-timeline li").count(),4);
+   assert.equal(await page.locator(".rp-story-tool").count(),7);
+   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),"About "+lang+" "+width);
+   if(lang==="en")await page.screenshot({path:resolve(out,"about-"+width+".png"),fullPage:true,animations:"disabled"});
+  }
+ }
+ await page.evaluate(()=>{const p=JSON.parse(localStorage.getItem("roprofile.appearance.v1")||"{}");localStorage.setItem("roprofile.appearance.v1",JSON.stringify({...p,language:"en",theme:"dark"}))});
+ await ready("/");assert.ok(await page.locator('#credits a[href="/about/"]').isVisible());
  // Actual Workspace integration: anonymous mode remains hidden; signed-in UI is
  // exercised with an isolated auth and database stub (no production requests).
  await ready("/workspace/");await page.locator('[data-ws-mode="settings"]').click();assert.ok(await page.locator("#ws-cloud-preferences").isHidden());
