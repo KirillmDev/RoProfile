@@ -313,3 +313,16 @@ test("all 16 Studio routes have unique static SEO pages, canonical links, and co
 });
 
 test("Studio guide copy has both Ukrainian and Russian translations",()=>{for(const t of studioRoutes)for(const lang of ["uk","ru"])for(const key of ["description","instructions","limit"]){assert.notEqual(translateStudio(lang,t[key]),t[key],t.id+" "+lang+" "+key)}});
+
+test("About page is crawlable, linked from the bot and home, and translated",()=>{
+ const html=read("about/index.html");
+ assert.match(html,/<h1 class="page-title">About RoProfile<\/h1>/);
+ assert.match(html,/Why the name RoProfile\?/);
+ assert.match(html,/Roblox username in a Discord slash command/);
+ assert.equal((html.match(/class="rp-story-step"/g)||[]).length,4);
+ for(const href of ["/explorer/","/studio/","/discord/","/tools/","/workspace/","/playground/","/trading/"])assert.ok(html.includes('class="rp-story-tool" href="'+href+'"'),href);
+ for(const path of ["index.html","discord/index.html"])assert.ok(read(path).includes('href="/about/"'));
+ assert.ok(read("sitemap.xml").includes("<loc>https://roprofile.fun/about/</loc>"));
+ const main=html.match(/<main id="main"[\s\S]*?<\/main>/)[0];
+ for(const [,key] of main.matchAll(/<(?:h1|h2|h3|p|small)(?:\s[^>]*)?>([^<>]+)<\/(?:h1|h2|h3|p|small)>/g))for(const lang of ["uk","ru"])assert.notEqual(translateStudio(lang,key),key,lang+" "+key);
+});
