@@ -89,3 +89,16 @@ test("comparison uses explicit typed identifiers and preserves unknown statistic
  assert.equal(metricValue(null),null);assert.equal(metricValue(0),0);assert.equal(rating(game.fields),25);
  assert.equal(rating({Likes:0,Dislikes:0}),null);assert.equal(rating({Likes:1,Dislikes:null}),null);
 });
+
+test("offline allowlist contains only existing public static files and local tool pages",()=>{
+ const manifest=JSON.parse(read("manifest.webmanifest")),source=read("assets/offline-assets.js");
+ const paths=JSON.parse(source.match(/self\.RP_OFFLINE_ASSETS=(\[[\s\S]*?\]);/)[1]);
+ const routes=["/app/","/studio/","/tools/devex/","/tools/tax/","/tools/reversetax/","/tools/revenue/","/tools/split/","/tools/ugcprofit/"];
+ assert.equal(manifest.start_url,"/app/");assert.equal(manifest.scope,"/");assert.equal(manifest.display,"standalone");
+ assert.equal(new Set(paths).size,paths.length);
+ for(const p of paths){const u=new URL(p,"https://roprofile.fun");assert.equal(u.origin,"https://roprofile.fun");assert.ok(routes.includes(p)||u.pathname.startsWith("/assets/")||["/favicon.png","/manifest.webmanifest"].includes(p),p);assert.doesNotThrow(()=>read(u.pathname.slice(1)+(u.pathname.endsWith("/")?"index.html":"")),p)}
+ for(const route of routes){assert.ok(paths.includes(route));const html=read(route.slice(1)+"index.html");for(const [,src] of html.matchAll(/(?:src|href)="([^"]+)"/g)){const u=new URL(src,"https://roprofile.fun"+route);if(u.origin==="https://roprofile.fun"&&(u.pathname.startsWith("/assets/")||["/favicon.png","/manifest.webmanifest"].includes(u.pathname)))assert.ok(paths.includes(u.pathname+u.search),route+" "+src)}}
+ assert.ok(paths.includes(manifest.icons[0].src));
+ const sw=read("sw.js");assert.match(sw,/req\.method!=="GET"/);assert.match(sw,/url\.origin!==self\.location\.origin/);assert.match(sw,/allowed\.has\(url\.pathname\+url\.search\)/);assert.match(sw,/credentials:"omit"/);
+ assert.ok(read("index.html").includes('href="/app/"'));assert.ok(read("catalog/index.html").includes('href="/app/"'));
+});
