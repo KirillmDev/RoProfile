@@ -24,7 +24,7 @@ jobs:
         with:
           node-version: '22'
       - name: Validate status Worker
-        run: node --check status-worker/index.mjs && node --test worker/test/status.test.mjs status-worker/test/seo.test.mjs
+        run: node --check status-worker/index.mjs && node --test worker/test/status.test.mjs status-worker/test/*.test.mjs
       - name: Resolve existing status KV binding
         run: |
           python - <<'PY'

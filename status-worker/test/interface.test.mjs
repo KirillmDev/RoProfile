@@ -1,0 +1,25 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import worker,{services} from "../index.mjs";
+test("interactive status history, theme and motion controls use the cached snapshot",async()=>{
+ const html=await (await worker.fetch(new Request("https://status.roprofile.fun/"),{})).text();
+ const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
+ const node=()=>({children:[],dataset:{},attrs:{},textContent:"",append(...v){this.children.push(...v)},replaceChildren(){this.children=[]},setAttribute(k,v){this.attrs[k]=v}});
+ const nodes=new Map(),periods=[7,30,90].map(n=>Object.assign(node(),{dataset:{period:String(n)}})),document={documentElement:node(),getElementById(id){if(!nodes.has(id))nodes.set(id,node());return nodes.get(id)},createElement:node,querySelectorAll(q){return q==="[data-period]"?periods:[]}};
+ const today=new Date().toISOString().slice(0,10),snapshot={checkedAt:Date.now(),services:{api:{state:"operational",ms:42,history:{[today]:{operational:8,degraded:1,outage:1}}}},incidents:[]};
+ let requests=0;const settings=new Map();
+ new Function("document","localStorage","navigator","fetch","setInterval",script)(document,{getItem:k=>settings.get(k),setItem:(k,v)=>settings.set(k,v)},{language:"en"},async()=>{requests++;return Response.json(snapshot)},()=>{});
+ await new Promise(resolve=>setTimeout(resolve,10));
+ assert.equal(nodes.get("rows").children.length,services.length);
+ const api=()=>nodes.get("rows").children[1],bars=()=>api().children[2],details=()=>api().children[4];
+ assert.equal(bars().children.length,90);
+ assert.equal(bars().children.at(-1).dataset.state,"outage");
+ assert.match(details().textContent,/90.00%/);
+ periods[0].onclick();assert.equal(bars().children.length,7);
+ bars().children[0].onclick();assert.match(details().textContent,/No current data/);
+ nodes.get("theme").onchange({target:{value:"light"}});assert.equal(document.documentElement.dataset.theme,"light");
+ nodes.get("motion").onchange({target:{checked:false}});assert.equal(document.documentElement.dataset.motion,"off");
+ nodes.get("language").onchange({target:{value:"uk"}});assert.equal(document.documentElement.lang,"uk");
+ assert.equal(requests,1);
+ assert.equal(settings.get("rp-status-motion"),"off");
+});
