@@ -257,6 +257,23 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
  }
  await page.evaluate(()=>{const p=JSON.parse(localStorage.getItem("roprofile.appearance.v1")||"{}");localStorage.setItem("roprofile.appearance.v1",JSON.stringify({...p,language:"en"}));localStorage.removeItem("roprofile.workspace.widgets.v1")});
+
+ // Connected Tools: validated public identifiers and manual confirmation.
+ await ready("/explorer/game/?id=42");
+ await page.locator('#explorer-result a[href="/workspace/?kind=game&id=42"]').waitFor();
+ await page.locator('#explorer-result a[href="/playground/?endpoint=game&id=42"]').click();
+ await page.locator("#endpoint").waitFor();assert.equal(await page.locator("#endpoint").inputValue(),"game");
+ assert.equal(await page.locator("#identifier").inputValue(),"42");
+ assert.match(await page.locator("#api-status").textContent(),/Request prepared/);
+ await ready("/workspace/?kind=game&id=42");
+ await page.locator("#resource").waitFor();assert.equal(await page.locator("#kind").inputValue(),"game");
+ assert.equal(await page.locator("#resource").inputValue(),"42");
+ assert.equal(await page.locator("#workspace-list .ws-resource").count(),0);
+ await ready("/tools/devex/?amount=100000&rate=legacy&currency=UAH");
+ assert.equal(await page.locator('input[name="amount"]').inputValue(),"100,000");
+ assert.equal(await page.locator('select[name="rate"]').inputValue(),"legacy");
+ assert.equal(await page.locator(".calc-fx select").inputValue(),"UAH");
+ assert.ok(await page.getByRole("button",{name:"Copy calculator link",exact:true}).isVisible());
  // Actual Workspace integration: anonymous mode remains hidden; signed-in UI is
  // exercised with an isolated auth and database stub (no production requests).
  await ready("/workspace/");await page.locator('[data-ws-mode="settings"]').click();assert.ok(await page.locator("#ws-cloud-preferences").isHidden());
