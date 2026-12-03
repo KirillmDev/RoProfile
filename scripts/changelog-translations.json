@@ -718,5 +718,21 @@
   "Updated the optional offline pack and added regression tests without caching account data or increasing backend limits.": {
     "uk": "Оновлено необов’язковий офлайн-пакет і додано регресійні тести без кешування даних акаунта або збільшення серверних лімітів.",
     "ru": "Обновлён необязательный офлайн-пакет и добавлены регрессионные тесты без кэширования данных аккаунта или увеличения серверных лимитов."
+  },
+  "Developer Studio — UI Toolkit — 2026-12-03": {
+    "uk": "Developer Studio — набір UI-інструментів — 2026-12-03",
+    "ru": "Developer Studio — набор UI-инструментов — 2026-12-03"
+  },
+  "Added UDim2, ColorSequence, NumberSequence, TweenInfo, UI Preview and UIGradient tools with validated Luau output.": {
+    "uk": "Додано інструменти UDim2, ColorSequence, NumberSequence, TweenInfo, UI Preview та UIGradient з перевіреним формуванням Luau.",
+    "ru": "Добавлены инструменты UDim2, ColorSequence, NumberSequence, TweenInfo, UI Preview и UIGradient с проверяемой генерацией Luau."
+  },
+  "Added interactive previews, catalog entries, localized controls and optional offline support; all processing stays in the browser.": {
+    "uk": "Додано інтерактивний перегляд, записи каталогу, локалізоване керування та необов’язковий офлайн-режим; обробка відбувається в браузері.",
+    "ru": "Добавлены интерактивный предпросмотр, записи каталога, локализованные элементы управления и необязательный офлайн-режим; обработка выполняется в браузере."
+  },
+  "Fixed a localization editor rendering error and preserved local favorites for new tools without changing the cloud storage contract.": {
+    "uk": "Виправлено помилку відображення редактора локалізації та збережено локальне обране нових інструментів без змін хмарного сховища.",
+    "ru": "Исправлена ошибка отображения редактора локализации и сохранено локальное избранное новых инструментов без изменений облачного хранилища."
   }
 }
