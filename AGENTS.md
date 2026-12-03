@@ -1,5 +1,5 @@
 # RoProfile development rules
-Read this file before changing any part of the project, including in new chats.
+Read this file and [ROADMAP.md](ROADMAP.md) before changing any part of the project, including in new chats. Follow the current phase, update roadmap progress with verified evidence, and record remaining issues or untested scenarios. Prioritize audit and design consistency before expanding features.
  
 - Ship coherent, professional, responsive UI. Reuse existing design tokens, styles and icons in docs/assets/icons. Add matching icons only when necessary. Avoid redundant metrics, empty stretched blocks and horizontal overflow. Check desktop and mobile (360, 390, 768, 1440px), light and dark themes, keyboard access, loading, empty and error states.
 - Localize every new visible label, button, tooltip, placeholder, status, error and chart control in English, Ukrainian and Russian using docs/assets/locales.mjs and the existing i18n mechanism. Dynamic UI must translate at creation time. Keep Roblox-provided names, descriptions, user notes, IDs and data unchanged. Bump cache versions on affected imports and pages.
