@@ -1,5 +1,10 @@
 # Changelog
 
+## Workspace — Resource Management & Navigation — 2026-12-03
+- Redesigned Workspace navigation with dedicated settings, overview shortcuts, responsive resource cards and list layout.
+- Added persistent local resource sorting, search clearing, filtered refresh and export, and visible progress.
+- Improved request deduplication and rate-limit handling, preserved legacy guest bookmarks, and added regression coverage.
+
 ## Cloud Preferences — 2026-12-03
 - Added optional manual cloud saving and restoration of appearance, language, currency and favorite tool shortcuts for signed-in Workspace users.
 - Added owner-isolated storage, revision conflict checks, explicit confirmation and cloud deletion without changing guest mode or analytics retention.
