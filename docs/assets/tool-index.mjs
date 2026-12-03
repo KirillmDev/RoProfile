@@ -185,7 +185,7 @@ export const tools = [
     "icon": "/assets/icons/Terminal.svg"
   },
   {
-    "href": "/studio/#udim2",
+    "href": "/studio/udim2-editor/",
     "category": "studio",
     "keywords": "scale offset pixels layout",
     "title": "UDim2 Editor",
