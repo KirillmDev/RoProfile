@@ -39,6 +39,9 @@ This section supersedes older status notes below. Read current main and exact-he
 ## Visual UI Explorer
 - Added layer search with parent context, object class labels, F2 rename and subtree duplication. Offline pack v14.
 
+## UI editor controls
+- Added reusable native checkbox and decorative icon styles in docs/assets/tool-controls.css. The editor opts into them with rp-check, rp-check-label and rp-tool-icon. Updated editor panels, action icons and offline pack v15.
+
 ## Earlier project history (historical)
 ## Resume here
 - Repository: KirillmDev/RoProfile. Website: https://roprofile.fun/ (GitHub Pages, docs/). Main API: https://api.roprofile.fun/ (Cloudflare Worker, worker/). Separate status service: https://status.roprofile.fun/ (status-worker/).

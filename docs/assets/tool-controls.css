@@ -1,0 +1,25 @@
+/* Shared tool controls. Apply .rp-check to a native input and .rp-check-label to its label. */
+.rp-check-label{display:flex;align-items:center;gap:8px;min-height:34px;cursor:pointer}
+input.rp-check[type="checkbox"]{
+ appearance:none;display:inline-grid;place-items:center;flex:0 0 18px;
+ inline-size:18px;block-size:18px;min-inline-size:18px;min-block-size:18px;
+ margin:0;padding:0;border:1px solid var(--panel-border);border-radius:5px;
+ background:var(--control-bg);color:white;cursor:pointer;box-shadow:none;
+}
+input.rp-check[type="checkbox"]:checked{background:var(--rp-primary-bg,#365abc);border-color:transparent}
+input.rp-check[type="checkbox"]:checked::after{
+ content:"";width:13px;height:13px;background:currentColor;mask:url("./icons/Check.svg") center/contain no-repeat;
+}
+input.rp-check[type="checkbox"]:focus-visible{outline:2px solid var(--rp-focus,var(--accent));outline-offset:3px}
+.rp-check-label:hover input.rp-check:not(:disabled):not(:checked){border-color:var(--rp-focus,var(--accent))}
+input.rp-check[type="checkbox"]:disabled{opacity:.55;cursor:default}
+@media(forced-colors:active){input.rp-check[type="checkbox"]{appearance:auto}input.rp-check[type="checkbox"]::after{display:none}}
+.rp-tool-icon{display:inline-block;flex:none;width:16px;height:16px;background:currentColor;mask:var(--rp-icon) center/contain no-repeat}
+.rp-tool-with-icon{display:inline-flex;align-items:center;gap:7px}
+
+.rp-tool-field{
+ max-width:100%;min-width:0;min-height:36px;padding:7px 8px;
+ background:var(--control-bg);color:var(--text);border:1px solid var(--panel-border);
+ border-radius:var(--rp-control-radius,8px);font:inherit;
+}
+.rp-tool-field:focus-visible{outline:2px solid var(--rp-focus,var(--accent));outline-offset:2px}
