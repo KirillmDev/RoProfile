@@ -1,0 +1,85 @@
+import {canContain,limit,makeNode,restoreNodes,removeNode} from "./studio-editor-core.mjs?v=4";
+
+export const projectLimit=8;
+export const fileLimit=256*1024;
+const format="roprofile.ui-editor";
+const version=1;
+export function encodeProject(kind,name,nodes){
+ return JSON.stringify({format,version,kind,name,nodes},null,2);
+}
+export function decodeProject(text){
+ if(typeof text!=="string"||text.length>fileLimit)return null;
+ try{
+  const {format:tag,version:v,kind,name,nodes:data}=JSON.parse(text);
+  if(tag!==format||v!==version||!["project","branch"].includes(kind)||typeof name!=="string"||!name.trim()||name.length>80)return null;
+  const fields=Object.keys(makeNode(1,"Frame",null));
+  if(!Array.isArray(data)||data.some(node=>!node||fields.some(key=>!Object.hasOwn(node,key))))return null;
+  const nodes=restoreNodes(data);
+  if(!nodes||(kind==="branch"&&nodes.filter(node=>node.parent===null).length!==1))return null;
+  return {kind,name,nodes};
+ }catch{return null;}
+}
+export function branchNodes(nodes,id){
+ const rest=new Set(removeNode(nodes,id).map(node=>node.id));
+ return nodes.filter(node=>!rest.has(node.id)).map(node=>node.id===id?{...node,parent:null}:node);
+}
+export function insertBranch(nodes,branch,parent){
+ if(!branch.length||nodes.length+branch.length>limit)return null;
+ if(parent!==null&&!canContain(nodes.find(node=>node.id===parent)?.kind))return null;
+ const used=new Set(nodes.map(node=>node.id)),ids=new Map();
+ let next=1;
+ const copies=branch.map(node=>{
+  while(used.has(next))next++;
+  const id=next++;ids.set(node.id,id);
+  return {...node,id,parent:node.parent===null?parent:ids.get(node.parent)};
+ });
+ return {nodes:[...nodes,...copies],id:copies[0].id};
+}
+export function dropBranch(nodes,id,target,placement){
+ const source=nodes.find(node=>node.id===id),destination=nodes.find(node=>node.id===target);
+ if(!source||(!destination&&target!==null)||!["before","after","inside"].includes(placement))return nodes;
+ if(placement!=="inside"&&!destination)return nodes;
+ const rest=removeNode(nodes,id),ids=new Set(rest.map(node=>node.id));
+ if(target!==null&&!ids.has(target))return nodes;
+ const parent=placement==="inside"?target:destination.parent;
+ if(parent!==null&&!canContain(rest.find(node=>node.id===parent)?.kind))return nodes;
+ const moved=nodes.filter(node=>!ids.has(node.id));
+ const children=new Map();
+ for(const node of rest){
+  if(!children.has(node.parent))children.set(node.parent,[]);
+  children.get(node.parent).push(node);
+ }
+ const siblings=children.get(parent)??[];
+ const index=placement==="inside"?siblings.length:siblings.findIndex(node=>node.id===target)+(placement==="after"?1:0);
+ siblings.splice(index,0,{...source,parent});
+ children.set(parent,placement==="inside"?siblings:siblings.map((node,i)=>({...node,zIndex:i+1})));
+ const result=[];
+ function visit(key){
+  for(const node of children.get(key)??[]){
+   result.push(node);
+   if(node.id===id)result.push(...moved.slice(1));
+   else visit(node.id);
+  }
+ }
+ visit(null);
+ return result;
+}
+export function parentSize(nodes,id,viewport){
+ const byId=new Map(nodes.map(node=>[node.id,node]));
+ const chain=[];
+ let node=byId.get(id);
+ while(node?.parent!=null){node=byId.get(node.parent);if(!node)break;chain.push(node);}
+ return chain.reverse().reduce(([pw,ph],item)=>{
+  const width=Math.max(1,item.width+item.widthScale*pw),height=Math.max(1,item.height+item.heightScale*ph);
+  return [width,item.kind==="ScrollingFrame"?Math.max(height,item.canvasHeight):height];
+ },viewport);
+}
+export function scaleNode(node,[width,height]){
+ const converted={...node};
+ for(const [offset,scale,base,min] of [["x","xScale",width,-2],["y","yScale",height,-2],["width","widthScale",width,0],["height","heightScale",height,0]]){
+  const next=Number((node[scale]+node[offset]/base).toFixed(6));
+  if(!Number.isFinite(next)||next<min||next>2)return null;
+  converted[scale]=next;converted[offset]=0;
+ }
+ return converted;
+}

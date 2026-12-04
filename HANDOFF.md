@@ -42,6 +42,9 @@ This section supersedes older status notes below. Read current main and exact-he
 ## UI editor controls
 - Added reusable native checkbox and decorative icon styles in docs/assets/tool-controls.css. The editor opts into them with rp-check, rp-check-label and rp-tool-icon. Updated editor panels, action icons and offline pack v15.
 
+## Visual editor projects and hierarchy
+- Added up to eight browser-local projects, versioned .rpui project and branch import/export, validation without script execution, desktop hierarchy drag/drop and shortcuts, text editing, a site-themed palette and conversion to Scale. Offline pack v16.
+
 ## Earlier project history (historical)
 ## Resume here
 - Repository: KirillmDev/RoProfile. Website: https://roprofile.fun/ (GitHub Pages, docs/). Main API: https://api.roprofile.fun/ (Cloudflare Worker, worker/). Separate status service: https://status.roprofile.fun/ (status-worker/).

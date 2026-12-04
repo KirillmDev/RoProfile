@@ -7,11 +7,11 @@ export const isText=kind=>["TextLabel","TextButton","TextBox"].includes(kind);
 export const isImage=kind=>["ImageLabel","ImageButton"].includes(kind);
 export const fonts=["SourceSans","SourceSansBold","Gotham","GothamBold","Arial","Code"];
 export const limit=40;
-export const bounds={x:[-4096,4096],y:[-4096,4096],width:[1,4096],height:[1,4096],radius:[0,1000],textSize:[1,100], xScale:[-2,2,.01],yScale:[-2,2,.01],widthScale:[0,2,.01],heightScale:[0,2,.01],
+export const bounds={x:[-4096,4096],y:[-4096,4096],width:[0,4096],height:[0,4096],radius:[0,1000],textSize:[1,100], xScale:[-2,2,.000001],yScale:[-2,2,.000001],widthScale:[0,2,.000001],heightScale:[0,2,.000001],
  anchorX:[0,1,.01],anchorY:[0,1,.01],rotation:[-180,180],transparency:[0,1,.01],textTransparency:[0,1,.01],imageTransparency:[0,1,.01],zIndex:[1,100],stroke:[0,20],canvasHeight:[1,8192]};
 export function clamp(key,value){
  const [min,max,step=1]=bounds[key];
- return Math.min(max,Math.max(min,Number((Math.round(value/step)*step).toFixed(2))));
+ return Math.min(max,Math.max(min,Number((Math.round(value/step)*step).toFixed(6))));
 }
 
 export function makeNode(id,kind,parent){
@@ -26,7 +26,8 @@ export function restoreNodes(raw){
  const known=new Map(),result=[];
  for(const entry of raw){
   if(!entry||typeof entry!=="object")return null;
-  const node={...makeNode(entry.id,entry.kind,entry.parent),...entry};
+  const node=makeNode(entry.id,entry.kind,entry.parent);
+  for(const key of Object.keys(node))if(Object.hasOwn(entry,key))node[key]=entry[key];
   if(!node||!Number.isSafeInteger(node.id)||node.id<1||node.id>1e6||known.has(node.id)||!kinds.includes(node.kind))return null;
   if(node.parent!==null&&!canContain(known.get(node.parent)?.kind))return null;
   if(Object.keys(bounds).some(key=>!Number.isFinite(node[key])||clamp(key,node[key])!==node[key]))return null;

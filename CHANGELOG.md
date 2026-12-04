@@ -1,5 +1,8 @@
 # Changelog
 
+## RoProfile — UI editor projects and shortcuts — 2026-12-04
+- Added browser projects, portable project and branch files, drag-and-drop hierarchy, desktop shortcuts, a color palette and Scale conversion.
+
 ## RoProfile — UI editor design system — 2026-12-04
 - Unified UI editor checkboxes, field sizes and panel actions and added shared tool styles and icons.
 
