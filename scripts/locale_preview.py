@@ -24,7 +24,7 @@ SKIP = {"script", "style", "code", "pre", "textarea"}
 SEO_META = {"description", "og:title", "og:description", "og:image:alt",
             "twitter:title", "twitter:description", "twitter:image:alt"}
 NEUTRAL = {"RoProfile", "Roblox", "Discord", "API", "JSON", "CSV", "Luau", "Robux",
-           "USD", "EUR", "UAH", "UUID", "URL", "ID", "Color3", "CFrame", "UDim2"}
+           "USD", "EUR", "UAH", "UUID", "URL", "ID", "Color3", "CFrame", "UDim2", "Ro", "© 2026 RoProfile", "DevEx"}
 
 def localized(path, lang):
     return ("/" + lang + path) if lang != "en" else path
@@ -214,6 +214,9 @@ def main():
         raise SystemExit("Preview output must be outside the published docs directory.")
     dictionaries = json.loads(subprocess.check_output(["node", "--input-type=module", "-e",
         "import {dictionaries} from './docs/assets/locales.mjs'; console.log(JSON.stringify(dictionaries))"], cwd=ROOT, text=True))
+    supplements = json.loads((ROOT / "scripts" / "locale-static-translations.json").read_text(encoding="utf-8"))
+    for lang in LANGS:
+        dictionaries[lang].update(supplements[lang])
     report = build(docs, output, dictionaries)
     print("Source pages:", report["source_pages"], "| non-public previews:", report["preview_pages"])
     for lang, summary in report["languages"].items():

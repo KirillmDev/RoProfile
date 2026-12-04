@@ -4,6 +4,7 @@ on:
     paths:
       - 'docs/**'
       - 'scripts/locale_preview.py'
+      - 'scripts/locale-static-translations.json'
       - 'scripts/test_locale_preview.py'
       - '.github/workflows/international-seo.yml'
   push:
@@ -11,6 +12,7 @@ on:
     paths:
       - 'docs/**'
       - 'scripts/locale_preview.py'
+      - 'scripts/locale-static-translations.json'
       - 'scripts/test_locale_preview.py'
       - '.github/workflows/international-seo.yml'
   workflow_dispatch:
