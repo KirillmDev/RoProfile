@@ -370,3 +370,17 @@ test("international variants preserve source routes, reciprocal hreflang and pub
   }
  }
 });
+test("priority tools have localized static guides, FAQ and verified DevEx examples",()=>{
+ for(const prefix of international?["","uk/","ru/"]:[""]){
+  for(const [route,id,count] of [["explorer/profile/","profile-guide",5],["tools/devex/","devex-guide",5],["studio/","studio-guide",4]]){
+   const h=read(prefix+route+"index.html");
+   assert.ok(h.includes('id="'+id+'"'),prefix+route);
+   assert.equal((h.match(/<details><summary>/g)||[]).length,count,prefix+route);
+   assert.equal((h.match(/<details><summary>/g)||[]).length,(h.match(/<\/details>/g)||[]).length,prefix+route);
+   if(id==="devex-guide"){
+    for(const amount of ["$114.00","$380.00","$3,800.00"])assert.ok(h.includes(amount),amount);
+    assert.ok(h.includes("https://create.roblox.com/docs/production/monetization/developer-exchange"));
+   }
+  }
+ }
+});
