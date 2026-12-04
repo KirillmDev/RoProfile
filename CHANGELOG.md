@@ -1,5 +1,8 @@
 # Changelog
 
+## RoProfile — UI editor design system — 2026-12-04
+- Unified UI editor checkboxes, field sizes and panel actions and added shared tool styles and icons.
+
 ## RoProfile — UI Explorer search and duplication — 2026-12-04
 - Added object search with parent context, branch duplication, and quick renaming in the visual UI editor.
 

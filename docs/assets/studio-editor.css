@@ -1,5 +1,5 @@
 .ui-editor{padding-bottom:64px}
-.ui-editor-layout{display:grid;grid-template-columns:minmax(160px,.7fr) minmax(0,2fr) minmax(205px,.9fr);gap:14px;align-items:start;margin-block:22px}
+.ui-editor-layout{display:grid;grid-template-columns:minmax(205px,.8fr) minmax(0,2fr) minmax(230px,1fr);gap:14px;align-items:start;margin-block:22px}
 .ui-editor-panel{min-width:0;padding:16px;border:1px solid var(--panel-border);border-radius:var(--rp-radius);background:var(--panel)}
 .ui-editor-panel h2{font-size:1.05rem;margin:0 0 12px}
 .ui-editor-actions,.ui-editor-add{display:flex;flex-wrap:wrap;gap:8px}
@@ -10,7 +10,6 @@
 #ui-editor-tree [aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 3px 0 var(--accent)}
 .ui-editor-canvas-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
 .ui-editor-canvas-head label{display:flex;align-items:center;flex-wrap:wrap;gap:8px}
-.ui-editor select,.ui-editor input,.ui-editor textarea{max-width:100%;min-width:0;background:var(--control-bg);color:var(--text);border:1px solid var(--panel-border);border-radius:8px;padding:7px 8px}
 .ui-editor input[type="color"]{min-height:40px;width:100%}
 .ui-editor-stage-wrap{display:grid;place-items:center;min-height:235px;margin-top:12px;padding:6px;background:var(--control-bg);border-radius:10px;border:1px solid var(--panel-border)}
 #ui-editor-stage{position:relative;overflow:hidden;container-type:inline-size;background:repeating-linear-gradient(0deg,transparent 0 19px,var(--panel-border) 19px 20px),repeating-linear-gradient(90deg,var(--control-bg) 0 19px,var(--panel-border) 19px 20px);outline:1px solid var(--panel-border)}
@@ -49,3 +48,18 @@
 .ui-editor-tree-row [data-node]{display:flex;align-items:flex-start;flex-direction:column;gap:0;padding:5px 8px}
 .ui-editor-tree-row [data-node] small{color:var(--muted);font-weight:400;font-size:.72rem}
 .ui-editor-tree-row.is-hidden-layer [data-node] span{opacity:.65}
+.ui-editor-panel{padding:clamp(12px,1.3vw,16px)}
+.ui-editor-panel h2 .rp-tool-icon,.ui-editor-panel summary .rp-tool-icon{color:var(--accent)}
+.ui-editor-toolbar .rp-check-label,.ui-editor-fields .rp-check-label{display:flex;gap:8px;align-items:center}
+.ui-editor-fields .rp-check-label{grid-column:1/-1}
+.ui-editor-fields :is(input:not([type=checkbox]),select),.ui-editor-add select,.ui-editor-explorer-tools input{min-height:36px;width:100%}
+.ui-editor-fields input[type=color]{height:36px;min-height:36px}
+.ui-editor-fields label{min-width:0}
+.ui-editor-add>.button,.ui-editor-explorer-tools>.button,#ui-editor-delete{min-height:36px}
+.ui-editor-add>.button{flex:1 1 100%;justify-content:flex-start}
+.ui-editor-explorer-tools label.rp-tool-with-icon{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center}
+.ui-editor-explorer-tools label input{grid-column:1/-1}
+.ui-editor-tree-row [data-node]{display:flex;flex-direction:row;align-items:center;gap:8px}
+.ui-editor-layer-caption{display:flex;flex:1;min-width:0;flex-direction:column}
+.ui-editor-tree-row [data-node]>.rp-tool-icon{color:var(--accent)}
+.ui-editor-panel [hidden]{display:none}

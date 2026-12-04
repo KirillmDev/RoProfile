@@ -423,6 +423,13 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  assert.match(await page.locator("#studio-tool .st-output").textContent(),/label\.TextSize = 32/);
  await page.getByRole("link",{name:"Roblox Visual UI Editor",exact:true}).click();
  await page.locator("#ui-editor-stage .ui-editor-layer").first().waitFor();
+ const styledChecks=page.locator(".ui-editor input[type=checkbox]");
+ assert.ok(await styledChecks.count()>=5);
+ assert.ok(await styledChecks.evaluateAll(nodes=>nodes.every(node=>{
+  const style=getComputedStyle(node);
+  return node.classList.contains("rp-check")&&style.width==="18px"&&style.height==="18px"&&style.borderRadius==="5px";
+ })));
+ assert.ok(await page.locator(".ui-editor-tree-row .rp-tool-icon").first().isVisible());
  const editorCode=page.locator("#ui-editor-code");
  await page.locator("#ui-editor-nest").check();
  await page.getByRole("button",{name:"Add TextButton",exact:true}).click();

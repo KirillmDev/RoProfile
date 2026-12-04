@@ -12,6 +12,24 @@ const layout=$(".ui-editor-layout"),workbench=document.createElement("div");
 workbench.id="ui-editor-workbench";
 const exportPanel=layout.nextElementSibling;
 layout.before(workbench);workbench.append(layout,exportPanel);
+function icon(name){
+ const element=document.createElement("span");
+ element.className="rp-tool-icon";
+ element.setAttribute("aria-hidden","true");
+ element.style.setProperty("--rp-icon",`url("/assets/icons/${name}.svg")`);
+ return element;
+}
+function addIcon(element,image){
+ element.classList.add("rp-tool-with-icon");
+ element.prepend(icon(image));
+}
+for(const input of $(".ui-editor").querySelectorAll("input:not([type=checkbox]),select,textarea"))input.classList.add("rp-tool-field");
+const objectIcons={Frame:"Layers",ScrollingFrame:"List",TextLabel:"Message",TextButton:"Commands",TextBox:"Code",ImageLabel:"Image",ImageButton:"Image"};
+nest.classList.add("rp-check");
+nest.closest("label").classList.add("rp-check-label");
+for(const [element,image] of [[$(".ui-editor-layers h2"),"Layers"],[$(".ui-editor-canvas-head h2"),"Monitor"],[form.previousElementSibling,"Settings"],[$('label[for="ui-editor-code"]'),"Code"],[$("#ui-editor-copy"),"Copy"],[remove,"Trash"]]){
+ if(element)addIcon(element,image);
+}
 function control(name,label,type,options=[]){
  const wrapper=document.createElement("label"),title=document.createElement("span");
  title.textContent=tr(label);
@@ -21,12 +39,17 @@ function control(name,label,type,options=[]){
   input.setAttribute("aria-label",tr(label));
   for(const option of options)input.add(new Option(tr(option),option));
  }else input.type=type;
- wrapper.append(title,input);
+ if(type!=="checkbox")input.classList.add("rp-tool-field");
+ if(type==="checkbox"){
+  wrapper.classList.add("rp-check-label");
+  input.classList.add("rp-check");
+  wrapper.append(input,title);
+ }else wrapper.append(title,input);
  return [wrapper,input];
 }
 function section(label,specs,host=form){
  const group=document.createElement("details"),heading=document.createElement("summary"),grid=document.createElement("div");
- heading.textContent=tr(label);grid.className="ui-editor-fields";
+ heading.textContent=tr(label);addIcon(heading,({Object:"Layers",Transform:"Grid","Layer appearance":"Eye",Typography:"Message",Image:"Image",Scrolling:"List"})[label]);grid.className="ui-editor-fields";
  const inputs=specs.map(spec=>{const [label,input]=control(...spec);grid.append(label);return input;});
  group.append(heading,grid);host.append(group);
  return [group,inputs];
@@ -61,6 +84,7 @@ for(const input of [grid,snapping,gridSize])input.addEventListener("change",()=>
 function updateFullscreen(){
  const on=document.fullscreenElement===workbench||workbench.classList.contains("is-expanded");
  fullscreen.textContent=tr(on?"Exit fullscreen":"Fullscreen");
+ addIcon(fullscreen,on?"Close":"Maximize");
  fullscreen.setAttribute("aria-pressed",String(on));
 }
 fullscreen.onclick=async()=>{
@@ -97,6 +121,7 @@ for(const [button,label] of [[rename,"Rename object"],[duplicate,"Duplicate bran
  button.type="button";button.className="button button-outline";button.textContent=tr(label);
 }
 treeFeedback.className="st-help";treeFeedback.setAttribute("role","status");
+addIcon(searchLabel,"Search");addIcon(rename,"Edit");addIcon(duplicate,"Copy");
 explorerTools.append(searchLabel,rename,duplicate);tree.before(explorerTools,treeFeedback);
 search.addEventListener("input",renderTree);
 function renameObject(){
@@ -138,14 +163,17 @@ function renderTree(){
    button.setAttribute("aria-pressed",String(node.id===active));
    const title=document.createElement("span"),kind=document.createElement("small");
    title.textContent=node.name;kind.textContent=node.kind;kind.setAttribute("aria-hidden","true");
-   button.append(title,kind);button.title=node.kind;
+   const caption=document.createElement("span");
+   caption.className="ui-editor-layer-caption";caption.append(title,kind);
+   button.append(icon(objectIcons[node.kind]),caption);button.title=node.kind;
+   if(!node.visible)button.append(icon("Eye"));
    if(!node.visible)row.classList.add("is-hidden-layer");
    if(!query&&children.has(node.id)){
     const toggle=document.createElement("button");
     toggle.type="button";toggle.className="button button-outline";toggle.dataset.toggle=String(node.id);
     toggle.setAttribute("aria-expanded",String(!collapsed.has(node.id)));
     toggle.setAttribute("aria-label",tr("Toggle children")+" · "+node.name);
-    toggle.textContent=collapsed.has(node.id)?"▸":"▾";row.append(toggle);
+    toggle.append(icon(collapsed.has(node.id)?"ChevronRight":"ChevronDown"));row.append(toggle);
    }
    row.append(button);tree.append(row);
    if(query||!collapsed.has(node.id))append(node.id,depth+1);
@@ -282,6 +310,7 @@ const add=$(".ui-editor-add");
 const [insertLabel,insertKind]=control("kind","Insert object","select",kinds);
 const insert=document.createElement("button");insert.type="button";insert.className="button button-primary";insert.textContent=tr("Insert");
 add.append(insertLabel,insert);
+for(const button of add.querySelectorAll("button"))addIcon(button,button.dataset.addKind?objectIcons[button.dataset.addKind]:"Plus");
 for(const button of add.querySelectorAll("button")){
  button.addEventListener("click",()=>{
   if(nodes.length>=limit){status.textContent=tr("The layout can contain up to 40 elements.");return;}
