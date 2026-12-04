@@ -1,0 +1,1 @@
+Keep all original licenses and notices. Upstream versions may differ from Roblox Studio. Review font-manifest.json.
