@@ -284,8 +284,15 @@ test("Studio UI generators validate coordinates, keypoints and easing",()=>{
  assert.match(sequence([{time:0,value:0,envelope:2},{time:1,value:1}],"number").code,/NumberSequenceKeypoint.new\(0, 0, 2\)/);
  assert.equal(tweenInfo(.5,"Quad","Out",0,false,0),"TweenInfo.new(0.5, Enum.EasingStyle.Quad, Enum.EasingDirection.Out, 0, false, 0)");
  assert.throws(()=>tweenInfo(.5,"bad","Out",0,false,0));
- const r=uiFrame({width:800,height:400,x:.5,ox:0,y:.5,oy:0,sx:.5,sw:0,sy:.5,sh:0,ax:.5,ay:.5,radius:12,color:"#123456",text:'a"b'});
+ const ui={width:800,height:400,x:.5,ox:0,y:.5,oy:0,sx:.5,sw:0,sy:.5,sh:0,ax:.5,ay:.5,radius:12,color:"#123456",text:'a"b'};
+ const r=uiFrame(ui);
  assert.equal(r.x,200);assert.equal(r.y,100);assert.equal(r.width,400);assert.match(r.code,/label.AnchorPoint = Vector2.new\(0.5, 0.5\)/);
+ assert.match(r.code,/LocalPlayer:WaitForChild\("PlayerGui"\)/);
+ assert.match(r.code,/Instance.new\("ScreenGui"\)/);
+ assert.match(r.code,/corner.Parent = label\nlabel.Parent = screenGui\nscreenGui.Parent = playerGui$/);
+ assert.equal(uiFrame({...ui,radius:999}).radius,100);
+ assert.match(uiFrame({...ui,radius:999}).code,/CornerRadius = UDim.new\(0, 999\)/);
+ assert.equal(uiFrame({...ui,sx:0,sy:0}).radius,0);
  assert.match(gradient([{time:0,value:"#000"},{time:1,value:"#fff"}],90).code,/gradient.Rotation = 90/);
 });
 

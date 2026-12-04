@@ -403,6 +403,22 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
   await page.locator("#studio-tool .st-output").filter({hasText:expected}).waitFor();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),tool+" overflow");
  }
+ await ready("/studio/ui-preview/");
+ const previewFrame=page.locator(".st-ui-frame");
+ await previewFrame.waitFor();
+ assert.match(await page.locator("#studio-tool .st-output").textContent(),/screenGui.Parent = playerGui/);
+ for(const width of [360,1440]){
+  await page.setViewportSize({width,height:900});
+  await page.getByLabel("Corner radius",{exact:true}).fill("999");
+  const geometry=await previewFrame.evaluate(frame=>{
+   const bounds=frame.getBoundingClientRect();
+   const radius=getComputedStyle(frame).borderTopLeftRadius;
+   return {width:bounds.width,height:bounds.height,radius};
+  });
+  assert.ok(geometry.width>geometry.height);
+  assert.match(geometry.radius,/^\d+(?:\.\d+)?px$/);
+  assert.ok(Math.abs(parseFloat(geometry.radius)-geometry.height/2)<1);
+ }
  await ready("/studio/#colorsequence");
  await page.getByRole("button",{name:"Add keypoint",exact:true}).click();
  assert.equal(await page.locator(".st-keypoint").count(),3);
