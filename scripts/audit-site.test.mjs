@@ -1,4 +1,4 @@
-import {exportLayout,makeNode,removeNode,restoreNodes,moveInto} from "../docs/assets/studio-editor-core.mjs";
+import {exportLayout,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch} from "../docs/assets/studio-editor-core.mjs";
 import {studioRoutes,studioPath,canonicalToolHref,legacyToolHref} from "../docs/assets/studio-routes.mjs";
 import {renderStudioPage,renderStudioGuide} from "./render-studio-pages.mjs";
 import {tr as translateStudio} from "../docs/assets/locales.mjs";
@@ -520,4 +520,14 @@ test("the UI editor upgrades earlier layouts and prevents cyclic reparenting",()
  assert.match(code,/element3.Position = UDim2.new\(0.5, 24, 0, 24\)/);
  assert.match(code,/element2.CanvasSize = UDim2.fromOffset\(0, 500\)/);
  assert.match(code,/element3.Image = "rbxassetid:\/\/23456"/);
+});
+
+test("duplicating a UI branch remaps all descendants",()=>{
+ const nodes=[makeNode(1,"Frame",null),makeNode(2,"TextButton",1),makeNode(3,"Frame",null)];
+ const copy=duplicateBranch(nodes,1);
+ assert.equal(copy.id,4);
+ assert.equal(copy.nodes[4].parent,4);
+ assert.equal(copy.nodes[4].kind,"TextButton");
+ assert.ok(restoreNodes(copy.nodes));
+ assert.equal(duplicateBranch(nodes,99),null);
 });

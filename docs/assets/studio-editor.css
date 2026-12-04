@@ -42,3 +42,10 @@
 .ui-editor-layer-content{position:absolute;inset:0;display:grid;overflow:hidden;pointer-events:none}
 .ui-editor-scroll{position:absolute;inset:0;overflow:auto;scrollbar-width:none}
 @media(max-width:800px){#ui-editor-workbench:is(:fullscreen,.is-expanded) .ui-editor-layout{grid-template-columns:minmax(0,1fr)}#ui-editor-workbench:is(:fullscreen,.is-expanded) .ui-editor-panel{max-height:none}}
+.ui-editor-explorer-tools{display:flex;gap:6px;flex-wrap:wrap;margin-block:12px}
+.ui-editor-explorer-tools label{display:grid;gap:4px;width:100%}
+.ui-editor-explorer-tools button{flex:1;padding:5px 8px}
+.ui-editor-explorer-tools + p:empty{display:none}
+.ui-editor-tree-row [data-node]{display:flex;align-items:flex-start;flex-direction:column;gap:0;padding:5px 8px}
+.ui-editor-tree-row [data-node] small{color:var(--muted);font-weight:400;font-size:.72rem}
+.ui-editor-tree-row.is-hidden-layer [data-node] span{opacity:.65}

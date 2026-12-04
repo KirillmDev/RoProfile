@@ -1,5 +1,5 @@
-import {tr as translate} from "./locales.mjs?v=2.4.28";
-import {bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes,moveInto,kinds,fonts,canContain,isText,isImage} from "./studio-editor-core.mjs?v=2";
+import {tr as translate} from "./locales.mjs?v=2.4.29";
+import {bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,canContain,isText,isImage} from "./studio-editor-core.mjs?v=3";
 
 const $=selector=>document.querySelector(selector);
 const tr=label=>translate(document.documentElement.lang,label);
@@ -89,9 +89,42 @@ const dimensions=()=>viewport.value.split("x").map(Number);
 function save(){
  try{localStorage.setItem(key,JSON.stringify(nodes));}catch{}
 }
+const explorerTools=document.createElement("div"),treeFeedback=document.createElement("p");
+explorerTools.className="ui-editor-explorer-tools";
+const [searchLabel,search]=control("tree-search","Search objects","search");
+const rename=document.createElement("button"),duplicate=document.createElement("button");
+for(const [button,label] of [[rename,"Rename object"],[duplicate,"Duplicate branch"]]){
+ button.type="button";button.className="button button-outline";button.textContent=tr(label);
+}
+treeFeedback.className="st-help";treeFeedback.setAttribute("role","status");
+explorerTools.append(searchLabel,rename,duplicate);tree.before(explorerTools,treeFeedback);
+search.addEventListener("input",renderTree);
+function renameObject(){
+ if(!selected())return;
+ name.closest("details").open=true;
+ name.focus();name.select();
+}
+function duplicateObject(){
+ const result=duplicateBranch(nodes,active);
+ if(!result){treeFeedback.textContent=tr("The layout can contain up to 40 elements.");return;}
+ nodes=result.nodes;
+ search.value="";
+ select(result.id);
+ tree.querySelector(`[data-node="${active}"]`)?.focus();
+ save();
+}
+rename.onclick=renameObject;duplicate.onclick=duplicateObject;
 function renderTree(){
+ const query=search.value.trim().toLocaleLowerCase(),matches=new Set(),visible=new Set();
+ if(query)for(const node of [...nodes].reverse()){
+  if([node.name,node.kind].some(text=>text.toLocaleLowerCase().includes(query))){matches.add(node.id);visible.add(node.id);}
+  if(visible.has(node.id))visible.add(node.parent);
+ }
+ rename.disabled=duplicate.disabled=!selected();
+ treeFeedback.textContent=query?(matches.size?Intl.NumberFormat(document.documentElement.lang).format(matches.size)+" · "+tr("Matching objects"):tr("No matching objects.")):"";
  const children=new Map();
  for(const node of nodes){
+  if(query&&!visible.has(node.id))continue;
   if(!children.has(node.parent))children.set(node.parent,[]);
   children.get(node.parent).push(node);
  }
@@ -103,8 +136,11 @@ function renderTree(){
    row.style.paddingInlineStart=Math.min(depth,6)*8+"px";
    button.type="button";button.className="button button-outline";button.dataset.node=String(node.id);
    button.setAttribute("aria-pressed",String(node.id===active));
-   button.textContent=node.name;button.title=node.kind;
-   if(children.has(node.id)){
+   const title=document.createElement("span"),kind=document.createElement("small");
+   title.textContent=node.name;kind.textContent=node.kind;kind.setAttribute("aria-hidden","true");
+   button.append(title,kind);button.title=node.kind;
+   if(!node.visible)row.classList.add("is-hidden-layer");
+   if(!query&&children.has(node.id)){
     const toggle=document.createElement("button");
     toggle.type="button";toggle.className="button button-outline";toggle.dataset.toggle=String(node.id);
     toggle.setAttribute("aria-expanded",String(!collapsed.has(node.id)));
@@ -112,7 +148,7 @@ function renderTree(){
     toggle.textContent=collapsed.has(node.id)?"▸":"▾";row.append(toggle);
    }
    row.append(button);tree.append(row);
-   if(!collapsed.has(node.id))append(node.id,depth+1);
+   if(query||!collapsed.has(node.id))append(node.id,depth+1);
   }
  }
  append(null,0);
@@ -190,7 +226,11 @@ function syncFields(){
 function renderOutput(){output.value=exportLayout(nodes);}
 function sync(){renderTree();syncFields();renderStage();renderOutput();}
 function change(){renderStage();renderOutput();save();}
-function select(id){active=id;sync();}
+function select(id){
+ active=id;
+ for(let node=selected();node?.parent!=null;node=nodes.find(item=>item.id===node.parent))collapsed.delete(node.parent);
+ sync();
+}
 for(const field of fields){
  if(bounds[field.name]){const [min,max,step=1]=bounds[field.name];Object.assign(field,{min,max,step});}
  field.addEventListener("input",()=>{
@@ -220,9 +260,13 @@ tree.addEventListener("click",event=>{
  const button=event.target.closest("[data-node]");
  if(!button)return;
  select(Number(button.dataset.node));
- tree.querySelector(`[data-node="${active}"]`).focus();
+ tree.querySelector(`[data-node="${active}"]`)?.focus();
 });
 tree.addEventListener("keydown",event=>{
+ if(event.target.dataset.node===String(active)){
+  if(event.key==="F2"){event.preventDefault();renameObject();return;}
+  if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="d"){event.preventDefault();duplicateObject();return;}
+ }
  const direction={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
  if(!direction||!selected()||event.target.dataset.node!==String(active))return;
  event.preventDefault();

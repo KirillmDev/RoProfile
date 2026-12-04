@@ -55,6 +55,24 @@ export function moveInto(nodes,id,parent){
  return [...others,{...node,parent},...nodes.filter(n=>n.id!==id&&!kept.has(n.id))];
 }
 
+export function duplicateBranch(nodes,id){
+ const remaining=new Set(removeNode(nodes,id).map(node=>node.id));
+ const branch=nodes.filter(node=>!remaining.has(node.id));
+ if(!branch.length||nodes.length+branch.length>limit)return null;
+ const ids=new Map(),used=new Set(nodes.map(node=>node.id));
+ let next=1;
+ for(const node of branch){
+  while(used.has(next))next++;
+  ids.set(node.id,next);used.add(next);
+ }
+ const root=branch[0],names=new Set(nodes.filter(node=>node.parent===root.parent).map(node=>node.name));
+ let suffix=2,label;
+ do{label=root.name.slice(0,72)+" ("+(suffix++)+")";}while(names.has(label));
+ const copies=branch.map(node=>({...node,id:ids.get(node.id),parent:ids.get(node.parent)??node.parent,
+  ...(node.id===id?{name:label,x:clamp("x",node.x+16),y:clamp("y",node.y+16)}:{})}));
+ return {nodes:[...nodes,...copies],id:ids.get(id)};
+}
+
 export function exportLayout(nodes){
  const lines=screenGuiLines("RoProfileUIEditor");
  nodes.forEach(item=>{
