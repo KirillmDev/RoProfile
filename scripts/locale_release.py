@@ -28,17 +28,17 @@ def alternatives(path):
     return [(lang, HOST + localized(path, lang if lang != "x-default" else "en"))
             for lang in ("en", "uk", "ru", "x-default")]
 
-def runtime(path, lang):
-    return '<script src="/assets/locale-navigation.js?v=1" data-locale="' + lang + '" data-route="' + escape(path, quote=True) + '"></script>'
+def runtime(path, lang, paths):
+    return '<script src="/assets/locale-navigation.js?v=2" data-locale="' + lang + '" data-route="' + escape(path, quote=True) + '" data-routes="' + escape(" ".join(sorted(paths)), quote=True) + '"></script>'
 
 def versions(html):
     return re.sub(r'/assets/preferences\.js\?v=[\w.-]+', '/assets/preferences.js?v=2.4.3', re.sub(r'/assets/i18n\.js\?v=[\w.-]+', '/assets/i18n.js?v=2.4.11', html))
 
-def english(html, path):
+def english(html, path, paths):
     html = clean_head(html)
     links = "".join('<link rel="alternate" hreflang="' + lang + '" href="' + escape(url, quote=True) + '">' for lang, url in alternatives(path))
     # Keep charset and existing meta layout in place; initialize before preferences.
-    marker = BEGIN + runtime(path, "en") + links + END
+    marker = BEGIN + runtime(path, "en", paths) + links + END
     html, n = re.subn(r'(?=<script[^>]*src="/assets/preferences\.js\?)', lambda _: marker, html, count=1)
     if n != 1:
         raise ValueError("Missing preference script: " + path)
@@ -99,7 +99,7 @@ def offline_pack(output):
     block = '''
 // RP-LOCALE-OFFLINE:START
 for(const path of [...PAGES])for(const lang of ["uk","ru"])PAGES.add("/"+lang+path);
-for(const path of ["/assets/locale-navigation.js?v=1","/assets/preferences.js?v=2.4.3","/assets/i18n.js?v=2.4.11"])ASSETS.add(path);
+for(const path of ["/assets/locale-navigation.js?v=2","/assets/preferences.js?v=2.4.3","/assets/i18n.js?v=2.4.11"])ASSETS.add(path);
 // RP-LOCALE-OFFLINE:END
 '''
     text = text.replace(marker, block + marker, 1)
@@ -134,7 +134,7 @@ def generate(docs, output, d, release_date):
                 shutil.rmtree(output/lang)
         for path in paths:
             dest = output/path.lstrip("/")/"index.html"
-            dest.write_text(english(clean_head(paths[path].read_text(encoding="utf-8")), path), encoding="utf-8")
+            dest.write_text(english(clean_head(paths[path].read_text(encoding="utf-8")), path, paths), encoding="utf-8")
             for lang in LANGS:
                 dest = output/localized(path,lang).lstrip("/")/"index.html"
                 dest.parent.mkdir(parents=True, exist_ok=True)

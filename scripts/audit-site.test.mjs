@@ -108,7 +108,7 @@ test("offline pack contains only static public local-tool files",()=>{
  const manifest=JSON.parse(read("manifest.webmanifest")),worker=read("service-worker.js");
  const pages=JSON.parse(worker.match(/const PAGES=new Set\((\[.*?\])\);/)[1]),assets=JSON.parse(worker.match(/const ASSETS=new Set\((\[.*?\])\);/)[1]);
  assert.equal(manifest.start_url,"/tools/");assert.equal(manifest.scope,"/");assert.equal(manifest.display,"standalone");assert.equal(pages.length,24);
- if(international)for(const a of ["/assets/locale-navigation.js?v=1","/assets/preferences.js?v=2.4.3","/assets/i18n.js?v=2.4.11"])assets.push(a);
+ if(international)for(const a of ["/assets/locale-navigation.js?v=2","/assets/preferences.js?v=2.4.3","/assets/i18n.js?v=2.4.11"])assets.push(a);
  for(const p of pages){assert.ok(/^\/(?:tools\/(?:devex\/|tax\/|reversetax\/|revenue\/|split\/|ugcprofit\/)?|studio\/)$/ .test(p)||studioRoutes.some(t=>studioPath(t.id)===p),p);const html=read(p.slice(1)+"index.html");for(const m of html.matchAll(/(?:src|href)="([^"]+)"/g)){const u=new URL(m[1],"https://roprofile.fun"+p);if(u.origin==="https://roprofile.fun"&&/\.(?:css|m?js|svg|png|webp|ico|webmanifest)$/.test(u.pathname))assert.ok(assets.includes(u.pathname+u.search),p+" "+u.pathname+u.search)}}
  for(const p of assets){assert.match(p,/^\/(?:assets\/[A-Za-z0-9_.\/-]+\.(?:css|m?js|svg|png|webp)(?:\?v=[\d.]+)?|favicon\.png|manifest\.webmanifest)$/);assert.ok(readFileSync(new URL(p.slice(1).split("?")[0],docs)).length>0,p)}
  assert.equal(new Set(assets).size,assets.length);

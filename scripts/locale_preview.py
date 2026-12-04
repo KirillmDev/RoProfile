@@ -153,7 +153,7 @@ class Preview(HTMLParser):
         self.parts.append("<" + tag + "".join(" " + k if v is None else ' ' + k + '="' + escape(v, quote=True) + '"' for k,v in a.items()) + ("/>" if selfclosing else ">"))
         if tag == "head":
             self.parts.append('<meta name="robots" content="noindex,nofollow">')
-            self.parts.append('<script src="/assets/locale-navigation.js?v=1" data-locale="' + self.lang + '" data-route="' + escape(self.path, quote=True) + '"></script>')
+            self.parts.append('<script src="/assets/locale-navigation.js?v=2" data-locale="' + self.lang + '" data-route="' + escape(self.path, quote=True) + '" data-routes="' + escape(" ".join(sorted(self.paths)), quote=True) + '"></script>')
         if tag not in VOID and not selfclosing:
             self.stack.append((tag, blocked))
 

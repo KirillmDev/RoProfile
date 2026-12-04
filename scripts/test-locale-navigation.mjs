@@ -23,3 +23,15 @@ test("root, invalid routes and mismatched paths",()=>{
  assert.equal(runtime("ru","/","/ru/","","").nav.target("en"),"/");
  for(const args of [["uk","/explorer/game/","/explorer/game/"],["uk","//evil.com/","/uk//evil.com/"],["uk","/ru/","/uk/ru/"],["fr","/","/fr/"],["uk","/../","/uk/../"]])assert.equal(runtime(...args).nav,undefined);
 });
+
+test("localized URL synchronizes old preferences and only translates existing public routes",()=>{
+ const window={},writes=[],events={};
+ const location={pathname:"/uk/explorer/game/",search:"?id=42",hash:"",href:"https://roprofile.fun/uk/explorer/game/?id=42",origin:"https://roprofile.fun",assign(){}};
+ const localStorage={getItem:()=>JSON.stringify({language:"ru",theme:"light"}),setItem:(k,v)=>writes.push([k,JSON.parse(v)])};
+ runInNewContext(script,{window,location,URL,localStorage,document:{currentScript:{dataset:{locale:"uk",route:"/explorer/game/",routes:"/ /explorer/game/ /studio/" }},addEventListener:(n,fn)=>{events[n]=fn}}});
+ assert.equal(writes[0][1].language,"uk");assert.equal(writes[0][1].theme,"light");
+ assert.equal(window.rpLocaleNavigation.localHref("/studio/?x=42#json"),"/uk/studio/?x=42#json");
+ assert.equal(window.rpLocaleNavigation.localHref("/oauth/callback/"),"/oauth/callback/");
+ assert.equal(window.rpLocaleNavigation.localHref("https://example.com/studio/"),"https://example.com/studio/");
+ assert.equal(window.rpLocaleNavigation.localHref("/ru/studio/"),"/ru/studio/");
+});
