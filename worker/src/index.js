@@ -1,3 +1,4 @@
+import {CURRENCIES} from "../../docs/assets/currency.mjs";
 import {assetThumbnails} from "./asset-thumbnails.js";
 import {publicInventory} from "./inventory.js";
 import {publicPlatformStats,sections,countDiscordCommand} from "./platform-stats.js";
@@ -6,7 +7,7 @@ import {explore,explorerNames,explorerCommands,compactResult} from "./explorer.j
 import {retrySeconds,retryTimestamp} from "./retry.js";
 import {installStats} from "./install-stats.js";
 import {playground} from "./playground.js";
-import {exchangeRates} from "./exchange-rates.js";
+import {exchangeRates,exchangeHistory} from "./exchange-rates.js";
 import {admission} from "./traffic.js";
 export {TrafficGuard} from "./traffic.js";
 import {calculate,definitions} from "../../docs/assets/calculators.mjs";
@@ -89,6 +90,15 @@ if(path==="/api/exchange-rates"&&r.method==="GET"){
  const a=await admission(e,"web",r.headers.get("CF-Connecting-IP"),null,1);
  if(!a.ok)return Response.json({error:"Request limit reached"},{status:429,headers:{...h,"Retry-After":String(a.retry),"Cache-Control":"no-store"}});
  try{const data=await boundedRequest(exchangeRates(e),12000);return Response.json(data,{headers:{...h,"Cache-Control":data.cache.stale?"public, max-age=60":"public, max-age=900"}})}catch(err){const status=err.status===429?429:503;return Response.json({error:"Exchange rates unavailable"},{status,headers:{...h,"Cache-Control":"no-store",...(status===429?{"Retry-After":String(retrySeconds(err.retryAfter))}:{})}})}
+}
+if(path==="/api/exchange-history"&&r.method==="OPTIONS")return new Response(null,{status:204,headers:cors(r)});
+if(path==="/api/exchange-history"&&r.method==="GET"){
+ const h={...cors(r),"Access-Control-Expose-Headers":"Retry-After"};
+ const q=new URL(r.url).searchParams,quote=q.get("currency"),days=q.get("days");
+ if(q.size!==2||!CURRENCIES.includes(quote)||!["30","90","365"].includes(days))return Response.json({error:"Unexpected parameters"},{status:400,headers:{...h,"Cache-Control":"no-store"}});
+ const a=await admission(e,"web",r.headers.get("CF-Connecting-IP"),null,1);
+ if(!a.ok)return Response.json({error:"Request limit reached"},{status:429,headers:{...h,"Retry-After":String(a.retry),"Cache-Control":"no-store"}});
+ try{const data=await boundedRequest(exchangeHistory(e,quote,Number(days)),12000);return Response.json(data,{headers:{...h,"Cache-Control":data.stale?"public, max-age=60":"public, max-age=900"}})}catch(err){const status=err.status===429?429:503;return Response.json({error:"Exchange history unavailable"},{status,headers:{...h,"Cache-Control":"no-store",...(status===429?{"Retry-After":String(retrySeconds(err.retryAfter))}:{})}})}
 }
 if(path==="/api/playground"&&r.method==="OPTIONS")return new Response(null,{status:204,headers:cors(r)});
 if(path==="/api/playground"&&r.method==="GET"){

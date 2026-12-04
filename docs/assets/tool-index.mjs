@@ -97,6 +97,14 @@ export const tools = [
     "icon": "/assets/icons/Wallet.svg"
   },
   {
+    "href": "/tools/rate-history/",
+    "category": "calculate",
+    "keywords": "devex history fx usd uah",
+    "title": "DevEx and Currency Rate History",
+    "description": "Chart the historical value of Earned Robux using reference USD exchange rates.",
+    "icon": "/assets/icons/Wallet.svg"
+  },
+  {
     "href": "/tools/split/",
     "category": "calculate",
     "keywords": "team shares",

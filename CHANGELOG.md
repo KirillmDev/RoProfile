@@ -1,5 +1,8 @@
 # Changelog
 
+## RoProfile — DevEx and Currency Rate History — 2026-12-04
+- Added charts for historical USD exchange rates and Earned Robux estimates using a selected DevEx rate.
+
 ## RoProfile — Interface polish — 2026-12-04
 - Aligned the homepage app panel with the page grid and standardized the share icon on buttons that copy links.
 

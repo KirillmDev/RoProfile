@@ -7,7 +7,7 @@ const docs=new URL("../../docs/",import.meta.url);
 const html=readFileSync(new URL("catalog/index.html",docs),"utf8");
 test("catalog cards use existing pages, icons and unique routes",()=>{
  const cards=[...html.matchAll(/<a class="catalog-card" href="([^"]+)"[^>]*>(.*?)<\/a>/gs)];
- assert.equal(cards.length,49);
+ assert.equal(cards.length,50);
  assert.equal(new Set(cards.map(m=>m[1])).size,cards.length);
  for(const [,href,card] of cards){
   const u=new URL(href,"https://roprofile.fun");

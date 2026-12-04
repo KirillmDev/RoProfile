@@ -110,3 +110,8 @@ Read with [AGENTS.md](AGENTS.md). This is the implementation order, not a claim 
 - [x] Competitor review, priority tools, calculators, Explorer, Studio, Trading Hub, DevEx 2.0, homepage and catalog implemented in source. See HANDOFF.md for exact commits.
 - [x] Generate and validate all 174 localized pages locally, with zero missing exact-string translations. Verify the calculator and Studio offline pack in Chromium.
 - [x] Verify audit PR #46 and release PR #47. Pages run 47348953985 published the release. IndexNow run 47348955302 matched 114 live files and submitted 111 URLs with HTTP 200. Confirmed canonical and reciprocal hreflang on all 174 live URLs and four existing legacy redirects.
+
+## DevEx and FX rate history
+- [x] Implement the first chart with bounded historical FX, fixed-rate DevEx estimates and a calculator handoff.
+- [x] Add a source-verified DevEx rate timeline with example USD values for the entered amount.
+- [ ] Verify the deployed endpoint and pages before release.
