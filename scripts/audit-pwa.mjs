@@ -21,10 +21,12 @@ try{
  await page.getByRole("button",{name:"Enable offline tools",exact:true}).click();
  await page.locator("[data-offline-status]").filter({hasText:"Offline tools ready."}).waitFor({timeout:60000});
  assert.ok(await page.evaluate(()=>!!navigator.serviceWorker.controller));
- const entries=await page.evaluate(async()=>{const cache=await caches.open("roprofile-offline-v5");return(await cache.keys()).map(r=>new URL(r.url).pathname+new URL(r.url).search)});
- assert.ok(entries.includes("/tools/devex/"));assert.ok(entries.includes("/studio/"));assert.ok(entries.every(x=>x.startsWith("/assets/")||x.startsWith("/tools/")||studioRoutes.some(t=>studioPath(t.id)===x)||["/studio/","/favicon.png","/manifest.webmanifest"].includes(x)));
+ const international=(await readFile(resolve(root,"sitemap.xml"),"utf8")).includes("<loc>https://roprofile.fun/uk/</loc>");
+ const entries=await page.evaluate(async(version)=>{const cache=await caches.open("roprofile-offline-v"+version);return(await cache.keys()).map(r=>new URL(r.url).pathname+new URL(r.url).search)},international?6:5);
+ assert.ok(entries.includes("/tools/devex/"));assert.ok(entries.includes("/studio/"));assert.ok(entries.every(value=>{const x=value.replace(/^\/(uk|ru)(?=\/)/,"");return x.startsWith("/assets/")||x.startsWith("/tools/")||studioRoutes.some(t=>studioPath(t.id)===x)||["/studio/","/favicon.png","/manifest.webmanifest"].includes(x)}));
  assert.ok(!entries.some(x=>/workspace|oauth|\/api\/|supabase/i.test(x)));
  for(const t of studioRoutes)assert.ok(entries.includes(studioPath(t.id)),t.slug);
+ if(international)for(const lang of ["uk","ru"]){assert.ok(entries.includes("/"+lang+"/tools/devex/"));for(const t of studioRoutes)assert.ok(entries.includes("/"+lang+studioPath(t.id)))}
  await context.setOffline(true);
  for(const key of ["devex","tax","reversetax","revenue","split","ugcprofit"]){
   await page.goto(base+"/tools/"+key+"/",{waitUntil:"domcontentloaded"});
@@ -43,6 +45,7 @@ try{
  assert.match(await page.locator("#studio-tool textarea[readonly]").inputValue(),/Example/);
  for(const [id,expected] of [["cframe","CFrame.new"],["localization-audit","Missing translation"],["udim2","UDim2.new"],["colorsequence","ColorSequence.new"],["numbersequence","NumberSequence.new"],["tweeninfo","TweenInfo.new"],["uipreview","Instance.new"],["gradient","UIGradient"]]){await page.goto(base+"/studio/#"+id,{waitUntil:"domcontentloaded"});await page.locator("#studio-tool .st-output").filter({hasText:expected}).waitFor()}
  for(const t of studioRoutes){await page.goto(base+studioPath(t.id),{waitUntil:"domcontentloaded"});await page.locator("#studio-tool .st-actions").first().waitFor();assert.equal(await page.locator('#studio-library [aria-current="true"]').getAttribute("data-studio-tool"),t.id)}
+ if(international)for(const lang of ["uk","ru"]){await page.goto(base+"/"+lang+"/tools/devex/",{waitUntil:"domcontentloaded"});await page.locator("#calc-results .calc-result").first().waitFor();assert.equal(await page.locator("html").getAttribute("lang"),lang);await page.goto(base+"/"+lang+"/studio/udim2-editor/",{waitUntil:"domcontentloaded"});await page.locator("#studio-tool .st-output").filter({hasText:"UDim2.new"}).waitFor();}
  await page.goto(base+"/tools/",{waitUntil:"domcontentloaded"});
  await page.locator("[data-offline-status]").filter({hasText:"Offline tools ready."}).waitFor();
  assert.deepEqual(errors,[]);

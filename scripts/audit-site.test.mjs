@@ -17,6 +17,9 @@ import {endpointURL} from "../docs/assets/playground-catalog.mjs";
 import {replaceReleaseBlock} from "./render-changelog.mjs";
 const docs=new URL("../docs/",import.meta.url);
 const read=path=>readFileSync(new URL(path,docs),"utf8");
+const international=read("sitemap.xml").includes("<loc>https://roprofile.fun/uk/</loc>");
+const sourcePage=html=>html.replace(/<!-- RP-LOCALE-HEAD:START -->[\s\S]*?<!-- RP-LOCALE-HEAD:END -->/g,"");
+const versions=international?[["app.js","3.2"],["preferences.js","2.4.3"],["interface.css","3.2"],["i18n.js","2.4.11"]]:[["app.js","3.2"],["preferences.js","2.4.1"],["interface.css","3.2"],["i18n.js","2.4.9"]];
 test("sitemap pages have matching canonical, one heading, unique IDs and aligned shared versions",()=>{
  const sitemap=read("sitemap.xml"),urls=[...sitemap.matchAll(/<loc>(https:\/\/roprofile\.fun\/[^<]*)<\/loc>/g)].map(m=>m[1]);
  assert.ok(urls.length>=29);assert.equal(new Set(urls).size,urls.length);
@@ -26,7 +29,7 @@ test("sitemap pages have matching canonical, one heading, unique IDs and aligned
   assert.equal((html.match(/<h1\b/g)||[]).length,1,path);
   const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(new Set(ids).size,ids.length,path);
-  for(const [asset,version] of [["app.js","3.2"],["preferences.js","2.4.1"],["interface.css","3.2"],["i18n.js","2.4.9"]])assert.ok(html.includes("/assets/"+asset+"?v="+version),path+" "+asset);
+  for(const [asset,version] of versions)assert.ok(html.includes("/assets/"+asset+"?v="+version),path+" "+asset);
  }
 });
 test("saved request storage drops malformed and duplicate records and canonicalizes IDs",()=>{
@@ -105,6 +108,7 @@ test("offline pack contains only static public local-tool files",()=>{
  const manifest=JSON.parse(read("manifest.webmanifest")),worker=read("service-worker.js");
  const pages=JSON.parse(worker.match(/const PAGES=new Set\((\[.*?\])\);/)[1]),assets=JSON.parse(worker.match(/const ASSETS=new Set\((\[.*?\])\);/)[1]);
  assert.equal(manifest.start_url,"/tools/");assert.equal(manifest.scope,"/");assert.equal(manifest.display,"standalone");assert.equal(pages.length,24);
+ if(international)for(const a of ["/assets/locale-navigation.js?v=1","/assets/preferences.js?v=2.4.3","/assets/i18n.js?v=2.4.11"])assets.push(a);
  for(const p of pages){assert.ok(/^\/(?:tools\/(?:devex\/|tax\/|reversetax\/|revenue\/|split\/|ugcprofit\/)?|studio\/)$/ .test(p)||studioRoutes.some(t=>studioPath(t.id)===p),p);const html=read(p.slice(1)+"index.html");for(const m of html.matchAll(/(?:src|href)="([^"]+)"/g)){const u=new URL(m[1],"https://roprofile.fun"+p);if(u.origin==="https://roprofile.fun"&&/\.(?:css|m?js|svg|png|webp|ico|webmanifest)$/.test(u.pathname))assert.ok(assets.includes(u.pathname+u.search),p+" "+u.pathname+u.search)}}
  for(const p of assets){assert.match(p,/^\/(?:assets\/[A-Za-z0-9_.\/-]+\.(?:css|m?js|svg|png|webp)(?:\?v=[\d.]+)?|favicon\.png|manifest\.webmanifest)$/);assert.ok(readFileSync(new URL(p.slice(1).split("?")[0],docs)).length>0,p)}
  assert.equal(new Set(assets).size,assets.length);
@@ -129,8 +133,9 @@ test("public sitemap pages retain crawlable metadata and valid structured data",
   }
   const title=head.match(/<title>(.*?)<\/title>/)?.[1],desc=meta.get("description");
   assert.ok(title?.trim(),path+" title");assert.ok(desc?.trim(),path+" description");
-  assert.ok(!titles.has(title),path+" duplicate title");titles.add(title);
-  assert.ok(!descriptions.has(desc),path+" duplicate description");descriptions.add(desc);
+  const locale=u.pathname.match(/^\/(uk|ru)\//)?.[1]||"en";
+  assert.ok(!titles.has(locale+"\0"+title),path+" duplicate title");titles.add(locale+"\0"+title);
+  assert.ok(!descriptions.has(locale+"\0"+desc),path+" duplicate description");descriptions.add(locale+"\0"+desc);
   const robots=(meta.get("robots")||"").split(",").map(v=>v.trim());
   assert.ok(robots.includes("index")&&robots.includes("follow")&&!robots.includes("noindex")&&!robots.includes("nofollow"),path+" robots");
   assert.equal(meta.get("og:url"),url,path);
@@ -300,7 +305,7 @@ test("all 16 Studio routes have unique static SEO pages, canonical links, and co
  assert.equal(new Set(studioRoutes.map(t=>t.slug)).size,16);
  for(const t of studioRoutes){
   const path=studioPath(t.id),legacy="/studio/#"+t.id,html=read(path.slice(1)+"index.html");
-  assert.equal(html,renderStudioPage(hub,t),path+" generated page");
+  assert.equal(sourcePage(html),renderStudioPage(sourcePage(hub),t),path+" generated page");
   assert.ok(html.includes('data-initial-tool="'+t.id+'"'),path);
   assert.ok(hub.includes('href="'+path+'" data-studio-tool="'+t.id+'"'),path);
   assert.ok(catalog.includes('href="'+path+'"'),path);
@@ -333,7 +338,7 @@ import {rapChange,analyzeInventoryFile,normalizeLimitedIds} from "../docs/assets
 test("ten Trading Hub pages are reproducible, canonical and crawlable",()=>{
  const hub=read("trading/index.html"),catalog=read("catalog/index.html"),sitemap=read("sitemap.xml");
  assert.equal(tradingRoutes.length,10);
- for(const t of tradingRoutes){const path=tradingPath(t.id),html=read(path.slice(1)+"index.html");assert.equal(html,renderTradingPage(hub,t),t.id);assert.ok(hub.includes('href="'+path+'" data-trade-tool="'+t.id+'"'));assert.ok(html.includes('data-initial-tool="'+t.id+'"'));assert.ok(html.includes('<link rel="canonical" href="https://roprofile.fun'+path+'">'));assert.ok(catalog.includes('href="'+path+'"'));assert.ok(sitemap.includes("<loc>https://roprofile.fun"+path+"</loc>"))}
+ for(const t of tradingRoutes){const path=tradingPath(t.id),html=read(path.slice(1)+"index.html");assert.equal(sourcePage(html),renderTradingPage(sourcePage(hub),t),t.id);assert.ok(hub.includes('href="'+path+'" data-trade-tool="'+t.id+'"'));assert.ok(html.includes('data-initial-tool="'+t.id+'"'));assert.ok(html.includes('<link rel="canonical" href="https://roprofile.fun'+path+'">'));assert.ok(catalog.includes('href="'+path+'"'));assert.ok(sitemap.includes("<loc>https://roprofile.fun"+path+"</loc>"))}
 });
 test("local trading utilities preserve unknown values, reject bad input and deduplicate IDs",()=>{
  assert.deepEqual(rapChange("1000","1200"),{before:1000,after:1200,difference:200,percent:20});
@@ -347,3 +352,21 @@ test("local trading utilities preserve unknown values, reject bad input and dedu
 test("Trading Hub guide text has Ukrainian and Russian translations",()=>{for(const t of tradingRoutes)for(const lang of ["uk","ru"])for(const key of ["description","instructions","limit"])assert.notEqual(translateStudio(lang,t[key]),t[key],t.id+" "+lang+" "+key)});
 
 test("trading route aliases preserve existing cloud favorites and local new tools",()=>{for(const t of tradingRoutes){const legacy="/trading/#"+t.id,path=tradingPath(t.id);assert.equal(canonicalToolHref(legacy),path);assert.equal(legacyToolHref(path),legacy)}const snapshot=makePreferenceSnapshot({theme:"dark"},"USD",["/trading/watchlist/","/trading/rap-change/"]);assert.deepEqual(snapshot.favorites,["/trading/#watch"]);assert.deepEqual(localOnlyFavorites(["/trading/rap-change/"]),["/trading/#rap-change"])});
+
+test("international variants preserve source routes, reciprocal hreflang and public canonicals",()=>{
+ if(!international)return;
+ const urls=[...read("sitemap.xml").matchAll(/<loc>(.*?)<\/loc>/g)].map(m=>m[1]);
+ const root=urls.filter(x=>!/^\/(uk|ru)\//.test(new URL(x).pathname));
+ assert.equal(urls.length,root.length*3);
+ for(const url of root){
+  const path=new URL(url).pathname;
+  const expected={en:url,uk:"https://roprofile.fun/uk"+path,ru:"https://roprofile.fun/ru"+path,"x-default":url};
+  for(const lang of ["en","uk","ru"]){
+   const target=expected[lang],html=read(new URL(target).pathname.slice(1)+"index.html");
+   assert.ok(html.includes('<html lang="'+lang+'"'),target);
+   assert.ok(html.includes('data-locale="'+lang+'" data-route="'+path+'"'),target);
+   for(const [code,href] of Object.entries(expected))assert.ok(html.includes('hreflang="'+code+'" href="'+href+'"'),target+" "+code);
+   assert.ok(urls.includes(target),target);
+  }
+ }
+});

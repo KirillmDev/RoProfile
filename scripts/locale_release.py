@@ -84,6 +84,27 @@ def dictionaries():
         d[lang].update(extra[lang])
     return d
 
+def offline_pack(output):
+    worker = output/"service-worker.js"
+    if not worker.exists():
+        return
+    text = worker.read_text(encoding="utf-8")
+    # Keep the original 24-page offline allowlist and add only their locale
+    # variants. Never cache Workspace, Explorer, OAuth or API responses.
+    text = re.sub(r'const CACHE="roprofile-offline-v\d+";', 'const CACHE="roprofile-offline-v6";', text)
+    text = re.sub(r'\n// RP-LOCALE-OFFLINE:START[\s\S]*?// RP-LOCALE-OFFLINE:END\n', '\n', text)
+    marker = 'self.addEventListener("install"'
+    if marker not in text:
+        raise ValueError("Missing offline install handler")
+    block = '''
+// RP-LOCALE-OFFLINE:START
+for(const path of [...PAGES])for(const lang of ["uk","ru"])PAGES.add("/"+lang+path);
+for(const path of ["/assets/locale-navigation.js?v=1","/assets/preferences.js?v=2.4.3","/assets/i18n.js?v=2.4.11"])ASSETS.add(path);
+// RP-LOCALE-OFFLINE:END
+'''
+    text = text.replace(marker, block + marker, 1)
+    worker.write_text(text, encoding="utf-8")
+
 def generate(docs, output, d, release_date):
     if output.exists():
         raise ValueError("Build output must not exist")
@@ -119,6 +140,7 @@ def generate(docs, output, d, release_date):
                 dest.parent.mkdir(parents=True, exist_ok=True)
                 dest.write_text(public_html((previews/localized(path,lang).lstrip("/")/"index.html").read_text(encoding="utf-8"),lang), encoding="utf-8")
         sitemap(docs/"sitemap.xml",paths,output/"sitemap.xml",release_date)
+        offline_pack(output)
     print("Release:",len(paths)*3,"pages; zero missing exact-string translations")
     return report
 

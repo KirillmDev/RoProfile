@@ -6,6 +6,7 @@ on:
       - 'docs/**'
       - 'scripts/locale*'
       - 'scripts/test_locale*'
+      - 'scripts/audit-*.mjs'
       - '.github/workflows/international-seo-release.yml'
   workflow_dispatch:
 permissions:
@@ -30,6 +31,10 @@ jobs:
           path: locale-release/
           include-hidden-files: true
           retention-days: 7
+      - name: Validate generated public pages
+        run: |
+          cp -a locale-release/. docs/
+          node --test scripts/audit-site.test.mjs
       - name: Prepare reviewable release branch
         run: |
           git config user.name "github-actions[bot]"

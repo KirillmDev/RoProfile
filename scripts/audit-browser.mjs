@@ -26,7 +26,9 @@ try{
 return route.fulfill({status:200,headers,json})}return route.abort()});
  await context.addInitScript(()=>{if(!localStorage.getItem("roprofile.appearance.v1"))localStorage.setItem("roprofile.appearance.v1",JSON.stringify({theme:"dark",language:"en",motion:"off",density:"comfortable",accent:"blue"}));if(!localStorage.getItem("roprofile.currency.v1"))localStorage.setItem("roprofile.currency.v1","USD")});
  const page=await context.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));
- async function ready(path){await page.goto(base+path,{waitUntil:"domcontentloaded"});if(path.startsWith("/tools/")&&path!=="/tools/")await page.locator("#calc-results .calc-result").first().waitFor();if(path==="/catalog/")await page.locator(".catalog-filter-count").first().waitFor();if(path==="/")await page.locator('[data-stat="pageViews"]').filter({hasText:/^10$/}).waitFor();}
+ const international=(await readFile(resolve(root,"sitemap.xml"),"utf8")).includes("<loc>https://roprofile.fun/uk/</loc>");
+ const languagePath=(path,lang)=>international&&lang!=="en"?"/"+lang+path:path;
+ async function ready(path){await page.goto(base+path,{waitUntil:"domcontentloaded"});const canonicalPath=path.replace(/^\/(uk|ru)(?=\/)/,"");if(canonicalPath.startsWith("/tools/")&&canonicalPath!=="/tools/")await page.locator("#calc-results .calc-result").first().waitFor();if(path==="/catalog/")await page.locator(".catalog-filter-count").first().waitFor();if(path==="/")await page.locator('[data-stat="pageViews"]').filter({hasText:/^10$/}).waitFor();}
  for(const width of [360,390,768,1440]){await page.setViewportSize({width,height:900});for(const [name,path] of [["home","/"],["catalog","/catalog/"],["devex","/tools/devex/"]]){await ready(path);const sizes=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:document.documentElement.clientWidth}));assert.ok(sizes.scroll<=sizes.width+2,name+" at "+width+"px: "+JSON.stringify(sizes));if(width===390||width===1440)await page.screenshot({path:resolve(out,name+"-"+width+".png"),fullPage:true,animations:"disabled"})}}
  await ready("/catalog/");assert.equal(await page.locator(".catalog-card:not([hidden])").count(),49);await page.locator("#catalog-query").fill("devex");assert.equal(await page.locator('.catalog-card[href="/tools/devex/"]:not([hidden])').count(),1);await page.locator("#catalog-query").fill("no-such-tool-xyz");assert.equal(await page.locator(".catalog-card:not([hidden])").count(),0);assert.ok(await page.locator("#catalog-empty").isVisible());await page.locator("#catalog-reset").click();assert.equal(await page.locator(".catalog-card:not([hidden])").count(),49);
  for(const k of ["tax","reversetax","devex","split","revenue","ugcprofit"]){await ready("/tools/"+k+"/");assert.ok(await page.locator("#calc-copy").isEnabled());assert.equal(await page.locator(".calc-fx select option").count(),20)}
@@ -51,7 +53,7 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
 
  await ready("/tools/devex/");assert.match(await page.locator("#calc-results").innerText(),/\$114\.00/);failFX=true;await page.locator(".calc-fx select").click();await page.locator(".rp-global-select-popup [data-value=UAH]").click();await page.locator(".calc-fx-retry").waitFor({state:"visible"});assert.match(await page.locator("#calc-results").innerText(),/\$114\.00/);await page.locator(".calc-fx-retry").click();await page.locator(".calc-fx-result").waitFor();assert.match(await page.locator(".calc-fx-result").innerText(),/4,560/);assert.equal(fxCalls,2);await page.locator("#calc-inputs input").first().fill("60000");assert.match(await page.locator("#calc-results").innerText(),/\$228\.00/);assert.match(await page.locator(".calc-fx-result").innerText(),/9,120/);
  await page.locator("#calc-inputs input").first().fill("abc");await page.locator(".calc-error").waitFor();assert.ok(await page.locator("#calc-copy").isDisabled());
- for(const [language,label] of [["uk","Орієнтовна сума USD до відрахувань"],["ru","Примерная сумма USD до вычетов"]]){await page.evaluate(language=>{const p=JSON.parse(localStorage.getItem("roprofile.appearance.v1"));localStorage.setItem("roprofile.appearance.v1",JSON.stringify({...p,theme:"light",language}));localStorage.setItem("roprofile.currency.v1","USD")},language);await page.setViewportSize({width:390,height:900});await ready("/tools/devex/");assert.equal(await page.locator(".calc-result-primary > span").innerText(),label);await page.locator("#calc-inputs input").first().fill("60000");assert.equal(await page.locator(".calc-result-primary > span").innerText(),label);assert.match(await page.locator("#calc-results").innerText(),/\$228\.00/);await page.screenshot({path:resolve(out,"devex-light-"+language+".png"),fullPage:true,animations:"disabled"})}
+ for(const [language,label] of [["uk","Орієнтовна сума USD до відрахувань"],["ru","Примерная сумма USD до вычетов"]]){await page.evaluate(language=>{const p=JSON.parse(localStorage.getItem("roprofile.appearance.v1"));localStorage.setItem("roprofile.appearance.v1",JSON.stringify({...p,theme:"light",language}));localStorage.setItem("roprofile.currency.v1","USD")},language);await page.setViewportSize({width:390,height:900});await ready(languagePath("/tools/devex/",language));assert.equal(await page.locator(".calc-result-primary > span").innerText(),label);await page.locator("#calc-inputs input").first().fill("60000");assert.equal(await page.locator(".calc-result-primary > span").innerText(),label);assert.match(await page.locator("#calc-results").innerText(),/\$228\.00/);await page.screenshot({path:resolve(out,"devex-light-"+language+".png"),fullPage:true,animations:"disabled"})}
 
  await page.evaluate(()=>{const p=JSON.parse(localStorage.getItem("roprofile.appearance.v1"));localStorage.setItem("roprofile.appearance.v1",JSON.stringify({...p,language:"en",theme:"dark"}))});
  for(const width of [360,1440]){
@@ -214,7 +216,7 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  const releases=[["ru","Локализация истории обновлений","Заметки к релизам на русском","Переведены все заголовки"],["uk","Локалізація історії оновлень","Примітки до релізів українською","Перекладено всі заголовки"],["en","Changelog localization","Release notes in English","Localized all release titles"]];
  for(const [language,title,note,query] of releases){
   await page.evaluate(language=>{const p=JSON.parse(localStorage.getItem("roprofile.appearance.v1"));localStorage.setItem("roprofile.appearance.v1",JSON.stringify({...p,language}))},language);
-  await page.setViewportSize({width:language==="en"?1440:360,height:900});await ready("/changelog/");
+  await page.setViewportSize({width:language==="en"?1440:360,height:900});await ready(languagePath("/changelog/",language));
   await page.locator(".release-card h2 [data-release-lang='"+language+"']:not([hidden])").filter({hasText:title}).waitFor();
   assert.equal(await page.locator("#release-language-note").innerText(),note);
   const total=await page.locator(".release-card").count();assert.ok(total>=34);
@@ -267,7 +269,7 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
 
  // Local widget workflow, including persistent custom titles and localized controls.
  await page.evaluate(()=>localStorage.setItem("roprofile.workspace.widgets.v1",JSON.stringify([{kind:"devex",values:{amount:"50000",rate:"legacy"}}])));
- await ready("/workspace/");await page.locator('[data-ws-mode="calculators"]').click();
+ await ready(languagePath("/workspace/",lang));await page.locator('[data-ws-mode="calculators"]').click();
  const widget=page.locator("#ws-widgets .ws-widget").first();
  await widget.locator(".ws-widget-options summary").click();await widget.getByLabel("Custom title").fill("My release plan");
  await widget.getByRole("button",{name:"Save title",exact:true}).click();
@@ -412,11 +414,13 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  assert.deepEqual(await page.locator("#rp-language-options button").allTextContents(),["English","Українська","Русский"]);
  assert.equal(await page.locator('[data-language-option="en"]').getAttribute("aria-pressed"),"true");
  await Promise.all([page.waitForNavigation(),page.locator('[data-language-option="uk"]').click()]);
+ if(international)assert.equal(new URL(page.url()).pathname,"/uk/studio/udim2-editor/");
  await page.locator(".st-about").filter({hasText:"Задайте ширину й висоту батьківського елемента"}).waitFor();
  assert.equal(await page.locator("html").getAttribute("lang"),"uk");
  assert.equal(await page.locator("#studio-library a[data-studio-tool=udim2] strong").textContent(),"Редактор UDim2");
  await page.locator(".settings-trigger").click();await page.locator("#rp-language-display").click();
  await Promise.all([page.waitForNavigation(),page.locator('[data-language-option="ru"]').click()]);
+ if(international)assert.equal(new URL(page.url()).pathname,"/ru/studio/udim2-editor/");
  await page.locator(".st-about").filter({hasText:"Задайте ширину и высоту родительского элемента"}).waitFor();
  assert.equal(await page.locator("html").getAttribute("lang"),"ru");
  await page.locator(".settings-trigger").click();await page.locator("#rp-language-display").click();
@@ -447,7 +451,7 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  for(const [lang,heading] of [["en","About RoProfile"],["uk","Про RoProfile"],["ru","О RoProfile"]]){
   await page.evaluate(language=>{const p=JSON.parse(localStorage.getItem("roprofile.appearance.v1")||"{}");localStorage.setItem("roprofile.appearance.v1",JSON.stringify({...p,language,theme:language==="uk"?"light":"dark"}))},lang);
   for(const width of [360,1440]){
-   await page.setViewportSize({width,height:900});await ready("/about/");
+   await page.setViewportSize({width,height:900});await ready(languagePath("/about/",lang));
    await page.locator("h1").filter({hasText:heading}).waitFor();
    assert.equal(await page.locator(".rp-story-timeline li").count(),4);
    assert.equal(await page.locator(".rp-story-tool").count(),7);
