@@ -444,3 +444,18 @@ test("Trading Hub educational examples match the actual engine",async()=>{
  assert.deepEqual(rapChange(800,1000),{before:800,after:1000,difference:200,percent:25});
  assert.equal(rapChange(0,1000).percent,null);
 });
+
+test("DevEx mixed and reverse calculations use integer precision",async()=>{
+ const {mixedDevex,reverseDevex,formatUSD}=await import("../docs/assets/devex-extra-core.mjs");
+ assert.deepEqual(mixedDevex({standard:100000,legacy:100000,qualified:100000}),{robux:300000n,cents:127000n,meetsMinimum:true});
+ assert.equal(formatUSD(127000n),"$1,270.00");
+ assert.equal(mixedDevex({standard:29999,legacy:0,qualified:0}).meetsMinimum,false);
+ assert.deepEqual(reverseDevex("100"),{standard:26316n,legacy:28572n,qualified:18519n});
+ assert.deepEqual(reverseDevex("0,01"),{standard:3n,legacy:3n,qualified:2n});
+ assert.throws(()=>reverseDevex("-1"));
+ assert.throws(()=>mixedDevex({standard:999999999999,legacy:1,qualified:0}));
+ for(const prefix of international?["","uk/","ru/"]:[""]){
+  const h=read(prefix+"tools/devex/index.html");
+  for(const id of ["devex-extra","devex-mixed","devex-reverse"])assert.ok(h.includes('id="'+id+'"'));
+ }
+});

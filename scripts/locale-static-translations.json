@@ -793,7 +793,23 @@
     "Which separators can I use?": "Які роздільники можна використовувати?",
     "Separate up to 500 identifiers with whitespace, commas or semicolons. The input is limited to 50,000 characters.": "Розділяйте до 500 ідентифікаторів пробільними символами, комами чи крапками з комою. Введення обмежене 50 000 символів.",
     "Does normalization verify Limited status?": "Чи перевіряє нормалізація статус Limited?",
-    "No. It parses identifiers locally without verifying item existence, ownership or Limited status.": "Ні. Вона локально розбирає ідентифікатори без перевірки існування предмета, власності чи статусу Limited."
+    "No. It parses identifiers locally without verifying item existence, ownership or Limited status.": "Ні. Вона локально розбирає ідентифікатори без перевірки існування предмета, власності чи статусу Limited.",
+    "More DevEx calculations": "Додаткові розрахунки DevEx",
+    "Mixed-rate earnings": "Дохід за різними курсами",
+    "Enter eligible earnings separately for each applicable rate. Do not count the same Robux twice.": "Введіть придатний дохід окремо для кожного відповідного курсу. Не враховуйте ті самі Robux двічі.",
+    "Standard earnings ($0.0038)": "Стандартний дохід ($0.0038)",
+    "Legacy earnings ($0.0035)": "Попередній дохід ($0.0035)",
+    "Qualifying U.S. adult-player spend ($0.0054)": "Придатні витрати повнолітніх гравців США ($0.0054)",
+    "Total eligible Robux": "Усього придатних Robux",
+    "Estimated gross USD": "Приблизна валова сума USD",
+    "Amount meets numeric minimum": "Сума відповідає числовому мінімуму",
+    "Below 30,000 Earned Robux": "Менше 30 000 Earned Robux",
+    "Enter valid whole Robux amounts with a combined total no greater than 999,999,999,999.": "Введіть коректні цілі суми Robux із загальною сумою не більше 999 999 999 999.",
+    "USD to Earned Robux": "USD у Earned Robux",
+    "Target gross USD": "Бажана валова сума USD",
+    "Minimum whole Robux at each rate before deductions. The calculation rounds up and does not establish eligibility or payout approval.": "Мінімальна ціла кількість Robux за кожним курсом до відрахувань. Розрахунок округлюється вгору й не підтверджує відповідність вимогам чи схвалення виплати.",
+    "Enter a USD amount from 0 to 999,999,999.99, with up to two decimal places.": "Введіть суму USD від 0 до 999 999 999,99, з не більш ніж двома десятковими знаками.",
+    "These are separate mathematical scenarios. Only the rates that apply to your eligible earnings may be used for an actual DevEx request. The numeric minimum is not the only eligibility condition.": "Це окремі математичні сценарії. Для фактичного запиту DevEx можна використовувати лише курси, що застосовуються до ваших придатних доходів. Числовий мінімум не є єдиною умовою участі."
   },
   "ru": {
     "Privacy Policy": "Политика конфиденциальности",
@@ -1589,6 +1605,22 @@
     "Which separators can I use?": "Какие разделители можно использовать?",
     "Separate up to 500 identifiers with whitespace, commas or semicolons. The input is limited to 50,000 characters.": "Разделяйте до 500 идентификаторов пробельными символами, запятыми или точками с запятой. Ввод ограничен 50 000 символами.",
     "Does normalization verify Limited status?": "Проверяет ли нормализация статус Limited?",
-    "No. It parses identifiers locally without verifying item existence, ownership or Limited status.": "Нет. Она локально разбирает идентификаторы без проверки существования предмета, владения или статуса Limited."
+    "No. It parses identifiers locally without verifying item existence, ownership or Limited status.": "Нет. Она локально разбирает идентификаторы без проверки существования предмета, владения или статуса Limited.",
+    "More DevEx calculations": "Дополнительные расчёты DevEx",
+    "Mixed-rate earnings": "Доход по разным курсам",
+    "Enter eligible earnings separately for each applicable rate. Do not count the same Robux twice.": "Введите подходящий доход отдельно для каждого применимого курса. Не учитывайте одни и те же Robux дважды.",
+    "Standard earnings ($0.0038)": "Стандартный доход ($0.0038)",
+    "Legacy earnings ($0.0035)": "Прежний доход ($0.0035)",
+    "Qualifying U.S. adult-player spend ($0.0054)": "Подходящие траты совершеннолетних игроков США ($0.0054)",
+    "Total eligible Robux": "Всего подходящих Robux",
+    "Estimated gross USD": "Примерная валовая сумма USD",
+    "Amount meets numeric minimum": "Сумма соответствует числовому минимуму",
+    "Below 30,000 Earned Robux": "Меньше 30 000 Earned Robux",
+    "Enter valid whole Robux amounts with a combined total no greater than 999,999,999,999.": "Введите корректные целые суммы Robux с общим итогом не более 999 999 999 999.",
+    "USD to Earned Robux": "USD в Earned Robux",
+    "Target gross USD": "Желаемая валовая сумма USD",
+    "Minimum whole Robux at each rate before deductions. The calculation rounds up and does not establish eligibility or payout approval.": "Минимальное целое количество Robux по каждому курсу до вычетов. Расчёт округляется вверх и не подтверждает соответствие требованиям или одобрение выплаты.",
+    "Enter a USD amount from 0 to 999,999,999.99, with up to two decimal places.": "Введите сумму USD от 0 до 999 999 999,99, не более чем с двумя десятичными знаками.",
+    "These are separate mathematical scenarios. Only the rates that apply to your eligible earnings may be used for an actual DevEx request. The numeric minimum is not the only eligibility condition.": "Это отдельные математические сценарии. Для фактического запроса DevEx можно использовать только курсы, применимые к вашим подходящим доходам. Числовой минимум — не единственное условие участия."
   }
 }
