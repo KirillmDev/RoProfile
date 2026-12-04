@@ -1,0 +1,615 @@
+{
+    "schemaVersion":  1,
+    "source":  "https://github.com/google/fonts",
+    "families":  [
+                     {
+                         "name":  "Amatic SC",
+                         "robloxFamily":  "rbxasset://fonts/families/AmaticSC.json",
+                         "preview":  "upstream-version",
+                         "license":  "OFL",
+                         "source":  "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/amaticsc/",
+                         "licenseFile":  "amaticsc/OFL.txt",
+                         "files":  [
+                                       {
+                                           "sha256":  "d367beadee66efbb657d24d3d8f30f3b60633e9d5c8ded7385541cf775cabb4d",
+                                           "file":  "amaticsc/AmaticSC-Bold.ttf"
+                                       },
+                                       {
+                                           "sha256":  "513a76f96d39a5366bd27c258674aaea35ee51c42b8f3060387f74649ee8c8aa",
+                                           "file":  "amaticsc/AmaticSC-Regular.ttf"
+                                       }
+                                   ]
+                     },
+                     {
+                         "name":  "Arimo",
+                         "robloxFamily":  "rbxasset://fonts/families/Arimo.json",
+                         "preview":  "upstream-version",
+                         "license":  "OFL",
+                         "source":  "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/arimo/",
+                         "licenseFile":  "arimo/OFL.txt",
+                         "files":  [
+                                       {
+                                           "sha256":  "a80fc54fd0233c1dfe298577c4d00f5ae81d5bb83510975e473c47e699b7f4ed",
+                                           "file":  "arimo/Arimo-Italic[wght].ttf"
+                                       },
+                                       {
+                                           "sha256":  "e43898b143ec826ac8cb4034816458a7047fbe0836558de2a1f8c6223ae3e0ca",
+                                           "file":  "arimo/Arimo[wght].ttf"
+                                       }
+                                   ]
+                     },
+                     {
+                         "name":  "Balthazar",
+                         "robloxFamily":  "rbxasset://fonts/families/Balthazar.json",
+                         "preview":  "upstream-version",
+                         "license":  "OFL",
+                         "source":  "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/balthazar/",
+                         "licenseFile":  "balthazar/OFL.txt",
+                         "files":  [
+                                       {
+                                           "sha256":  "b495856b693458a99a4fcfe420944b6034afe823eb159e8437b4e8929d5aceaa",
+                                           "file":  "balthazar/Balthazar-Regular.ttf"
+                                       }
+                                   ]
+                     },
+                     {
+                         "name":  "Bangers",
+                         "robloxFamily":  "rbxasset://fonts/families/Bangers.json",
+                         "preview":  "upstream-version",
+                         "license":  "OFL",
+                         "source":  "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/bangers/",
+                         "licenseFile":  "bangers/OFL.txt",
+                         "files":  [
+                                       {
+                                           "sha256":  "4160a7311de9342674cce9160cde9fcbb30f48190397d86ff1b70b455af65824",
+                                           "file":  "bangers/Bangers-Regular.ttf"
+                                       }
+                                   ]
+                     },
+                     {
+                         "name":  "Creepster",
+                         "robloxFamily":  "rbxasset://fonts/families/Creepster.json",
+                         "preview":  "upstream-version",
+                         "license":  "OFL",
+                         "source":  "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/creepster/",
+                         "licenseFile":  "creepster/OFL.txt",
+                         "files":  [
+                                       {
+                                           "sha256":  "402aeb734586c74aecd3dbdc454589b1fb12e2e1c71f782fd019ae68066d9f44",
+                                           "file":  "creepster/Creepster-Regular.ttf"
+                                       }
+                                   ]
+                     },
+                     {
+                         "name":  "Denk One",
+                         "robloxFamily":  "rbxasset://fonts/families/DenkOne.json",
+                         "preview":  "upstream-version",
+                         "license":  "OFL",
+                         "source":  "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/denkone/",
+                         "licenseFile":  "denkone/OFL.txt",
+                         "files":  [
+                                       {
+                                           "sha256":  "088761eca739820556435bd4eafb8637808a55e121bed582d493969525c97211",
+                                           "file":  "denkone/DenkOne-Regular.ttf"
+                                       }
+                                   ]
+                     },
+                     {
+                         "name":  "Fondamento",
+                         "robloxFamily":  "rbxasset://fonts/families/Fondamento.json",
+                         "preview":  "upstream-version",
+                         "license":  "OFL",
+                         "source":  "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/fondamento/",
+                         "licenseFile":  "fondamento/OFL.txt",
+                         "files":  [
+                                       {
+                                           "sha256":  "8303c76ccfaf81a065c3653a1d559f76e8223a3200a79451d5dedd33cebbef9e",
+                                           "file":  "fondamento/Fondamento-Italic.ttf"
+                                       },
+                                       {
+                                           "sha256":  "ee03a7ccb3b7cdf3cd095d0cc34f9e70c16b1779cbc7c466bf9077323a6ea764",
+                                           "file":  "fondamento/Fondamento-Regular.ttf"
+                                       }
+                                   ]
+                     },
+                     {
+                         "name":  "Grenze Gotisch",
+                         "robloxFamily":  "rbxasset://fonts/families/GrenzeGotisch.json",
+                         "preview":  "upstream-version",
+                         "license":  "OFL",
+                         "source":  "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/grenzegotisch/",
+                         "licenseFile":  "grenzegotisch/OFL.txt",
+                         "files":  [
+                                       {
+                                           "sha256":  "701b299d8dc002a2b4bea2ff0f1272c0e4081a2835914354804565c410d0c637",
+                                           "file":  "grenzegotisch/GrenzeGotisch[wght].ttf"
+                                       }
+                                   ]
+                     },
+                     {
+                         "name":  "Inconsolata",
+                         "robloxFamily":  "rbxasset://fonts/families/Inconsolata.json",
+                         "preview":  "upstream-version",
+                         "license":  "OFL",
+                         "source":  "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/inconsolata/",
+                         "licenseFile":  "inconsolata/OFL.txt",
+                         "files":  [
+                                       {
+                                           "sha256":  "23ded25b447074d00659392bf9b1123d89df55cb07b0ad9bfef3366d199b5fcb",
+                                           "file":  "inconsolata/Inconsolata[wdth,wght].ttf"
+                                       }
+                                   ]
+                     },
+                     {
+                         "name":  "Indie Flower",
+                         "robloxFamily":  "rbxasset://fonts/families/IndieFlower.json",
+                         "preview":  "upstream-version",
+                         "license":  "OFL",
+                         "source":  "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/indieflower/",
+                         "licenseFile":  "indieflower/OFL.txt",
+                         "files":  [
+                                       {
+                                           "sha256":  "ccc94b22b156e9c5dfe50fd051f01b097600b252c24473e624bb43a143140a94",
+                                           "file":  "indieflower/IndieFlower-Regular.ttf"
+                                       }
+                                   ]
+                     },
+                     {
+                         "name":  "Josefin Sans",
+                         "robloxFamily":  "rbxasset://fonts/families/JosefinSans.json",
+                         "preview":  "upstream-version",
+                         "license":  "OFL",
+                         "source":  "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/josefinsans/",
+                         "licenseFile":  "josefinsans/OFL.txt",
+                         "files":  [
+                                       {
+                                           "sha256":  "c22b42ca690be7ea07d04415ac70b48603dff88e854738cba4bd87027b905ef1",
+                                           "file":  "josefinsans/JosefinSans-Italic[wght].ttf"
+                                       },
+                                       {
+                                           "sha256":  "9255abdb5f393bc51e101abbd07a716a977fd3e15472b1b84b260f426a342bfd",
+                                           "file":  "josefinsans/JosefinSans[wght].ttf"
+                                       }
+                                   ]
+                     },
+                     {
+                         "name":  "Jura",
+                         "robloxFamily":  "rbxasset://fonts/families/Jura.json",
+                         "preview":  "upstream-version",
+                         "license":  "OFL",
+                         "source":  "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/jura/",
+                         "licenseFile":  "jura/OFL.txt",
+                         "files":  [
+                                       {
+                                           "sha256":  "188b415d44810d68b4d6b4a8c281f864184c2b8edc5e88e6357c89f7b44075bf",
+                                           "file":  "jura/Jura[wght].ttf"
+                                       }
+                                   ]
+                     },
+                     {
+                         "name":  "Kalam",
+                         "robloxFamily":  "rbxasset://fonts/families/Kalam.json",
+                         "preview":  "upstream-version",
+                         "license":  "OFL",
+                         "source":  "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/kalam/",
+                         "licenseFile":  "kalam/OFL.txt",
+                         "files":  [
+                                       {
+                                           "sha256":  "2f6576601db015d4f6c08678120277fc8510b98c06e932ce7a6a9cbff4cbdded",
+                                           "file":  "kalam/Kalam-Bold.ttf"
+                                       },
+                                       {
+                                           "sha256":  "2b8f2c0208d397a1823688783da3317d6af18ea007a9a1b56ddb17e27820507e",
+                                           "file":  "kalam/Kalam-Light.ttf"
+                                       },
+                                       {
+                                           "sha256":  "57cecb63d4608019371954274ae1d8c397764debd5b19d4a33c1efa4dc923c0b",
+                                           "file":  "kalam/Kalam-Regular.ttf"
+                                       }
+                                   ]
+                     },
+                     {
+                         "name":  "Luckiest Guy",
+                         "robloxFamily":  "rbxasset://fonts/families/LuckiestGuy.json",
+                         "preview":  "upstream-version",
+                         "license":  "APACHE2",
+                         "source":  "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/apache/luckiestguy/",
+                         "licenseFile":  "luckiestguy/LICENSE.txt",
+                         "files":  [
+                                       {
+                                           "sha256":  "cfbdd68a039f92df51cf3721506af6242e64594c6325fe0bedbeff3fe385d980",
+                                           "file":  "luckiestguy/LuckiestGuy-Regular.ttf"
+                                       }
+                                   ]
+                     },
+                     {
+                         "name":  "Merriweather",
+                         "robloxFamily":  "rbxasset://fonts/families/Merriweather.json",
+                         "preview":  "upstream-version",
+                         "license":  "OFL",
+                         "source":  "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/merriweather/",
+                         "licenseFile":  "merriweather/OFL.txt",
+                         "files":  [
+                                       {
+                                           "sha256":  "f68a8f4989258679e4fbaf50aa42400132b5373c2d9d2514ba82ef6e85947a0b",
+                                           "file":  "merriweather/Merriweather-Italic[opsz,wdth,wght].ttf"
+                                       },
+                                       {
+                                           "sha256":  "d0ed0e359e396af7ad05e73dffd11a3a4c326ea0d0283c56bd9361cb2cc86a96",
+                                           "file":  "merriweather/Merriweather[opsz,wdth,wght].ttf"
+                                       }
+                                   ]
+                     },
+                     {
+                         "name":  "Michroma",
+                         "robloxFamily":  "rbxasset://fonts/families/Michroma.json",
+                         "preview":  "upstream-version",
+                         "license":  "OFL",
+                         "source":  "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/michroma/",
+                         "licenseFile":  "michroma/OFL.txt",
+                         "files":  [
+                                       {
+                                           "sha256":  "b62301163788bc5b7f8fcac0b74b184e34e1827e577b499ecb724da065098f87",
+                                           "file":  "michroma/Michroma-Regular.ttf"
+                                       }
+                                   ]
+                     },
+                     {
+                         "name":  "Montserrat",
+                         "robloxFamily":  "rbxasset://fonts/families/Montserrat.json",
+                         "preview":  "upstream-version",
+                         "license":  "OFL",
+                         "source":  "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/montserrat/",
+                         "licenseFile":  "montserrat/OFL.txt",
+                         "files":  [
+                                       {
+                                           "sha256":  "51607f316bc020e59f03cbf51543eecffbea501c0b31d73e5b82927c5cca442c",
+                                           "file":  "montserrat/Montserrat-Italic[wght].ttf"
+                                       },
+                                       {
+                                           "sha256":  "0f7b311b2f3279e4eef9b2f968bcdbab6e28f4daeb1f049f4f278a902bcd82f7",
+                                           "file":  "montserrat/Montserrat[wght].ttf"
+                                       }
+                                   ]
+                     },
+                     {
+                         "name":  "Nunito",
+                         "robloxFamily":  "rbxasset://fonts/families/Nunito.json",
+                         "preview":  "upstream-version",
+                         "license":  "OFL",
+                         "source":  "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/nunito/",
+                         "licenseFile":  "nunito/OFL.txt",
+                         "files":  [
+                                       {
+                                           "sha256":  "b520cc871868b0acfca1beda875df7f4a44ebce914f8a89f83977fc9c09529c8",
+                                           "file":  "nunito/Nunito-Italic[wght].ttf"
+                                       },
+                                       {
+                                           "sha256":  "bb55a5ca5c2042335b3991af27c4d0705d0ef41cac6164ac737fd8f2a1e85207",
+                                           "file":  "nunito/Nunito[wght].ttf"
+                                       }
+                                   ]
+                     },
+                     {
+                         "name":  "Oswald",
+                         "robloxFamily":  "rbxasset://fonts/families/Oswald.json",
+                         "preview":  "upstream-version",
+                         "license":  "OFL",
+                         "source":  "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/oswald/",
+                         "licenseFile":  "oswald/OFL.txt",
+                         "files":  [
+                                       {
+                                           "sha256":  "5b38c246e255a12f5712d640d56bcced0472466fc68983d2d0410ec0457c2817",
+                                           "file":  "oswald/Oswald[wght].ttf"
+                                       }
+                                   ]
+                     },
+                     {
+                         "name":  "Patrick Hand",
+                         "robloxFamily":  "rbxasset://fonts/families/PatrickHand.json",
+                         "preview":  "upstream-version",
+                         "license":  "OFL",
+                         "source":  "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/patrickhand/",
+                         "licenseFile":  "patrickhand/OFL.txt",
+                         "files":  [
+                                       {
+                                           "sha256":  "0f173b3e6cb6d1af25babf7f0057c5ac4ee11f9992b0469bb817e967ef4ad0fc",
+                                           "file":  "patrickhand/PatrickHand-Regular.ttf"
+                                       }
+                                   ]
+                     },
+                     {
+                         "name":  "Permanent Marker",
+                         "robloxFamily":  "rbxasset://fonts/families/PermanentMarker.json",
+                         "preview":  "upstream-version",
+                         "license":  "APACHE2",
+                         "source":  "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/apache/permanentmarker/",
+                         "licenseFile":  "permanentmarker/LICENSE.txt",
+                         "files":  [
+                                       {
+                                           "sha256":  "28f82c8a7943cb8e9d599f8554da1d4fc75dbcf69b9885ad6c0611d20c6946c5",
+                                           "file":  "permanentmarker/PermanentMarker-Regular.ttf"
+                                       }
+                                   ]
+                     },
+                     {
+                         "name":  "Press Start 2P",
+                         "robloxFamily":  "rbxasset://fonts/families/PressStart2P.json",
+                         "preview":  "upstream-version",
+                         "license":  "OFL",
+                         "source":  "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/pressstart2p/",
+                         "licenseFile":  "pressstart2p/OFL.txt",
+                         "files":  [
+                                       {
+                                           "sha256":  "034c77f1f05ec89421e4a63f0e3a4ca1ecf852cc6d2bf611f126f275728e017d",
+                                           "file":  "pressstart2p/PressStart2P-Regular.ttf"
+                                       }
+                                   ]
+                     },
+                     {
+                         "name":  "Roboto",
+                         "robloxFamily":  "rbxasset://fonts/families/Roboto.json",
+                         "preview":  "upstream-version",
+                         "license":  "OFL",
+                         "source":  "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/roboto/",
+                         "licenseFile":  "roboto/OFL.txt",
+                         "files":  [
+                                       {
+                                           "sha256":  "9725a847af6b460ffca162ae66d20dad48b01876137947180b42d7dcd7887182",
+                                           "file":  "roboto/Roboto-Italic[wdth,wght].ttf"
+                                       },
+                                       {
+                                           "sha256":  "d7598e12c5dbef095ff8272cfc55da0250bd07fbdecbac8a530b9b277872a134",
+                                           "file":  "roboto/Roboto[wdth,wght].ttf"
+                                       }
+                                   ]
+                     },
+                     {
+                         "name":  "Roboto Condensed",
+                         "robloxFamily":  "rbxasset://fonts/families/RobotoCondensed.json",
+                         "preview":  "upstream-version",
+                         "license":  "OFL",
+                         "source":  "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/robotocondensed/",
+                         "licenseFile":  "robotocondensed/OFL.txt",
+                         "files":  [
+                                       {
+                                           "sha256":  "78f643b1923008b00dfc9b371a2ecd4d80a017722925f1a3fac9940be56d1b7d",
+                                           "file":  "robotocondensed/RobotoCondensed-Italic[wght].ttf"
+                                       },
+                                       {
+                                           "sha256":  "dace262afcee68a5276f200d8026c57221735c0118ab5fda8c2c0d3dc409a8d0",
+                                           "file":  "robotocondensed/RobotoCondensed[wght].ttf"
+                                       }
+                                   ]
+                     },
+                     {
+                         "name":  "Roboto Mono",
+                         "robloxFamily":  "rbxasset://fonts/families/RobotoMono.json",
+                         "preview":  "upstream-version",
+                         "license":  "OFL",
+                         "source":  "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/robotomono/",
+                         "licenseFile":  "robotomono/OFL.txt",
+                         "files":  [
+                                       {
+                                           "sha256":  "49ac343bb7b070071e53f0a8a501d68d140ed98ebd0a43b6b8fb96cf22f09ff7",
+                                           "file":  "robotomono/RobotoMono-Italic[wght].ttf"
+                                       },
+                                       {
+                                           "sha256":  "66a80e79d17e4c7cabd162e2916578a4cc08fd19eef6e2a643305eae9c567b2b",
+                                           "file":  "robotomono/RobotoMono[wght].ttf"
+                                       }
+                                   ]
+                     },
+                     {
+                         "name":  "Sarpanch",
+                         "robloxFamily":  "rbxasset://fonts/families/Sarpanch.json",
+                         "preview":  "upstream-version",
+                         "license":  "OFL",
+                         "source":  "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/sarpanch/",
+                         "licenseFile":  "sarpanch/OFL.txt",
+                         "files":  [
+                                       {
+                                           "sha256":  "a1e1f81adb8404de57803bcd42096ec6702bf85bfb9524049f03f26cfcf4f771",
+                                           "file":  "sarpanch/Sarpanch-Black.ttf"
+                                       },
+                                       {
+                                           "sha256":  "c23f96c15d1d075b339bb7a5ede342591d1389924331464b98584865d88c8ebf",
+                                           "file":  "sarpanch/Sarpanch-Bold.ttf"
+                                       },
+                                       {
+                                           "sha256":  "5ffb125033d467fafd79e8b13dc11fa88c3ce317840d6042afb56d3bb94dc32b",
+                                           "file":  "sarpanch/Sarpanch-ExtraBold.ttf"
+                                       },
+                                       {
+                                           "sha256":  "9f1ab5f1ba96df5a968c5f7f02bbb560b1af1bdd92bba8a33ef09384cc41b7be",
+                                           "file":  "sarpanch/Sarpanch-Medium.ttf"
+                                       },
+                                       {
+                                           "sha256":  "2828287b0825b08c7b2cbba15779fd8b3b85c1907df8b9a987f08848cd6947f4",
+                                           "file":  "sarpanch/Sarpanch-Regular.ttf"
+                                       },
+                                       {
+                                           "sha256":  "ced773bc2a7597ec1a5145ffce6dfacec076255204cf02f1303907a82c6102f2",
+                                           "file":  "sarpanch/Sarpanch-SemiBold.ttf"
+                                       }
+                                   ]
+                     },
+                     {
+                         "name":  "Special Elite",
+                         "robloxFamily":  "rbxasset://fonts/families/SpecialElite.json",
+                         "preview":  "upstream-version",
+                         "license":  "APACHE2",
+                         "source":  "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/apache/specialelite/",
+                         "licenseFile":  "specialelite/LICENSE.txt",
+                         "files":  [
+                                       {
+                                           "sha256":  "a776fcb4ceb8bdf03e2967688ebdad42680de5b91a7e62c17e718ae212d14bc4",
+                                           "file":  "specialelite/SpecialElite-Regular.ttf"
+                                       }
+                                   ]
+                     },
+                     {
+                         "name":  "Titillium Web",
+                         "robloxFamily":  "rbxasset://fonts/families/TitilliumWeb.json",
+                         "preview":  "upstream-version",
+                         "license":  "OFL",
+                         "source":  "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ofl/titilliumweb/",
+                         "licenseFile":  "titilliumweb/OFL.txt",
+                         "files":  [
+                                       {
+                                           "sha256":  "6e064771c29aee4c79c9aebbd560db79faa71f4c1944ea27f12d82be8a04b1cb",
+                                           "file":  "titilliumweb/TitilliumWeb-Black.ttf"
+                                       },
+                                       {
+                                           "sha256":  "e2e8e1812041e2c5868f1d03ac24994312052c5381cca2e80748f08cb7e13093",
+                                           "file":  "titilliumweb/TitilliumWeb-Bold.ttf"
+                                       },
+                                       {
+                                           "sha256":  "744068ee0f1623c61567b0981d51c49edba012d74c5ba73076847c0143284a25",
+                                           "file":  "titilliumweb/TitilliumWeb-BoldItalic.ttf"
+                                       },
+                                       {
+                                           "sha256":  "38d310af66c015016c39455b0fde799d83980b844fd1f5d4c45ef558e6d700a2",
+                                           "file":  "titilliumweb/TitilliumWeb-ExtraLight.ttf"
+                                       },
+                                       {
+                                           "sha256":  "3160c0243db4ba708a5a6ffade89847d506a5fe7accc06423dd1705a6a47aebb",
+                                           "file":  "titilliumweb/TitilliumWeb-ExtraLightItalic.ttf"
+                                       },
+                                       {
+                                           "sha256":  "4f08e681c1b38f825125a1a5a9c8a38d0eb94eea51b04cdb2a17cbec47f90833",
+                                           "file":  "titilliumweb/TitilliumWeb-Italic.ttf"
+                                       },
+                                       {
+                                           "sha256":  "c9bbaf3fdb9cfcfa4a1b4e860f2c5ee32158e80b6b0f1160b40dda2c98037d10",
+                                           "file":  "titilliumweb/TitilliumWeb-Light.ttf"
+                                       },
+                                       {
+                                           "sha256":  "cc48c25d01e36a414864de23e223145e9b76234e2a12beeac8d204c83ccafc45",
+                                           "file":  "titilliumweb/TitilliumWeb-LightItalic.ttf"
+                                       },
+                                       {
+                                           "sha256":  "7b6b4452c65cc8b8522e92e7d4d4c2e6d7675341ceafd041bb6bd30297517ea5",
+                                           "file":  "titilliumweb/TitilliumWeb-Regular.ttf"
+                                       },
+                                       {
+                                           "sha256":  "7c92f15302d7ac1836015cb9cf4068796406667b304a061b75df8e11f1648c81",
+                                           "file":  "titilliumweb/TitilliumWeb-SemiBold.ttf"
+                                       },
+                                       {
+                                           "sha256":  "dcc38dfead3e114992922cb06844d467ce5cfe62baba841ff4053c250dcb41e9",
+                                           "file":  "titilliumweb/TitilliumWeb-SemiBoldItalic.ttf"
+                                       }
+                                   ]
+                     },
+                     {
+                         "name":  "Ubuntu",
+                         "robloxFamily":  "rbxasset://fonts/families/Ubuntu.json",
+                         "preview":  "upstream-version",
+                         "license":  "UFL",
+                         "source":  "https://github.com/google/fonts/tree/4662aa00aa3cbe69de11428b65ead922c2ab9683/ufl/ubuntu/",
+                         "licenseFile":  "ubuntu/UFL.txt",
+                         "files":  [
+                                       {
+                                           "sha256":  "679b5c1e09cab3156bb8ef529735f9382bf31ca7ac737382ab959297f8d82ad4",
+                                           "file":  "ubuntu/Ubuntu-Bold.ttf"
+                                       },
+                                       {
+                                           "sha256":  "875d776e7f33c50b1d1b594791da0eba9865648f232f08bcba00bba9dfa01d96",
+                                           "file":  "ubuntu/Ubuntu-BoldItalic.ttf"
+                                       },
+                                       {
+                                           "sha256":  "4ab857e72f781a8967a6e4a9ac8858fbd6b3a9f9782db349d4b62b78ed02860b",
+                                           "file":  "ubuntu/Ubuntu-Italic.ttf"
+                                       },
+                                       {
+                                           "sha256":  "a5d3ef89f219e90e1f22616adf2bd4a86c8ddd37aff58cd223482c44e3a92eef",
+                                           "file":  "ubuntu/Ubuntu-Light.ttf"
+                                       },
+                                       {
+                                           "sha256":  "8fc50d6238be2076f602578d846c81a680f3c1ad58c372cc272b4dee6e68ff90",
+                                           "file":  "ubuntu/Ubuntu-LightItalic.ttf"
+                                       },
+                                       {
+                                           "sha256":  "3cd952b8b52581e48a8fa95b31c8829c2baa41b635042a69587d57f98092961e",
+                                           "file":  "ubuntu/Ubuntu-Medium.ttf"
+                                       },
+                                       {
+                                           "sha256":  "54f65387b462fef9b4fb45f4e84344d5a9cfa660e281189e8d5e0ddcfccf5e8c",
+                                           "file":  "ubuntu/Ubuntu-MediumItalic.ttf"
+                                       },
+                                       {
+                                           "sha256":  "3128df86a31805618436d0ae5651ba4285d0c9de0a39057d025f64ee33bceb64",
+                                           "file":  "ubuntu/Ubuntu-Regular.ttf"
+                                       }
+                                   ]
+                     },
+                     {
+                         "preview":  "export-only",
+                         "name":  "Accanthis ADF Std",
+                         "reason":  "Exact redistributable source not verified for this pack.",
+                         "robloxFamily":  "rbxasset://fonts/families/AccanthisADFStd.json"
+                     },
+                     {
+                         "preview":  "export-only",
+                         "name":  "Builder Sans",
+                         "reason":  "Exact redistributable source not verified for this pack.",
+                         "robloxFamily":  "rbxasset://fonts/families/BuilderSans.json"
+                     },
+                     {
+                         "preview":  "export-only",
+                         "name":  "Builder Mono",
+                         "reason":  "Exact redistributable source not verified for this pack.",
+                         "robloxFamily":  "rbxasset://fonts/families/BuilderMono.json"
+                     },
+                     {
+                         "preview":  "export-only",
+                         "name":  "Builder Extended",
+                         "reason":  "Exact redistributable source not verified for this pack.",
+                         "robloxFamily":  "rbxasset://fonts/families/BuilderExtended.json"
+                     },
+                     {
+                         "preview":  "export-only",
+                         "name":  "Comic Neue Angular",
+                         "reason":  "Exact redistributable source not verified for this pack.",
+                         "robloxFamily":  "rbxasset://fonts/families/ComicNeueAngular.json"
+                     },
+                     {
+                         "preview":  "export-only",
+                         "name":  "Fredoka One",
+                         "reason":  "Exact redistributable source not verified for this pack.",
+                         "robloxFamily":  "rbxasset://fonts/families/FredokaOne.json"
+                     },
+                     {
+                         "preview":  "export-only",
+                         "name":  "Guru",
+                         "reason":  "Exact redistributable source not verified for this pack.",
+                         "robloxFamily":  "rbxasset://fonts/families/Guru.json"
+                     },
+                     {
+                         "preview":  "export-only",
+                         "name":  "Highway Gothic",
+                         "reason":  "Exact redistributable source not verified for this pack.",
+                         "robloxFamily":  "rbxasset://fonts/families/HighwayGothic.json"
+                     },
+                     {
+                         "preview":  "export-only",
+                         "name":  "Roman Antique",
+                         "reason":  "Exact redistributable source not verified for this pack.",
+                         "robloxFamily":  "rbxasset://fonts/families/RomanAntique.json"
+                     },
+                     {
+                         "preview":  "export-only",
+                         "name":  "Source Sans Pro",
+                         "reason":  "Exact redistributable source not verified for this pack.",
+                         "robloxFamily":  "rbxasset://fonts/families/SourceSansPro.json"
+                     },
+                     {
+                         "preview":  "export-only",
+                         "name":  "Zekton",
+                         "reason":  "Exact redistributable source not verified for this pack.",
+                         "robloxFamily":  "rbxasset://fonts/families/Zekton.json"
+                     }
+                 ],
+    "sourceRevision":  "4662aa00aa3cbe69de11428b65ead922c2ab9683"
+}
