@@ -20,6 +20,7 @@ This section supersedes older status notes below. Read current main and exact-he
 - PR #47 publishes 111 regenerated localized pages, preserving the RoProfile wordmark and current translations. It bumps the offline cache to v8 so returning offline installations pick up the new static pages. Merged as 38d78730411e. Pages run 47348953985 succeeded. IndexNow run 47348955302 matched 114 live files to the commit and returned Bing HTTP 200 for 111 URLs. The live service worker and representative EN-linked UK/RU pages matched the release. Post-merge validation and repeat generation passed. Search engine indexing is tracked separately.
 
 ## Interface polish
+- PR #48 merged as 36b390ccbbc9. Exact-head browser, offline and static validations passed. Pages run 47354627959 and IndexNow run 47354629556 succeeded. Live bytes for localized home, DevEx, Explorer, Playground, updated assets and the service worker matched the published release.
 - Aligned the homepage PWA panel with the main grid. Standardized share icons for calculator links, Explorer Roblox links and Playground request URLs. Calculator links retain their clipboard behavior and have localized hover and keyboard hints. Offline cache v9 includes the updated calculator assets and share icon.
 
 ## Earlier project history (historical)
