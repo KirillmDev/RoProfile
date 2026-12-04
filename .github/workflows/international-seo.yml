@@ -6,6 +6,7 @@ on:
       - 'scripts/locale_preview.py'
       - 'scripts/locale-static-translations.json'
       - 'scripts/test_locale_preview.py'
+      - 'scripts/test-locale-navigation.mjs'
       - '.github/workflows/international-seo.yml'
   push:
     branches: [main]
@@ -14,6 +15,7 @@ on:
       - 'scripts/locale_preview.py'
       - 'scripts/locale-static-translations.json'
       - 'scripts/test_locale_preview.py'
+      - 'scripts/test-locale-navigation.mjs'
       - '.github/workflows/international-seo.yml'
   workflow_dispatch:
 permissions:
@@ -27,6 +29,7 @@ jobs:
         with:
           node-version: '22'
       - run: python3 -m unittest discover -s scripts -p test_locale_preview.py
+      - run: node --check docs/assets/preferences.js && node --check docs/assets/i18n.js && node --test scripts/test-locale-navigation.mjs
       - run: python3 scripts/locale_preview.py --output locale-preview
       - uses: actions/upload-artifact@v4
         with:

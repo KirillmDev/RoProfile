@@ -133,6 +133,11 @@ class Preview(HTMLParser):
             a["href"] = self.href(a["href"], tag == "a")
         if "src" in a:
             a["src"] = self.href(a["src"], False)
+            # Use separate cache keys for the opt-in localized runtime.
+            if tag == "script" and a["src"].startswith("/assets/preferences.js?"):
+                a["src"] = "/assets/preferences.js?v=2.4.2-locale"
+            if tag == "script" and a["src"].startswith("/assets/i18n.js?"):
+                a["src"] = "/assets/i18n.js?v=2.4.10-locale"
         if tag == "meta":
             key = a.get("name", a.get("property", ""))
             if key in SEO_META and a.get("content"):
@@ -140,7 +145,7 @@ class Preview(HTMLParser):
             elif key == "og:url":
                 a["content"] = self.canonical
             elif key == "robots":
-                a["content"] = "noindex,nofollow"
+                return
         if not blocked:
             for attr in ("placeholder", "aria-label", "title", "alt"):
                 if a.get(attr):
@@ -148,6 +153,7 @@ class Preview(HTMLParser):
         self.parts.append("<" + tag + "".join(" " + k if v is None else ' ' + k + '="' + escape(v, quote=True) + '"' for k,v in a.items()) + ("/>" if selfclosing else ">"))
         if tag == "head":
             self.parts.append('<meta name="robots" content="noindex,nofollow">')
+            self.parts.append('<script src="/assets/locale-navigation.js?v=1" data-locale="' + self.lang + '" data-route="' + escape(self.path, quote=True) + '"></script>')
         if tag not in VOID and not selfclosing:
             self.stack.append((tag, blocked))
 

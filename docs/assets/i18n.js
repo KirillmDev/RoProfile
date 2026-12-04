@@ -1,6 +1,6 @@
 /* First localization release: exact UI strings, never translate Roblox-provided content. */
 (()=>{"use strict";
-function language(){try{const p=JSON.parse(localStorage.getItem("roprofile.appearance.v1")||"{}");return ["uk","ru"].includes(p.language)?p.language:"en";}catch{return "en";}}
+function language(){if(window.rpLocaleNavigation)return window.rpLocaleNavigation.language;try{const p=JSON.parse(localStorage.getItem("roprofile.appearance.v1")||"{}");return ["uk","ru"].includes(p.language)?p.language:"en";}catch{return "en";}}
 window.rpTranslate=s=>s;
 const ready=import("/assets/locales.mjs?v=2.4.14").then(({tr})=>{window.rpTranslate=s=>tr(language(),s);});
 function translate(){
