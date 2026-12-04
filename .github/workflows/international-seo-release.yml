@@ -9,6 +9,8 @@ on:
       - 'scripts/audit-*.mjs'
       - 'scripts/studio-guide-copy.json'
       - 'scripts/render-studio-pages.mjs'
+      - 'scripts/trading-guide-copy.json'
+      - 'scripts/render-trading-pages.mjs'
       - '.github/workflows/international-seo-release.yml'
   workflow_dispatch:
 permissions:

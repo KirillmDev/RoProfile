@@ -333,7 +333,7 @@ test("About page is crawlable, linked from the bot and home, and translated",()=
 });
 
 import {tradingRoutes,tradingPath} from "../docs/assets/trading-routes.mjs";
-import {renderTradingPage} from "./render-trading-pages.mjs";
+import {renderTradingPage,renderTradingGuide} from "./render-trading-pages.mjs";
 import {rapChange,analyzeInventoryFile,normalizeLimitedIds} from "../docs/assets/trading-core.mjs";
 test("ten Trading Hub pages are reproducible, canonical and crawlable",()=>{
  const hub=read("trading/index.html"),catalog=read("catalog/index.html"),sitemap=read("sitemap.xml");
@@ -426,4 +426,21 @@ test("all Studio tool pages contain their exact localized practical guide and FA
   assert.equal((guide.match(/<details><summary>/g)||[]).length,2,path);
   assert.equal((guide.match(/<\/details>/g)||[]).length,2,path);
  }
+});
+
+test("all Trading Hub pages contain their localized practical guides and FAQs",()=>{
+ for(const t of tradingRoutes)for(const lang of international?["en","uk","ru"]:["en"]){
+  const prefix=lang==="en"?"":lang+"/",path=prefix+"trading/"+t.slug+"/index.html";
+  const html=read(path),guide=renderTradingGuide(t.id,lang);
+  assert.ok(html.includes(guide),path+" guide drift");
+  assert.equal((html.match(/id="trading-tool-guide"/g)||[]).length,1,path);
+  assert.equal((guide.match(/<details><summary>/g)||[]).length,2,path);
+  assert.equal((guide.match(/<\/details>/g)||[]).length,2,path);
+ }
+});
+test("Trading Hub educational examples match the actual engine",async()=>{
+ const {net,rapChange}=await import("../docs/assets/trading-core.mjs");
+ assert.equal(net(1000,30),700);
+ assert.deepEqual(rapChange(800,1000),{before:800,after:1000,difference:200,percent:25});
+ assert.equal(rapChange(0,1000).percent,null);
 });
