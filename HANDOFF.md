@@ -27,7 +27,8 @@ This section supersedes older status notes below. Read current main and exact-he
 - Added a trilingual DevEx and FX history page at /tools/rate-history/, a calculator handoff, and a bounded, cached Worker endpoint. Estimates apply a fixed selected DevEx rate to observed historical FX dates. Added the sourced legacy-to-standard cutoff and separate U.S. 18+ rate timeline, with responsive USD estimates for the entered amount. PR #49 merged as a2039bf11c51. Pages 47359266982 and Worker 47359268005 succeeded. Verified all three live pages and 30 fresh USD/UAH observations from the live API. IndexNow 47359267885 matched 187 files and accepted 177 URLs.
 
 ## Roblox UI Preview fixes
-- UI Preview now exports a complete StarterGui LocalScript with a ScreenGui in PlayerGui. Its responsive canvas draws circular corner radii using Roblox UICorner limits. Offline cache v11. Verify release workflows and live assets before marking published.
+- UI Preview now exports a complete StarterGui LocalScript with a ScreenGui in PlayerGui. Its responsive canvas draws circular corner radii using Roblox UICorner limits. Offline cache v11. PR #50 merged as 1950678fcd16. CI passed, and the three localized pages, both UI modules and the service worker matched the live release. Generated code compiled and ran with mocked Roblox objects in Luau; Roblox Studio runtime was not exercised.
+- Advanced editor idea: prototype a separate page for static import of supported Luau UI object declarations, property editing, preview and re-export. Keep arbitrary script execution out of the importer.
 
 ## Earlier project history (historical)
 ## Resume here
