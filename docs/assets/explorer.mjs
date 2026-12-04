@@ -59,24 +59,57 @@ if(form){
   spotlightPlayed=true;
   const overlay=node("div",null,"ex-celebration");
   overlay.setAttribute("aria-hidden","true");
-  const banner=node("div",null,"ex-celebration-banner");
-  banner.append(node("small","✦ "+label),node("strong",data.name||"Huss Rooms"),node("span",description));
-  overlay.append(banner);
-  const count=matchMedia("(max-width: 600px)").matches?26:44;
-  const colors=["#9a75ff","#62b8ff","#e3d9ff","#728cff","#60d6ea"];
+  const mobile=matchMedia("(max-width: 600px)").matches;
+  overlay.append(node("div",null,"ex-celebration-atmosphere"),node("div",null,"ex-celebration-beam"));
+  const stage=node("div",null,"ex-celebration-stage");
+  const halo=node("div",null,"ex-celebration-halo");
+  halo.append(node("i"),node("i"),node("i"));
+  const banner=node("div",null,"ex-celebration-banner"),crest=node("div",null,"ex-celebration-crest");
+  const artwork=safeRobloxUrl(data.image,true);
+  if(artwork){const img=node("img");img.alt="";img.referrerPolicy="no-referrer";img.src=artwork;img.onerror=()=>crest.replaceChildren(node("span","✦"));crest.append(img)}else crest.append(node("span","✦"));
+  const brand=node("div",null,"ex-celebration-brand");brand.append(node("span","✦"),node("small",label));
+  banner.append(crest,brand,node("strong",data.name||"Huss Rooms"),node("span",description),node("div",null,"ex-celebration-rule"));
+  stage.append(halo,banner);overlay.append(stage);
+  const count=mobile?26:44;
+  const colors=["#a98aff","#6bcaff","#f3e8ff","#7897ff","#6fe5ef","#d6b8ff"];
   for(let i=0;i<count;i++){
-   const p=node("span",null,"ex-celebration-particle"+(i%5===0?" ex-celebration-star":""));
+   const p=node("span",null,"ex-celebration-particle"+(i%4===0?" ex-celebration-star":i%4===1?" ex-celebration-diamond":i%4===2?" ex-celebration-spark":""));
    p.style.setProperty("--x",((i*73+17)%100)+"%");
-   p.style.setProperty("--drift",((i*47)%181-90)+"px");
+   p.style.setProperty("--drift",((i*47)%241-120)+"px");
    p.style.setProperty("--spin",((i%2?1:-1)*(180+(i*29)%540))+"deg");
-   p.style.setProperty("--delay",((i*53)%380)+"ms");
-   p.style.setProperty("--duration",(1900+(i*61)%650)+"ms");
+   p.style.setProperty("--delay",(420+(i*53)%620)+"ms");
+   p.style.setProperty("--duration",(2100+(i*61)%750)+"ms");
    p.style.setProperty("--particle-color",colors[i%colors.length]);
+   p.style.setProperty("--size",(5+i%7)+"px");
    overlay.append(p);
   }
+  for(let i=0;i<(mobile?12:24);i++){
+   const p=node("span",null,"ex-celebration-mote");
+   p.style.setProperty("--x",((i*67+13)%100)+"%");
+   p.style.setProperty("--y",((i*41+11)%100)+"%");
+   p.style.setProperty("--delay",(i*67%600)+"ms");
+   overlay.append(p);
+  }
+  for(let i=0;i<(mobile?14:24);i++){
+   const angle=i*Math.PI*2/(mobile?14:24),p=node("span",null,"ex-celebration-ray");
+   const radius=(mobile?120:225)+(i%3)*32;
+   p.style.setProperty("--dx",Math.cos(angle)*radius+"px");
+   p.style.setProperty("--dy",Math.sin(angle)*radius+"px");
+   p.style.setProperty("--angle",angle*180/Math.PI+"deg");
+   p.style.setProperty("--particle-color",colors[i%colors.length]);
+   stage.append(p);
+  }
+  const header=result.querySelector(".explorer-result-header");
+  header?.classList.add("ex-spotlight-active");
   document.body.append(overlay);
-  const cleanup=()=>{clearTimeout(expiry);overlay.remove();signal.removeEventListener("abort",cleanup)};
-  const expiry=setTimeout(cleanup,3100);
+  const reduced=matchMedia("(prefers-reduced-motion: reduce)");
+  let expiry;
+  const observer=new MutationObserver(()=>{if(document.documentElement.dataset.motion==="off")cleanup()});
+  const cleanup=()=>{clearTimeout(expiry);overlay.remove();header?.classList.remove("ex-spotlight-active");observer.disconnect();reduced.removeEventListener?.("change",motionChanged);signal.removeEventListener("abort",cleanup)};
+  const motionChanged=()=>{if(reduced.matches)cleanup()};
+  observer.observe(document.documentElement,{attributes:true,attributeFilter:["data-motion"]});
+  reduced.addEventListener?.("change",motionChanged);
+  expiry=setTimeout(cleanup,4400);
   signal.addEventListener("abort",cleanup,{once:true});
  }
  let scrollNextResult=false;
