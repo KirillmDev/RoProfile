@@ -119,6 +119,9 @@ class Preview(HTMLParser):
 
     def start(self, tag, attrs, selfclosing):
         a = dict(attrs)
+        # A wordmark is not the translated label of the profile feature.
+        if "brand-accent" in (a.get("class") or "").split():
+            a["data-no-translate"] = None
         blocked = any(flag for _, flag in self.stack) or tag in SKIP or "data-no-translate" in a
         if tag == "html":
             a["lang"] = self.lang

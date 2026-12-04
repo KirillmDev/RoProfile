@@ -22,6 +22,15 @@ class LocalePreviewTests(unittest.TestCase):
         self.assertIn('"inLanguage":"uk"', h)
         self.assertEqual(p.tr.missing[("body","Missing copy")], 1)
 
+    def test_wordmark_is_not_translated(self):
+        for lang, word in (("uk", "Профіль"), ("ru", "Профиль")):
+            p = Preview("/", lang, {"/": None}, {"Profile": word})
+            p.feed('<html><head></head><body><a class="brand"><span>Ro<span class="brand-accent">Profile</span></span></a><p>Profile</p></body></html>')
+            p.close()
+            h = "".join(p.parts)
+            self.assertIn('class="brand-accent" data-no-translate>Profile</span>', h)
+            self.assertIn("<p>" + word + "</p>", h)
+
     def test_preview_does_not_modify_source(self):
         with TemporaryDirectory() as temp:
             root = Path(temp)
