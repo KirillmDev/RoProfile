@@ -118,4 +118,4 @@ Read with [AGENTS.md](AGENTS.md). This is the implementation order, not a claim 
 
 ## Visual Roblox UI editing
 - [x] Implement a separate visual editor with draggable and resizable layers, properties and LocalScript export. Add text size to UI Preview.
-- [ ] Verify the live localized editor and offline pack after publication.
+- [x] Verified the three live localized editor pages and offline pack after PR #51.
