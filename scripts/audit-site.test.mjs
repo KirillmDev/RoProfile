@@ -403,3 +403,16 @@ test("calculator guide examples match shared calculator engine",async()=>{
  assert.equal(calculate("revenue",{price:49,sales:250,fee:30}).rows[0][1],"8,500 R$");
  assert.deepEqual(calculate("ugcprofit",{price:100,sales:20,share:30,cost:1000}).rows,[["Estimated profit","-400 R$"],["Creator revenue","600 R$"],["Break-even sales","34"]]);
 });
+
+test("Explorer resource guides and FAQ exist in every published language",()=>{
+ for(const prefix of international?["","uk/","ru/"]:[""]){
+  for(const route of ["game","group","asset","limited","bundle","badge","gamepass","universe"]){
+   const h=read(prefix+"explorer/"+route+"/index.html");
+   assert.ok(h.includes('id="'+route+'-guide"'),prefix+route);
+   const block=h.match(new RegExp('id="'+route+'-guide">([\\s\\S]*?)</div>'))?.[1]||"";
+   assert.equal((block.match(/<details><summary>/g)||[]).length,3,prefix+route);
+   assert.equal((block.match(/<\/details>/g)||[]).length,3,prefix+route);
+   assert.ok(block.includes('href="/'+prefix),prefix+route);
+  }
+ }
+});
