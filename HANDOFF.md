@@ -3,6 +3,7 @@
 Updated 2026-12-04. Read AGENTS.md, ROADMAP.md, AUDIT.md and this file before editing. GitHub is the source of truth; recheck current main, open PRs and latest workflow results rather than assuming this snapshot is current.
 
 ## CURRENT RESUME POINT — SEO 2.0 (2026-12-04)
+SEO 2.0 verification and publication are complete. For any follow-up, use the publication evidence below and check live state before changing the project.
 This section supersedes older status notes below. Read current main and exact-head Actions before changing code.
 - User wants actual repository edits, not only plans. Repo KirillmDev/RoProfile; canonical host https://roprofile.fun/; Pages serves docs/ from main. Keep all existing English URLs, UK /uk/ and RU /ru/. 58 canonical source routes, 174 sitemap URLs. Never claim deployed/indexed or tests passed merely because a commit was pushed.
 - International SEO published via 059919c19eaf9bacaba49f1a495650bbe676326b. Brand fix 8c8ed4d1a6111a2dbf1d35f2a52fb46ed280ff53. User confirmed UK/RU homepage indexing and spontaneous UK profile-page indexing. Old kirillmdev.github.io/RoProfile/ already redirects to the custom domain according to user; do NOT migrate again. Only verify representative old deep URLs and canonicals during final audit.
@@ -16,7 +17,7 @@ This section supersedes older status notes below. Read current main and exact-he
 - Pages run 47346461298 published 8320579f45f2. IndexNow job 145087348072 confirmed 12 published files against that commit and Bing HTTP 200 for 9 changed URLs. This is a submission receipt, not search engine indexing evidence.
 - Main validation at 8320579f45f2 failed on legacy English-only metadata/footer assertions and page-wide FAQ counts. The follow-up scopes assertions by locale and guide and fixes locale generation so the offline worker no longer accumulates blank lines on rebuild.
 - PR #46 merged as ea9dc95b6c81 after both GitHub validations passed. Release candidate run 47348328270 generated all 174 routes with zero missing exact-string translations. Direct production checks passed for all 174 pages, sitemap alternates, robots and four legacy redirects. Chromium verified responsive layouts and the offline pack, including mixed and reverse DevEx.
-- PR #47 publishes 111 regenerated localized pages, preserving the RoProfile wordmark and current translations. It bumps the offline cache to v8 so returning offline installations pick up the new static pages. Check the resulting Pages deployment and IndexNow receipt before claiming publication.
+- PR #47 publishes 111 regenerated localized pages, preserving the RoProfile wordmark and current translations. It bumps the offline cache to v8 so returning offline installations pick up the new static pages. Merged as 38d78730411e. Pages run 47348953985 succeeded. IndexNow run 47348955302 matched 114 live files to the commit and returned Bing HTTP 200 for 111 URLs. The live service worker and representative EN-linked UK/RU pages matched the release. Post-merge validation and repeat generation passed. Search engine indexing is tracked separately.
 
 ## Earlier project history (historical)
 ## Resume here
