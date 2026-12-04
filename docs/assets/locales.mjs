@@ -1836,3 +1836,7 @@ Object.assign(dictionaries.ru,{"Estimate for {amount} Earned Robux: {value}": "�
 Object.assign(dictionaries.uk,{"Paste the export into a LocalScript in StarterGui, then press Play in Roblox Studio.": "Вставте експортований код у LocalScript у StarterGui, а потім натисніть Play у Roblox Studio."});
 
 Object.assign(dictionaries.ru,{"Paste the export into a LocalScript in StarterGui, then press Play in Roblox Studio.": "Вставьте экспортированный код в LocalScript в StarterGui, затем нажмите Play в Roblox Studio."});
+
+Object.assign(dictionaries.uk,{"Roblox Visual UI Editor": "Візуальний редактор UI Roblox", "Build a Roblox interface on a visual canvas and export a ready-to-use Luau LocalScript.": "Створіть інтерфейс Roblox на полотні й експортуйте готовий Luau LocalScript.", "Text size": "Розмір тексту", "The layout can contain up to 40 elements.": "Макет може містити до 40 елементів.", "Select and copy the Luau code.": "Виділіть і скопіюйте код Luau."});
+
+Object.assign(dictionaries.ru,{"Roblox Visual UI Editor": "Визуальный редактор UI Roblox", "Build a Roblox interface on a visual canvas and export a ready-to-use Luau LocalScript.": "Соберите интерфейс Roblox на холсте и экспортируйте готовый Luau LocalScript.", "Text size": "Размер текста", "The layout can contain up to 40 elements.": "Макет может содержать до 40 элементов.", "Select and copy the Luau code.": "Выделите и скопируйте код Luau."});

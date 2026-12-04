@@ -1,6 +1,6 @@
 import {canonicalToolHref,legacyToolHref} from "./studio-routes.mjs?v=1";
-import {tools} from "./tool-index.mjs?v=5";
-import {tr as translate} from "./locales.mjs?v=2.4.23";
+import {tools} from "./tool-index.mjs?v=6";
+import {tr as translate} from "./locales.mjs?v=2.4.26";
 const $=s=>document.querySelector(s),lang=()=>document.documentElement.lang||"en",tr=s=>translate(lang(),s);
 const sections=[{href:"/",title:"Home",icon:"/assets/icons/Grid.svg"},{href:"/catalog/",title:"Tool catalog",icon:"/assets/icons/Explorer.svg"},{href:"/discord/",title:"Discord Bot",icon:"/assets/icons/Terminal.svg"},{href:"/explorer/",title:"Roblox Explorer",icon:"/assets/icons/Explorer.svg"},{href:"/tools/",title:"Developer Calculators",icon:"/assets/icons/Calculator.svg"},{href:"/changelog/",title:"What's New",icon:"/assets/icons/History.svg"}];
 const all=[...sections,...tools],byHref=new Map(all.map(t=>[t.href,t])),allowed=new Set(tools.map(t=>t.href));

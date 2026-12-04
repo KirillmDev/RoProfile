@@ -78,7 +78,7 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  assert.match(await page.locator("#history-latest").innerText(),/45\.191/);
  await page.unroute("https://api.roprofile.fun/api/exchange-history?*");
  await page.setViewportSize({width:1440,height:900});
- await ready("/catalog/");assert.equal(await page.locator(".catalog-card:not([hidden])").count(),50);await page.locator("#catalog-query").fill("devex");assert.equal(await page.locator('.catalog-card[href="/tools/devex/"]:not([hidden])').count(),1);await page.locator("#catalog-query").fill("no-such-tool-xyz");assert.equal(await page.locator(".catalog-card:not([hidden])").count(),0);assert.ok(await page.locator("#catalog-empty").isVisible());await page.locator("#catalog-reset").click();assert.equal(await page.locator(".catalog-card:not([hidden])").count(),50);
+ await ready("/catalog/");assert.equal(await page.locator(".catalog-card:not([hidden])").count(),51);await page.locator("#catalog-query").fill("devex");assert.equal(await page.locator('.catalog-card[href="/tools/devex/"]:not([hidden])').count(),1);await page.locator("#catalog-query").fill("no-such-tool-xyz");assert.equal(await page.locator(".catalog-card:not([hidden])").count(),0);assert.ok(await page.locator("#catalog-empty").isVisible());await page.locator("#catalog-reset").click();assert.equal(await page.locator(".catalog-card:not([hidden])").count(),51);
  for(const k of ["tax","reversetax","devex","split","revenue","ugcprofit"]){await ready("/tools/"+k+"/");assert.ok(await page.locator("#calc-copy").isEnabled());assert.equal(await page.locator(".calc-fx select option").count(),20)}
  // All native selects must open real RoProfile overlays, even without base-select.
  for(const [route,selector] of [["/tools/devex/",".calc-fx select"],["/playground/","#endpoint"],["/workspace/","#ws-sort"]]){
@@ -180,7 +180,7 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
    await page.screenshot({path:resolve(out,"design-catalog-"+theme+"-"+width+".png"),fullPage:true,animations:"disabled"});
    // Directory actions should span the available card width and remain readable.
-   for(const [route,card,action,count] of [["/catalog/",".catalog-card",".catalog-open",50],["/explorer/",".ex-tool-card",".ex-tool-link",9]]){
+   for(const [route,card,action,count] of [["/catalog/",".catalog-card",".catalog-open",51],["/explorer/",".ex-tool-card",".ex-tool-link",9]]){
     await ready(route);
     assert.equal(await page.locator(card+" "+action).count(),count);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),route+" "+theme+" "+width);
@@ -419,6 +419,43 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
   assert.match(geometry.radius,/^\d+(?:\.\d+)?px$/);
   assert.ok(Math.abs(parseFloat(geometry.radius)-geometry.height/2)<1);
  }
+ await page.getByLabel("Text size",{exact:true}).fill("32");
+ assert.match(await page.locator("#studio-tool .st-output").textContent(),/label\.TextSize = 32/);
+ await page.getByRole("link",{name:"Roblox Visual UI Editor",exact:true}).click();
+ await page.locator("#ui-editor-stage .ui-editor-layer").first().waitFor();
+ const editorCode=page.locator("#ui-editor-code");
+ await page.locator("#ui-editor-nest").check();
+ await page.getByRole("button",{name:"Add TextButton",exact:true}).click();
+ await page.getByLabel("Label text",{exact:true}).fill("Launch");
+ await page.getByLabel("Text size",{exact:true}).fill("32");
+ assert.match(await editorCode.inputValue(),/element4\.Parent = element1/);
+ assert.match(await editorCode.inputValue(),/element4\.TextSize = 32/);
+ const layerButton=page.getByRole("button",{name:"TextButton 4",exact:true});
+ await layerButton.focus();
+ await page.keyboard.press("Shift+ArrowRight");
+ assert.equal(await page.getByLabel("X offset",{exact:true}).inputValue(),"34");
+ const layer=page.locator("#ui-editor-stage [data-node='4']");
+ const box=await layer.boundingBox();
+ await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+ await page.mouse.down();
+ await page.mouse.move(box.x+box.width/2+12,box.y+box.height/2+8);
+ await page.mouse.up();
+ assert.ok(Number(await page.getByLabel("X offset",{exact:true}).inputValue())>34);
+ const handle=layer.locator(".ui-editor-resize"),handleBox=await handle.boundingBox();
+ await page.mouse.move(handleBox.x+5,handleBox.y+5);
+ await page.mouse.down();
+ await page.mouse.move(handleBox.x+20,handleBox.y+15);
+ await page.mouse.up();
+ assert.ok(Number(await page.getByLabel("Width",{exact:true}).inputValue())>180);
+ await page.reload();
+ assert.match(await editorCode.inputValue(),/element4\.Text = "Launch"/);
+ for(const width of [360,390,768,1440]){
+  await page.setViewportSize({width,height:900});
+  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
+ }
+ await layerButton.click();
+ await page.getByRole("button",{name:"Delete selected element",exact:true}).click();
+ assert.doesNotMatch(await editorCode.inputValue(),/element4/);
  await ready("/studio/#colorsequence");
  await page.getByRole("button",{name:"Add keypoint",exact:true}).click();
  assert.equal(await page.locator(".st-keypoint").count(),3);
@@ -599,6 +636,6 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
  await page.evaluate(()=>window.simulateLogout());await page.locator("#ws-cloud-preferences").waitFor({state:"hidden"});
  await page.unroute("**/assets/workspace-auth.mjs?*");
- assert.deepEqual(errors,[]);console.log("Browser smoke: 12 responsive layouts, 50 catalog entries, six calculators, FX failure/retry, invalid input; all API responses mocked.");
+ assert.deepEqual(errors,[]);console.log("Browser smoke: 12 responsive layouts, 51 catalog entries, six calculators, FX failure/retry, invalid input; all API responses mocked.");
  await context.close();
 }finally{await browser?.close();await new Promise(r=>server.close(r))}

@@ -1416,4 +1416,28 @@
     <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/tools/rate-history/" />
     <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/tools/rate-history/" />
   </url>
+  <url>
+    <loc>https://roprofile.fun/studio/ui-editor/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/ui-editor/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/ui-editor/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/ui-editor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/ui-editor/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/studio/ui-editor/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/ui-editor/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/ui-editor/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/ui-editor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/ui-editor/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/studio/ui-editor/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/ui-editor/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/ui-editor/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/ui-editor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/ui-editor/" />
+  </url>
 </urlset>

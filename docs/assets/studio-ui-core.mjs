@@ -24,14 +24,20 @@ export function tweenInfo(time,style,direction,repeat,reverses,delay){
  if(!styles.includes(style)||!directions.includes(direction)||typeof reverses!=="boolean")throw Error("Invalid easing configuration.");
  return "TweenInfo.new("+[fmt(t),"Enum.EasingStyle."+style,"Enum.EasingDirection."+direction,r,String(reverses),fmt(d)].join(", ")+")"
 }
-export function uiFrame(v){
- const w=number(v.width,1,4096,true),h=number(v.height,1,4096,true),pos=udim2(v.x,v.ox,v.y,v.oy,w,h),size=udim2(v.sx,v.sw,v.sy,v.sh,w,h),ax=number(v.ax,0,1),ay=number(v.ay,0,1),color=colorValue(v.color),radius=number(v.radius,0,1000,true),text=String(v.text??"").slice(0,120);
- if(size.x<0||size.y<0)throw Error("Preview size must not be negative.");
- const quote=s=>'"'+s.replace(/[\x00-\x1f\\"]/g,c=>c==="\n"?"\\n":c==="\r"?"\\r":c==="\t"?"\\t":c==="\\"?"\\\\":c==='"'?'\\"':"\\"+String(c.charCodeAt(0)).padStart(3,"0"))+'"';
- const code=[
+export const quoteLuau=s=>'"'+s.replace(/[\x00-\x1f\\"]/g,c=>c==="\n"?"\\n":c==="\r"?"\\r":c==="\t"?"\\t":c==="\\"?"\\\\":c==='"'?'\\"':"\\"+String(c.charCodeAt(0)).padStart(3,"0"))+'"';
+export function screenGuiLines(name){
+ return [
   'local playerGui = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui")',
   'local screenGui = Instance.new("ScreenGui")',
-  'screenGui.Name = "RoProfileUIPreview"',
+  "screenGui.Name = "+quoteLuau(name),
+ ];
+}
+export function uiFrame(v){
+ const w=number(v.width,1,4096,true),h=number(v.height,1,4096,true),pos=udim2(v.x,v.ox,v.y,v.oy,w,h),size=udim2(v.sx,v.sw,v.sy,v.sh,w,h),ax=number(v.ax,0,1),ay=number(v.ay,0,1),color=colorValue(v.color),radius=number(v.radius,0,1000,true),textSize=number(v.textSize??14,1,100,true),text=String(v.text??"").slice(0,120);
+ if(size.x<0||size.y<0)throw Error("Preview size must not be negative.");
+
+ const code=[
+  ...screenGuiLines("RoProfileUIPreview"),
   "",
   'local label = Instance.new("TextLabel")',
   "label.Size = "+size.code,
@@ -39,7 +45,9 @@ export function uiFrame(v){
   "label.AnchorPoint = Vector2.new("+fmt(ax)+", "+fmt(ay)+")",
   "label.BackgroundColor3 = "+color.luau,
   "label.BorderSizePixel = 0",
-  "label.Text = "+quote(text),
+  "label.Text = "+quoteLuau(text),
+  "label.TextSize = "+textSize,
+  "label.TextWrapped = true",
   "label.TextColor3 = Color3.new(1, 1, 1)",
   "",
   'local corner = Instance.new("UICorner")',
@@ -49,7 +57,7 @@ export function uiFrame(v){
   "screenGui.Parent = playerGui",
  ].join("\n");
  return {w,h,x:pos.x-size.x*ax,y:pos.y-size.y*ay,width:size.x,height:size.y,
-  color:color.hex,radius:Math.min(radius,Math.min(size.x,size.y)/2),text,code};
+  color:color.hex,radius:Math.min(radius,Math.min(size.x,size.y)/2),text,textSize,code};
 }
 export function gradient(points,rotation){
  const s=sequence(points,"color"),angle=number(rotation,0,360);

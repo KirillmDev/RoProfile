@@ -1,5 +1,8 @@
 # Changelog
 
+## RoProfile — Visual Roblox UI Editor — 2026-12-04
+- Added a visual Roblox UI editor with a layer tree, drag and resize, text styling and LocalScript export. UI Preview now supports text size.
+
 ## RoProfile — Roblox UI Preview fixes — 2026-12-04
 - Fixed standalone LocalScript exports in UI Preview and matched browser corner geometry to Roblox UICorner.
 

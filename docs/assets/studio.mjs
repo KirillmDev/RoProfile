@@ -1,7 +1,7 @@
-import {mountExtra} from "./studio-extra.mjs?v=2";
-import {mountUI} from "./studio-ui.mjs?v=2";
+import {mountExtra} from "./studio-extra.mjs?v=3";
+import {mountUI} from "./studio-ui.mjs?v=3";
 import {jsonFormat,jsonCompare,parseCSV,csvString,validateLocalization,colorValue,timestamp,linkInfo,uuidList,jsonToLuau,MAX} from "./studio-core.mjs?v=2";
-import {tr as translate} from "./locales.mjs?v=2.4.25";
+import {tr as translate} from "./locales.mjs?v=2.4.26";
 const language=()=>{try{return JSON.parse(localStorage.getItem("roprofile.appearance.v1")||"{}").language||"en"}catch{return "en"}},tr=s=>translate(language(),s);
 let toolGeneration=0;
 const $=id=>document.getElementById(id),host=$("studio-tool"),head=$("studio-heading"),status=$("studio-status"),library=[...document.querySelectorAll("[data-studio-tool]")];
