@@ -1,0 +1,286 @@
+{
+  "headings": [
+    [
+      "Practical use",
+      "Практичне застосування",
+      "Практическое применение"
+    ],
+    [
+      "Frequently asked questions",
+      "Часті запитання",
+      "Частые вопросы"
+    ]
+  ],
+  "tools": {
+    "history": [
+      [
+        "The chart shows reported daily sale prices or sales volume over the selected period. Dashed segments mark missing days, not interpolated observations or confirmed trades.",
+        "Графік показує зафіксовані щоденні ціни продажу або обсяг продажів за вибраний період. Пунктир позначає пропущені дні, а не інтерпольовані спостереження чи підтверджені угоди.",
+        "График показывает зафиксированные дневные цены продаж или объём продаж за выбранный период. Пунктир обозначает пропущенные дни, а не интерполированные наблюдения или подтверждённые сделки."
+      ],
+      [
+        "Is this historical RAP?",
+        "Чи це історичний RAP?",
+        "Это исторический RAP?"
+      ],
+      [
+        "No. The price chart uses reported sale-price history rather than historical RAP values.",
+        "Ні. Графік цін використовує зафіксовану історію цін продажу, а не історичні значення RAP.",
+        "Нет. График цен использует зафиксированную историю цен продаж, а не исторические значения RAP."
+      ],
+      [
+        "What does a gap in the chart mean?",
+        "Що означає розрив на графіку?",
+        "Что означает разрыв на графике?"
+      ],
+      [
+        "There is no recorded observation for that day in the returned data. A gap does not establish that the price or volume was zero.",
+        "За цей день у повернених даних немає спостереження. Розрив не означає, що ціна чи обсяг дорівнювали нулю.",
+        "За этот день в возвращённых данных нет наблюдения. Разрыв не означает, что цена или объём равнялись нулю."
+      ]
+    ],
+    "inventory": [
+      [
+        "Loaded copies and unique asset IDs are separate counts. The RAP subtotal includes only loaded copies with a known RAP value, so it cannot establish the full value of an account.",
+        "Завантажені копії та унікальні ID ресурсів — різні показники. Підсумок RAP враховує лише завантажені копії з відомим RAP, тому не визначає повну вартість акаунта.",
+        "Загруженные копии и уникальные ID ресурсов — разные показатели. Подытог RAP учитывает только загруженные копии с известным RAP, поэтому не определяет полную стоимость аккаунта."
+      ],
+      [
+        "Can I view a private inventory?",
+        "Чи можна переглянути приватний інвентар?",
+        "Можно ли просмотреть приватный инвентарь?"
+      ],
+      [
+        "No. Only collectible inventory data made publicly available by Roblox can be returned.",
+        "Ні. Можна отримати лише дані інвентаря колекційних предметів, відкриті в Roblox.",
+        "Нет. Можно получить только данные инвентаря коллекционных предметов, открытые в Roblox."
+      ],
+      [
+        "Does the JSON export contain the entire inventory?",
+        "Чи містить експорт JSON весь інвентар?",
+        "Содержит ли экспорт JSON весь инвентарь?"
+      ],
+      [
+        "It contains the loaded items. The export marks incomplete results as partial when more data may remain or the lookup was incomplete.",
+        "Він містить завантажені предмети. Експорт позначає неповні результати як partial, якщо можуть залишатися інші дані або пошук був неповним.",
+        "Он содержит загруженные предметы. Экспорт помечает неполные результаты как partial, если могут оставаться другие данные или поиск был неполным."
+      ]
+    ],
+    "compare": [
+      [
+        "Compare up to four public item records side by side. Read RAP, lowest resale price and available metadata as distinct fields, rather than treating them as equivalent values.",
+        "Порівнюйте до чотирьох відкритих записів предметів поруч. Розглядайте RAP, найнижчу ціну перепродажу та доступні метадані як окремі поля, а не рівнозначні показники.",
+        "Сравнивайте до четырёх публичных записей предметов рядом. Рассматривайте RAP, минимальную цену перепродажи и доступные метаданные как отдельные поля, а не равнозначные показатели."
+      ],
+      [
+        "Does a higher RAP guarantee a higher resale price?",
+        "Чи гарантує вищий RAP вищу ціну перепродажу?",
+        "Гарантирует ли более высокий RAP более высокую цену перепродажи?"
+      ],
+      [
+        "No. RAP summarizes recent transactions. Current listings and future sale prices are separate information.",
+        "Ні. RAP узагальнює нещодавні угоди. Поточні пропозиції та майбутні ціни продажу є окремими відомостями.",
+        "Нет. RAP обобщает недавние сделки. Текущие предложения и будущие цены продаж — отдельные сведения."
+      ],
+      [
+        "Why is some item data unavailable?",
+        "Чому деякі дані предмета недоступні?",
+        "Почему некоторые данные предмета недоступны?"
+      ],
+      [
+        "The public source may return incomplete or cached records. Unavailable values must remain unknown rather than being treated as zero.",
+        "Відкрите джерело може повертати неповні або кешовані записи. Недоступні значення залишаються невідомими, а не прирівнюються до нуля.",
+        "Публичный источник может возвращать неполные или кэшированные записи. Недоступные значения остаются неизвестными, а не приравниваются к нулю."
+      ]
+    ],
+    "trade": [
+      [
+        "The calculator adds entered RAP figures and Robux amounts on each side. Its result is a numerical comparison, not an independent appraisal of the items.",
+        "Калькулятор додає введені значення RAP і суми Robux з кожного боку. Результат є числовим порівнянням, а не незалежною оцінкою предметів.",
+        "Калькулятор складывает введённые значения RAP и суммы Robux с каждой стороны. Результат — числовое сравнение, а не независимая оценка предметов."
+      ],
+      [
+        "What does the difference represent?",
+        "Що означає різниця?",
+        "Что означает разница?"
+      ],
+      [
+        "It is the calculated incoming total minus the outgoing total under the tool's assumptions, not realized profit.",
+        "Це розрахована вхідна сума мінус вихідна за припущеннями інструмента, а не фактичний прибуток.",
+        "Это рассчитанная входящая сумма минус исходящая по допущениям инструмента, а не фактическая прибыль."
+      ],
+      [
+        "Can the calculator decide whether a trade is fair?",
+        "Чи може калькулятор визначити справедливість обміну?",
+        "Может ли калькулятор определить справедливость обмена?"
+      ],
+      [
+        "No. It provides arithmetic only and cannot account for every restriction, item characteristic or future price. It does not execute trades.",
+        "Ні. Він виконує лише арифметичні розрахунки й не враховує всі обмеження, характеристики предметів чи майбутні ціни. Він не здійснює обміни.",
+        "Нет. Он выполняет только арифметические расчёты и не учитывает все ограничения, характеристики предметов или будущие цены. Он не выполняет обмены."
+      ]
+    ],
+    "resale": [
+      [
+        "For an illustrative gross amount of 1,000 Robux and a hypothetical fee of 30%, the model returns 700 Robux in estimated proceeds and 300 Robux in estimated fees.",
+        "Для умовної початкової суми 1 000 Robux та комісії 30% модель повертає 700 Robux приблизних надходжень і 300 Robux приблизної комісії.",
+        "Для условной исходной суммы 1 000 Robux и комиссии 30% модель возвращает 700 Robux примерных поступлений и 300 Robux примерной комиссии."
+      ],
+      [
+        "Is the selected fee universal?",
+        "Чи є вибрана комісія універсальною?",
+        "Является ли выбранная комиссия универсальной?"
+      ],
+      [
+        "No. The calculation uses the fee you enter. Actual resale rules and applicable fees depend on the transaction.",
+        "Ні. Розрахунок використовує введену вами комісію. Фактичні правила перепродажу й комісії залежать від операції.",
+        "Нет. Расчёт использует введённую вами комиссию. Фактические правила перепродажи и комиссии зависят от операции."
+      ],
+      [
+        "Does estimated net revenue include the original purchase cost?",
+        "Чи враховують приблизні чисті надходження початкову вартість покупки?",
+        "Учитывают ли примерные чистые поступления первоначальную стоимость покупки?"
+      ],
+      [
+        "No. This tool subtracts the entered fee from the gross amount, not the original cost or other expenses.",
+        "Ні. Інструмент віднімає введену комісію від початкової суми, а не вартість покупки чи інші витрати.",
+        "Нет. Инструмент вычитает введённую комиссию из исходной суммы, а не стоимость покупки или другие расходы."
+      ]
+    ],
+    "watch": [
+      [
+        "The watchlist stores up to 50 item references on this device. Saved RAP values are snapshots and do not update automatically.",
+        "Список спостереження зберігає до 50 посилань на предмети на цьому пристрої. Збережені значення RAP є знімками й не оновлюються автоматично.",
+        "Список наблюдения хранит до 50 ссылок на предметы на этом устройстве. Сохранённые значения RAP являются снимками и не обновляются автоматически."
+      ],
+      [
+        "Does the watchlist send price notifications?",
+        "Чи надсилає список спостереження сповіщення про ціни?",
+        "Отправляет ли список наблюдения уведомления о ценах?"
+      ],
+      [
+        "No. Public records are refreshed manually. There is no background monitoring or notification service.",
+        "Ні. Відкриті записи оновлюються вручну. Фонового моніторингу чи сервісу сповіщень немає.",
+        "Нет. Публичные записи обновляются вручную. Фонового мониторинга или сервиса уведомлений нет."
+      ],
+      [
+        "Will saved entries appear on another device?",
+        "Чи з’являться збережені записи на іншому пристрої?",
+        "Появятся ли сохранённые записи на другом устройстве?"
+      ],
+      [
+        "Not automatically. They are stored in local browser storage and can disappear when site data is cleared.",
+        "Не автоматично. Вони зберігаються в локальному сховищі браузера й можуть зникнути після очищення даних сайту.",
+        "Не автоматически. Они хранятся в локальном хранилище браузера и могут исчезнуть после очистки данных сайта."
+      ]
+    ],
+    "journal": [
+      [
+        "Keep short personal notes about past item records or observations. The journal stores a title, note and local creation time, not an official transaction receipt.",
+        "Зберігайте короткі особисті нотатки про минулі записи предметів чи спостереження. Журнал зберігає назву, нотатку й час створення, а не офіційну квитанцію операції.",
+        "Храните короткие личные заметки о прошлых записях предметов или наблюдениях. Журнал хранит название, заметку и время создания, а не официальную квитанцию операции."
+      ],
+      [
+        "Is this my official Roblox trade history?",
+        "Чи це моя офіційна історія обмінів Roblox?",
+        "Это моя официальная история обменов Roblox?"
+      ],
+      [
+        "No. Notes are manually entered and are not verified by Roblox.",
+        "Ні. Нотатки вводяться вручну й не перевіряються Roblox.",
+        "Нет. Заметки вводятся вручную и не проверяются Roblox."
+      ],
+      [
+        "Are notes synchronized with my account?",
+        "Чи синхронізуються нотатки з моїм акаунтом?",
+        "Синхронизируются ли заметки с моим аккаунтом?"
+      ],
+      [
+        "No. They remain in the browser on this device. Anyone with access to the same browser profile may be able to read them. Do not store sensitive information.",
+        "Ні. Вони залишаються в браузері на цьому пристрої. Людина з доступом до того самого профілю браузера може їх прочитати. Не зберігайте конфіденційну інформацію.",
+        "Нет. Они остаются в браузере на этом устройстве. Человек с доступом к тому же профилю браузера может их прочитать. Не храните конфиденциальную информацию."
+      ]
+    ],
+    "rap-change": [
+      [
+        "An earlier RAP of 800 and a later RAP of 1,000 produce a difference of 200 and a relative change of 25%. This describes the two observations only.",
+        "Попередній RAP 800 і пізніший RAP 1 000 дають різницю 200 та відносну зміну 25%. Це описує лише два спостереження.",
+        "Прежний RAP 800 и более поздний RAP 1 000 дают разницу 200 и относительное изменение 25%. Это описывает только два наблюдения."
+      ],
+      [
+        "How is percentage change calculated?",
+        "Як розраховується відсоткова зміна?",
+        "Как рассчитывается процентное изменение?"
+      ],
+      [
+        "Subtract the earlier value from the later value, divide by the earlier value and multiply by 100.",
+        "Відніміть попереднє значення від пізнішого, поділіть на попереднє значення й помножте на 100.",
+        "Вычтите прежнее значение из более позднего, разделите на прежнее значение и умножьте на 100."
+      ],
+      [
+        "What if the earlier RAP is zero?",
+        "Що робити, якщо попередній RAP дорівнює нулю?",
+        "Что делать, если прежний RAP равен нулю?"
+      ],
+      [
+        "The percentage change is undefined because division by zero is not possible. The absolute difference can still be calculated.",
+        "Відсоткова зміна не визначена, оскільки ділення на нуль неможливе. Абсолютну різницю все одно можна розрахувати.",
+        "Процентное изменение не определено, поскольку деление на ноль невозможно. Абсолютную разницу всё равно можно рассчитать."
+      ]
+    ],
+    "inventory-file": [
+      [
+        "Inspect a RoProfile inventory export with up to 500 item records. Repeated asset IDs are grouped while separate copies and known RAP coverage are counted.",
+        "Переглядайте експорт інвентаря RoProfile з кількістю записів до 500. Повторювані ID ресурсів групуються, а окремі копії та охоплення відомим RAP підраховуються.",
+        "Просматривайте экспорт инвентаря RoProfile с количеством записей до 500. Повторяющиеся ID ресурсов группируются, а отдельные копии и охват известным RAP подсчитываются."
+      ],
+      [
+        "Does the analyzer fetch current prices?",
+        "Чи отримує аналізатор поточні ціни?",
+        "Получает ли анализатор текущие цены?"
+      ],
+      [
+        "No. It analyzes the values in the imported file locally. The result may be outdated or incomplete.",
+        "Ні. Він локально аналізує значення імпортованого файлу. Результат може бути застарілим або неповним.",
+        "Нет. Он локально анализирует значения импортированного файла. Результат может быть устаревшим или неполным."
+      ],
+      [
+        "Why is known RAP coverage important?",
+        "Чому важливе охоплення відомим RAP?",
+        "Почему важен охват известным RAP?"
+      ],
+      [
+        "It shows how many loaded copies contribute a known RAP value to the subtotal. Unknown values are not counted as zero.",
+        "Воно показує, скільки завантажених копій додають відоме значення RAP до підсумку. Невідомі значення не зараховуються як нульові.",
+        "Он показывает, сколько загруженных копий добавляют известное значение RAP к подытогу. Неизвестные значения не учитываются как нулевые."
+      ]
+    ],
+    "id-list": [
+      [
+        "Normalize a mixed list of numeric IDs and supported Roblox links into unique asset IDs. Repeated identifiers are counted separately from invalid entries.",
+        "Нормалізуйте змішаний список числових ID та підтримуваних посилань Roblox в унікальні ID ресурсів. Повторювані ідентифікатори підраховуються окремо від некоректних записів.",
+        "Нормализуйте смешанный список числовых ID и поддерживаемых ссылок Roblox в уникальные ID ресурсов. Повторяющиеся идентификаторы подсчитываются отдельно от некорректных записей."
+      ],
+      [
+        "Which separators can I use?",
+        "Які роздільники можна використовувати?",
+        "Какие разделители можно использовать?"
+      ],
+      [
+        "Separate up to 500 identifiers with whitespace, commas or semicolons. The input is limited to 50,000 characters.",
+        "Розділяйте до 500 ідентифікаторів пробільними символами, комами чи крапками з комою. Введення обмежене 50 000 символів.",
+        "Разделяйте до 500 идентификаторов пробельными символами, запятыми или точками с запятой. Ввод ограничен 50 000 символами."
+      ],
+      [
+        "Does normalization verify Limited status?",
+        "Чи перевіряє нормалізація статус Limited?",
+        "Проверяет ли нормализация статус Limited?"
+      ],
+      [
+        "No. It parses identifiers locally without verifying item existence, ownership or Limited status.",
+        "Ні. Вона локально розбирає ідентифікатори без перевірки існування предмета, власності чи статусу Limited.",
+        "Нет. Она локально разбирает идентификаторы без проверки существования предмета, владения или статуса Limited."
+      ]
+    ]
+  }
+}
