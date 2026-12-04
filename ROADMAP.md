@@ -114,4 +114,4 @@ Read with [AGENTS.md](AGENTS.md). This is the implementation order, not a claim 
 ## DevEx and FX rate history
 - [x] Implement the first chart with bounded historical FX, fixed-rate DevEx estimates and a calculator handoff.
 - [x] Add a source-verified DevEx rate timeline with example USD values for the entered amount.
-- [ ] Verify the deployed endpoint and pages before release.
+- [x] Verified PR #49, production Pages and Worker, all three localized pages, and 30 live USD/UAH observations. IndexNow accepted 177 URLs.

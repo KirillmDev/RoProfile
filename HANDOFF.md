@@ -24,7 +24,7 @@ This section supersedes older status notes below. Read current main and exact-he
 - Aligned the homepage PWA panel with the main grid. Standardized share icons for calculator links, Explorer Roblox links and Playground request URLs. Calculator links retain their clipboard behavior and have localized hover and keyboard hints. Offline cache v9 includes the updated calculator assets and share icon.
 
 ## Rate history (first implementation)
-- Added a trilingual DevEx and FX history page at /tools/rate-history/, a calculator handoff, and a bounded, cached Worker endpoint. Estimates apply a fixed selected DevEx rate to observed historical FX dates. Added the sourced legacy-to-standard cutoff and separate U.S. 18+ rate timeline, with responsive USD estimates for the entered amount. Production deployment remains pending.
+- Added a trilingual DevEx and FX history page at /tools/rate-history/, a calculator handoff, and a bounded, cached Worker endpoint. Estimates apply a fixed selected DevEx rate to observed historical FX dates. Added the sourced legacy-to-standard cutoff and separate U.S. 18+ rate timeline, with responsive USD estimates for the entered amount. PR #49 merged as a2039bf11c51. Pages 47359266982 and Worker 47359268005 succeeded. Verified all three live pages and 30 fresh USD/UAH observations from the live API. IndexNow 47359267885 matched 187 files and accepted 177 URLs.
 
 ## Earlier project history (historical)
 ## Resume here
