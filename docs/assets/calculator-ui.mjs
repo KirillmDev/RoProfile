@@ -36,5 +36,16 @@ if(form){
  catch(e){lastResult=null;renderFX();renderedRows=[];results.replaceChildren();const error=document.createElement("p");error.className="calc-error";error.textContent=tr(e.message);results.append(error);note.textContent="";last="";copy.disabled=true;share.disabled=true}}
  form.addEventListener("submit",e=>{e.preventDefault();render();if(last)window.roprofileTrack?.("calculator_used",key)});
  form.addEventListener("input",render);form.addEventListener("change",render);form.addEventListener("reset",()=>setTimeout(()=>{for(const input of inputs.querySelectorAll("input")){input.setCustomValidity("");input.setAttribute("aria-invalid","false")}render()},0));
- const share=document.createElement("button");share.type="button";share.className="button button-outline";share.textContent=tr("Copy calculator link");share.onclick=async()=>{if(!last)return;try{const values=Object.fromEntries([...inputs.querySelectorAll("input,select")].map(el=>[el.name,calculatorValue(el)]));await navigator.clipboard.writeText(new URL(calculatorHref(key,d,values,currency.value,CURRENCIES),location.origin).href);message.textContent=tr("Copied!")}catch{message.textContent=tr("Could not copy. Select the result text instead.")}};copy.after(share);copy.prepend(icon("Copy"));copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(last+(valuesBox.children.length?"\n"+[...valuesBox.children].map(row=>[...row.children].map(n=>n.textContent).join(": ")).join("\n")+"\n"+rateNote.textContent:""));window.roprofileTrack?.("result_copied",key);message.textContent=tr("Copied!")}catch{message.textContent=tr("Could not copy. Select the result text instead.")}});render();loadFX()
+ const share=document.createElement("button");share.type="button";share.className="button button-outline";share.classList.add("calc-share");
+ const shareLabel=tr("Copy calculator link");
+ share.setAttribute("aria-label",shareLabel);
+ share.dataset.tooltip=shareLabel;
+ share.append(icon("Share"));
+ share.addEventListener("keydown",event=>{if(event.key==="Escape")share.dataset.tooltipHidden=""});
+ for(const event of ["pointerleave","blur"])share.addEventListener(event,()=>delete share.dataset.tooltipHidden);
+ share.onclick=async()=>{if(!last)return;try{const values=Object.fromEntries([...inputs.querySelectorAll("input,select")].map(el=>[el.name,calculatorValue(el)]));await navigator.clipboard.writeText(new URL(calculatorHref(key,d,values,currency.value,CURRENCIES),location.origin).href);message.textContent=tr("Copied!")}catch{message.textContent=tr("Clipboard unavailable.")}};const actions=document.createElement("div");
+ actions.className="calc-result-actions";
+ copy.before(actions);
+ actions.append(copy,share);
+ copy.prepend(icon("Copy"));copy.addEventListener("click",async()=>{try{await navigator.clipboard.writeText(last+(valuesBox.children.length?"\n"+[...valuesBox.children].map(row=>[...row.children].map(n=>n.textContent).join(": ")).join("\n")+"\n"+rateNote.textContent:""));window.roprofileTrack?.("result_copied",key);message.textContent=tr("Copied!")}catch{message.textContent=tr("Could not copy. Select the result text instead.")}});render();loadFX()
 }

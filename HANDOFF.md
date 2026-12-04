@@ -19,6 +19,9 @@ This section supersedes older status notes below. Read current main and exact-he
 - PR #46 merged as ea9dc95b6c81 after both GitHub validations passed. Release candidate run 47348328270 generated all 174 routes with zero missing exact-string translations. Direct production checks passed for all 174 pages, sitemap alternates, robots and four legacy redirects. Chromium verified responsive layouts and the offline pack, including mixed and reverse DevEx.
 - PR #47 publishes 111 regenerated localized pages, preserving the RoProfile wordmark and current translations. It bumps the offline cache to v8 so returning offline installations pick up the new static pages. Merged as 38d78730411e. Pages run 47348953985 succeeded. IndexNow run 47348955302 matched 114 live files to the commit and returned Bing HTTP 200 for 111 URLs. The live service worker and representative EN-linked UK/RU pages matched the release. Post-merge validation and repeat generation passed. Search engine indexing is tracked separately.
 
+## Interface polish
+- Aligned the homepage PWA panel with the main grid. Standardized share icons for calculator links, Explorer Roblox links and Playground request URLs. Calculator links retain their clipboard behavior and have localized hover and keyboard hints. Offline cache v9 includes the updated calculator assets and share icon.
+
 ## Earlier project history (historical)
 ## Resume here
 - Repository: KirillmDev/RoProfile. Website: https://roprofile.fun/ (GitHub Pages, docs/). Main API: https://api.roprofile.fun/ (Cloudflare Worker, worker/). Separate status service: https://status.roprofile.fun/ (status-worker/).
