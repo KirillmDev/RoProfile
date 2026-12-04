@@ -1,5 +1,8 @@
 # Changelog
 
+## RoProfile — UI Editor Workbench — 2026-12-04
+- Expanded the UI Editor with fullscreen, configurable grid snapping, hierarchy controls, more Roblox objects and grouped properties.
+
 ## RoProfile — Visual Roblox UI Editor — 2026-12-04
 - Added a visual Roblox UI editor with a layer tree, drag and resize, text styling and LocalScript export. UI Preview now supports text size.
 

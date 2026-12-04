@@ -24,3 +24,21 @@
 @media(max-width:960px){.ui-editor-layout{grid-template-columns:minmax(0,1.65fr) minmax(200px,1fr)}.ui-editor-layers{grid-column:1/-1}#ui-editor-tree{grid-template-columns:repeat(auto-fit,minmax(122px,1fr))}}
 @media(max-width:570px){.ui-editor-layout{grid-template-columns:minmax(0,1fr)}.ui-editor-stage-wrap{min-height:160px}.ui-editor-panel{padding:12px}}
 .ui-editor-resize{position:absolute;right:0;bottom:0;width:16px;height:16px;background:#76a9ff;border:1px solid #153562;border-radius:3px;cursor:nwse-resize;z-index:50;touch-action:none}
+.ui-editor-toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:12px;padding:12px;margin-top:16px;border:1px solid var(--panel-border);border-radius:var(--rp-radius);background:var(--panel)}
+.ui-editor-toolbar label{display:flex;align-items:center;gap:6px}
+.ui-editor-toolbar input[type="number"]{width:64px}
+.ui-editor-toolbar button{margin-inline-start:auto}
+#ui-editor-workbench:is(:fullscreen,.is-expanded){overflow:auto;background:var(--bg);padding:clamp(10px,2vw,24px);--canvas-height:max(460px,calc(100dvh - 165px))}
+#ui-editor-workbench.is-expanded{position:fixed;inset:0;z-index:20000}
+#ui-editor-workbench:is(:fullscreen,.is-expanded) .ui-editor-layout{grid-template-columns:minmax(160px,230px) minmax(0,1fr) minmax(220px,320px)}
+#ui-editor-workbench:is(:fullscreen,.is-expanded) .ui-editor-panel{max-height:calc(100dvh - 112px);overflow:auto}
+.ui-editor-add label{flex:1 1 100%;display:grid;gap:4px}
+.ui-editor-tree-row{display:flex;gap:4px;min-width:0}
+.ui-editor-tree-row [data-node]{flex:1;min-width:0;overflow-wrap:anywhere;white-space:normal}
+.ui-editor-tree-row [data-toggle]{padding:4px;min-width:27px;justify-content:center}
+.ui-editor-panel details summary{cursor:pointer;font-weight:650;margin:8px 0}
+#ui-editor-stage{background:var(--control-bg)}
+#ui-editor-stage.has-grid{background-image:linear-gradient(to right,var(--panel-border) 1px,transparent 1px),linear-gradient(to bottom,var(--panel-border) 1px,transparent 1px)}
+.ui-editor-layer-content{position:absolute;inset:0;display:grid;overflow:hidden;pointer-events:none}
+.ui-editor-scroll{position:absolute;inset:0;overflow:auto;scrollbar-width:none}
+@media(max-width:800px){#ui-editor-workbench:is(:fullscreen,.is-expanded) .ui-editor-layout{grid-template-columns:minmax(0,1fr)}#ui-editor-workbench:is(:fullscreen,.is-expanded) .ui-editor-panel{max-height:none}}

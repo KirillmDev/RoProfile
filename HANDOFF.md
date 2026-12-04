@@ -33,6 +33,9 @@ This section supersedes older status notes below. Read current main and exact-he
 ## Visual Roblox UI Editor
 - Added /studio/ui-editor/ with local layout storage, nested Frame/TextLabel/TextButton layers, direct drag and resize, properties, device presets and executable LocalScript export. Added text-size controls to the existing UI Preview. The advanced canvas uses offsets and models layout only. PR #51 merged as 779fbebbdcd2. Exact-head browser and PWA checks passed. Pages run 47365296512 and IndexNow run 47365298706 succeeded. All three live editor pages, the localized UI Preview and versioned assets matched the release. Generated Luau ran against mocked Roblox objects; Roblox Studio runtime was not exercised.
 
+## UI Editor Workbench
+- Expanded the visual editor with fullscreen, grid snapping and free movement, an expandable object hierarchy with reparenting, seven object classes and grouped properties. Existing browser layouts migrate on load. Images export Roblox IDs and display placeholders on the canvas. Offline pack v13.
+
 ## Earlier project history (historical)
 ## Resume here
 - Repository: KirillmDev/RoProfile. Website: https://roprofile.fun/ (GitHub Pages, docs/). Main API: https://api.roprofile.fun/ (Cloudflare Worker, worker/). Separate status service: https://status.roprofile.fun/ (status-worker/).

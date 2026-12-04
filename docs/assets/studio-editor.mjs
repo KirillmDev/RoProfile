@@ -1,5 +1,5 @@
-import {tr as translate} from "./locales.mjs?v=2.4.26";
-import {bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes} from "./studio-editor-core.mjs?v=1";
+import {tr as translate} from "./locales.mjs?v=2.4.28";
+import {bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes,moveInto,kinds,fonts,canContain,isText,isImage} from "./studio-editor-core.mjs?v=2";
 
 const $=selector=>document.querySelector(selector);
 const tr=label=>translate(document.documentElement.lang,label);
@@ -7,7 +7,74 @@ const key="roprofile.ui-editor.v1";
 const stage=$("#ui-editor-stage"),tree=$("#ui-editor-tree"),form=$("#ui-editor-inspector");
 const output=$("#ui-editor-code"),status=$("#ui-editor-status"),empty=$("#ui-editor-empty");
 const remove=$("#ui-editor-delete"),viewport=$("#ui-editor-viewport"),nest=$("#ui-editor-nest");
-const textFields=$("#ui-editor-text-fields"),fields=[...form.querySelectorAll("input")];
+const textFields=$("#ui-editor-text-fields");
+const layout=$(".ui-editor-layout"),workbench=document.createElement("div");
+workbench.id="ui-editor-workbench";
+const exportPanel=layout.nextElementSibling;
+layout.before(workbench);workbench.append(layout,exportPanel);
+function control(name,label,type,options=[]){
+ const wrapper=document.createElement("label"),title=document.createElement("span");
+ title.textContent=tr(label);
+ const input=document.createElement(type==="select"?"select":"input");
+ input.name=name;
+ if(type==="select"){
+  input.setAttribute("aria-label",tr(label));
+  for(const option of options)input.add(new Option(tr(option),option));
+ }else input.type=type;
+ wrapper.append(title,input);
+ return [wrapper,input];
+}
+function section(label,specs,host=form){
+ const group=document.createElement("details"),heading=document.createElement("summary"),grid=document.createElement("div");
+ heading.textContent=tr(label);grid.className="ui-editor-fields";
+ const inputs=specs.map(spec=>{const [label,input]=control(...spec);grid.append(label);return input;});
+ group.append(heading,grid);host.append(group);
+ return [group,inputs];
+}
+const [, [name,parentChoice]]=section("Object", [["name","Name","text"],["parent","Parent","select"]]);
+name.maxLength=80;
+section("Transform", [["xScale","X scale","number"],["yScale","Y scale","number"],["widthScale","Width scale","number"],["heightScale","Height scale","number"],["anchorX","Anchor X","number"],["anchorY","Anchor Y","number"],["rotation","Rotation","number"],["zIndex","Z-index","number"]]);
+section("Layer appearance", [["visible","Visible","checkbox"],["clip","Clip descendants","checkbox"],["transparency","Background transparency","number"],["stroke","Stroke width","number"],["strokeColor","Stroke color","color"]]);
+const [typography]=section("Typography", [["font","Font","select",fonts],["horizontal","Horizontal alignment","select",["Left","Center","Right"]],["vertical","Vertical alignment","select",["Top","Center","Bottom"]],["textTransparency","Text transparency","number"],["wrapped","Wrap text","checkbox"]]);
+const [imageSettings,[image]]=section("Image", [["image","Image asset ID","text"],["imageTransparency","Image transparency","number"]]);
+image.inputMode="numeric";image.maxLength=18;
+const [scrollSettings]=section("Scrolling", [["canvasHeight","Canvas height","number"]]);
+const fields=[...form.querySelectorAll("[name]")].filter(field=>field!==parentChoice);
+const toolbar=document.createElement("div");toolbar.className="ui-editor-toolbar";workbench.prepend(toolbar);
+const [gridLabel,grid]=control("grid","Show grid","checkbox");
+const [snapLabel,snapping]=control("snap","Snap to grid","checkbox");
+const [sizeLabel,gridSize]=control("size","Grid size (px)","number");
+Object.assign(gridSize,{min:4,max:128,step:1});
+const fullscreen=document.createElement("button");fullscreen.type="button";fullscreen.className="button button-outline";
+toolbar.append(gridLabel,snapLabel,sizeLabel,fullscreen);
+const preferenceKey="roprofile.ui-editor.settings.v1";
+let prefs;
+try{prefs=JSON.parse(localStorage.getItem(preferenceKey));}catch{}
+grid.checked=prefs?.grid!==false;snapping.checked=prefs?.snap===true;
+gridSize.value=Number.isInteger(prefs?.size)&&prefs.size>=4&&prefs.size<=128?prefs.size:20;
+const step=()=>Math.min(128,Math.max(4,Math.round(gridSize.valueAsNumber||20)));
+for(const input of [grid,snapping,gridSize])input.addEventListener("change",()=>{
+ gridSize.value=step();
+ try{localStorage.setItem(preferenceKey,JSON.stringify({grid:grid.checked,snap:snapping.checked,size:step()}));}catch{}
+ renderStage();
+});
+function updateFullscreen(){
+ const on=document.fullscreenElement===workbench||workbench.classList.contains("is-expanded");
+ fullscreen.textContent=tr(on?"Exit fullscreen":"Fullscreen");
+ fullscreen.setAttribute("aria-pressed",String(on));
+}
+fullscreen.onclick=async()=>{
+ if(document.fullscreenElement===workbench){await document.exitFullscreen();return;}
+ if(workbench.classList.contains("is-expanded")){workbench.classList.remove("is-expanded");updateFullscreen();return;}
+ try{await workbench.requestFullscreen();}
+ catch{workbench.classList.add("is-expanded");updateFullscreen();}
+};
+document.addEventListener("fullscreenchange",updateFullscreen);
+document.addEventListener("keydown",event=>{
+ if(event.key==="Escape"&&workbench.classList.contains("is-expanded")){workbench.classList.remove("is-expanded");updateFullscreen();fullscreen.focus();}
+});
+updateFullscreen();
+const collapsed=new Set();
 const sample=[
  makeNode(1,"Frame",null),
  {...makeNode(2,"TextLabel",1),x:20,y:20,width:280,text:"Hello Roblox",color:"#233557"},
@@ -23,39 +90,69 @@ function save(){
  try{localStorage.setItem(key,JSON.stringify(nodes));}catch{}
 }
 function renderTree(){
- const depth=new Map();
- tree.replaceChildren(...nodes.map(node=>{
-  const level=node.parent===null?0:depth.get(node.parent)+1;
-  depth.set(node.id,level);
-  const button=document.createElement("button");
-  button.type="button";
-  button.className="button button-outline";
-  button.dataset.node=String(node.id);
-  button.style.paddingInlineStart=Math.min(7,level)*10+12+"px";
-  button.setAttribute("aria-pressed",String(node.id===active));
-  button.textContent=node.kind+" "+node.id;
-  return button;
- }));
+ const children=new Map();
+ for(const node of nodes){
+  if(!children.has(node.parent))children.set(node.parent,[]);
+  children.get(node.parent).push(node);
+ }
+ tree.replaceChildren();
+ function append(parent,depth){
+  for(const node of children.get(parent)??[]){
+   const row=document.createElement("div"),button=document.createElement("button");
+   row.className="ui-editor-tree-row";
+   row.style.paddingInlineStart=Math.min(depth,6)*8+"px";
+   button.type="button";button.className="button button-outline";button.dataset.node=String(node.id);
+   button.setAttribute("aria-pressed",String(node.id===active));
+   button.textContent=node.name;button.title=node.kind;
+   if(children.has(node.id)){
+    const toggle=document.createElement("button");
+    toggle.type="button";toggle.className="button button-outline";toggle.dataset.toggle=String(node.id);
+    toggle.setAttribute("aria-expanded",String(!collapsed.has(node.id)));
+    toggle.setAttribute("aria-label",tr("Toggle children")+" · "+node.name);
+    toggle.textContent=collapsed.has(node.id)?"▸":"▾";row.append(toggle);
+   }
+   row.append(button);tree.append(row);
+   if(!collapsed.has(node.id))append(node.id,depth+1);
+  }
+ }
+ append(null,0);
  empty.hidden=nodes.length>0;
 }
 function renderStage(){
  const [w,h]=dimensions();
  stage.style.aspectRatio=w+" / "+h;
- stage.style.width=`min(100%, ${460*w/h}px)`;
- const layers=new Map();
+ stage.style.width=`min(100%, calc(var(--canvas-height, 460px) * ${w/h}))`;
+ stage.classList.toggle("has-grid",grid.checked);
+ stage.style.backgroundSize=step()/w*100+"% "+step()/h*100+"%";
+ const scrollPositions=new Map([...stage.querySelectorAll("[data-scroll]")].map(el=>[el.dataset.scroll,el.scrollTop]));
+ const layers=new Map(),sizes=new Map();
  stage.replaceChildren();
- nodes.forEach((node,index)=>{
+ nodes.forEach(node=>{
   const element=document.createElement("div");
-  const parent=nodes.find(item=>item.id===node.parent);
-  const parentWidth=parent?.width??w,parentHeight=parent?.height??h;
-  element.className="ui-editor-layer";
-  element.dataset.node=String(node.id);
+  const [pw,ph]=sizes.get(node.parent)??[w,h];
+  const nw=node.width+node.widthScale*pw,nh=node.height+node.heightScale*ph;
+  const x=node.x+node.xScale*pw-node.anchorX*nw,y=node.y+node.yScale*ph-node.anchorY*nh;
+  const scrolling=node.kind==="ScrollingFrame",canvasHeight=scrolling?Math.max(nh,node.canvasHeight):nh;
+  sizes.set(node.id,[nw,canvasHeight]);
+  element.className="ui-editor-layer";element.dataset.node=String(node.id);
   element.classList.toggle("is-selected",node.id===active);
-  Object.assign(element.style,{left:node.x/parentWidth*100+"%",top:node.y/parentHeight*100+"%",
-   width:node.width/parentWidth*100+"%",height:node.height/parentHeight*100+"%",
-   background:node.color,color:node.textColor,fontSize:node.textSize/w*100+"cqw",
-   borderRadius:Math.min(node.radius,node.width/2,node.height/2)/w*100+"cqw",zIndex:index+1});
-  element.textContent=node.text;
+  element.hidden=!node.visible;
+  Object.assign(element.style,{left:x/pw*100+"%",top:y/ph*100+"%",width:nw/pw*100+"%",height:nh/ph*100+"%",
+   background:`color-mix(in srgb, ${node.color} ${(1-node.transparency)*100}%, transparent)`,
+   borderRadius:Math.min(node.radius,nw/2,nh/2)/w*100+"cqw",zIndex:node.zIndex,
+   transform:`rotate(${node.rotation}deg)`,overflow:node.clip&&node.rotation===0?"hidden":"visible",
+   boxShadow:node.stroke?`0 0 0 ${node.stroke/w*100}cqw ${node.strokeColor}`:"none"});
+  if(isText(node.kind)||isImage(node.kind)){
+   const content=document.createElement("span"),align={Left:"start",Center:"center",Right:"end",Top:"start",Bottom:"end"};
+   content.className="ui-editor-layer-content";
+   Object.assign(content.style,{fontSize:node.textSize/w*100+"cqw",color:node.textColor,
+    opacity:1-(isImage(node.kind)?node.imageTransparency:node.textTransparency),
+    justifyItems:align[node.horizontal],alignItems:align[node.vertical],textAlign:node.horizontal.toLowerCase(),
+    whiteSpace:node.wrapped?"pre-wrap":"pre",fontWeight:node.font.endsWith("Bold")?"700":"400",
+    fontFamily:node.font==="Code"?"monospace":node.font==="Arial"?"Arial,sans-serif":"system-ui"});
+   content.textContent=isImage(node.kind)?(node.image?"#"+node.image:tr("Image placeholder")):node.text;
+   element.append(content);
+  }
   if(node.id===active){
    const handle=document.createElement("span");
    handle.className="ui-editor-resize";
@@ -63,35 +160,63 @@ function renderStage(){
    element.append(handle);
   }
   (layers.get(node.parent)??stage).append(element);
-  layers.set(node.id,element);
+  if(scrolling){
+   const scroll=document.createElement("div"),canvas=document.createElement("div");
+   scroll.className="ui-editor-scroll";scroll.dataset.scroll=String(node.id);
+   canvas.style.height=canvasHeight/nh*100+"%";canvas.style.position="relative";
+   scroll.append(canvas);element.prepend(scroll);layers.set(node.id,canvas);
+  }else layers.set(node.id,element);
  });
+ for(const scroll of stage.querySelectorAll("[data-scroll]"))scroll.scrollTop=scrollPositions.get(scroll.dataset.scroll)??0;
 }
 function syncFields(){
  const node=selected();
  form.hidden=!node;
  remove.disabled=!node;
- nest.disabled=node?.kind!=="Frame";
+ nest.disabled=!canContain(node?.kind);
  if(nest.disabled)nest.checked=false;
  if(!node)return;
- textFields.hidden=node.kind==="Frame";
- for(const field of fields)field.value=node[field.name];
+ textFields.hidden=typography.hidden=!isText(node.kind);
+ imageSettings.hidden=!isImage(node.kind);
+ scrollSettings.hidden=node.kind!=="ScrollingFrame";
+ form.elements.radius.closest("label").hidden=!scrollSettings.hidden;
+ for(const field of fields){
+  if(field.type==="checkbox")field.checked=node[field.name];
+  else field.value=node[field.name];
+ }
+ parentChoice.replaceChildren(new Option("ScreenGui",""),...removeNode(nodes,node.id).filter(item=>canContain(item.kind)).map(item=>new Option(item.name,item.id)));
+ parentChoice.value=node.parent??"";
 }
 function renderOutput(){output.value=exportLayout(nodes);}
 function sync(){renderTree();syncFields();renderStage();renderOutput();}
 function change(){renderStage();renderOutput();save();}
 function select(id){active=id;sync();}
 for(const field of fields){
- if(bounds[field.name])[field.min,field.max]=bounds[field.name];
+ if(bounds[field.name]){const [min,max,step=1]=bounds[field.name];Object.assign(field,{min,max,step});}
  field.addEventListener("input",()=>{
   const node=selected();
   if(field.type==="number"&&!Number.isFinite(field.valueAsNumber))return;
-  node[field.name]=field.type==="number"?clamp(field.name,field.valueAsNumber):field.value;
+  if((field===name&&!field.value.trim())||(field===image&&!/^\d{0,18}$/.test(field.value)))return;
+  node[field.name]=field.type==="number"?clamp(field.name,field.valueAsNumber):field.type==="checkbox"?field.checked:field.value;
+  if(field===name)renderTree();
   change();
  });
  field.addEventListener("change",syncFields);
 }
+parentChoice.addEventListener("change",()=>{
+ const parent=parentChoice.value?Number(parentChoice.value):null;
+ nodes=moveInto(nodes,active,parent);
+ for(let id=parent;id!==null;id=nodes.find(node=>node.id===id)?.parent??null)collapsed.delete(id);
+ sync();save();
+});
 form.addEventListener("submit",event=>event.preventDefault());
 tree.addEventListener("click",event=>{
+ const toggle=event.target.closest("[data-toggle]");
+ if(toggle){
+  const id=Number(toggle.dataset.toggle);
+  if(!collapsed.delete(id))collapsed.add(id);
+  renderTree();tree.querySelector(`[data-toggle="${id}"]`).focus();return;
+ }
  const button=event.target.closest("[data-node]");
  if(!button)return;
  select(Number(button.dataset.node));
@@ -101,17 +226,25 @@ tree.addEventListener("keydown",event=>{
  const direction={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
  if(!direction||!selected()||event.target.dataset.node!==String(active))return;
  event.preventDefault();
- const step=event.shiftKey?10:1,node=selected();
- node.x=clamp("x",node.x+direction[0]*step);
- node.y=clamp("y",node.y+direction[1]*step);
+ const distance=snapping.checked?step()*(event.shiftKey?5:1):event.shiftKey?10:1,node=selected();
+ for(const [key,delta] of [["x",direction[0]],["y",direction[1]]]){
+  if(!delta)continue;
+  const origin=snapping.checked?Math.round(node[key]/step())*step():node[key];
+  node[key]=clamp(key,origin+delta*distance);
+ }
  syncFields();change();
 });
-for(const button of document.querySelectorAll("[data-add-kind]")){
+const add=$(".ui-editor-add");
+const [insertLabel,insertKind]=control("kind","Insert object","select",kinds);
+const insert=document.createElement("button");insert.type="button";insert.className="button button-primary";insert.textContent=tr("Insert");
+add.append(insertLabel,insert);
+for(const button of add.querySelectorAll("button")){
  button.addEventListener("click",()=>{
   if(nodes.length>=limit){status.textContent=tr("The layout can contain up to 40 elements.");return;}
   const id=Math.max(0,...nodes.map(item=>item.id))+1;
   const parent=nest.checked?selected().id:null;
-  const next=makeNode(id,button.dataset.addKind,parent);
+  collapsed.delete(parent);
+  const next=makeNode(id,button.dataset.addKind??insertKind.value,parent);
   nodes=[...nodes,next];
   status.textContent="";
   select(id);save();
@@ -138,8 +271,10 @@ stage.addEventListener("pointerdown",event=>{
 stage.addEventListener("pointermove",event=>{
  if(drag?.id!==event.pointerId)return;
  const node=selected();
- node[drag.xKey]=clamp(drag.xKey,drag.startX+(event.clientX-drag.x)*drag.scale);
- node[drag.yKey]=clamp(drag.yKey,drag.startY+(event.clientY-drag.y)*drag.scale);
+ for(const [key,value] of [[drag.xKey,drag.startX+(event.clientX-drag.x)*drag.scale],[drag.yKey,drag.startY+(event.clientY-drag.y)*drag.scale]]){
+  const snapped=snapping.checked&&!event.altKey?Math.round(value/step())*step():value;
+  node[key]=clamp(key,snapped);
+ }
  syncFields();renderStage();
 });
 for(const eventName of ["pointerup","pointercancel","lostpointercapture"]){
