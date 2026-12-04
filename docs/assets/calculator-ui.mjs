@@ -28,14 +28,23 @@ if(form){
   if(code!=="USD"){if(rateError)retry.hidden=!!rateRequest;if(rateNote.textContent)rateNote.append(document.createTextNode(" "));const a=document.createElement("a");a.href="https://frankfurter.dev/";a.target="_blank";a.rel="noopener noreferrer";a.textContent="Frankfurter";rateNote.append(a,document.createTextNode(" · "+tr("Reference rate date")+": "+quote.date+" · 1 USD = "+quote.rate.toLocaleString(lang())+" "+code+((rateError||rates.cache?.stale||Date.now()-Date.parse(quote.date)>7*86400000)?" · "+tr("Stale reference rates"):"")+". "+tr("Approximate conversion; actual bank rates and fees may differ.")));}
  }
  function loadFX(){renderFX();if(currency.value==="USD"||!check.checked||rateRequest)return;rateError=false;rateRequest=getRates().then(v=>{rates=v;rateError=false},()=>{rateError=true}).finally(()=>{rateRequest=null;renderFX()});renderFX()}
- currency.onchange=()=>{setCurrency(currency.value);loadFX()};check.onchange=loadFX;document.addEventListener("rp-currency-change",e=>{currency.value=e.detail;loadFX()});
+ currency.onchange=()=>{setCurrency(currency.value);loadFX();updateHistory()};check.onchange=loadFX;document.addEventListener("rp-currency-change",e=>{currency.value=e.detail;loadFX();updateHistory()});
  function render(){message.textContent="";try{const values=Object.fromEntries([...inputs.querySelectorAll("input,select")].map(el=>[el.name,calculatorValue(el)]));const r=calculate(key,values);lastResult=r;
  if(renderedRows.length!==r.rows.length||renderedRows.some((row,i)=>row.key!==r.rows[i][0])){results.replaceChildren();renderedRows=r.rows.map(([k,v],i)=>{const row=document.createElement("div");row.className="calc-result"+(i===0?" calc-result-primary":"");const label=document.createElement("span"),value=document.createElement("strong");label.textContent=tr(k);value.textContent=tr(v);row.append(label,value);results.append(row);window.rpMotion?.enter(row,i*35);return{key:k,label,value}})}
  else for(const [i,[k,v]] of r.rows.entries()){const target=renderedRows[i].value;if(target.textContent!==tr(v)){target.textContent=tr(v);window.rpMotion?.value(target,i*25)}}
- renderFX();note.textContent=tr(r.note);last=tr(r.title)+"\n"+r.rows.map(x=>x.map(tr).join(": ")).join("\n")+"\n"+tr(r.note);copy.disabled=false;share.disabled=false}
- catch(e){lastResult=null;renderFX();renderedRows=[];results.replaceChildren();const error=document.createElement("p");error.className="calc-error";error.textContent=tr(e.message);results.append(error);note.textContent="";last="";copy.disabled=true;share.disabled=true}}
+ renderFX();note.textContent=tr(r.note);last=tr(r.title)+"\n"+r.rows.map(x=>x.map(tr).join(": ")).join("\n")+"\n"+tr(r.note);copy.disabled=false;share.disabled=false;updateHistory()}
+ catch(e){lastResult=null;renderFX();renderedRows=[];results.replaceChildren();const error=document.createElement("p");error.className="calc-error";error.textContent=tr(e.message);results.append(error);note.textContent="";last="";copy.disabled=true;share.disabled=true;updateHistory()}}
  form.addEventListener("submit",e=>{e.preventDefault();render();if(last)window.roprofileTrack?.("calculator_used",key)});
  form.addEventListener("input",render);form.addEventListener("change",render);form.addEventListener("reset",()=>setTimeout(()=>{for(const input of inputs.querySelectorAll("input")){input.setCustomValidity("");input.setAttribute("aria-invalid","false")}render()},0));
+ const history=document.querySelector("[data-rate-history]");
+ function updateHistory(){
+  if(!history)return;
+  const prefix=document.documentElement.lang==="en"?"":"/"+document.documentElement.lang;
+  const path=prefix+"/tools/rate-history/";
+  if(!last){history.href=path;return;}
+  const values=Object.fromEntries([...inputs.querySelectorAll("input,select")].map(el=>[el.name,calculatorValue(el)]));
+  history.href=path+new URL(calculatorHref(key,d,values,currency.value,CURRENCIES),location.origin).search;
+ }
  const share=document.createElement("button");share.type="button";share.className="button button-outline";share.classList.add("calc-share");
  const shareLabel=tr("Copy calculator link");
  share.setAttribute("aria-label",shareLabel);

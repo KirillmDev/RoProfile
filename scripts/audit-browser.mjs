@@ -28,7 +28,7 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  const page=await context.newPage(),errors=[];page.on("pageerror",e=>errors.push(e.message));
  const international=(await readFile(resolve(root,"sitemap.xml"),"utf8")).includes("<loc>https://roprofile.fun/uk/</loc>");
  const languagePath=(path,lang)=>international&&lang!=="en"?"/"+lang+path:path;
- async function ready(path){await page.goto(base+path,{waitUntil:"domcontentloaded"});const canonicalPath=path.replace(/^\/(uk|ru)(?=\/)/,"");if(canonicalPath.startsWith("/tools/")&&canonicalPath!=="/tools/")await page.locator("#calc-results .calc-result").first().waitFor();if(path==="/catalog/")await page.locator(".catalog-filter-count").first().waitFor();if(path==="/")await page.locator('[data-stat="pageViews"]').filter({hasText:/^10$/}).waitFor();}
+ async function ready(path){await page.goto(base+path,{waitUntil:"domcontentloaded"});const canonicalPath=path.replace(/^\/(uk|ru)(?=\/)/,"");if(canonicalPath.startsWith("/tools/")&&canonicalPath!=="/tools/"&&!canonicalPath.startsWith("/tools/rate-history/"))await page.locator("#calc-results .calc-result").first().waitFor();if(path==="/catalog/")await page.locator(".catalog-filter-count").first().waitFor();if(path==="/")await page.locator('[data-stat="pageViews"]').filter({hasText:/^10$/}).waitFor();}
  for(const width of [360,390,768,1440]){await page.setViewportSize({width,height:900});for(const [name,path] of [["home","/"],["catalog","/catalog/"],["devex","/tools/devex/"]]){await ready(path);const sizes=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:document.documentElement.clientWidth}));assert.ok(sizes.scroll<=sizes.width+2,name+" at "+width+"px: "+JSON.stringify(sizes));if(width===390||width===1440)await page.screenshot({path:resolve(out,name+"-"+width+".png"),fullPage:true,animations:"disabled"})}}
  for(const width of [360,1440]){
   await page.setViewportSize({width,height:900});
@@ -55,7 +55,30 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  assert.equal(copiedLink.pathname,"/tools/devex/");
  assert.equal(copiedLink.searchParams.get("amount"),"30000");
  await page.locator("#calc-message").filter({hasText:"Copied!"}).waitFor();
- await ready("/catalog/");assert.equal(await page.locator(".catalog-card:not([hidden])").count(),49);await page.locator("#catalog-query").fill("devex");assert.equal(await page.locator('.catalog-card[href="/tools/devex/"]:not([hidden])').count(),1);await page.locator("#catalog-query").fill("no-such-tool-xyz");assert.equal(await page.locator(".catalog-card:not([hidden])").count(),0);assert.ok(await page.locator("#catalog-empty").isVisible());await page.locator("#catalog-reset").click();assert.equal(await page.locator(".catalog-card:not([hidden])").count(),49);
+ await page.route("https://api.roprofile.fun/api/exchange-history?*",route=>route.fulfill({
+  headers:{"Access-Control-Allow-Origin":"*"},
+  json:{quote:"UAH",points:[{date:"2026-11-23",rate:45.05},{date:"2026-11-24",rate:45.191}],stale:false}
+ }));
+ await page.setViewportSize({width:360,height:900});
+ await ready("/tools/rate-history/?amount=100000&currency=UAH&rate=legacy");
+ await page.locator("#history-output").waitFor();
+ assert.match(await page.locator("#history-latest").innerText(),/15,816\.85/);
+ assert.match(await page.locator("#history-usd").innerText(),/350\.00/);
+ assert.match(await page.locator('[data-rate-estimate="legacy"]').innerText(),/350\.00/);
+ assert.match(await page.locator('[data-rate-estimate="standard"]').innerText(),/380\.00/);
+ assert.match(await page.locator('[data-rate-estimate="qualified"]').innerText(),/540\.00/);
+ await page.locator('input[name="amount"]').fill("30000");
+ assert.match(await page.locator('[data-rate-estimate="standard"]').innerText(),/114\.00/);
+ assert.match(await page.locator("#history-latest").innerText(),/15,816\.85/);
+
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
+ await page.locator('select[name="mode"]').selectOption("currency");
+ await page.getByRole("button",{name:"Update chart",exact:true}).click();
+ await page.locator("#history-output").waitFor();
+ assert.match(await page.locator("#history-latest").innerText(),/45\.191/);
+ await page.unroute("https://api.roprofile.fun/api/exchange-history?*");
+ await page.setViewportSize({width:1440,height:900});
+ await ready("/catalog/");assert.equal(await page.locator(".catalog-card:not([hidden])").count(),50);await page.locator("#catalog-query").fill("devex");assert.equal(await page.locator('.catalog-card[href="/tools/devex/"]:not([hidden])').count(),1);await page.locator("#catalog-query").fill("no-such-tool-xyz");assert.equal(await page.locator(".catalog-card:not([hidden])").count(),0);assert.ok(await page.locator("#catalog-empty").isVisible());await page.locator("#catalog-reset").click();assert.equal(await page.locator(".catalog-card:not([hidden])").count(),50);
  for(const k of ["tax","reversetax","devex","split","revenue","ugcprofit"]){await ready("/tools/"+k+"/");assert.ok(await page.locator("#calc-copy").isEnabled());assert.equal(await page.locator(".calc-fx select option").count(),20)}
  // All native selects must open real RoProfile overlays, even without base-select.
  for(const [route,selector] of [["/tools/devex/",".calc-fx select"],["/playground/","#endpoint"],["/workspace/","#ws-sort"]]){
@@ -157,7 +180,7 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
    await page.screenshot({path:resolve(out,"design-catalog-"+theme+"-"+width+".png"),fullPage:true,animations:"disabled"});
    // Directory actions should span the available card width and remain readable.
-   for(const [route,card,action,count] of [["/catalog/",".catalog-card",".catalog-open",49],["/explorer/",".ex-tool-card",".ex-tool-link",9]]){
+   for(const [route,card,action,count] of [["/catalog/",".catalog-card",".catalog-open",50],["/explorer/",".ex-tool-card",".ex-tool-link",9]]){
     await ready(route);
     assert.equal(await page.locator(card+" "+action).count(),count);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),route+" "+theme+" "+width);
@@ -560,6 +583,6 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
  await page.evaluate(()=>window.simulateLogout());await page.locator("#ws-cloud-preferences").waitFor({state:"hidden"});
  await page.unroute("**/assets/workspace-auth.mjs?*");
- assert.deepEqual(errors,[]);console.log("Browser smoke: 12 responsive layouts, 49 catalog entries, six calculators, FX failure/retry, invalid input; all API responses mocked.");
+ assert.deepEqual(errors,[]);console.log("Browser smoke: 12 responsive layouts, 50 catalog entries, six calculators, FX failure/retry, invalid input; all API responses mocked.");
  await context.close();
 }finally{await browser?.close();await new Promise(r=>server.close(r))}

@@ -23,6 +23,9 @@ This section supersedes older status notes below. Read current main and exact-he
 - PR #48 merged as 36b390ccbbc9. Exact-head browser, offline and static validations passed. Pages run 47354627959 and IndexNow run 47354629556 succeeded. Live bytes for localized home, DevEx, Explorer, Playground, updated assets and the service worker matched the published release.
 - Aligned the homepage PWA panel with the main grid. Standardized share icons for calculator links, Explorer Roblox links and Playground request URLs. Calculator links retain their clipboard behavior and have localized hover and keyboard hints. Offline cache v9 includes the updated calculator assets and share icon.
 
+## Rate history (first implementation)
+- Added a trilingual DevEx and FX history page at /tools/rate-history/, a calculator handoff, and a bounded, cached Worker endpoint. Estimates apply a fixed selected DevEx rate to observed historical FX dates. Added the sourced legacy-to-standard cutoff and separate U.S. 18+ rate timeline, with responsive USD estimates for the entered amount. Production deployment remains pending.
+
 ## Earlier project history (historical)
 ## Resume here
 - Repository: KirillmDev/RoProfile. Website: https://roprofile.fun/ (GitHub Pages, docs/). Main API: https://api.roprofile.fun/ (Cloudflare Worker, worker/). Separate status service: https://status.roprofile.fun/ (status-worker/).

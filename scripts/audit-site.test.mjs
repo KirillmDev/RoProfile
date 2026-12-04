@@ -19,7 +19,7 @@ const docs=new URL("../docs/",import.meta.url);
 const read=path=>readFileSync(new URL(path,docs),"utf8");
 const international=read("sitemap.xml").includes("<loc>https://roprofile.fun/uk/</loc>");
 const sourcePage=html=>html.replace(/<!-- RP-LOCALE-HEAD:START -->[\s\S]*?<!-- RP-LOCALE-HEAD:END -->/g,"");
-const versions=international?[["app.js","3.2"],["preferences.js","2.4.3"],["interface.css","3.2"],["i18n.js","2.4.11"]]:[["app.js","3.2"],["preferences.js","2.4.1"],["interface.css","3.2"],["i18n.js","2.4.9"]];
+const versions=international?[["app.js","3.3"],["preferences.js","2.4.3"],["interface.css","3.2"],["i18n.js","2.4.11"]]:[["app.js","3.3"],["preferences.js","2.4.1"],["interface.css","3.2"],["i18n.js","2.4.9"]];
 test("sitemap pages have matching canonical, one heading, unique IDs and aligned shared versions",()=>{
  const sitemap=read("sitemap.xml"),urls=[...sitemap.matchAll(/<loc>(https:\/\/roprofile\.fun\/[^<]*)<\/loc>/g)].map(m=>m[1]);
  assert.ok(urls.length>=29);assert.equal(new Set(urls).size,urls.length);
@@ -42,9 +42,9 @@ test("public release history remains synchronized",()=>{
  assert.equal(replaceReleaseBlock(html,md),html);
 });
 
-test("all 49 catalog entries resolve to existing local pages, tab keys and icons",()=>{
+test("all 50 catalog entries resolve to existing local pages, tab keys and icons",()=>{
  const catalog=read("catalog/index.html"),cards=[...catalog.matchAll(/<a class="catalog-card" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
- assert.equal(cards.length,49);assert.equal(new Set(cards.map(m=>m[1])).size,49);
+ assert.equal(cards.length,50);assert.equal(new Set(cards.map(m=>m[1])).size,50);
  for(const [,href,body] of cards){
   const url=new URL(href,"https://roprofile.fun"),path=url.pathname.slice(1)+"index.html",html=read(path);
   assert.equal(url.origin,"https://roprofile.fun");
@@ -56,7 +56,7 @@ test("all 49 catalog entries resolve to existing local pages, tab keys and icons
  }
 });
 test("all six calculators share updated UI and CSS; directory does not run unused calculator code",()=>{
- for(const k of ["tax","reversetax","devex","split","revenue","ugcprofit"]){const h=read("tools/"+k+"/index.html");assert.ok(h.includes('data-calculator="'+k+'"'));assert.ok(h.includes("calculator-ui.mjs?v=2.5"));assert.ok(h.includes("calculators.css?v=2.3"))}
+ for(const k of ["tax","reversetax","devex","split","revenue","ugcprofit"]){const h=read("tools/"+k+"/index.html");assert.ok(h.includes('data-calculator="'+k+'"'));assert.ok(h.includes("calculator-ui.mjs?v=2.6"));assert.ok(h.includes("calculators.css?v=2.3"))}
  assert.doesNotMatch(read("tools/index.html"),/src="[^"]*calculator-ui\.mjs/);
 });
 
@@ -80,7 +80,7 @@ test("explorer links preserve verified kinds and reject fake collectible IDs and
  assert.equal(safeRobloxUrl("https://tr.rbxcdn.com.evil.test/item",true),null);
 });
 test("all explorer routes share updated interface assets",()=>{
- for(const k of ["","game/","group/","asset/","limited/","bundle/","badge/","gamepass/","profile/","universe/"]){const h=read("explorer/"+k+"index.html");assert.ok(h.includes("explorer.css?v=3.6"),k);assert.ok(h.includes("explorer.mjs?v=3.12"),k);}
+ for(const k of ["","game/","group/","asset/","limited/","bundle/","badge/","gamepass/","profile/","universe/"]){const h=read("explorer/"+k+"index.html");assert.ok(h.includes("explorer.css?v=3.6"),k);assert.ok(h.includes("explorer.mjs?v=3.13"),k);}
 });
 
 test("Design System 3.0 exposes shared spacing, card, focus and theme tokens",()=>{const css=read("assets/interface.css");for(const key of ["--rp-design-version:3","--rp-card-padding","--rp-control-radius","--rp-action-bg","--rp-focus","--rp-selected-bg","data-density=compact","prefers-reduced-motion"])assert.ok(css.includes(key),key)});
@@ -479,6 +479,6 @@ test("home and catalog expose task-focused crawlable links in every locale",()=>
    const hrefs=[...block.matchAll(/<a href="([^"]+)"/g)].map(m=>m[1]);
    assert.equal(hrefs.length,7);for(const href of hrefs){assert.ok(href.startsWith("/"+prefix));assert.ok(read(href.slice(1)+"index.html").length)}
   }
-  assert.equal((read(prefix+"catalog/index.html").match(/class="catalog-card"/g)||[]).length,49);
+  assert.equal((read(prefix+"catalog/index.html").match(/class="catalog-card"/g)||[]).length,50);
  }
 });
