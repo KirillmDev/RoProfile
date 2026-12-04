@@ -43,7 +43,7 @@ This section supersedes older status notes below. Read current main and exact-he
 - Added reusable native checkbox and decorative icon styles in docs/assets/tool-controls.css. The editor opts into them with rp-check, rp-check-label and rp-tool-icon. Updated editor panels, action icons and offline pack v15.
 
 ## Visual editor projects and hierarchy
-- Added up to eight browser-local projects, versioned .rpui project and branch import/export, validation without script execution, desktop hierarchy drag/drop and shortcuts, text editing, a site-themed palette and conversion to Scale. Offline pack v16.
+- Added up to eight browser-local projects, versioned .rpui project and branch import/export, validation without script execution, desktop hierarchy drag/drop and shortcuts, text editing, a site-themed palette and conversion to Scale. Offline pack v16. PR #55 merged at e117e8aa5a08. CI passed, Pages (47411817708) and IndexNow (47411818948) succeeded. Verified all three deployed editor pages, both editor modules, and the service worker. Roblox Studio runtime was not exercised.
 
 ## Earlier project history (historical)
 ## Resume here
