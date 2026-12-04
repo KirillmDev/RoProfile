@@ -1,5 +1,5 @@
 import {studioRoutes,studioPath,canonicalToolHref,legacyToolHref} from "../docs/assets/studio-routes.mjs";
-import {renderStudioPage} from "./render-studio-pages.mjs";
+import {renderStudioPage,renderStudioGuide} from "./render-studio-pages.mjs";
 import {tr as translateStudio} from "../docs/assets/locales.mjs";
 import {cframeFromEuler,cframeToEuler,localizationAudit} from "../docs/assets/studio-extra-core.mjs";
 import {udim2,fromPixels,sequence,tweenInfo,uiFrame,gradient} from "../docs/assets/studio-ui-core.mjs";
@@ -414,5 +414,16 @@ test("Explorer resource guides and FAQ exist in every published language",()=>{
    assert.equal((block.match(/<\/details>/g)||[]).length,3,prefix+route);
    assert.ok(block.includes('href="/'+prefix),prefix+route);
   }
+ }
+});
+
+test("all Studio tool pages contain their exact localized practical guide and FAQ",()=>{
+ for(const t of studioRoutes)for(const lang of international?["en","uk","ru"]:["en"]){
+  const prefix=lang==="en"?"":lang+"/",path=prefix+"studio/"+t.slug+"/index.html";
+  const html=read(path),guide=renderStudioGuide(t.id,lang);
+  assert.ok(html.includes(guide),path+" guide drift");
+  assert.equal((html.match(/id="studio-tool-guide"/g)||[]).length,1,path);
+  assert.equal((guide.match(/<details><summary>/g)||[]).length,2,path);
+  assert.equal((guide.match(/<\/details>/g)||[]).length,2,path);
  }
 });
