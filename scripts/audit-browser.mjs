@@ -17,7 +17,7 @@ try{
  await context.route("**/*",async route=>{const u=new URL(route.request().url());if(u.origin===base)return route.continue();if(u.hostname==="status.roprofile.fun"&&u.pathname==="/api/summary"){statusCalls++;return route.fulfill({status:200,headers:{"Access-Control-Allow-Origin":"*"},json:{state:"operational",checkedAt:Date.now()}})}if(u.hostname==="api.roprofile.fun"){const headers={"Access-Control-Allow-Origin":"*"};let json={};if(u.pathname==="/api/exchange-rates"){fxCalls++;if(failFX){failFX=false;return route.fulfill({status:503,headers,json:{error:"Exchange rates unavailable"}})}json={base:"USD",source:"Frankfurter",rates:{UAH:{rate:40,date:day}},cache:{stale:false,updatedAt:new Date().toISOString()}}}else if(u.pathname==="/api/platform-stats")json={started:day,updatedAt:new Date().toISOString(),daily:[{day,pageViews:10,apiRequests:20,discordLookups:1,discordCommands:1}]};else if(u.pathname==="/api/stats")json={servers:7,updatedAt:new Date().toISOString()};
  else if(u.pathname==="/api/group")json={kind:"group",id:42,name:"Audit Community",relations:{Owner:{kind:"profile",id:9,name:"AuditOwner"}},fields:{"Community ID":42,Owner:"AuditOwner",Members:10,Verified:true},url:"https://www.roblox.com/communities/42",image:null};
  else if(u.pathname==="/api/profile")json={user:{id:9,username:"AuditOwner",displayName:"Audit Owner",verified:true,created:"2020-01-01"},stats:{followers:42,connections:10,following:1}};
- else if(u.pathname==="/api/game"){const id=Number(u.searchParams.get("universeId")||u.searchParams.get("id"));json={kind:"game",id,name:"Audit experience "+id,fields:{"Universe ID":id,"Playing":id===42?0:20,"Visits":1000,"Favorites":null,"Likes":3,"Dislikes":1,"Max players":30},cache:{updatedAt:new Date().toISOString()}}}
+ else if(u.pathname==="/api/game"){const id=Number(u.searchParams.get("universeId")||u.searchParams.get("id"));json={kind:"game",id,name:id===111262527555232?"Huss Rooms":"Audit experience "+id,fields:{"Universe ID":id,"Root Place ID":id,"Playing":id===42?0:20,"Visits":1000,"Favorites":null,"Likes":3,"Dislikes":1,"Max players":30},cache:{updatedAt:new Date().toISOString()}}}
  else if(u.pathname==="/api/asset")json={kind:"asset",id:Number(u.searchParams.get("id")),name:"Audit asset",fields:{"Asset type ID":9}};
  else if(u.pathname==="/api/limited"){const id=Number(u.searchParams.get("id")),d=new Date(),prev=new Date(d.getTime()-3*86400000).toISOString().slice(0,10);json={kind:"limited",id,name:"Audit collectible "+id,image:null,fields:{"Recent average price (RAP)":10.25},history:{price:[{date:prev,value:8.5},{date:day,value:10.25}],volume:[{date:prev,value:0},{date:day,value:3}]}}}
  else if(u.pathname==="/api/public-inventory")json={userId:"9",items:Array.from({length:10},(_,i)=>({id:String(i+1),name:"Audit item "+(i+1),rap:null})),nextCursor:null};
@@ -307,6 +307,28 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  await page.locator("#explorer-result .explorer-result-header").waitFor();
  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
  assert.equal(await page.evaluate(()=>window.explorerScrollCalls),0);
+ await page.setViewportSize({width:1440,height:900});
+ // Creator Spotlight is specific to the returned game, not merely its name or input.
+ await ready("/explorer/game/?id=111262527555232");
+ await page.locator(".ex-creator-spotlight").waitFor();
+ assert.equal(await page.locator(".ex-celebration").count(),0);
+ await page.emulateMedia({reducedMotion:"no-preference"});
+ await page.evaluate(()=>{const p=JSON.parse(localStorage.getItem("roprofile.appearance.v1")||"{}");localStorage.setItem("roprofile.appearance.v1",JSON.stringify({...p,motion:"on"}))});
+ for(const width of [390,1440]){
+  await page.setViewportSize({width,height:700});
+  await ready("/explorer/game/?id=111262527555232");
+  const overlay=page.locator(".ex-celebration");await overlay.waitFor();
+  assert.equal(await overlay.evaluate(e=>getComputedStyle(e).pointerEvents),"none");
+  assert.equal(await overlay.getAttribute("aria-hidden"),"true");
+  assert.equal(await overlay.locator(".ex-celebration-particle").count(),width===390?26:44);
+  assert.match(await overlay.innerText(),/Huss Rooms/);
+  await overlay.waitFor({state:"detached",timeout:6000});
+  assert.ok(await page.locator(".ex-creator-spotlight").isVisible());
+ }
+ await ready("/explorer/game/?id=42");await page.locator("#explorer-result .explorer-result-header").waitFor();
+ assert.equal(await page.locator(".ex-creator-spotlight,.ex-celebration").count(),0);
+ await page.emulateMedia({reducedMotion:"reduce"});
+ await page.evaluate(()=>{const p=JSON.parse(localStorage.getItem("roprofile.appearance.v1")||"{}");localStorage.setItem("roprofile.appearance.v1",JSON.stringify({...p,motion:"off"}))});
  await page.setViewportSize({width:1440,height:900});
  // Connected Tools: validated public identifiers and manual confirmation.
  await ready("/explorer/game/?id=42");
