@@ -11,6 +11,7 @@ class ReleaseTests(unittest.TestCase):
             source='<html lang="en"><head><title>Home</title><link rel="canonical" href="https://roprofile.fun/"><script src="/assets/preferences.js?v=2.4.1"></script><meta name="robots" content="index,follow"></head><body><h1>Home</h1></body></html>'
             (docs/"index.html").write_text(source)
             (docs/"sitemap.xml").write_text('<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"><url><loc>'+HOST+'/</loc><lastmod>2026-12-03</lastmod></url></urlset>')
+            (docs/"service-worker.js").write_text('const CACHE="roprofile-offline-v5";\n\nself.addEventListener("install", () => {});\n')
             out=root/"out"
             d={"uk":{"Home":"Головна"},"ru":{"Home":"Главная"}}
             generate(docs,out,d,"2026-12-04")
@@ -32,6 +33,7 @@ class ReleaseTests(unittest.TestCase):
             for prefix in ("","uk/","ru/"):
                 self.assertEqual((out/prefix/"index.html").read_text(),(again/prefix/"index.html").read_text())
             self.assertEqual((out/"sitemap.xml").read_bytes(),(again/"sitemap.xml").read_bytes())
+            self.assertEqual((out/"service-worker.js").read_bytes(),(again/"service-worker.js").read_bytes())
     def test_incomplete_translation_blocks_release(self):
         with TemporaryDirectory() as t:
             root=Path(t); docs=root/"docs"; docs.mkdir()
