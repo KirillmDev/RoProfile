@@ -1,0 +1,33 @@
+name: International SEO preview
+on:
+  pull_request:
+    paths:
+      - 'docs/**'
+      - 'scripts/locale_preview.py'
+      - 'scripts/test_locale_preview.py'
+      - '.github/workflows/international-seo.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - 'scripts/locale_preview.py'
+      - 'scripts/test_locale_preview.py'
+      - '.github/workflows/international-seo.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  coverage:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 -m unittest discover -s scripts -p test_locale_preview.py
+      - run: python3 scripts/locale_preview.py --output locale-preview
+      - uses: actions/upload-artifact@v4
+        with:
+          name: locale-coverage-and-previews
+          path: locale-preview/
+          retention-days: 7
