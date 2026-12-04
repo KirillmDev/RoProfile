@@ -384,3 +384,22 @@ test("priority tools have localized static guides, FAQ and verified DevEx exampl
   }
  }
 });
+
+test("all remaining calculator guides are available in every published locale",()=>{
+ for(const prefix of international?["","uk/","ru/"]:[""]){
+  for(const route of ["tax","reversetax","split","revenue","ugcprofit"]){
+   const h=read(prefix+"tools/"+route+"/index.html");
+   assert.ok(h.includes('id="'+route+'-guide"'),prefix+route);
+   assert.equal((h.match(/<details><summary>/g)||[]).length,3,prefix+route);
+   assert.equal((h.match(/<\/details>/g)||[]).length,3,prefix+route);
+  }
+ }
+});
+test("calculator guide examples match shared calculator engine",async()=>{
+ const {calculate}=await import("../docs/assets/calculators.mjs");
+ assert.deepEqual(calculate("tax",{amount:99,fee:30}).rows,[["Net received","69 R$"],["Estimated fee","30 R$"]]);
+ assert.equal(calculate("reversetax",{amount:1000,fee:30}).rows[0][1],"1,429 R$");
+ assert.equal(calculate("split",{amount:50000,share:15}).rows[0][1],"7,500 R$");
+ assert.equal(calculate("revenue",{price:49,sales:250,fee:30}).rows[0][1],"8,500 R$");
+ assert.deepEqual(calculate("ugcprofit",{price:100,sales:20,share:30,cost:1000}).rows,[["Estimated profit","-400 R$"],["Creator revenue","600 R$"],["Break-even sales","34"]]);
+});
