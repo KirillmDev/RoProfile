@@ -1,3 +1,4 @@
+import {exportLayout,makeNode,removeNode,restoreNodes} from "../docs/assets/studio-editor-core.mjs";
 import {studioRoutes,studioPath,canonicalToolHref,legacyToolHref} from "../docs/assets/studio-routes.mjs";
 import {renderStudioPage,renderStudioGuide} from "./render-studio-pages.mjs";
 import {tr as translateStudio} from "../docs/assets/locales.mjs";
@@ -19,7 +20,7 @@ const docs=new URL("../docs/",import.meta.url);
 const read=path=>readFileSync(new URL(path,docs),"utf8");
 const international=read("sitemap.xml").includes("<loc>https://roprofile.fun/uk/</loc>");
 const sourcePage=html=>html.replace(/<!-- RP-LOCALE-HEAD:START -->[\s\S]*?<!-- RP-LOCALE-HEAD:END -->/g,"");
-const versions=international?[["app.js","3.3"],["preferences.js","2.4.3"],["interface.css","3.2"],["i18n.js","2.4.11"]]:[["app.js","3.3"],["preferences.js","2.4.1"],["interface.css","3.2"],["i18n.js","2.4.9"]];
+const versions=international?[["app.js","3.4"],["preferences.js","2.4.3"],["interface.css","3.2"],["i18n.js","2.4.11"]]:[["app.js","3.4"],["preferences.js","2.4.1"],["interface.css","3.2"],["i18n.js","2.4.9"]];
 test("sitemap pages have matching canonical, one heading, unique IDs and aligned shared versions",()=>{
  const sitemap=read("sitemap.xml"),urls=[...sitemap.matchAll(/<loc>(https:\/\/roprofile\.fun\/[^<]*)<\/loc>/g)].map(m=>m[1]);
  assert.ok(urls.length>=29);assert.equal(new Set(urls).size,urls.length);
@@ -42,9 +43,9 @@ test("public release history remains synchronized",()=>{
  assert.equal(replaceReleaseBlock(html,md),html);
 });
 
-test("all 50 catalog entries resolve to existing local pages, tab keys and icons",()=>{
+test("all 51 catalog entries resolve to existing local pages, tab keys and icons",()=>{
  const catalog=read("catalog/index.html"),cards=[...catalog.matchAll(/<a class="catalog-card" href="([^"]+)"[^>]*>([\s\S]*?)<\/a>/g)];
- assert.equal(cards.length,50);assert.equal(new Set(cards.map(m=>m[1])).size,50);
+ assert.equal(cards.length,51);assert.equal(new Set(cards.map(m=>m[1])).size,51);
  for(const [,href,body] of cards){
   const url=new URL(href,"https://roprofile.fun"),path=url.pathname.slice(1)+"index.html",html=read(path);
   assert.equal(url.origin,"https://roprofile.fun");
@@ -80,7 +81,7 @@ test("explorer links preserve verified kinds and reject fake collectible IDs and
  assert.equal(safeRobloxUrl("https://tr.rbxcdn.com.evil.test/item",true),null);
 });
 test("all explorer routes share updated interface assets",()=>{
- for(const k of ["","game/","group/","asset/","limited/","bundle/","badge/","gamepass/","profile/","universe/"]){const h=read("explorer/"+k+"index.html");assert.ok(h.includes("explorer.css?v=3.6"),k);assert.ok(h.includes("explorer.mjs?v=3.13"),k);}
+ for(const k of ["","game/","group/","asset/","limited/","bundle/","badge/","gamepass/","profile/","universe/"]){const h=read("explorer/"+k+"index.html");assert.ok(h.includes("explorer.css?v=3.6"),k);assert.ok(h.includes("explorer.mjs?v=3.14"),k);}
 });
 
 test("Design System 3.0 exposes shared spacing, card, focus and theme tokens",()=>{const css=read("assets/interface.css");for(const key of ["--rp-design-version:3","--rp-card-padding","--rp-control-radius","--rp-action-bg","--rp-focus","--rp-selected-bg","data-density=compact","prefers-reduced-motion"])assert.ok(css.includes(key),key)});
@@ -107,9 +108,9 @@ test("comparison uses explicit typed identifiers and preserves unknown statistic
 test("offline pack contains only static public local-tool files",()=>{
  const manifest=JSON.parse(read("manifest.webmanifest")),worker=read("service-worker.js");
  const pages=JSON.parse(worker.match(/const PAGES=new Set\((\[.*?\])\);/)[1]),assets=JSON.parse(worker.match(/const ASSETS=new Set\((\[.*?\])\);/)[1]);
- assert.equal(manifest.start_url,"/tools/");assert.equal(manifest.scope,"/");assert.equal(manifest.display,"standalone");assert.equal(pages.length,24);
+ assert.equal(manifest.start_url,"/tools/");assert.equal(manifest.scope,"/");assert.equal(manifest.display,"standalone");assert.equal(pages.length,25);
  if(international)for(const a of ["/assets/locale-navigation.js?v=2","/assets/preferences.js?v=2.4.3","/assets/i18n.js?v=2.4.11"])assets.push(a);
- for(const p of pages){assert.ok(/^\/(?:tools\/(?:devex\/|tax\/|reversetax\/|revenue\/|split\/|ugcprofit\/)?|studio\/)$/ .test(p)||studioRoutes.some(t=>studioPath(t.id)===p),p);const html=read(p.slice(1)+"index.html");for(const m of html.matchAll(/(?:src|href)="([^"]+)"/g)){const u=new URL(m[1],"https://roprofile.fun"+p);if(u.origin==="https://roprofile.fun"&&/\.(?:css|m?js|svg|png|webp|ico|webmanifest)$/.test(u.pathname))assert.ok(assets.includes(u.pathname+u.search),p+" "+u.pathname+u.search)}}
+ for(const p of pages){assert.ok(/^\/(?:tools\/(?:devex\/|tax\/|reversetax\/|revenue\/|split\/|ugcprofit\/)?|studio\/)$/ .test(p)||p==="/studio/ui-editor/"||studioRoutes.some(t=>studioPath(t.id)===p),p);const html=read(p.slice(1)+"index.html");for(const m of html.matchAll(/(?:src|href)="([^"]+)"/g)){const u=new URL(m[1],"https://roprofile.fun"+p);if(u.origin==="https://roprofile.fun"&&/\.(?:css|m?js|svg|png|webp|ico|webmanifest)$/.test(u.pathname))assert.ok(assets.includes(u.pathname+u.search),p+" "+u.pathname+u.search)}}
  for(const p of assets){assert.match(p,/^\/(?:assets\/[A-Za-z0-9_.\/-]+\.(?:css|m?js|svg|png|webp)(?:\?v=[\d.]+)?|favicon\.png|manifest\.webmanifest)$/);assert.ok(readFileSync(new URL(p.slice(1).split("?")[0],docs)).length>0,p)}
  assert.equal(new Set(assets).size,assets.length);
  for(const icon of manifest.icons){const png=readFileSync(new URL(icon.src.slice(1),docs));assert.equal(icon.sizes,png.readUInt32BE(16)+"x"+png.readUInt32BE(20))}
@@ -486,6 +487,20 @@ test("home and catalog expose task-focused crawlable links in every locale",()=>
    const hrefs=[...block.matchAll(/<a href="([^"]+)"/g)].map(m=>m[1]);
    assert.equal(hrefs.length,7);for(const href of hrefs){assert.ok(href.startsWith("/"+prefix));assert.ok(read(href.slice(1)+"index.html").length)}
   }
-  assert.equal((read(prefix+"catalog/index.html").match(/class="catalog-card"/g)||[]).length,50);
+  assert.equal((read(prefix+"catalog/index.html").match(/class="catalog-card"/g)||[]).length,51);
  }
+});
+
+test("the visual UI editor preserves nested layouts and exports valid object relationships",()=>{
+ const frame=makeNode(1,"Frame",null);
+ const button={...makeNode(2,"TextButton",1),text:'Play "now"',textSize:32};
+ assert.deepEqual(restoreNodes([frame,button]),[frame,button]);
+ assert.equal(restoreNodes([button,frame]),null);
+ assert.equal(restoreNodes([frame,{...button,textSize:101}]),null);
+ assert.deepEqual(removeNode([frame,button],1),[]);
+ const code=exportLayout([frame,button]);
+ assert.match(code,/element2\.Parent = element1/);
+ assert.match(code,/element2\.TextSize = 32/);
+ assert.match(code,/element2\.Text = "Play \\"now\\""/);
+ assert.match(code,/screenGui\.Parent = playerGui$/);
 });

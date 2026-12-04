@@ -1,4 +1,4 @@
-import {udim2,fromPixels,sequence,tweenInfo,styles,directions,uiFrame,gradient} from "./studio-ui-core.mjs?v=2";
+import {udim2,fromPixels,sequence,tweenInfo,styles,directions,uiFrame,gradient} from "./studio-ui-core.mjs?v=3";
 export function mountUI(tool,{host,el,field,button,pair,actions,output,copy,download,say,tr}){
  const out=output(),preview=el("div",null,"st-ui-preview"),details=el("p",null,"st-help");let run=()=>{};
  function update(){try{out.textContent="";preview.replaceChildren();details.textContent="";run();say("")}catch(e){say(e.message,true)}}
@@ -26,7 +26,11 @@ export function mountUI(tool,{host,el,field,button,pair,actions,output,copy,down
   const [sl,style]=field("Easing style","select","Quad",styles.map(x=>[x,x])),[dl,direction]=field("Easing direction","select","Out",directions.map(x=>[x,x])),[rl,reverse]=field("Reverses","select","false",[["false","No"],["true","Yes"]]);style.onchange=direction.onchange=reverse.onchange=update;host.append(pair(sl,dl,rl));run=()=>{out.textContent=tweenInfo(i.time.value,style.value,direction.value,i.repeat.value,reverse.value==="true",i.delay.value);details.textContent=tr("Use the generated TweenInfo with TweenService:Create().")};finish();return
  }
  if(tool==="uipreview"){
- const i=grid([["width","Parent width",800,1,4096,1],["height","Parent height",450,1,4096,1],["x","X scale",.5,-10,10],["ox","X offset",0,-10000,10000,1],["y","Y scale",.5,-10,10],["oy","Y offset",0,-10000,10000,1],["sx","Width scale",.4,-10,10],["sw","Width offset",0,-10000,10000,1],["sy","Height scale",.25,-10,10],["sh","Height offset",0,-10000,10000,1],["ax","Anchor X",.5,0,1],["ay","Anchor Y",.5,0,1],["radius","Corner radius",12,0,1000,1]]);
+ const i=grid([["width","Parent width",800,1,4096,1],["height","Parent height",450,1,4096,1],["x","X scale",.5,-10,10],["ox","X offset",0,-10000,10000,1],["y","Y scale",.5,-10,10],["oy","Y offset",0,-10000,10000,1],["sx","Width scale",.4,-10,10],["sw","Width offset",0,-10000,10000,1],["sy","Height scale",.25,-10,10],["sh","Height offset",0,-10000,10000,1],["ax","Anchor X",.5,0,1],["ay","Anchor Y",.5,0,1],["radius","Corner radius",12,0,1000,1],["textSize","Text size",18,1,100,1]]);
+ const editorLink=el("a",tr("Roblox Visual UI Editor"),"button button-outline");
+ const language=document.documentElement.lang;
+ editorLink.href=(language==="en"?"":"/"+language)+"/studio/ui-editor/";
+ host.append(actions(editorLink));
  const [cl,color]=field("Background color","input","#597fdf"),[tl,text]=field("Label text","input","Hello Roblox");color.type="color";text.maxLength=120;color.oninput=text.oninput=update;host.append(pair(cl,tl));run=()=>{
   const r=uiFrame({...vals(i),color:color.value,text:text.value}),c=canvas(r.w,r.h),frame=el("div",r.text,"st-ui-frame");
   c.classList.add("st-ui-label-canvas");
@@ -36,6 +40,7 @@ export function mountUI(tool,{host,el,field,button,pair,actions,output,copy,down
   frame.style.width=r.width/r.w*100+"%";
   frame.style.height=r.height/r.h*100+"%";
   frame.style.background=r.color;
+  frame.style.fontSize=r.textSize/r.w*100+"cqw";
   // Scale both axes from the same preview width to preserve circular corners.
   frame.style.borderRadius=r.radius/r.w*100+"cqw";
   c.append(frame);

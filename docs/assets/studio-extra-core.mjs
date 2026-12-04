@@ -1,4 +1,4 @@
-import {number} from "./studio-ui-core.mjs?v=2";
+import {number} from "./studio-ui-core.mjs?v=3";
 import {validateLocalization} from "./studio-core.mjs?v=2";
 const f=n=>String(Number(n.toFixed(8)));
 export function cframeFromEuler(position,angles){

@@ -115,3 +115,7 @@ Read with [AGENTS.md](AGENTS.md). This is the implementation order, not a claim 
 - [x] Implement the first chart with bounded historical FX, fixed-rate DevEx estimates and a calculator handoff.
 - [x] Add a source-verified DevEx rate timeline with example USD values for the entered amount.
 - [x] Verified PR #49, production Pages and Worker, all three localized pages, and 30 live USD/UAH observations. IndexNow accepted 177 URLs.
+
+## Visual Roblox UI editing
+- [x] Implement a separate visual editor with draggable and resizable layers, properties and LocalScript export. Add text size to UI Preview.
+- [ ] Verify the live localized editor and offline pack after publication.

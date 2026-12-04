@@ -30,6 +30,9 @@ This section supersedes older status notes below. Read current main and exact-he
 - UI Preview now exports a complete StarterGui LocalScript with a ScreenGui in PlayerGui. Its responsive canvas draws circular corner radii using Roblox UICorner limits. Offline cache v11. PR #50 merged as 1950678fcd16. CI passed, and the three localized pages, both UI modules and the service worker matched the live release. Generated code compiled and ran with mocked Roblox objects in Luau; Roblox Studio runtime was not exercised.
 - Advanced editor idea: prototype a separate page for static import of supported Luau UI object declarations, property editing, preview and re-export. Keep arbitrary script execution out of the importer.
 
+## Visual Roblox UI Editor
+- Added /studio/ui-editor/ with local layout storage, nested Frame/TextLabel/TextButton layers, direct drag and resize, properties, device presets and executable LocalScript export. Added text-size controls to the existing UI Preview. The advanced canvas uses offsets and models layout only. Production publication remains to be confirmed.
+
 ## Earlier project history (historical)
 ## Resume here
 - Repository: KirillmDev/RoProfile. Website: https://roprofile.fun/ (GitHub Pages, docs/). Main API: https://api.roprofile.fun/ (Cloudflare Worker, worker/). Separate status service: https://status.roprofile.fun/ (status-worker/).

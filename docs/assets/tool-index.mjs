@@ -233,6 +233,14 @@ export const tools = [
     "icon": "/assets/icons/Grid.svg"
   },
   {
+    "href": "/studio/ui-editor/",
+    "category": "studio",
+    "keywords": "ui anchor size position label",
+    "title": "Roblox Visual UI Editor",
+    "description": "Build a Roblox interface on a visual canvas and export a ready-to-use Luau LocalScript.",
+    "icon": "/assets/icons/Grid.svg"
+  },
+  {
     "href": "/studio/ui-gradient-generator/",
     "category": "studio",
     "keywords": "uigradient rotation color",
