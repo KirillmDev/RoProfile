@@ -370,13 +370,23 @@ test("international variants preserve source routes, reciprocal hreflang and pub
   }
  }
 });
+function toolGuide(html,id,path){
+ const start=html.indexOf('id="'+id+'"');
+ assert.ok(start>=0,path+" is missing "+id);
+ let depth=1;
+ for(const match of html.slice(start).matchAll(/<div\b[^>]*>|<\/div>/g)){
+  depth+=match[0]==="</div>"?-1:1;
+  if(depth===0)return html.slice(start,start+match.index);
+ }
+ assert.fail(path+" has an unclosed "+id);
+}
 test("priority tools have localized static guides, FAQ and verified DevEx examples",()=>{
  for(const prefix of international?["","uk/","ru/"]:[""]){
   for(const [route,id,count] of [["explorer/profile/","profile-guide",5],["tools/devex/","devex-guide",5],["studio/","studio-guide",4]]){
-   const h=read(prefix+route+"index.html");
-   assert.ok(h.includes('id="'+id+'"'),prefix+route);
-   assert.equal((h.match(/<details><summary>/g)||[]).length,count,prefix+route);
-   assert.equal((h.match(/<details><summary>/g)||[]).length,(h.match(/<\/details>/g)||[]).length,prefix+route);
+   const path=prefix+route+"index.html";
+   const h=toolGuide(read(path),id,path);
+   assert.equal((h.match(/<details><summary>/g)||[]).length,count,path);
+   assert.equal((h.match(/<\/details>/g)||[]).length,count,path);
    if(id==="devex-guide"){
     for(const amount of ["$114.00","$380.00","$3,800.00"])assert.ok(h.includes(amount),amount);
     assert.ok(h.includes("https://create.roblox.com/docs/production/monetization/developer-exchange"));
@@ -388,8 +398,8 @@ test("priority tools have localized static guides, FAQ and verified DevEx exampl
 test("all remaining calculator guides are available in every published locale",()=>{
  for(const prefix of international?["","uk/","ru/"]:[""]){
   for(const route of ["tax","reversetax","split","revenue","ugcprofit"]){
-   const h=read(prefix+"tools/"+route+"/index.html");
-   assert.ok(h.includes('id="'+route+'-guide"'),prefix+route);
+   const path=prefix+"tools/"+route+"/index.html";
+   const h=toolGuide(read(path),route+"-guide",path);
    assert.equal((h.match(/<details><summary>/g)||[]).length,3,prefix+route);
    assert.equal((h.match(/<\/details>/g)||[]).length,3,prefix+route);
   }

@@ -52,7 +52,7 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  console.log("Global dropdown controls: real RoProfile overlays, keyboard, dynamic selects and native change events verified");
 
  await ready("/tools/devex/");assert.match(await page.locator("#calc-results").innerText(),/\$114\.00/);failFX=true;await page.locator(".calc-fx select").click();await page.locator(".rp-global-select-popup [data-value=UAH]").click();await page.locator(".calc-fx-retry").waitFor({state:"visible"});assert.match(await page.locator("#calc-results").innerText(),/\$114\.00/);await page.locator(".calc-fx-retry").click();await page.locator(".calc-fx-result").waitFor();assert.match(await page.locator(".calc-fx-result").innerText(),/4,560/);assert.equal(fxCalls,2);await page.locator("#calc-inputs input").first().fill("60000");assert.match(await page.locator("#calc-results").innerText(),/\$228\.00/);assert.match(await page.locator(".calc-fx-result").innerText(),/9,120/);
- await page.locator("#calc-inputs input").first().fill("abc");await page.locator(".calc-error").waitFor();assert.ok(await page.locator("#calc-copy").isDisabled());
+ await page.locator("#calc-inputs input").first().fill("abc");await page.locator("#calc-results .calc-error").waitFor();assert.ok(await page.locator("#calc-copy").isDisabled());
  for(const [language,label] of [["uk","Орієнтовна сума USD до відрахувань"],["ru","Примерная сумма USD до вычетов"]]){await page.evaluate(language=>{const p=JSON.parse(localStorage.getItem("roprofile.appearance.v1"));localStorage.setItem("roprofile.appearance.v1",JSON.stringify({...p,theme:"light",language}));localStorage.setItem("roprofile.currency.v1","USD")},language);await page.setViewportSize({width:390,height:900});await ready(languagePath("/tools/devex/",language));assert.equal(await page.locator(".calc-result-primary > span").innerText(),label);await page.locator("#calc-inputs input").first().fill("60000");assert.equal(await page.locator(".calc-result-primary > span").innerText(),label);assert.match(await page.locator("#calc-results").innerText(),/\$228\.00/);await page.screenshot({path:resolve(out,"devex-light-"+language+".png"),fullPage:true,animations:"disabled"})}
 
  await page.evaluate(()=>{const p=JSON.parse(localStorage.getItem("roprofile.appearance.v1"));localStorage.setItem("roprofile.appearance.v1",JSON.stringify({...p,language:"en",theme:"dark"}))});
@@ -269,7 +269,7 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
 
  // Local widget workflow, including persistent custom titles and localized controls.
  await page.evaluate(()=>localStorage.setItem("roprofile.workspace.widgets.v1",JSON.stringify([{kind:"devex",values:{amount:"50000",rate:"legacy"}}])));
- await ready(languagePath("/workspace/",lang));await page.locator('[data-ws-mode="calculators"]').click();
+ await ready("/workspace/");await page.locator('[data-ws-mode="calculators"]').click();
  const widget=page.locator("#ws-widgets .ws-widget").first();
  await widget.locator(".ws-widget-options summary").click();await widget.getByLabel("Custom title").fill("My release plan");
  await widget.getByRole("button",{name:"Save title",exact:true}).click();
@@ -287,7 +287,7 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
  for(const [lang,title] of [["uk","Віджети калькуляторів"],["ru","Виджеты калькуляторов"]]){
   await page.evaluate(lang=>{const p=JSON.parse(localStorage.getItem("roprofile.appearance.v1")||"{}");localStorage.setItem("roprofile.appearance.v1",JSON.stringify({...p,language:lang}))},lang);
-  await ready("/workspace/");await page.locator('[data-ws-mode="calculators"]').click();
+  await ready(languagePath("/workspace/",lang));await page.locator('[data-ws-mode="calculators"]').click();
   assert.equal(await page.locator("#ws-calculators h2").textContent(),title);assert.equal(await widget.locator("h3").textContent(),"My release plan");
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
  }

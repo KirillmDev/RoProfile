@@ -92,7 +92,7 @@ def offline_pack(output):
     # Keep the original 24-page offline allowlist and add only their locale
     # variants. Never cache Workspace, Explorer, OAuth or API responses.
     text = re.sub(r'const CACHE="roprofile-offline-v\d+";', 'const CACHE="roprofile-offline-v7";', text)
-    text = re.sub(r'\n// RP-LOCALE-OFFLINE:START[\s\S]*?// RP-LOCALE-OFFLINE:END\n', '\n', text)
+    text = re.sub(r'\n// RP-LOCALE-OFFLINE:START[\s\S]*?// RP-LOCALE-OFFLINE:END\n', '', text)
     marker = 'self.addEventListener("install"'
     if marker not in text:
         raise ValueError("Missing offline install handler")

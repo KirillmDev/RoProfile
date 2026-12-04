@@ -108,4 +108,5 @@ Read with [AGENTS.md](AGENTS.md). This is the implementation order, not a claim 
 
 ## SEO 2.0 — implementation checkpoint (2026-12-04)
 - [x] Competitor review, priority tools, calculators, Explorer, Studio, Trading Hub, DevEx 2.0, homepage and catalog implemented in source. See HANDOFF.md for exact commits.
-- [ ] Final static generation, exact-head CI, browser/offline checks, Pages deployment and IndexNow verification; search indexing is not guaranteed. Check the existing old-domain redirect, do not migrate again.
+- [x] Generate and validate all 174 localized pages locally, with zero missing exact-string translations. Verify the calculator and Studio offline pack in Chromium.
+- [ ] Verify the audit-fix PR and generated release on GitHub, production Pages and IndexNow. Spot-check the existing legacy-domain redirects.

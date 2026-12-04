@@ -12,6 +12,11 @@ This section supersedes older status notes below. Read current main and exact-he
 - Shared source: scripts/locale-static-translations.json, locale_preview.py, locale_release.py; Studio/Trading pages generated via render-*-pages.mjs and *-guide-copy.json. Keep the English sources, translated copies and generator in agreement. All local tools remain free and no login requirement; preserve optional Workspace authentication, current APIs and quotas. No private data in query URLs.
 - User prefers direct publishing after a bounded review; use expected main SHA on ref updates and do not overwrite concurrent edits. If automation cannot run, report precise blocker. User can resume in new chat with "Continue SEO 2.0 RoProfile from HANDOFF.md in main".
 
+## Final SEO audit follow-up
+- Pages run 47346461298 published 8320579f45f2. IndexNow job 145087348072 confirmed 12 published files against that commit and Bing HTTP 200 for 9 changed URLs. This is a submission receipt, not search engine indexing evidence.
+- Main validation at 8320579f45f2 failed on legacy English-only metadata/footer assertions and page-wide FAQ counts. The follow-up scopes assertions by locale and guide and fixes locale generation so the offline worker no longer accumulates blank lines on rebuild.
+- Full local release generation produced 174 routes with zero missing exact-string translations. The verified Chromium offline audit includes mixed and reverse DevEx. The generated candidate still needs a publication check, including its localized brand markup and refreshed IndexNow receipt.
+
 ## Earlier project history (historical)
 ## Resume here
 - Repository: KirillmDev/RoProfile. Website: https://roprofile.fun/ (GitHub Pages, docs/). Main API: https://api.roprofile.fun/ (Cloudflare Worker, worker/). Separate status service: https://status.roprofile.fun/ (status-worker/).
