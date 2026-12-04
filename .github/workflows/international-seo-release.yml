@@ -1,0 +1,45 @@
+name: International SEO release candidate
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'docs/**'
+      - 'scripts/locale*'
+      - 'scripts/test_locale*'
+      - '.github/workflows/international-seo-release.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: international-seo-release
+  cancel-in-progress: true
+jobs:
+  candidate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python3 -m unittest discover -s scripts -p 'test_locale*.py'
+      - run: node --test scripts/test-locale-navigation.mjs
+      - run: python3 scripts/locale_release.py --output locale-release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: international-seo-release
+          path: locale-release/
+          include-hidden-files: true
+          retention-days: 7
+      - name: Prepare reviewable release branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          cp -a locale-release/. docs/
+          git add docs
+          if git diff --cached --quiet; then
+            echo "Generated site is already current"
+            exit 0
+          fi
+          git commit -m "Generate international SEO pages for ${GITHUB_SHA:0:12}"
+          git push origin "HEAD:refs/heads/locale-release-${GITHUB_SHA:0:12}"
+          echo "Release candidate commit: $(git rev-parse HEAD)"
