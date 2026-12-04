@@ -36,6 +36,9 @@ This section supersedes older status notes below. Read current main and exact-he
 ## UI Editor Workbench
 - Expanded the visual editor with fullscreen, grid snapping and free movement, an expandable object hierarchy with reparenting, seven object classes and grouped properties. Existing browser layouts migrate on load. Images export Roblox IDs and display placeholders on the canvas. Offline pack v13. PR #52 merged at be3d82b9e4aa. CI, Pages (47403536499), and IndexNow (47403537265) passed. Verified all three published editor pages, the editor modules, and the service worker.
 
+## Visual UI Explorer
+- Added layer search with parent context, object class labels, F2 rename and subtree duplication. Offline pack v14.
+
 ## Earlier project history (historical)
 ## Resume here
 - Repository: KirillmDev/RoProfile. Website: https://roprofile.fun/ (GitHub Pages, docs/). Main API: https://api.roprofile.fun/ (Cloudflare Worker, worker/). Separate status service: https://status.roprofile.fun/ (status-worker/).

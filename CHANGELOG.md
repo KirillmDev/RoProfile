@@ -1,5 +1,8 @@
 # Changelog
 
+## RoProfile — UI Explorer search and duplication — 2026-12-04
+- Added object search with parent context, branch duplication, and quick renaming in the visual UI editor.
+
 ## RoProfile — UI Editor Workbench — 2026-12-04
 - Expanded the UI Editor with fullscreen, configurable grid snapping, hierarchy controls, more Roblox objects and grouped properties.
 
