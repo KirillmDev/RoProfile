@@ -15,7 +15,8 @@ This section supersedes older status notes below. Read current main and exact-he
 ## Final SEO audit follow-up
 - Pages run 47346461298 published 8320579f45f2. IndexNow job 145087348072 confirmed 12 published files against that commit and Bing HTTP 200 for 9 changed URLs. This is a submission receipt, not search engine indexing evidence.
 - Main validation at 8320579f45f2 failed on legacy English-only metadata/footer assertions and page-wide FAQ counts. The follow-up scopes assertions by locale and guide and fixes locale generation so the offline worker no longer accumulates blank lines on rebuild.
-- Full local release generation produced 174 routes with zero missing exact-string translations. The verified Chromium offline audit includes mixed and reverse DevEx. The generated candidate still needs a publication check, including its localized brand markup and refreshed IndexNow receipt.
+- PR #46 merged as ea9dc95b6c81 after both GitHub validations passed. Release candidate run 47348328270 generated all 174 routes with zero missing exact-string translations. Direct production checks passed for all 174 pages, sitemap alternates, robots and four legacy redirects. Chromium verified responsive layouts and the offline pack, including mixed and reverse DevEx.
+- PR #47 publishes 111 regenerated localized pages, preserving the RoProfile wordmark and current translations. It bumps the offline cache to v8 so returning offline installations pick up the new static pages. Check the resulting Pages deployment and IndexNow receipt before claiming publication.
 
 ## Earlier project history (historical)
 ## Resume here
