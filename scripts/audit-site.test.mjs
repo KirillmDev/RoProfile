@@ -1,4 +1,4 @@
-import {exportLayout,makeNode,removeNode,restoreNodes} from "../docs/assets/studio-editor-core.mjs";
+import {exportLayout,makeNode,removeNode,restoreNodes,moveInto} from "../docs/assets/studio-editor-core.mjs";
 import {studioRoutes,studioPath,canonicalToolHref,legacyToolHref} from "../docs/assets/studio-routes.mjs";
 import {renderStudioPage,renderStudioGuide} from "./render-studio-pages.mjs";
 import {tr as translateStudio} from "../docs/assets/locales.mjs";
@@ -503,4 +503,21 @@ test("the visual UI editor preserves nested layouts and exports valid object rel
  assert.match(code,/element2\.TextSize = 32/);
  assert.match(code,/element2\.Text = "Play \\"now\\""/);
  assert.match(code,/screenGui\.Parent = playerGui$/);
+});
+
+test("the UI editor upgrades earlier layouts and prevents cyclic reparenting",()=>{
+ const previous={id:1,kind:"Frame",parent:null,x:24,y:24,width:320,height:220,radius:12,color:"#233557",textColor:"#ffffff",text:"",textSize:18};
+ const [frame]=restoreNodes([previous]);
+ assert.equal(frame.name,"Frame 1");
+ assert.equal(frame.xScale,0);
+ const scrolling=makeNode(2,"ScrollingFrame",1),image={...makeNode(3,"ImageLabel",2),image:"23456",xScale:.5};
+ const nodes=[frame,scrolling,image];
+ assert.equal(moveInto(nodes,1,2),nodes);
+ const moved=moveInto(nodes,3,1);
+ assert.ok(restoreNodes(moved));
+ const code=exportLayout(moved);
+ assert.match(code,/element3.Parent = element1/);
+ assert.match(code,/element3.Position = UDim2.new\(0.5, 24, 0, 24\)/);
+ assert.match(code,/element2.CanvasSize = UDim2.fromOffset\(0, 500\)/);
+ assert.match(code,/element3.Image = "rbxassetid:\/\/23456"/);
 });

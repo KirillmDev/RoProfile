@@ -1,27 +1,41 @@
 import {colorValue} from "./studio-core.mjs?v=2";
 import {quoteLuau,screenGuiLines} from "./studio-ui-core.mjs?v=3";
 
-export const kinds=["Frame","TextLabel","TextButton"];
+export const kinds=["Frame","TextLabel","TextButton","TextBox","ImageLabel","ImageButton","ScrollingFrame"];
+export const canContain=kind=>["Frame","ScrollingFrame"].includes(kind);
+export const isText=kind=>["TextLabel","TextButton","TextBox"].includes(kind);
+export const isImage=kind=>["ImageLabel","ImageButton"].includes(kind);
+export const fonts=["SourceSans","SourceSansBold","Gotham","GothamBold","Arial","Code"];
 export const limit=40;
-export const bounds={x:[-4096,4096],y:[-4096,4096],width:[1,4096],height:[1,4096],radius:[0,1000],textSize:[1,100]};
-export const clamp=(key,value)=>Math.min(bounds[key][1],Math.max(bounds[key][0],Math.round(value)));
+export const bounds={x:[-4096,4096],y:[-4096,4096],width:[1,4096],height:[1,4096],radius:[0,1000],textSize:[1,100], xScale:[-2,2,.01],yScale:[-2,2,.01],widthScale:[0,2,.01],heightScale:[0,2,.01],
+ anchorX:[0,1,.01],anchorY:[0,1,.01],rotation:[-180,180],transparency:[0,1,.01],textTransparency:[0,1,.01],imageTransparency:[0,1,.01],zIndex:[1,100],stroke:[0,20],canvasHeight:[1,8192]};
+export function clamp(key,value){
+ const [min,max,step=1]=bounds[key];
+ return Math.min(max,Math.max(min,Number((Math.round(value/step)*step).toFixed(2))));
+}
 
 export function makeNode(id,kind,parent){
- return {id,kind,parent,x:24,y:24,width:kind==="Frame"?320:180,height:kind==="Frame"?220:48,
-  radius:12,color:kind==="Frame"?"#233557":"#4569d8",textColor:"#ffffff",text:kind==="Frame"?"":kind,textSize:18};
+ return {id,kind,parent,name:kind+" "+id,x:24,y:24,width:canContain(kind)?320:180,height:canContain(kind)?220:48,
+  radius:kind==="ScrollingFrame"?0:12,color:canContain(kind)?"#233557":"#4569d8",textColor:"#ffffff",text:canContain(kind)?"":kind,textSize:18,xScale:0,yScale:0,widthScale:0,heightScale:0,anchorX:0,anchorY:0,rotation:0,zIndex:Math.min(id,100),
+  transparency:0,textTransparency:0,imageTransparency:0,visible:true,clip:false,wrapped:true,
+  horizontal:"Center",vertical:"Center",font:"SourceSans",stroke:0,strokeColor:"#ffffff",image:"",canvasHeight:500};
 }
 
 export function restoreNodes(raw){
  if(!Array.isArray(raw)||raw.length>limit)return null;
- const known=new Map();
- for(const node of raw){
+ const known=new Map(),result=[];
+ for(const entry of raw){
+  if(!entry||typeof entry!=="object")return null;
+  const node={...makeNode(entry.id,entry.kind,entry.parent),...entry};
   if(!node||!Number.isSafeInteger(node.id)||node.id<1||node.id>1e6||known.has(node.id)||!kinds.includes(node.kind))return null;
-  if(node.parent!==null&&known.get(node.parent)?.kind!=="Frame")return null;
-  if(Object.entries(bounds).some(([key,[min,max]])=>!Number.isInteger(node[key])||node[key]<min||node[key]>max))return null;
-  if(![node.color,node.textColor].every(value=>typeof value==="string"&&/^#[0-9a-f]{6}$/i.test(value))||typeof node.text!=="string"||node.text.length>120)return null;
-  known.set(node.id,node);
+  if(node.parent!==null&&!canContain(known.get(node.parent)?.kind))return null;
+  if(Object.keys(bounds).some(key=>!Number.isFinite(node[key])||clamp(key,node[key])!==node[key]))return null;
+  if(![node.color,node.textColor,node.strokeColor].every(value=>typeof value==="string"&&/^#[0-9a-f]{6}$/i.test(value))||typeof node.text!=="string"||node.text.length>120)return null;
+  if(typeof node.name!=="string"||!node.name.trim()||node.name.length>80||typeof node.image!=="string"||!/^\d{0,18}$/.test(node.image))return null;
+  if(!fonts.includes(node.font)||!["Left","Center","Right"].includes(node.horizontal)||!["Top","Center","Bottom"].includes(node.vertical)||![node.visible,node.clip,node.wrapped].every(v=>typeof v==="boolean"))return null;
+  known.set(node.id,node);result.push(node);
  }
- return raw;
+ return result;
 }
 
 export function removeNode(nodes,id){
@@ -32,18 +46,38 @@ export function removeNode(nodes,id){
  });
 }
 
+export function moveInto(nodes,id,parent){
+ const node=nodes.find(n=>n.id===id);
+ if(!node||node.parent===parent)return nodes;
+ const others=removeNode(nodes,id);
+ if(parent!==null&&!canContain(others.find(n=>n.id===parent)?.kind))return nodes;
+ const kept=new Set(others.map(n=>n.id));
+ return [...others,{...node,parent},...nodes.filter(n=>n.id!==id&&!kept.has(n.id))];
+}
+
 export function exportLayout(nodes){
  const lines=screenGuiLines("RoProfileUIEditor");
- nodes.forEach((item,index)=>{
+ nodes.forEach(item=>{
   const node="element"+item.id,corner="corner"+item.id;
   lines.push("",`local ${node} = Instance.new("${item.kind}")`,
-   `${node}.Position = UDim2.fromOffset(${item.x}, ${item.y})`,
-   `${node}.Size = UDim2.fromOffset(${item.width}, ${item.height})`,
+   `${node}.Name = ${quoteLuau(item.name)}`,
+   `${node}.Position = UDim2.new(${item.xScale}, ${item.x}, ${item.yScale}, ${item.y})`,
+   `${node}.Size = UDim2.new(${item.widthScale}, ${item.width}, ${item.heightScale}, ${item.height})`,
+   `${node}.AnchorPoint = Vector2.new(${item.anchorX}, ${item.anchorY})`,`${node}.Rotation = ${item.rotation}`,
+   `${node}.Visible = ${item.visible}`,`${node}.ClipsDescendants = ${item.clip}`,`${node}.BackgroundTransparency = ${item.transparency}`,
    `${node}.BackgroundColor3 = ${colorValue(item.color).luau}`,
-   `${node}.BorderSizePixel = 0`,`${node}.ZIndex = ${index+1}`);
-  if(item.kind!=="Frame")lines.push(`${node}.Text = ${quoteLuau(item.text)}`,
-   `${node}.TextColor3 = ${colorValue(item.textColor).luau}`,`${node}.TextSize = ${item.textSize}`,`${node}.TextWrapped = true`);
-  if(item.radius)lines.push(`local ${corner} = Instance.new("UICorner")`,
+   `${node}.BorderSizePixel = 0`,`${node}.ZIndex = ${item.zIndex}`);
+  if(isText(item.kind))lines.push(`${node}.Text = ${quoteLuau(item.text)}`,
+   `${node}.TextColor3 = ${colorValue(item.textColor).luau}`,`${node}.TextSize = ${item.textSize}`,`${node}.TextWrapped = ${item.wrapped}`,`${node}.Font = Enum.Font.${item.font}`,
+   `${node}.TextTransparency = ${item.textTransparency}`,`${node}.TextXAlignment = Enum.TextXAlignment.${item.horizontal}`,`${node}.TextYAlignment = Enum.TextYAlignment.${item.vertical}`);
+  if(isImage(item.kind))lines.push(`${node}.Image = "${item.image?"rbxassetid://"+item.image:""}"`,`${node}.ImageTransparency = ${item.imageTransparency}`);
+  if(item.kind==="ScrollingFrame")lines.push(`${node}.CanvasSize = UDim2.fromOffset(0, ${item.canvasHeight})`,`${node}.ScrollingDirection = Enum.ScrollingDirection.Y`);
+  if(item.stroke){
+   const stroke="stroke"+item.id;
+   lines.push(`local ${stroke} = Instance.new("UIStroke")`,`${stroke}.ApplyStrokeMode = Enum.ApplyStrokeMode.Border`,
+    `${stroke}.Thickness = ${item.stroke}`,`${stroke}.Color = ${colorValue(item.strokeColor).luau}`,`${stroke}.Parent = ${node}`);
+  }
+  if(item.radius&&item.kind!=="ScrollingFrame")lines.push(`local ${corner} = Instance.new("UICorner")`,
    `${corner}.CornerRadius = UDim.new(0, ${item.radius})`,`${corner}.Parent = ${node}`);
   lines.push(`${node}.Parent = ${item.parent===null?"screenGui":"element"+item.parent}`);
  });
