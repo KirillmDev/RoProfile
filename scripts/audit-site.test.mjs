@@ -1,3 +1,4 @@
+import {branchNodes,decodeProject,dropBranch,encodeProject,insertBranch,parentSize,scaleNode} from "../docs/assets/studio-editor-projects.mjs";
 import {exportLayout,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch} from "../docs/assets/studio-editor-core.mjs";
 import {studioRoutes,studioPath,canonicalToolHref,legacyToolHref} from "../docs/assets/studio-routes.mjs";
 import {renderStudioPage,renderStudioGuide} from "./render-studio-pages.mjs";
@@ -530,4 +531,25 @@ test("duplicating a UI branch remaps all descendants",()=>{
  assert.equal(copy.nodes[4].kind,"TextButton");
  assert.ok(restoreNodes(copy.nodes));
  assert.equal(duplicateBranch(nodes,99),null);
+});
+
+test("UI project files validate their version, shape and hierarchy",()=>{
+ const root=makeNode(1,"Frame",null),child=makeNode(2,"TextLabel",1),other=makeNode(3,"Frame",null);
+ const nodes=[root,child,other];
+ assert.deepEqual(decodeProject(encodeProject("project","Menu",nodes)).nodes,nodes);
+ assert.equal(decodeProject(encodeProject("branch","Menu",nodes)),null);
+ assert.equal(decodeProject(encodeProject("project","Menu",[{id:1,kind:"Frame",parent:null}])),null);
+ assert.equal(decodeProject(encodeProject("project","Menu",[{...root,parent:2},child])),null);
+ assert.equal(decodeProject(encodeProject("project","Menu",nodes).replace('"version": 1','"version": 9')),null);
+ const inserted=insertBranch(nodes,branchNodes(nodes,1),3);
+ assert.deepEqual(inserted.nodes.slice(-2).map(node=>[node.id,node.parent]),[[4,3],[5,4]]);
+ assert.equal(dropBranch(nodes,1,2,"inside"),nodes);
+ const moved=dropBranch(nodes,1,3,"after");
+ assert.deepEqual(moved.map(node=>node.id),[3,1,2]);
+ assert.ok(moved[1].zIndex>moved[0].zIndex);
+ assert.equal(dropBranch(nodes,2,3,"inside").find(node=>node.id===2).parent,3);
+ const relative=scaleNode(child,parentSize(nodes,2,[800,600]));
+ assert.equal(relative.width,0);
+ assert.equal(relative.widthScale,0.5625);
+ assert.ok(restoreNodes([root,relative]));
 });

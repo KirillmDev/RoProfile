@@ -1,9 +1,10 @@
-import {tr as translate} from "./locales.mjs?v=2.4.29";
-import {bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,canContain,isText,isImage} from "./studio-editor-core.mjs?v=3";
+import {projectLimit,fileLimit,encodeProject,decodeProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=1";
+import {tr as translate} from "./locales.mjs?v=2.4.30";
+import {bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,canContain,isText,isImage} from "./studio-editor-core.mjs?v=4";
 
 const $=selector=>document.querySelector(selector);
 const tr=label=>translate(document.documentElement.lang,label);
-const key="roprofile.ui-editor.v1";
+const legacyKey="roprofile.ui-editor.v1",key="roprofile.ui-editor.projects.v1";
 const stage=$("#ui-editor-stage"),tree=$("#ui-editor-tree"),form=$("#ui-editor-inspector");
 const output=$("#ui-editor-code"),status=$("#ui-editor-status"),empty=$("#ui-editor-empty");
 const remove=$("#ui-editor-delete"),viewport=$("#ui-editor-viewport"),nest=$("#ui-editor-nest");
@@ -104,15 +105,125 @@ const sample=[
  {...makeNode(2,"TextLabel",1),x:20,y:20,width:280,text:"Hello Roblox",color:"#233557"},
  {...makeNode(3,"TextButton",1),x:20,y:84,text:"Play"},
 ];
-let nodes;
-try{nodes=restoreNodes(JSON.parse(localStorage.getItem(key)));}catch{}
-nodes??=sample;
-let active=nodes[0]?.id??null,drag=null;
+let projects=[],current=0;
+try{
+ const data=JSON.parse(localStorage.getItem(key));
+ if(Array.isArray(data?.projects)&&data.projects.length<=projectLimit){
+  projects=data.projects.flatMap(project=>{
+   const nodes=restoreNodes(project.nodes);
+   return nodes&&typeof project.name==="string"&&project.name.trim()&&project.name.length<=80?[{name:project.name,nodes}]:[];
+  });
+  if(Number.isInteger(data.current)&&data.current>=0&&data.current<projects.length)current=data.current;
+ }
+}catch{}
+if(!projects.length){
+ let previous;
+ try{previous=restoreNodes(JSON.parse(localStorage.getItem(legacyKey)));}catch{}
+ projects=[{name:tr("Untitled project"),nodes:previous??sample}];
+}
+let nodes=projects[current].nodes,active=nodes[0]?.id??null,drag=null;
 const selected=()=>nodes.find(node=>node.id===active);
 const dimensions=()=>viewport.value.split("x").map(Number);
-function save(){
- try{localStorage.setItem(key,JSON.stringify(nodes));}catch{}
+let previous=JSON.stringify(nodes);
+const history=[],future=[];
+function persist(){
+ projects[current].nodes=nodes;
+ try{localStorage.setItem(key,JSON.stringify({projects,current}));}
+ catch{projectStatus.textContent=tr("Browser storage is unavailable. Save a project file to keep your changes.");}
 }
+function save(){
+ const snapshot=JSON.stringify(nodes);
+ if(snapshot!==previous){
+  history.push(previous);
+  if(history.length>30)history.shift();
+  future.length=0;previous=snapshot;
+ }
+ persist();
+ updateHistoryButtons();
+}
+function restoreHistory(from,to){
+ if(!from.length)return;
+ to.push(JSON.stringify(nodes));
+ previous=from.pop();nodes=JSON.parse(previous);
+ if(!selected())active=nodes[0]?.id??null;
+ sync();persist();updateHistoryButtons();
+}
+const projectTools=document.createElement("section"),projectStatus=document.createElement("p");
+projectTools.className="ui-editor-panel ui-projects";
+projectStatus.setAttribute("role","status");projectStatus.className="st-help";
+const [projectLabel,projectChoice]=control("project","Project","select");
+const [projectNameLabel,projectName]=control("project-name","Project name","text");projectName.maxLength=80;
+function action(label,image,handler){
+ const button=document.createElement("button");button.type="button";button.className="button button-outline";
+ button.textContent=tr(label);addIcon(button,image);button.onclick=handler;return button;
+}
+const projectActions=document.createElement("div");projectActions.className="ui-project-actions";
+const newButton=action("New project","Plus",()=>addProject(tr("Untitled project"),[]));
+const deleteButton=action("Delete project","Trash",()=>{
+ if(projects.length===1||!window.confirm(tr("Delete this local project?")))return;
+ projects.splice(current,1);openProject(Math.min(current,projects.length-1));persist();
+});
+const undo=action("Undo","ArrowLeft",()=>restoreHistory(history,future)),redo=action("Redo","ArrowRight",()=>restoreHistory(future,history));
+function updateHistoryButtons(){undo.disabled=!history.length;redo.disabled=!future.length;}
+const scale=action("Convert to Scale","Grid",()=>{
+ const node=selected();
+ if(!node)return;
+ const branch=branchNodes(nodes,node.id);
+ const converted=branch.map(item=>scaleNode(item,parentSize(nodes,item.id,dimensions())));
+ if(converted.some(item=>!item)){projectStatus.textContent=tr("This geometry is outside the supported Scale range.");return;}
+ const byId=new Map(converted.map(item=>[item.id,item]));
+ nodes=nodes.map(item=>byId.has(item.id)?{...byId.get(item.id),parent:item.parent}:item);
+ sync();save();
+ projectStatus.textContent=tr("Converted relative to the current parent size.");
+});
+toolbar.append(undo,redo,scale);
+function download(content,suffix,type){
+ const link=document.createElement("a"),url=URL.createObjectURL(new Blob([content],{type}));
+ link.href=url;link.download="roprofile-"+suffix;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+}
+const saveProject=action("Save project file","Download",()=>download(encodeProject("project",projects[current].name,nodes),"project.rpui","application/json"));
+const saveBranch=action("Save selected branch","Download",()=>{
+ const node=selected();if(node)download(encodeProject("branch",node.name,branchNodes(nodes,node.id)),"branch.rpui","application/json");
+});
+const openFile=document.createElement("input");
+openFile.type="file";openFile.accept=".rpui,application/json";openFile.hidden=true;
+const importButton=action("Open project or branch","Package",()=>openFile.click());
+projectActions.append(newButton,deleteButton,saveProject,saveBranch,importButton);
+projectTools.append(projectLabel,projectNameLabel,projectActions,projectStatus,openFile);toolbar.before(projectTools);
+function renderProjects(){
+ projectChoice.replaceChildren(...projects.map((project,i)=>new Option(project.name,String(i))));
+ projectChoice.value=String(current);projectName.value=projects[current].name;
+ deleteButton.disabled=projects.length===1;newButton.disabled=projects.length>=projectLimit;
+}
+function openProject(index){
+ current=index;nodes=projects[index].nodes;active=nodes[0]?.id??null;
+ previous=JSON.stringify(nodes);history.length=future.length=0;collapsed.clear();search.value="";
+ renderProjects();sync();updateHistoryButtons();
+}
+function addProject(title,content){
+ if(projects.length>=projectLimit){projectStatus.textContent=tr("The local project limit is 8.");return;}
+ projects.push({name:title,nodes:content});openProject(projects.length-1);persist();
+}
+projectChoice.onchange=()=>{openProject(Number(projectChoice.value));persist();};
+projectName.onchange=()=>{
+ const label=projectName.value.trim();
+ if(label)projects[current].name=label;
+ renderProjects();persist();
+};
+openFile.onchange=async()=>{
+ const file=openFile.files[0];openFile.value="";
+ if(!file)return;
+ let data;
+ try{if(file.size<=fileLimit&&file.name.toLowerCase().endsWith(".rpui"))data=decodeProject(await file.text());}catch{}
+ if(!data){projectStatus.textContent=tr("Invalid or unsupported RoProfile file.");return;}
+ if(data.kind==="project"){addProject(data.name,data.nodes);return;}
+ const parent=nest.checked&&canContain(selected()?.kind)?active:null;
+ const result=insertBranch(nodes,data.nodes,parent);
+ if(!result){projectStatus.textContent=tr("The layout can contain up to 40 elements.");return;}
+ nodes=result.nodes;search.value="";select(result.id);save();
+};
+const lua=action("Download Luau","Download",()=>download(output.value,"ui.luau","text/plain"));
+$("#ui-editor-copy").after(lua);
 const explorerTools=document.createElement("div"),treeFeedback=document.createElement("p");
 explorerTools.className="ui-editor-explorer-tools";
 const [searchLabel,search]=control("tree-search","Search objects","search");
@@ -154,6 +265,8 @@ function renderTree(){
   children.get(node.parent).push(node);
  }
  tree.replaceChildren();
+ tree.tabIndex=0;
+ tree.setAttribute("aria-label",tr("UI Explorer"));
  function append(parent,depth){
   for(const node of children.get(parent)??[]){
    const row=document.createElement("div"),button=document.createElement("button");
@@ -165,7 +278,7 @@ function renderTree(){
    title.textContent=node.name;kind.textContent=node.kind;kind.setAttribute("aria-hidden","true");
    const caption=document.createElement("span");
    caption.className="ui-editor-layer-caption";caption.append(title,kind);
-   button.append(icon(objectIcons[node.kind]),caption);button.title=node.kind;
+   button.append(icon(objectIcons[node.kind]),caption);button.draggable=!query;
    if(!node.visible)button.append(icon("Eye"));
    if(!node.visible)row.classList.add("is-hidden-layer");
    if(!query&&children.has(node.id)){
@@ -181,6 +294,7 @@ function renderTree(){
  }
  append(null,0);
  empty.hidden=nodes.length>0;
+ scale.disabled=saveBranch.disabled=!selected();
 }
 function renderStage(){
  const [w,h]=dimensions();
@@ -194,7 +308,7 @@ function renderStage(){
  nodes.forEach(node=>{
   const element=document.createElement("div");
   const [pw,ph]=sizes.get(node.parent)??[w,h];
-  const nw=node.width+node.widthScale*pw,nh=node.height+node.heightScale*ph;
+  const nw=Math.max(1,node.width+node.widthScale*pw),nh=Math.max(1,node.height+node.heightScale*ph);
   const x=node.x+node.xScale*pw-node.anchorX*nw,y=node.y+node.yScale*ph-node.anchorY*nh;
   const scrolling=node.kind==="ScrollingFrame",canvasHeight=scrolling?Math.max(nh,node.canvasHeight):nh;
   sizes.set(node.id,[nw,canvasHeight]);
@@ -233,6 +347,26 @@ function renderStage(){
  });
  for(const scroll of stage.querySelectorAll("[data-scroll]"))scroll.scrollTop=scrollPositions.get(scroll.dataset.scroll)??0;
 }
+const palettes=new Map();
+for(const input of fields.filter(field=>field.type==="color")){
+ const menu=document.createElement("details"),trigger=document.createElement("summary"),panel=document.createElement("div"),hex=document.createElement("input");
+ menu.className="ui-palette";panel.className="ui-palette-panel";hex.className="rp-tool-field";
+ hex.type="text";hex.maxLength=7;hex.setAttribute("aria-label","HEX");
+ for(const color of ["#ffffff","#111827","#1e293b","#233557","#4569d8","#0284c7","#14b8a6","#22c55e","#eab308","#f97316","#ef4444","#ec4899","#a855f7","#64748b"]){
+  const chip=document.createElement("button");chip.type="button";chip.style.background=color;
+  chip.setAttribute("aria-label",color);chip.onclick=()=>apply(color);panel.append(chip);
+ }
+ function apply(color){
+  input.value=color;input.dispatchEvent(new Event("input",{bubbles:true}));menu.open=false;trigger.focus();
+ }
+ hex.onchange=()=>{if(/^#[0-9a-f]{6}$/i.test(hex.value))apply(hex.value);else hex.value=input.value;};
+ panel.append(hex);menu.append(trigger,panel);
+ const label=input.closest("label"),wrapper=document.createElement("div");
+ wrapper.className="ui-editor-color-field";
+ trigger.setAttribute("aria-label",label.textContent.trim());
+ label.before(wrapper);wrapper.append(label,menu);input.hidden=true;
+ palettes.set(input,()=>{hex.value=input.value;trigger.textContent=input.value;trigger.style.setProperty("--swatch",input.value);});
+}
 function syncFields(){
  const node=selected();
  form.hidden=!node;
@@ -247,6 +381,7 @@ function syncFields(){
  for(const field of fields){
   if(field.type==="checkbox")field.checked=node[field.name];
   else field.value=node[field.name];
+  palettes.get(field)?.();
  }
  parentChoice.replaceChildren(new Option("ScreenGui",""),...removeNode(nodes,node.id).filter(item=>canContain(item.kind)).map(item=>new Option(item.name,item.id)));
  parentChoice.value=node.parent??"";
@@ -266,6 +401,7 @@ for(const field of fields){
   if(field.type==="number"&&!Number.isFinite(field.valueAsNumber))return;
   if((field===name&&!field.value.trim())||(field===image&&!/^\d{0,18}$/.test(field.value)))return;
   node[field.name]=field.type==="number"?clamp(field.name,field.valueAsNumber):field.type==="checkbox"?field.checked:field.value;
+  palettes.get(field)?.();
   if(field===name)renderTree();
   change();
  });
@@ -323,26 +459,83 @@ for(const button of add.querySelectorAll("button")){
   select(id);save();
  });
 }
-remove.addEventListener("click",()=>{
+remove.addEventListener("click",deleteObject);
+function deleteObject(){
+ if(!selected())return;
  const parent=selected().parent;
  nodes=removeNode(nodes,active);
  select(parent??nodes[0]?.id??null);save();
+}
+let dragNode=null,dropMarker=null;
+function clearDrop(){dropMarker?.removeAttribute("data-drop");dropMarker=null;}
+function targetDrop(event){
+ const button=event.target.closest("[data-node]");
+ if(!button)return {id:null,where:"inside",marker:tree};
+ const rect=button.getBoundingClientRect(),fraction=(event.clientY-rect.top)/rect.height;
+ const id=Number(button.dataset.node),item=nodes.find(node=>node.id===id);
+ const where=canContain(item?.kind)&&fraction>=.25&&fraction<=.75?"inside":fraction<.5?"before":"after";
+ return {id,where,marker:button};
+}
+tree.addEventListener("dragstart",event=>{
+ const item=event.target.closest("[data-node]");
+ if(!item||search.value.trim()){event.preventDefault();return;}
+ dragNode=Number(item.dataset.node);
+ event.dataTransfer.effectAllowed="move";event.dataTransfer.setData("text/plain",String(dragNode));
 });
+tree.addEventListener("dragover",event=>{
+ if(dragNode===null)return;
+ const {id,where,marker}=targetDrop(event);
+ if(dropBranch(nodes,dragNode,id,where)===nodes){clearDrop();return;}
+ event.preventDefault();event.dataTransfer.dropEffect="move";
+ clearDrop();dropMarker=marker;marker.dataset.drop=where;
+});
+tree.addEventListener("dragleave",event=>{if(!tree.contains(event.relatedTarget))clearDrop();});
+tree.addEventListener("drop",event=>{
+ if(dragNode===null)return;
+ event.preventDefault();
+ const {id,where}=targetDrop(event),moved=dragNode;
+ nodes=dropBranch(nodes,moved,id,where);dragNode=null;clearDrop();
+ select(moved);save();
+});
+tree.addEventListener("dragend",()=>{dragNode=null;clearDrop();});
+function editText(){
+ if(!isText(selected()?.kind))return;
+ const field=form.elements.text;field.focus();field.select();
+}
+workbench.addEventListener("keydown",event=>{
+ if(event.defaultPrevented||event.target.closest("input,textarea,select,[contenteditable]"))return;
+ const key=event.key.toLowerCase(),mod=event.ctrlKey||event.metaKey;
+ const run=mod&&key==="z"?(event.shiftKey?()=>restoreHistory(future,history):()=>restoreHistory(history,future)):
+  mod&&key==="y"?()=>restoreHistory(future,history):
+  mod&&key==="d"?duplicateObject:key==="delete"?deleteObject:key==="f2"?renameObject:key==="f4"?editText:null;
+ if(run){event.preventDefault();run();}
+});
+const keys=document.createElement("details"),keysTitle=document.createElement("summary"),keysHelp=document.createElement("p");
+keys.className="ui-editor-shortcuts";keysTitle.textContent=tr("Desktop shortcuts");
+keysHelp.textContent=tr("Desktop offers tree drag-and-drop and keyboard shortcuts. Delete removes a branch, F2 renames, F4 edits text, Ctrl+D duplicates, Ctrl+Z undoes, and Ctrl+Shift+Z redoes. Arrow keys move a focused layer; Shift increases the step and Alt temporarily disables snapping while dragging.");
+const textHelp=document.createElement("p");
+textHelp.textContent=tr("Double-click text on the canvas to edit it. Convert to Scale applies to the selected branch.");
+keys.append(keysTitle,keysHelp,textHelp);projectTools.after(keys);
 viewport.addEventListener("change",renderStage);
+let lastClick=null;
+stage.tabIndex=0;
 stage.addEventListener("pointerdown",event=>{
  const layer=event.target.closest("[data-node]");
  if(!layer||!event.isPrimary||event.button!==0)return;
  event.preventDefault();
  select(Number(layer.dataset.node));
+ stage.focus({preventScroll:true});
  const node=selected();
  const resizing=event.target.closest(".ui-editor-resize");
  const [xKey,yKey]=resizing?["width","height"]:["x","y"];
- drag={id:event.pointerId,x:event.clientX,y:event.clientY,xKey,yKey,startX:node[xKey],startY:node[yKey],
+ drag={nodeId:node.id,mouse:event.pointerType==="mouse",moved:false,id:event.pointerId,x:event.clientX,y:event.clientY,xKey,yKey,startX:node[xKey],startY:node[yKey],
   scale:dimensions()[0]/stage.getBoundingClientRect().width};
  stage.setPointerCapture(event.pointerId);
 });
 stage.addEventListener("pointermove",event=>{
  if(drag?.id!==event.pointerId)return;
+ if(!drag.moved&&Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<3)return;
+ drag.moved=true;
  const node=selected();
  for(const [key,value] of [[drag.xKey,drag.startX+(event.clientX-drag.x)*drag.scale],[drag.yKey,drag.startY+(event.clientY-drag.y)*drag.scale]]){
   const snapped=snapping.checked&&!event.altKey?Math.round(value/step())*step():value;
@@ -353,11 +546,17 @@ stage.addEventListener("pointermove",event=>{
 for(const eventName of ["pointerup","pointercancel","lostpointercapture"]){
  stage.addEventListener(eventName,event=>{
   if(drag?.id!==event.pointerId)return;
+  const click=event.type==="pointerup"&&drag.mouse&&!drag.moved,id=drag.nodeId;
   drag=null;renderOutput();save();
+  if(click){
+   const time=performance.now();
+   if(lastClick?.id===id&&time-lastClick.time<400){lastClick=null;editText();}
+   else lastClick={id,time};
+  }else lastClick=null;
  });
 }
 $("#ui-editor-copy").addEventListener("click",async()=>{
  try{await navigator.clipboard.writeText(output.value);status.textContent=tr("Copied!");}
  catch{output.focus();output.select();status.textContent=tr("Select and copy the Luau code.");}
 });
-sync();
+renderProjects();sync();updateHistoryButtons();

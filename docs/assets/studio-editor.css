@@ -63,3 +63,27 @@
 .ui-editor-layer-caption{display:flex;flex:1;min-width:0;flex-direction:column}
 .ui-editor-tree-row [data-node]>.rp-tool-icon{color:var(--accent)}
 .ui-editor-panel [hidden]{display:none}
+.ui-projects{display:grid;grid-template-columns:minmax(140px,1fr) minmax(140px,1fr);gap:10px;margin-block:16px}
+.ui-projects label{display:grid;gap:4px}
+.ui-project-actions,.ui-projects>p{grid-column:1/-1}
+.ui-project-actions{display:flex;gap:8px;flex-wrap:wrap}
+.ui-projects>p:empty{display:none}
+.ui-editor-shortcuts{padding:8px 12px;border:1px solid var(--panel-border);border-radius:var(--rp-control-radius);margin-block:10px}
+.ui-editor-shortcuts summary{cursor:pointer;font-weight:650}
+.ui-editor-shortcuts p{margin-block:6px 0}
+.ui-editor-toolbar .button,.ui-project-actions .button{min-height:38px}
+.ui-editor-toolbar{isolation:isolate;padding-block:12px;overflow:visible}
+.ui-editor-toolbar .button:hover,.ui-project-actions .button:hover{transform:none}
+.ui-palette{min-width:0}
+.ui-palette summary{display:flex;align-items:center;gap:6px;margin:0;padding:7px;overflow-wrap:anywhere;border:1px solid var(--panel-border);border-radius:var(--rp-control-radius);background:var(--control-bg);font-family:monospace}
+.ui-palette summary::before{content:"";width:16px;height:16px;flex:none;border-radius:4px;border:1px solid var(--panel-border);background:var(--swatch)}
+.ui-palette-panel{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-top:6px}
+.ui-palette-panel button{min-height:22px;border:1px solid var(--panel-border);border-radius:5px;cursor:pointer}
+.ui-palette-panel input{grid-column:1/-1}
+#ui-editor-tree{min-height:56px;padding:3px}
+#ui-editor-tree [draggable=true]{cursor:grab}
+#ui-editor-tree [data-drop=before]{box-shadow:inset 0 3px var(--accent)}
+#ui-editor-tree [data-drop=after]{box-shadow:inset 0 -3px var(--accent)}
+#ui-editor-tree [data-drop=inside],#ui-editor-tree[data-drop=inside]{outline:2px dashed var(--accent);outline-offset:-2px}
+@media(max-width:520px){.ui-projects{grid-template-columns:1fr}.ui-project-actions .button{flex:1 1 130px}}
+.ui-editor-color-field{min-width:0;display:grid;align-content:start;gap:4px}
