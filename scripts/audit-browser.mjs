@@ -30,6 +30,31 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  const languagePath=(path,lang)=>international&&lang!=="en"?"/"+lang+path:path;
  async function ready(path){await page.goto(base+path,{waitUntil:"domcontentloaded"});const canonicalPath=path.replace(/^\/(uk|ru)(?=\/)/,"");if(canonicalPath.startsWith("/tools/")&&canonicalPath!=="/tools/")await page.locator("#calc-results .calc-result").first().waitFor();if(path==="/catalog/")await page.locator(".catalog-filter-count").first().waitFor();if(path==="/")await page.locator('[data-stat="pageViews"]').filter({hasText:/^10$/}).waitFor();}
  for(const width of [360,390,768,1440]){await page.setViewportSize({width,height:900});for(const [name,path] of [["home","/"],["catalog","/catalog/"],["devex","/tools/devex/"]]){await ready(path);const sizes=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,width:document.documentElement.clientWidth}));assert.ok(sizes.scroll<=sizes.width+2,name+" at "+width+"px: "+JSON.stringify(sizes));if(width===390||width===1440)await page.screenshot({path:resolve(out,name+"-"+width+".png"),fullPage:true,animations:"disabled"})}}
+ for(const width of [360,1440]){
+  await page.setViewportSize({width,height:900});
+  for(const lang of international?["en","uk","ru"]:["en"]){
+   await ready(languagePath("/",lang));
+   const aligned=await page.locator("#rp-offline-tools").evaluate(panel=>{
+    const footer=document.querySelector(".site-footer .container");
+    const box=panel.getBoundingClientRect(),styles=getComputedStyle(footer),frame=footer.getBoundingClientRect();
+    return Math.abs(box.left-frame.left-parseFloat(styles.paddingLeft))<=1&&Math.abs(frame.right-box.right-parseFloat(styles.paddingRight))<=1;
+   });
+   assert.ok(aligned,lang+" offline panel at "+width);
+  }
+ }
+ await context.grantPermissions(["clipboard-read","clipboard-write"],{origin:base});
+ await ready("/tools/devex/");
+ const share=page.getByRole("button",{name:"Copy calculator link",exact:true});
+ assert.equal(await share.locator("img").getAttribute("src"),"/assets/icons/Share.svg");
+ const copyResult=await page.locator("#calc-copy").boundingBox(),shareBox=await share.boundingBox();
+ assert.ok(shareBox.x-copyResult.x-copyResult.width>=9);
+ await share.hover();
+ assert.equal(await share.evaluate(button=>getComputedStyle(button,"::after").content),'"Copy calculator link"');
+ await share.click();
+ const copiedLink=new URL(await page.evaluate(()=>navigator.clipboard.readText()));
+ assert.equal(copiedLink.pathname,"/tools/devex/");
+ assert.equal(copiedLink.searchParams.get("amount"),"30000");
+ await page.locator("#calc-message").filter({hasText:"Copied!"}).waitFor();
  await ready("/catalog/");assert.equal(await page.locator(".catalog-card:not([hidden])").count(),49);await page.locator("#catalog-query").fill("devex");assert.equal(await page.locator('.catalog-card[href="/tools/devex/"]:not([hidden])').count(),1);await page.locator("#catalog-query").fill("no-such-tool-xyz");assert.equal(await page.locator(".catalog-card:not([hidden])").count(),0);assert.ok(await page.locator("#catalog-empty").isVisible());await page.locator("#catalog-reset").click();assert.equal(await page.locator(".catalog-card:not([hidden])").count(),49);
  for(const k of ["tax","reversetax","devex","split","revenue","ugcprofit"]){await ready("/tools/"+k+"/");assert.ok(await page.locator("#calc-copy").isEnabled());assert.equal(await page.locator(".calc-fx select option").count(),20)}
  // All native selects must open real RoProfile overlays, even without base-select.

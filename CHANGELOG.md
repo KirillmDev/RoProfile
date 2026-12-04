@@ -1,5 +1,8 @@
 # Changelog
 
+## RoProfile — Interface polish — 2026-12-04
+- Aligned the homepage app panel with the page grid and standardized the share icon on buttons that copy links.
+
 ## RoProfile — SEO 2.0 — 2026-12-04
 - Expanded English, Ukrainian and Russian guides, practical examples and FAQs for calculators, Explorer, Developer Studio and Trading Hub.
 - Added local mixed-rate DevEx and reverse USD-to-Earned-Robux calculations without requiring an account.
