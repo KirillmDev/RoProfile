@@ -6,7 +6,7 @@ input.rp-check[type="checkbox"]{
  margin:0;padding:0;border:1px solid var(--panel-border);border-radius:5px;
  background:var(--control-bg);color:white;cursor:pointer;box-shadow:none;
 }
-input.rp-check[type="checkbox"]:checked{background:var(--rp-primary-bg,#365abc);border-color:transparent}
+input.rp-check[type="checkbox"]:checked{background:var(--rp-action-bg,#365abc);color:var(--rp-action-text,white);border-color:transparent}
 input.rp-check[type="checkbox"]:checked::after{
  content:"";width:13px;height:13px;background:currentColor;mask:url("./icons/Check.svg") center/contain no-repeat;
 }
