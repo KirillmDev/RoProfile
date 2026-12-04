@@ -770,5 +770,21 @@
   "Added English, Ukrainian and Russian story content, links to the main tools, crawlable metadata and a sitemap entry.": {
     "uk": "Додано історію англійською, українською та російською мовами, посилання на основні інструменти, доступні пошуковикам метадані й запис у sitemap.",
     "ru": "Добавлена история на английском, украинском и русском языках, ссылки на основные инструменты, доступные поисковикам метаданные и запись в sitemap."
+  },
+  "RoProfile — SEO 2.0 — 2026-12-04": {
+    "ru": "RoProfile — SEO 2.0 — 2026-12-04",
+    "uk": "RoProfile — SEO 2.0 — 2026-12-04"
+  },
+  "Expanded English, Ukrainian and Russian guides, practical examples and FAQs for calculators, Explorer, Developer Studio and Trading Hub.": {
+    "ru": "Расширены руководства, практические примеры и FAQ на английском, украинском и русском для калькуляторов, Explorer, Developer Studio и Trading Hub.",
+    "uk": "Розширено посібники, практичні приклади й часті запитання англійською, українською та російською для калькуляторів, Explorer, Developer Studio і Trading Hub."
+  },
+  "Added local mixed-rate DevEx and reverse USD-to-Earned-Robux calculations without requiring an account.": {
+    "ru": "Добавлены локальные расчёты DevEx по разным курсам и обратное преобразование USD в Earned Robux без необходимости входа в аккаунт.",
+    "uk": "Додано локальні розрахунки DevEx за різними курсами та зворотне перетворення USD на Earned Robux без необхідності входу в акаунт."
+  },
+  "Improved homepage and catalog metadata and added task-focused links to existing tools while preserving all public routes.": {
+    "ru": "Улучшены метаданные главной страницы и каталога, добавлены ссылки по сценариям работы с сохранением всех публичных маршрутов.",
+    "uk": "Покращено метадані головної сторінки й каталогу та додано посилання за сценаріями роботи зі збереженням усіх відкритих маршрутів."
   }
 }

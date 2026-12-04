@@ -1,5 +1,10 @@
 # Changelog
 
+## RoProfile — SEO 2.0 — 2026-12-04
+- Expanded English, Ukrainian and Russian guides, practical examples and FAQs for calculators, Explorer, Developer Studio and Trading Hub.
+- Added local mixed-rate DevEx and reverse USD-to-Earned-Robux calculations without requiring an account.
+- Improved homepage and catalog metadata and added task-focused links to existing tools while preserving all public routes.
+
 ## About RoProfile — 2026-12-03
 - Added a dedicated About page explaining the origin of RoProfile, its name, and how the Discord bot evolved into a developer platform.
 - Added English, Ukrainian and Russian story content, links to the main tools, crawlable metadata and a sitemap entry.

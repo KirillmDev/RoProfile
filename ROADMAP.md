@@ -105,3 +105,7 @@ Read with [AGENTS.md](AGENTS.md). This is the implementation order, not a claim 
 ## Workspace overhaul — responsive and analytics polish
 - PR #31 merged fd832c66b42ecc7df59c15a37d447480ac9cb398; exact-head checks 47159878522/47159878551 passed. Push checks 47161889781/47161889680/47161889683 passed. IndexNow verified 37 published files match fd832c66b42e and HTTP 200 for 31 URLs.
 - Current branch feat/workspace-final-polish extends translations of analytics, tracking, empty states and collection dialogs, local date formatting, mobile controls, keyboard focus, and overflow handling. Added mock-auth Chromium coverage for automatic analytics, coverage, comparison, activity, goals and all five workspace modes at 360/390/768/1440px. No DB/Worker changes. Verify exact-head checks and public deployment. Real Roblox OAuth, exhaustive localization and live user analytics are not verified.
+
+## SEO 2.0 — implementation checkpoint (2026-12-04)
+- [x] Competitor review, priority tools, calculators, Explorer, Studio, Trading Hub, DevEx 2.0, homepage and catalog implemented in source. See HANDOFF.md for exact commits.
+- [ ] Final static generation, exact-head CI, browser/offline checks, Pages deployment and IndexNow verification; search indexing is not guaranteed. Check the existing old-domain redirect, do not migrate again.
