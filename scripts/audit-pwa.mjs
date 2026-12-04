@@ -34,6 +34,11 @@ try{
   assert.ok(await page.locator("#calc-copy").isEnabled(),key);
  }
  await page.goto(base+"/tools/devex/",{waitUntil:"domcontentloaded"});
+ await page.locator('#devex-mixed [data-value="usd"]').filter({hasText:"$114.00"}).waitFor();
+ await page.locator('#devex-mixed input[name="legacy"]').fill("100000");
+ assert.equal(await page.locator('#devex-mixed [data-value="usd"]').innerText(),"$464.00");
+ await page.locator('#devex-reverse input[name="usd"]').fill("100");
+ assert.equal(await page.locator('#devex-reverse [data-value="standard"]').innerText(),"26,316 R$");
  await page.locator("#calc-inputs input").first().fill("60000");
  assert.match(await page.locator("#calc-results").innerText(),/\$228\.00/);
  await page.locator(".calc-fx select").selectOption("UAH");
