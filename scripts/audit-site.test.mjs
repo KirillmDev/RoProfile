@@ -77,7 +77,7 @@ test("explorer links preserve verified kinds and reject fake collectible IDs and
  assert.equal(safeRobloxUrl("https://tr.rbxcdn.com.evil.test/item",true),null);
 });
 test("all explorer routes share updated interface assets",()=>{
- for(const k of ["","game/","group/","asset/","limited/","bundle/","badge/","gamepass/","profile/","universe/"]){const h=read("explorer/"+k+"index.html");assert.ok(h.includes("explorer.css?v=3.4"),k);assert.ok(h.includes("explorer.mjs?v=3.8"),k);}
+ for(const k of ["","game/","group/","asset/","limited/","bundle/","badge/","gamepass/","profile/","universe/"]){const h=read("explorer/"+k+"index.html");assert.ok(h.includes("explorer.css?v=3.4"),k);assert.ok(h.includes("explorer.mjs?v=3.9"),k);}
 });
 
 test("Design System 3.0 exposes shared spacing, card, focus and theme tokens",()=>{const css=read("assets/interface.css");for(const key of ["--rp-design-version:3","--rp-card-padding","--rp-control-radius","--rp-action-bg","--rp-focus","--rp-selected-bg","data-density=compact","prefers-reduced-motion"])assert.ok(css.includes(key),key)});
