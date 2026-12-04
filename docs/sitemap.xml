@@ -1,61 +1,1395 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url><loc>https://roprofile.fun/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/commands/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://roprofile.fun/terms/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://roprofile.fun/privacy/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://roprofile.fun/tools/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/tools/tax/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://roprofile.fun/tools/reversetax/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://roprofile.fun/tools/devex/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://roprofile.fun/tools/split/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://roprofile.fun/tools/revenue/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://roprofile.fun/tools/ugcprofit/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://roprofile.fun/explorer/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://roprofile.fun/explorer/game/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://roprofile.fun/explorer/group/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://roprofile.fun/explorer/asset/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://roprofile.fun/explorer/limited/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://roprofile.fun/explorer/bundle/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://roprofile.fun/explorer/badge/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://roprofile.fun/explorer/gamepass/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://roprofile.fun/explorer/profile/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://roprofile.fun/explorer/universe/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://roprofile.fun/playground/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://roprofile.fun/workspace/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://roprofile.fun/discord/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://roprofile.fun/stats/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://roprofile.fun/studio/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/trading/</loc><lastmod>2026-12-02</lastmod></url>
-  <url><loc>https://roprofile.fun/catalog/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/changelog/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/compare/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/api-docs/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/studio/json-formatter/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/studio/json-compare/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/studio/localization-editor/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/studio/color-converter/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/studio/uuid-generator/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/studio/timestamp-converter/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/studio/link-inspector/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/studio/json-to-luau/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/studio/udim2-editor/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/studio/colorsequence-editor/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/studio/numbersequence-editor/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/studio/tweeninfo-generator/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/studio/ui-preview/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/studio/ui-gradient-generator/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/studio/cframe-converter/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/studio/localization-validator/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/about/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/trading/market-history/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/trading/public-inventory-viewer/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/trading/limited-comparison/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/trading/trade-calculator/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/trading/resale-calculator/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/trading/watchlist/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/trading/trade-journal/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/trading/rap-change/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/trading/inventory-file-analyzer/</loc><lastmod>2026-12-03</lastmod></url>
-  <url><loc>https://roprofile.fun/trading/limited-id-list/</loc><lastmod>2026-12-03</lastmod></url>
+<?xml version='1.0' encoding='UTF-8'?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>https://roprofile.fun/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/commands/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/commands/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/commands/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/commands/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/commands/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/commands/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/commands/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/commands/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/commands/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/commands/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/commands/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/commands/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/commands/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/commands/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/commands/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/terms/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/terms/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/terms/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/terms/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/terms/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/terms/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/terms/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/terms/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/terms/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/terms/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/terms/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/terms/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/terms/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/terms/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/terms/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/privacy/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/privacy/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/privacy/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/privacy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/privacy/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/privacy/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/privacy/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/privacy/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/privacy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/privacy/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/privacy/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/privacy/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/privacy/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/privacy/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/privacy/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/tools/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/tools/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/tools/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/tools/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/tools/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/tools/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/tools/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/tools/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/tools/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/tools/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/tools/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/tools/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/tools/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/tools/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/tools/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/tools/tax/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/tools/tax/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/tools/tax/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/tools/tax/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/tools/tax/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/tools/tax/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/tools/tax/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/tools/tax/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/tools/tax/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/tools/tax/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/tools/tax/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/tools/tax/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/tools/tax/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/tools/tax/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/tools/tax/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/tools/reversetax/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/tools/reversetax/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/tools/reversetax/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/tools/reversetax/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/tools/reversetax/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/tools/reversetax/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/tools/reversetax/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/tools/reversetax/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/tools/reversetax/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/tools/reversetax/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/tools/reversetax/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/tools/reversetax/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/tools/reversetax/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/tools/reversetax/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/tools/reversetax/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/tools/devex/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/tools/devex/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/tools/devex/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/tools/devex/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/tools/devex/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/tools/devex/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/tools/devex/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/tools/devex/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/tools/devex/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/tools/devex/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/tools/devex/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/tools/devex/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/tools/devex/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/tools/devex/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/tools/devex/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/tools/split/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/tools/split/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/tools/split/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/tools/split/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/tools/split/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/tools/split/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/tools/split/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/tools/split/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/tools/split/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/tools/split/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/tools/split/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/tools/split/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/tools/split/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/tools/split/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/tools/split/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/tools/revenue/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/tools/revenue/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/tools/revenue/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/tools/revenue/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/tools/revenue/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/tools/revenue/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/tools/revenue/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/tools/revenue/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/tools/revenue/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/tools/revenue/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/tools/revenue/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/tools/revenue/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/tools/revenue/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/tools/revenue/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/tools/revenue/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/tools/ugcprofit/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/tools/ugcprofit/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/tools/ugcprofit/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/tools/ugcprofit/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/tools/ugcprofit/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/tools/ugcprofit/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/tools/ugcprofit/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/tools/ugcprofit/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/tools/ugcprofit/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/tools/ugcprofit/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/tools/ugcprofit/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/tools/ugcprofit/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/tools/ugcprofit/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/tools/ugcprofit/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/tools/ugcprofit/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/explorer/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/explorer/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/explorer/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/explorer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/explorer/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/explorer/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/explorer/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/explorer/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/explorer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/explorer/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/explorer/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/explorer/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/explorer/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/explorer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/explorer/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/explorer/game/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/explorer/game/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/explorer/game/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/explorer/game/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/explorer/game/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/explorer/game/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/explorer/game/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/explorer/game/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/explorer/game/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/explorer/game/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/explorer/game/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/explorer/game/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/explorer/game/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/explorer/game/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/explorer/game/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/explorer/group/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/explorer/group/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/explorer/group/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/explorer/group/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/explorer/group/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/explorer/group/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/explorer/group/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/explorer/group/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/explorer/group/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/explorer/group/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/explorer/group/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/explorer/group/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/explorer/group/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/explorer/group/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/explorer/group/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/explorer/asset/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/explorer/asset/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/explorer/asset/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/explorer/asset/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/explorer/asset/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/explorer/asset/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/explorer/asset/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/explorer/asset/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/explorer/asset/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/explorer/asset/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/explorer/asset/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/explorer/asset/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/explorer/asset/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/explorer/asset/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/explorer/asset/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/explorer/limited/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/explorer/limited/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/explorer/limited/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/explorer/limited/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/explorer/limited/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/explorer/limited/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/explorer/limited/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/explorer/limited/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/explorer/limited/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/explorer/limited/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/explorer/limited/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/explorer/limited/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/explorer/limited/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/explorer/limited/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/explorer/limited/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/explorer/bundle/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/explorer/bundle/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/explorer/bundle/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/explorer/bundle/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/explorer/bundle/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/explorer/bundle/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/explorer/bundle/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/explorer/bundle/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/explorer/bundle/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/explorer/bundle/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/explorer/bundle/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/explorer/bundle/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/explorer/bundle/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/explorer/bundle/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/explorer/bundle/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/explorer/badge/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/explorer/badge/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/explorer/badge/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/explorer/badge/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/explorer/badge/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/explorer/badge/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/explorer/badge/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/explorer/badge/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/explorer/badge/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/explorer/badge/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/explorer/badge/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/explorer/badge/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/explorer/badge/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/explorer/badge/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/explorer/badge/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/explorer/gamepass/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/explorer/gamepass/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/explorer/gamepass/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/explorer/gamepass/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/explorer/gamepass/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/explorer/gamepass/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/explorer/gamepass/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/explorer/gamepass/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/explorer/gamepass/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/explorer/gamepass/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/explorer/gamepass/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/explorer/gamepass/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/explorer/gamepass/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/explorer/gamepass/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/explorer/gamepass/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/explorer/profile/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/explorer/profile/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/explorer/profile/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/explorer/profile/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/explorer/profile/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/explorer/profile/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/explorer/profile/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/explorer/profile/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/explorer/profile/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/explorer/profile/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/explorer/profile/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/explorer/profile/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/explorer/profile/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/explorer/profile/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/explorer/profile/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/explorer/universe/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/explorer/universe/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/explorer/universe/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/explorer/universe/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/explorer/universe/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/explorer/universe/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/explorer/universe/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/explorer/universe/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/explorer/universe/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/explorer/universe/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/explorer/universe/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/explorer/universe/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/explorer/universe/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/explorer/universe/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/explorer/universe/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/playground/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/playground/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/playground/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/playground/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/playground/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/playground/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/playground/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/playground/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/playground/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/playground/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/playground/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/playground/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/playground/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/playground/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/playground/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/workspace/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/workspace/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/workspace/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/workspace/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/workspace/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/workspace/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/workspace/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/workspace/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/workspace/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/workspace/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/workspace/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/workspace/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/workspace/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/workspace/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/workspace/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/discord/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/discord/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/discord/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/discord/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/discord/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/discord/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/discord/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/discord/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/discord/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/discord/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/discord/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/discord/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/discord/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/discord/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/discord/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/stats/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/stats/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/stats/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/stats/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/stats/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/stats/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/stats/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/stats/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/stats/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/stats/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/stats/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/stats/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/stats/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/stats/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/stats/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/studio/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/studio/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/studio/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/trading/</loc>
+    <lastmod>2026-12-02</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/trading/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/trading/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/catalog/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/catalog/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/catalog/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/catalog/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/catalog/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/catalog/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/catalog/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/catalog/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/catalog/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/catalog/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/catalog/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/catalog/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/catalog/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/catalog/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/catalog/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/changelog/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/changelog/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/changelog/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/changelog/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/changelog/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/changelog/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/changelog/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/changelog/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/changelog/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/changelog/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/changelog/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/changelog/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/changelog/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/changelog/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/changelog/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/compare/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/compare/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/compare/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/compare/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/compare/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/compare/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/compare/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/compare/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/compare/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/compare/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/compare/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/compare/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/compare/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/compare/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/compare/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/api-docs/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/api-docs/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/api-docs/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/api-docs/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/api-docs/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/api-docs/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/api-docs/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/api-docs/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/api-docs/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/api-docs/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/api-docs/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/api-docs/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/api-docs/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/api-docs/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/api-docs/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/studio/json-formatter/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/json-formatter/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/json-formatter/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/json-formatter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/json-formatter/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/studio/json-formatter/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/json-formatter/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/json-formatter/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/json-formatter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/json-formatter/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/studio/json-formatter/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/json-formatter/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/json-formatter/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/json-formatter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/json-formatter/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/studio/json-compare/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/json-compare/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/json-compare/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/json-compare/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/json-compare/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/studio/json-compare/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/json-compare/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/json-compare/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/json-compare/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/json-compare/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/studio/json-compare/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/json-compare/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/json-compare/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/json-compare/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/json-compare/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/studio/localization-editor/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/localization-editor/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/localization-editor/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/localization-editor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/localization-editor/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/studio/localization-editor/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/localization-editor/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/localization-editor/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/localization-editor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/localization-editor/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/studio/localization-editor/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/localization-editor/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/localization-editor/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/localization-editor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/localization-editor/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/studio/color-converter/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/color-converter/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/color-converter/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/color-converter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/color-converter/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/studio/color-converter/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/color-converter/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/color-converter/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/color-converter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/color-converter/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/studio/color-converter/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/color-converter/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/color-converter/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/color-converter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/color-converter/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/studio/uuid-generator/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/uuid-generator/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/uuid-generator/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/uuid-generator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/uuid-generator/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/studio/uuid-generator/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/uuid-generator/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/uuid-generator/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/uuid-generator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/uuid-generator/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/studio/uuid-generator/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/uuid-generator/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/uuid-generator/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/uuid-generator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/uuid-generator/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/studio/timestamp-converter/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/timestamp-converter/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/timestamp-converter/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/timestamp-converter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/timestamp-converter/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/studio/timestamp-converter/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/timestamp-converter/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/timestamp-converter/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/timestamp-converter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/timestamp-converter/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/studio/timestamp-converter/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/timestamp-converter/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/timestamp-converter/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/timestamp-converter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/timestamp-converter/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/studio/link-inspector/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/link-inspector/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/link-inspector/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/link-inspector/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/link-inspector/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/studio/link-inspector/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/link-inspector/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/link-inspector/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/link-inspector/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/link-inspector/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/studio/link-inspector/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/link-inspector/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/link-inspector/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/link-inspector/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/link-inspector/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/studio/json-to-luau/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/json-to-luau/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/json-to-luau/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/json-to-luau/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/json-to-luau/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/studio/json-to-luau/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/json-to-luau/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/json-to-luau/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/json-to-luau/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/json-to-luau/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/studio/json-to-luau/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/json-to-luau/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/json-to-luau/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/json-to-luau/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/json-to-luau/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/studio/udim2-editor/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/udim2-editor/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/udim2-editor/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/udim2-editor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/udim2-editor/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/studio/udim2-editor/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/udim2-editor/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/udim2-editor/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/udim2-editor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/udim2-editor/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/studio/udim2-editor/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/udim2-editor/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/udim2-editor/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/udim2-editor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/udim2-editor/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/studio/colorsequence-editor/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/colorsequence-editor/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/colorsequence-editor/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/colorsequence-editor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/colorsequence-editor/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/studio/colorsequence-editor/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/colorsequence-editor/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/colorsequence-editor/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/colorsequence-editor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/colorsequence-editor/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/studio/colorsequence-editor/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/colorsequence-editor/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/colorsequence-editor/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/colorsequence-editor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/colorsequence-editor/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/studio/numbersequence-editor/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/numbersequence-editor/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/numbersequence-editor/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/numbersequence-editor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/numbersequence-editor/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/studio/numbersequence-editor/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/numbersequence-editor/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/numbersequence-editor/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/numbersequence-editor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/numbersequence-editor/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/studio/numbersequence-editor/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/numbersequence-editor/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/numbersequence-editor/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/numbersequence-editor/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/numbersequence-editor/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/studio/tweeninfo-generator/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/tweeninfo-generator/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/tweeninfo-generator/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/tweeninfo-generator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/tweeninfo-generator/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/studio/tweeninfo-generator/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/tweeninfo-generator/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/tweeninfo-generator/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/tweeninfo-generator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/tweeninfo-generator/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/studio/tweeninfo-generator/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/tweeninfo-generator/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/tweeninfo-generator/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/tweeninfo-generator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/tweeninfo-generator/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/studio/ui-preview/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/ui-preview/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/ui-preview/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/ui-preview/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/ui-preview/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/studio/ui-preview/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/ui-preview/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/ui-preview/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/ui-preview/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/ui-preview/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/studio/ui-preview/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/ui-preview/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/ui-preview/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/ui-preview/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/ui-preview/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/studio/ui-gradient-generator/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/ui-gradient-generator/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/ui-gradient-generator/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/ui-gradient-generator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/ui-gradient-generator/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/studio/ui-gradient-generator/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/ui-gradient-generator/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/ui-gradient-generator/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/ui-gradient-generator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/ui-gradient-generator/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/studio/ui-gradient-generator/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/ui-gradient-generator/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/ui-gradient-generator/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/ui-gradient-generator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/ui-gradient-generator/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/studio/cframe-converter/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/cframe-converter/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/cframe-converter/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/cframe-converter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/cframe-converter/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/studio/cframe-converter/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/cframe-converter/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/cframe-converter/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/cframe-converter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/cframe-converter/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/studio/cframe-converter/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/cframe-converter/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/cframe-converter/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/cframe-converter/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/cframe-converter/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/studio/localization-validator/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/localization-validator/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/localization-validator/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/localization-validator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/localization-validator/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/studio/localization-validator/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/localization-validator/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/localization-validator/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/localization-validator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/localization-validator/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/studio/localization-validator/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/studio/localization-validator/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/studio/localization-validator/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/studio/localization-validator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/studio/localization-validator/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/about/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/about/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/about/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/about/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/about/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/about/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/about/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/about/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/about/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/about/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/about/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/about/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/about/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/about/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/about/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/trading/market-history/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/market-history/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/market-history/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/market-history/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/market-history/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/trading/market-history/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/market-history/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/market-history/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/market-history/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/market-history/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/trading/market-history/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/market-history/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/market-history/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/market-history/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/market-history/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/trading/public-inventory-viewer/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/public-inventory-viewer/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/public-inventory-viewer/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/public-inventory-viewer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/public-inventory-viewer/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/trading/public-inventory-viewer/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/public-inventory-viewer/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/public-inventory-viewer/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/public-inventory-viewer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/public-inventory-viewer/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/trading/public-inventory-viewer/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/public-inventory-viewer/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/public-inventory-viewer/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/public-inventory-viewer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/public-inventory-viewer/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/trading/limited-comparison/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/limited-comparison/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/limited-comparison/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/limited-comparison/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/limited-comparison/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/trading/limited-comparison/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/limited-comparison/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/limited-comparison/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/limited-comparison/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/limited-comparison/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/trading/limited-comparison/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/limited-comparison/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/limited-comparison/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/limited-comparison/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/limited-comparison/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/trading/trade-calculator/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/trade-calculator/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/trade-calculator/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/trade-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/trade-calculator/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/trading/trade-calculator/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/trade-calculator/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/trade-calculator/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/trade-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/trade-calculator/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/trading/trade-calculator/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/trade-calculator/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/trade-calculator/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/trade-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/trade-calculator/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/trading/resale-calculator/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/resale-calculator/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/resale-calculator/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/resale-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/resale-calculator/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/trading/resale-calculator/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/resale-calculator/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/resale-calculator/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/resale-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/resale-calculator/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/trading/resale-calculator/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/resale-calculator/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/resale-calculator/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/resale-calculator/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/resale-calculator/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/trading/watchlist/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/watchlist/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/watchlist/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/watchlist/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/watchlist/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/trading/watchlist/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/watchlist/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/watchlist/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/watchlist/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/watchlist/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/trading/watchlist/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/watchlist/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/watchlist/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/watchlist/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/watchlist/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/trading/trade-journal/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/trade-journal/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/trade-journal/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/trade-journal/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/trade-journal/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/trading/trade-journal/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/trade-journal/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/trade-journal/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/trade-journal/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/trade-journal/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/trading/trade-journal/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/trade-journal/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/trade-journal/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/trade-journal/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/trade-journal/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/trading/rap-change/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/rap-change/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/rap-change/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/rap-change/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/rap-change/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/trading/rap-change/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/rap-change/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/rap-change/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/rap-change/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/rap-change/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/trading/rap-change/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/rap-change/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/rap-change/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/rap-change/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/rap-change/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/trading/inventory-file-analyzer/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/inventory-file-analyzer/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/inventory-file-analyzer/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/inventory-file-analyzer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/inventory-file-analyzer/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/trading/inventory-file-analyzer/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/inventory-file-analyzer/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/inventory-file-analyzer/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/inventory-file-analyzer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/inventory-file-analyzer/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/trading/inventory-file-analyzer/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/inventory-file-analyzer/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/inventory-file-analyzer/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/inventory-file-analyzer/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/inventory-file-analyzer/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/trading/limited-id-list/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/limited-id-list/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/limited-id-list/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/limited-id-list/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/limited-id-list/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/uk/trading/limited-id-list/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/limited-id-list/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/limited-id-list/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/limited-id-list/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/limited-id-list/" />
+  </url>
+  <url>
+    <loc>https://roprofile.fun/ru/trading/limited-id-list/</loc>
+    <lastmod>2026-12-04</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://roprofile.fun/trading/limited-id-list/" />
+    <xhtml:link rel="alternate" hreflang="uk" href="https://roprofile.fun/uk/trading/limited-id-list/" />
+    <xhtml:link rel="alternate" hreflang="ru" href="https://roprofile.fun/ru/trading/limited-id-list/" />
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://roprofile.fun/trading/limited-id-list/" />
+  </url>
 </urlset>
