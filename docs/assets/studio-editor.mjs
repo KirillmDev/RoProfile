@@ -450,7 +450,9 @@ for(const button of add.querySelectorAll("button"))addIcon(button,button.dataset
 for(const button of add.querySelectorAll("button")){
  button.addEventListener("click",()=>{
   if(nodes.length>=limit){status.textContent=tr("The layout can contain up to 40 elements.");return;}
-  const id=Math.max(0,...nodes.map(item=>item.id))+1;
+  const used=new Set(nodes.map(item=>item.id));
+  let id=1;
+  while(used.has(id))id++;
   const parent=nest.checked?selected().id:null;
   collapsed.delete(parent);
   const next=makeNode(id,button.dataset.addKind??insertKind.value,parent);
