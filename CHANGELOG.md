@@ -1,5 +1,8 @@
 # Changelog
 
+## RoProfile — Roblox UI Preview fixes — 2026-12-04
+- Fixed standalone LocalScript exports in UI Preview and matched browser corner geometry to Roblox UICorner.
+
 ## RoProfile — DevEx and Currency Rate History — 2026-12-04
 - Added charts for historical USD exchange rates and Earned Robux estimates using a selected DevEx rate.
 

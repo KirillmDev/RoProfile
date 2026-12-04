@@ -1,4 +1,4 @@
-import {udim2,fromPixels,sequence,tweenInfo,styles,directions,uiFrame,gradient} from "./studio-ui-core.mjs?v=1";
+import {udim2,fromPixels,sequence,tweenInfo,styles,directions,uiFrame,gradient} from "./studio-ui-core.mjs?v=2";
 export function mountUI(tool,{host,el,field,button,pair,actions,output,copy,download,say,tr}){
  const out=output(),preview=el("div",null,"st-ui-preview"),details=el("p",null,"st-help");let run=()=>{};
  function update(){try{out.textContent="";preview.replaceChildren();details.textContent="";run();say("")}catch(e){say(e.message,true)}}
@@ -27,6 +27,20 @@ export function mountUI(tool,{host,el,field,button,pair,actions,output,copy,down
  }
  if(tool==="uipreview"){
  const i=grid([["width","Parent width",800,1,4096,1],["height","Parent height",450,1,4096,1],["x","X scale",.5,-10,10],["ox","X offset",0,-10000,10000,1],["y","Y scale",.5,-10,10],["oy","Y offset",0,-10000,10000,1],["sx","Width scale",.4,-10,10],["sw","Width offset",0,-10000,10000,1],["sy","Height scale",.25,-10,10],["sh","Height offset",0,-10000,10000,1],["ax","Anchor X",.5,0,1],["ay","Anchor Y",.5,0,1],["radius","Corner radius",12,0,1000,1]]);
- const [cl,color]=field("Background color","input","#597fdf"),[tl,text]=field("Label text","input","Hello Roblox");color.type="color";text.maxLength=120;color.oninput=text.oninput=update;host.append(pair(cl,tl));run=()=>{const r=uiFrame({...vals(i),color:color.value,text:text.value}),c=canvas(r.w,r.h),frame=el("div",r.text,"st-ui-frame");frame.style.left=r.x/r.w*100+"%";frame.style.top=r.y/r.h*100+"%";frame.style.width=r.width/r.w*100+"%";frame.style.height=r.height/r.h*100+"%";frame.style.background=r.color;frame.style.borderRadius=Math.min(50,r.radius/Math.max(1,Math.min(r.width,r.height))*100)+"%";c.append(frame);out.textContent=r.code;details.textContent=tr("Approximate single-label preview; Roblox rendering may differ.")};finish();return
+ const [cl,color]=field("Background color","input","#597fdf"),[tl,text]=field("Label text","input","Hello Roblox");color.type="color";text.maxLength=120;color.oninput=text.oninput=update;host.append(pair(cl,tl));run=()=>{
+  const r=uiFrame({...vals(i),color:color.value,text:text.value}),c=canvas(r.w,r.h),frame=el("div",r.text,"st-ui-frame");
+  c.classList.add("st-ui-label-canvas");
+  c.style.width="min(calc(100% - 2px), "+(440*r.w/r.h)+"px)";
+  frame.style.left=r.x/r.w*100+"%";
+  frame.style.top=r.y/r.h*100+"%";
+  frame.style.width=r.width/r.w*100+"%";
+  frame.style.height=r.height/r.h*100+"%";
+  frame.style.background=r.color;
+  // Scale both axes from the same preview width to preserve circular corners.
+  frame.style.borderRadius=r.radius/r.w*100+"cqw";
+  c.append(frame);
+  out.textContent=r.code;
+  details.textContent=tr("Paste the export into a LocalScript in StarterGui, then press Play in Roblox Studio.");
+ };finish();return
  }
 }

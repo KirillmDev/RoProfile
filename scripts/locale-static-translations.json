@@ -1,5 +1,6 @@
 {
   "uk": {
+    "Preview a centered TextLabel and adjust its layout. Paste the exported code into a LocalScript in StarterGui and press Play to see it in Roblox Studio.": "Перегляньте центрований TextLabel і налаштуйте його розташування. Вставте експортований код у LocalScript у StarterGui та натисніть Play, щоб побачити його в Roblox Studio.",
     "DevEx rate timeline": "Хронологія ставок DevEx",
     "The rates below apply to different types of Earned Robux. Choose a rate above to compare its value across currency observation dates.": "Ставки нижче застосовуються до різних категорій Earned Robux. Виберіть ставку вище, щоб порівняти оцінку за курсами валют на різні дати.",
     "Legacy DevEx rate": "Попередня ставка DevEx",
@@ -891,6 +892,7 @@
     "Улучшены метаданные главной страницы и каталога, добавлены ссылки по сценариям работы с сохранением всех публичных маршрутов.": "Улучшены метаданные главной страницы и каталога, добавлены ссылки по сценариям работы с сохранением всех публичных маршрутов."
   },
   "ru": {
+    "Preview a centered TextLabel and adjust its layout. Paste the exported code into a LocalScript in StarterGui and press Play to see it in Roblox Studio.": "Просмотрите центрированный TextLabel и настройте его расположение. Вставьте экспортированный код в LocalScript в StarterGui и нажмите Play, чтобы увидеть его в Roblox Studio.",
     "DevEx rate timeline": "Хронология ставок DevEx",
     "The rates below apply to different types of Earned Robux. Choose a rate above to compare its value across currency observation dates.": "Ставки ниже применяются к разным категориям Earned Robux. Выберите ставку выше, чтобы сравнить оценку по курсам валют на разные даты.",
     "Legacy DevEx rate": "Прежняя ставка DevEx",

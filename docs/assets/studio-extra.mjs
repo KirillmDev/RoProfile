@@ -1,4 +1,4 @@
-import {cframeFromEuler,cframeToEuler,localizationAudit} from "./studio-extra-core.mjs?v=1";
+import {cframeFromEuler,cframeToEuler,localizationAudit} from "./studio-extra-core.mjs?v=2";
 import {parseCSV} from "./studio-core.mjs?v=2";
 export function mountExtra(tool,{host,el,field,button,pair,actions,output,copy,download,say,tr}){
  const out=output(),info=el("p",null,"st-help");

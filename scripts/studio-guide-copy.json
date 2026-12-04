@@ -338,9 +338,9 @@
     ],
     "uipreview": [
       [
-        "Preview a centered TextLabel with a middle AnchorPoint and a position at the center of the parent. Change the parent dimensions to inspect the layout at another size.",
-        "Перегляньте центрований TextLabel із середньою точкою AnchorPoint та позицією в центрі батьківського елемента. Змініть його розміри для перевірки макета за іншого розміру.",
-        "Просмотрите центрированный TextLabel со средней точкой AnchorPoint и позицией в центре родительского элемента. Измените его размеры для проверки макета при другом размере."
+        "Preview a centered TextLabel and adjust its layout. Paste the exported code into a LocalScript in StarterGui and press Play to see it in Roblox Studio.",
+        "Перегляньте центрований TextLabel і налаштуйте його розташування. Вставте експортований код у LocalScript у StarterGui та натисніть Play, щоб побачити його в Roblox Studio.",
+        "Просмотрите центрированный TextLabel и настройте его расположение. Вставьте экспортированный код в LocalScript в StarterGui и нажмите Play, чтобы увидеть его в Roblox Studio."
       ],
       [
         "How does AnchorPoint affect position?",

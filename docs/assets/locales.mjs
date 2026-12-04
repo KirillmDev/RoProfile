@@ -1832,3 +1832,7 @@ Object.assign(dictionaries.uk,{"DevEx and Currency Rate History": "Історі�
 Object.assign(dictionaries.ru,{"DevEx and Currency Rate History": "История курсов DevEx и валют", "Chart the historical value of Earned Robux using reference USD exchange rates.": "Смотрите, как менялась оценка Earned Robux по справочным курсам доллара."});
 Object.assign(dictionaries.uk,{"Estimate for {amount} Earned Robux: {value}": "Оцінка для {amount} Earned Robux: {value}"});
 Object.assign(dictionaries.ru,{"Estimate for {amount} Earned Robux: {value}": "Оценка для {amount} Earned Robux: {value}"});
+
+Object.assign(dictionaries.uk,{"Paste the export into a LocalScript in StarterGui, then press Play in Roblox Studio.": "Вставте експортований код у LocalScript у StarterGui, а потім натисніть Play у Roblox Studio."});
+
+Object.assign(dictionaries.ru,{"Paste the export into a LocalScript in StarterGui, then press Play in Roblox Studio.": "Вставьте экспортированный код в LocalScript в StarterGui, затем нажмите Play в Roblox Studio."});
