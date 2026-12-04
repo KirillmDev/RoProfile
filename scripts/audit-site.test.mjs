@@ -459,3 +459,16 @@ test("DevEx mixed and reverse calculations use integer precision",async()=>{
   for(const id of ["devex-extra","devex-mixed","devex-reverse"])assert.ok(h.includes('id="'+id+'"'));
  }
 });
+
+test("home and catalog expose task-focused crawlable links in every locale",()=>{
+ for(const prefix of international?["","uk/","ru/"]:[""]){
+  for(const [path,id] of [["index.html","developer-workflows"],["catalog/index.html","catalog-workflows"]]){
+   const h=read(prefix+path);assert.ok(h.includes('id="'+id+'"'),prefix+path);
+   const block=h.slice(h.indexOf('id="'+id+'"')).split("</section>")[0];
+   assert.equal((block.match(/class="rp-workflow-card"/g)||[]).length,3);
+   const hrefs=[...block.matchAll(/<a href="([^"]+)"/g)].map(m=>m[1]);
+   assert.equal(hrefs.length,7);for(const href of hrefs){assert.ok(href.startsWith("/"+prefix));assert.ok(read(href.slice(1)+"index.html").length)}
+  }
+  assert.equal((read(prefix+"catalog/index.html").match(/class="catalog-card"/g)||[]).length,49);
+ }
+});
