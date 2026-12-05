@@ -22,3 +22,7 @@
 ## Safe Insets
 
 На том же Dashboard переключи ScreenInsets по очереди на None, DeviceSafeInsets, CoreUISafeInsets и TopbarSafeInsets. Повтори на ПК и на iPhone 17 Pro в горизонтальной ориентации при 874×401. Для каждого режима запиши AbsolutePosition и AbsoluteSize у ScreenGui и Dashboard. Отдельно сравни включённый и выключенный ClipToDeviceSafeArea у объекта, пересекающего край безопасной зоны. Для TopbarSafeInsets сделай кадры с развёрнутой и скрытой верхней панелью. В браузере сравни Custom 874×401 с теми же настройками, сохрани исходные значения Position и Size.
+
+## ImageLabel и ImageButton
+
+В локальной сборке откройте Toolbox → Creator Store. Выберите запись с подтверждённым Image ID. Сохраните ID текстуры и ID листинга отдельно. Вставьте ImageLabel и ImageButton, задайте tint, прозрачность и Pixelated. Для собственных текстур известных размеров настройте sprite rect, Tile и 9-slice на отдельных объектах. Экспортируйте проект в RBXMX и Luau и сравните изображение и свойства обоих классов в Studio. В поле Image должен остаться ID текстуры. Повторно откройте RBXMX в RoProfile и сверьте числовые параметры.

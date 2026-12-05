@@ -620,6 +620,10 @@ test("directional resizing preserves the opposite edge with anchors and rotation
  const node={...makeNode(1,"Frame",null),width:100,height:80,x:150,y:90,anchorX:.5,anchorY:.5};
  assert.deepEqual(resizeGeometry(node,[800,450],[-1,0],[-20,0],n=>n),{width:120,height:80,x:140,y:90});
  assert.deepEqual(resizeGeometry({...node,rotation:90},[800,450],[1,0],[0,20],n=>n),{width:120,height:80,x:150,y:100});
+ const gridExceptX=(value,axis)=>axis===0?value:Math.round(value/16)*16;
+ const corner=resizeGeometry(node,[800,450],[1,1],[7,7],gridExceptX);
+ assert.equal(corner.width,107);
+ assert.equal(corner.height,80);
  assert.equal(wrappedRotation(195),-165);
  assert.deepEqual(rotateVector([4,3],0),[4,3]);
 });

@@ -1964,3 +1964,7 @@ Object.assign(dictionaries.uk,{"Resources":"Ресурси","Insert by ID":"Вс
 
 Object.assign(dictionaries.ru,{"Verified creators only":"Только проверенные авторы","Searching Creator Store…":"Поиск в Creator Store…","Creator Store rate limit reached.":"Достигнут лимит запросов Creator Store.","Creator Store search unavailable.":"Поиск Creator Store недоступен.","Trending":"Популярное сейчас","UpdatedTime":"По дате обновления","Pixelated":"Пиксельный"});
 Object.assign(dictionaries.uk,{"Verified creators only":"Лише перевірені автори","Searching Creator Store…":"Пошук у Creator Store…","Creator Store rate limit reached.":"Досягнуто ліміт запитів Creator Store.","Creator Store search unavailable.":"Пошук Creator Store недоступний.","Trending":"Популярне зараз","UpdatedTime":"За датою оновлення","Pixelated":"Піксельний"});
+Object.assign(dictionaries.ru,{"Enter at least 2 characters.":"Введите хотя бы 2 символа."});
+Object.assign(dictionaries.uk,{"Enter at least 2 characters.":"Введіть щонайменше 2 символи."});
+Object.assign(dictionaries.ru,{"In Explorer, Ctrl+Up and Ctrl+Down move focus. Home and End jump to the first and last layer.":"В Explorer Ctrl+↑ и Ctrl+↓ перемещают фокус. Home и End переходят к первому и последнему слою."});
+Object.assign(dictionaries.uk,{"In Explorer, Ctrl+Up and Ctrl+Down move focus. Home and End jump to the first and last layer.":"В Explorer Ctrl+↑ і Ctrl+↓ переміщують фокус. Home і End переходять до першого й останнього шару."});

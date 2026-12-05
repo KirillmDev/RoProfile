@@ -22,6 +22,10 @@ try{
  else if(u.pathname==="/api/limited"){const id=Number(u.searchParams.get("id")),d=new Date(),prev=new Date(d.getTime()-3*86400000).toISOString().slice(0,10);json={kind:"limited",id,name:"Audit collectible "+id,image:null,fields:{"Recent average price (RAP)":10.25},history:{price:[{date:prev,value:8.5},{date:day,value:10.25}],volume:[{date:prev,value:0},{date:day,value:3}]}}}
  else if(u.pathname==="/api/public-inventory")json={userId:"9",items:Array.from({length:10},(_,i)=>({id:String(i+1),name:"Audit item "+(i+1),rap:null})),nextCursor:null};
  else if(u.pathname==="/api/asset-thumbnails")json={images:{}};
+ else if(u.pathname==="/api/creator-store-images")json={items:[
+  {value:"https://create.roblox.com/store/asset/321",imageId:"",name:"Listing only",author:"Audit"},
+  {value:"https://create.roblox.com/store/asset/456",imageId:"789",name:"With texture",author:"Audit"}
+ ],next:""};
  else if(u.pathname==="/api/playground"){if(u.searchParams.get("id")==="999")return route.fulfill({status:503,headers,contentType:"text/plain",body:"Service unavailable"});json={url:"https://users.roblox.com/v1/users/1",data:{id:1,name:"Audit user"},cache:{stale:false,updatedAt:new Date().toISOString()}};}
 return route.fulfill({status:200,headers,json})}return route.abort()});
  await context.addInitScript(()=>{if(!localStorage.getItem("roprofile.appearance.v1"))localStorage.setItem("roprofile.appearance.v1",JSON.stringify({theme:"dark",language:"en",motion:"off",density:"comfortable",accent:"blue"}));if(!localStorage.getItem("roprofile.currency.v1"))localStorage.setItem("roprofile.currency.v1","USD")});
@@ -630,6 +634,12 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  await frameButton.click();
  await page.keyboard.press("ArrowRight");
  assert.equal(await page.getByLabel("X offset",{exact:true}).inputValue(),"48");
+ await page.keyboard.press("Control+ArrowDown");
+ assert.equal(await page.locator("#ui-editor-tree :focus").getAttribute("data-node"),"2");
+ await page.keyboard.press("Home");
+ assert.equal(await page.locator("#ui-editor-tree :focus").textContent(),"ScreenGui");
+ await page.keyboard.press("End");
+ assert.equal(await page.locator("#ui-editor-tree :focus").getAttribute("data-node"),"3");
  const toggle=page.getByRole("button",{name:"Toggle children · Frame 1",exact:true});
  await toggle.click();
  assert.equal(await page.getByRole("button",{name:"TextButton 3",exact:true}).count(),0);
@@ -638,8 +648,23 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  await page.locator(".ui-editor-add select[name=kind]").selectOption("ImageLabel");
  await page.getByRole("button",{name:"Insert",exact:true}).click();
  await page.locator("#ui-editor-inspector summary").filter({hasText:/^Image$/}).click();
- await page.getByLabel("Image asset ID",{exact:true}).fill("12345");
+ const imageAssetField=page.locator("#ui-editor-inspector").getByLabel("Image asset ID",{exact:true});
+ await imageAssetField.fill("12345");
+ await imageAssetField.blur();
  assert.match(await editorCode.inputValue(),/Image = "rbxassetid:\/\/12345"/);
+ const insertMenu=page.locator(".ui-editor-menus summary").filter({hasText:/^Insert$/});
+ await insertMenu.click();
+ const toolbox=page.getByRole("dialog",{name:"Roblox Toolbox",exact:true});
+ await page.getByRole("button",{name:"Roblox Toolbox",exact:true}).click();
+ await toolbox.locator("select[name=toolbox-source]").selectOption("Creator Store");
+ await toolbox.getByRole("searchbox",{name:"Search assets"}).fill("frame");
+ await toolbox.getByRole("button",{name:"Listing only · Audit",exact:true}).click();
+ await toolbox.getByRole("button",{name:"Apply to selected object",exact:true}).click();
+ assert.match(await editorCode.inputValue(),/Image = "rbxassetid:\/\/12345"/);
+ await toolbox.getByRole("button",{name:"With texture · Audit",exact:true}).click();
+ assert.equal(await toolbox.getByRole("link",{name:"Open in Creator Store"}).getAttribute("href"),"https://create.roblox.com/store/asset/456");
+ await toolbox.getByRole("button",{name:"Apply to selected object",exact:true}).click();
+ assert.match(await editorCode.inputValue(),/Image = "rbxassetid:\/\/789"/);
  await page.locator("#ui-editor-inspector summary").filter({hasText:/^Object$/}).click();
  await page.locator("#ui-editor-inspector select[name=parent]").selectOption("1");
  assert.match(await editorCode.inputValue(),/element4\.Parent = element1/);

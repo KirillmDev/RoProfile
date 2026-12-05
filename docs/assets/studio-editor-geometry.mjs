@@ -9,8 +9,8 @@ export function resizeGeometry(node,parent,[sideX,sideY],delta,snap){
  const [pw,ph]=parent,[width,height]=logicalNodeSize(node,pw,ph);
  const [dx,dy]=rotateVector(delta,-node.rotation);
  const next={width:node.width,height:node.height};
- if(sideX)next.width=clamp("width",snap(node.width+sideX*dx));
- if(sideY)next.height=clamp("height",snap(node.height+sideY*dy));
+ if(sideX)next.width=clamp("width",snap(node.width+sideX*dx,0));
+ if(sideY)next.height=clamp("height",snap(node.height+sideY*dy,1));
  const [newWidth,newHeight]=logicalNodeSize({...node,...next},pw,ph);
  const dw=newWidth-width,dh=newHeight-height;
  const [cx,cy]=rotateVector([sideX*dw/2,sideY*dh/2],node.rotation);

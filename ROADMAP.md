@@ -119,3 +119,7 @@ Read with [AGENTS.md](AGENTS.md). This is the implementation order, not a claim 
 ## Visual Roblox UI editing
 - [x] Implement a separate visual editor with draggable and resizable layers, properties and LocalScript export. Add text size to UI Preview.
 - [x] Verified the three live localized editor pages and offline pack after PR #51.
+
+## UI Editor 2.0 acceptance
+
+Creator Store anonymous search, verified texture IDs and PNG thumbnails were exercised against Roblox from the development branch. See [the progress log](UI_EDITOR_2_PROGRESS.md) for browser checks and open acceptance items. Native matching, original texture preview and release approval remain pending.

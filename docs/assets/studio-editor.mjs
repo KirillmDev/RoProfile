@@ -1,13 +1,13 @@
-import {parseImageAsset,thumbnailLoader,readAssetCatalog} from "./studio-editor-images.mjs?v=2";
+import {parseImageAsset,thumbnailLoader,readAssetCatalog,imageApiOrigin} from "./studio-editor-images.mjs?v=3";
 import {layoutSchemas,nodeLayout,normalizeLayout,layoutBoxes} from "./studio-editor-layouts.mjs?v=5";
 import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=8";
-import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment,screenPreviewRegions} from "./studio-editor-geometry.mjs?v=8";
+import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment,screenPreviewRegions} from "./studio-editor-geometry.mjs?v=9";
 import {createSequenceEditor} from "./studio-editor-sequence.mjs?v=7";
 import {builtinTemplates} from "./studio-editor-templates.mjs?v=9";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=10";
-import {tr as translate} from "./locales.mjs?v=2.4.48";
+import {tr as translate} from "./locales.mjs?v=2.4.49";
 import {automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage} from "./studio-editor-core.mjs?v=13";
 
 const $=selector=>document.querySelector(selector);
@@ -700,20 +700,57 @@ function measureAutomaticSize(node,pw,ph,children,measure){
  return logicalNodeSize(node,pw,ph,[content[0]+padding[0]+padding[1],content[1]+padding[2]+padding[3]]);
 }
 const loadImageThumbnail=thumbnailLoader();
-function showImageThumbnail(container,node){
+let nextImageFilter=0;
+function tintImage(picture,color){
+ if(!/^#[0-9a-f]{6}$/i.test(color)||color.toLowerCase()==="#ffffff")return null;
+ const svgNS="http://www.w3.org/2000/svg";
+ const svg=document.createElementNS(svgNS,"svg");
+ svg.setAttribute("width","0");svg.setAttribute("height","0");svg.setAttribute("aria-hidden","true");
+ svg.style.position="absolute";
+ const filter=document.createElementNS(svgNS,"filter");
+ filter.id="ui-editor-tint-"+(++nextImageFilter);
+ filter.setAttribute("color-interpolation-filters","sRGB");
+ const transfer=document.createElementNS(svgNS,"feComponentTransfer");
+ for(const [index,channel] of ["R","G","B"].entries()){
+  const multiply=document.createElementNS(svgNS,"feFunc"+channel);
+  multiply.setAttribute("type","linear");
+  multiply.setAttribute("slope",String(parseInt(color.slice(1+index*2,3+index*2),16)/255));
+  transfer.append(multiply);
+ }
+ filter.append(transfer);svg.append(filter);
+ picture.style.filter="url(#"+filter.id+")";
+ return svg;
+}
+function showImageThumbnail(container,node,compact=false){
  if(!node.image)return;
- container.textContent=tr("Loading thumbnail…");
+ const card=container.classList.contains("ui-editor-toolbox-thumb");
+ const fallback=label=>{
+  if(card){
+   container.title=tr(label);
+   container.replaceChildren(icon("Image"));
+  }else container.textContent=tr(label);
+ };
+ fallback("Loading thumbnail…");
  loadImageThumbnail(node.image).then(url=>{
   if(!container.isConnected)return;
-  if(!url){container.textContent=tr("Thumbnail unavailable");return;}
+  if(!url){fallback("Thumbnail unavailable");return;}
   const picture=document.createElement("img");
-  picture.alt="";picture.loading="lazy";picture.referrerPolicy="no-referrer";
+  picture.alt="";picture.loading=card?"eager":"lazy";picture.referrerPolicy="no-referrer";
   Object.assign(picture.style,{width:"100%",height:"100%",minHeight:0,
    imageRendering:node.resampleMode==="Pixelated"?"pixelated":"auto",objectFit:({Fit:"contain",Crop:"cover"})[node.scaleType]??"fill"});
-  picture.addEventListener("error",()=>{container.textContent=tr("Thumbnail unavailable");},{once:true});
-  const badge=document.createElement("small");badge.textContent=tr("Approximate thumbnail");
-  Object.assign(badge.style,{position:"absolute",bottom:"0",left:"0",background:"#111",color:"#fff",fontSize:"10px"});
-  picture.src=url;container.replaceChildren(picture,badge);
+  picture.addEventListener("error",()=>fallback("Thumbnail unavailable"),{once:true});
+  if(card)Object.assign(picture.style,{position:"absolute",inset:0});
+  const tint=tintImage(picture,node.imageColor);
+  picture.src=url;container.replaceChildren(picture);
+  if(tint)container.append(tint);
+  if(card)container.removeAttribute("title");
+  picture.title=tr("Approximate thumbnail");
+  if(!compact){
+   const badge=document.createElement("small");
+   badge.textContent=picture.title;
+   badge.className="ui-editor-image-badge";
+   container.append(badge);
+  }
  });
 }
 function renderLayers(surface,w,h,items,preview,editing=false){
@@ -802,7 +839,7 @@ function renderLayers(surface,w,h,items,preview,editing=false){
    content.textContent=isImage(node.kind)?(node.image?"#"+node.image:(preview?"":tr("Image placeholder"))):node.text||(node.kind==="TextBox"?node.placeholder:"");
    if(["ViewportFrame","VideoFrame"].includes(node.kind))content.textContent=tr("Preview unavailable")+" · "+node.kind;
    if(node.kind==="TextBox"&&!node.text)content.style.color=node.placeholderColor;
-   if(isImage(node.kind)){content.style.color=node.imageColor;showImageThumbnail(content,node);}
+   if(isImage(node.kind))showImageThumbnail(content,node,preview);
    element.append(content);
   }
   if(strokeGradient(node)){
@@ -1321,6 +1358,16 @@ tree.addEventListener("keydown",event=>{
   if(event.key==="F2"){event.preventDefault();renameObject();return;}
   if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="d"){event.preventDefault();duplicateObject();return;}
  }
+ const treeNavigation=(event.ctrlKey||event.metaKey)&&["ArrowUp","ArrowDown"].includes(event.key);
+ if(!event.altKey&&(treeNavigation||["Home","End"].includes(event.key))){
+  const rows=[...tree.querySelectorAll(".ui-editor-tree-root,[data-node]")];
+  const index=rows.indexOf(event.target);
+  if(index<0)return;
+  event.preventDefault();
+  const next=event.key==="Home"?0:event.key==="End"?rows.length-1:index+(event.key==="ArrowUp"?-1:1);
+  rows[next]?.focus();
+  return;
+ }
  const direction={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
  if(event.altKey&&["ArrowUp","ArrowDown"].includes(event.key)&&event.target.dataset.node===String(active)&&!search.value.trim()){
   event.preventDefault();
@@ -1417,25 +1464,34 @@ function showPanel(dialog,title,focus){
  }
 }
 const imageToolbox=document.createElement("dialog"),imageToolboxTitle=document.createElement("h2");
-imageToolbox.className="rp-color-dialog";
+imageToolbox.className="rp-color-dialog ui-editor-image-toolbox";
 imageToolboxTitle.textContent=tr("Roblox Toolbox");
 imageToolbox.setAttribute("aria-label",imageToolboxTitle.textContent);
 const [toolboxLabel,toolboxId]=control("toolbox-image","Image asset ID","text");
-const toolboxPreview=document.createElement("div");toolboxPreview.style.cssText="position:relative;width:150px;height:150px";
+const toolboxPreview=document.createElement("div");toolboxPreview.className="ui-editor-toolbox-preview";
 const toolboxStatus=document.createElement("p");toolboxStatus.className="st-help";toolboxStatus.setAttribute("role","status");
 const storeLink=document.createElement("a");storeLink.textContent=tr("Open in Creator Store");storeLink.target="_blank";storeLink.rel="noopener noreferrer";storeLink.hidden=true;
+let toolboxListing=null;
+function toolboxImage(){
+ const asset=parseImageAsset(toolboxId.value);
+ if(!asset?.store)return asset;
+ const id=toolboxListing?.storeId===asset.id?toolboxListing.imageId:"";
+ return id?parseImageAsset(id):asset;
+}
 function previewToolbox(){
  const asset=parseImageAsset(toolboxId.value);
  toolboxPreview.replaceChildren();storeLink.hidden=!asset;
+ const image=toolboxImage();
  if(asset){
   storeLink.href="https://create.roblox.com/store/asset/"+asset.id;
-  rememberToolbox("Recent",asset.store?storeLink.href:asset.id);
+  rememberToolbox("Recent",image.store?storeLink.href:image.id);
   const result=document.createElement("div");result.style.height="100%";
-  toolboxPreview.append(result);showImageThumbnail(result,{image:asset.id,scaleType:"Fit"});
+  toolboxPreview.append(result);showImageThumbnail(result,{image:image.id,scaleType:"Fit"},true);
  }
- toolboxStatus.textContent=tr(!asset?"Enter a Roblox Image ID or asset URI.":asset.store?"Use the verified Image ID for export.":"Approximate thumbnail");
+ toolboxStatus.textContent=!asset?tr("Enter a Roblox Image ID or asset URI."):
+  image.store?tr("Use the verified Image ID for export."):tr("Image asset ID")+" · "+image.id;
 }
-function applyToolbox(kind,position,asset=parseImageAsset(toolboxId.value)){
+function applyToolbox(kind,position,asset=toolboxImage()){
  if(!asset||asset.store){previewToolbox();return;}
  if(!kind){
   const node=selected();
@@ -1451,13 +1507,26 @@ function applyToolbox(kind,position,asset=parseImageAsset(toolboxId.value)){
  rememberToolbox("Recent",asset.id);
  imageToolbox.close();
 }
-imageToolbox.append(imageToolboxTitle,toolboxLabel,action("Preview thumbnail","Image",previewToolbox),
- storeLink,toolboxStatus,toolboxPreview,action("Apply to selected object","Check",()=>applyToolbox()),
+const toolboxHeader=document.createElement("header");
+toolboxHeader.append(imageToolboxTitle,action("Close","Close",()=>imageToolbox.close()));
+const toolboxControls=document.createElement("div");
+toolboxControls.className="ui-editor-toolbox-controls";
+const toolboxDetail=document.createElement("div");
+toolboxDetail.className="ui-editor-toolbox-detail";
+toolboxDetail.append(toolboxPreview,toolboxStatus,storeLink);
+const toolboxActions=document.createElement("div");
+toolboxActions.className="ui-editor-toolbox-actions";
+toolboxActions.append(action("Apply to selected object","Check",()=>applyToolbox()),
  action("Insert ImageLabel","Plus",()=>applyToolbox("ImageLabel")),
- action("Insert ImageButton","Plus",()=>applyToolbox("ImageButton")),action("Close","Close",()=>imageToolbox.close()));
+ action("Insert ImageButton","Plus",()=>applyToolbox("ImageButton")));
+const toolboxManual=document.createElement("div");
+toolboxManual.className="ui-editor-toolbox-manual";
+toolboxManual.append(toolboxLabel,action("Preview thumbnail","Image",previewToolbox));
+imageToolbox.append(toolboxHeader,toolboxControls,toolboxManual,toolboxDetail,toolboxActions);
 workbench.append(imageToolbox);
 const [toolboxSourceLabel,toolboxSource]=control("toolbox-source","Resources","select",["Insert by ID","Creator Store","RoProfile Assets","Favorites","Recent"]);
 const [toolboxFilterLabel,toolboxFilter]=control("toolbox-filter","Search assets","search");
+toolboxFilter.maxLength=80;
 const toolboxResults=document.createElement("div");toolboxResults.className="ui-editor-toolbox-results";
 const toolboxKey="roprofile.ui-editor.assets.v1";
 let toolboxHistory={Favorites:[],Recent:[]},assetCatalog=[];
@@ -1473,26 +1542,34 @@ function rememberToolbox(key,value,toggle=false){
 }
 const [storeSortLabel,storeSort]=control("store-sort","Sort by","select",["Relevance","Trending","UpdatedTime"]);
 const [storeVerifiedLabel,storeVerified]=control("store-verified","Verified creators only","checkbox");
-const storeSearchStatus=document.createElement("p");storeSearchStatus.setAttribute("role","status");
-let storeItems=[],nextStorePage="",storeGeneration=0,storeTimer;
+const storeSearchStatus=document.createElement("p");storeSearchStatus.className="st-help";storeSearchStatus.setAttribute("role","status");
+let storeItems=[],nextStorePage="",storeGeneration=0,storeTimer,storeRequest;
+const stopStoreSearch=()=>{
+ clearTimeout(storeTimer);
+ storeRequest?.abort();
+ storeGeneration++;
+};
 const storeNext=action("Next page","ChevronRight",()=>loadStore(nextStorePage));
 async function loadStore(token=""){
  const generation=++storeGeneration;
  const query=toolboxFilter.value.trim();
  if(query.length<2)return;
  storeSearchStatus.textContent=tr("Searching Creator Store…");
+ storeRequest=new AbortController();
  storeNext.disabled=true;
  try{
   const params=new URLSearchParams({query,sort:storeSort.value,verified:String(storeVerified.checked)});
   if(token)params.set("pageToken",token);
-  const response=await fetch("https://api.roprofile.fun/api/creator-store-images?"+params,{
-   credentials:"omit",signal:AbortSignal.timeout(10000)
+  const response=await fetch(imageApiOrigin()+"/api/creator-store-images?"+params,{
+   credentials:"omit",signal:AbortSignal.any([storeRequest.signal,AbortSignal.timeout(10000)])
   });
   if(!response.ok)throw Error(String(response.status));
   const result=await response.json();
   if(!Array.isArray(result?.items))throw Error("Invalid Creator Store response");
   if(generation!==storeGeneration)return;
-  storeItems=result.items;nextStorePage=result.next;
+  storeItems=result.items.filter(item=>typeof item?.value==="string"&&parseImageAsset(item.value)?.store);
+  nextStorePage=typeof result.next==="string"?result.next:"";
+  toolboxResults.scrollTop=0;
   storeSearchStatus.textContent="";
   showToolboxResults();
  }catch(error){
@@ -1503,60 +1580,72 @@ async function loadStore(token=""){
  }
 }
 function scheduleStoreSearch(){
- clearTimeout(storeTimer);storeGeneration++;
+ stopStoreSearch();
  storeItems=[];nextStorePage="";storeNext.disabled=true;
- storeSearchStatus.textContent="";
+ const search=toolboxSource.value==="Creator Store"&&toolboxFilter.value.trim().length>=2;
+ storeSearchStatus.textContent=toolboxSource.value==="Creator Store"?tr(search?"Searching Creator Store…":"Enter at least 2 characters."):"";
  showToolboxResults();
- if(toolboxSource.value==="Creator Store")storeTimer=setTimeout(()=>loadStore(),400);
+ if(search)storeTimer=setTimeout(()=>loadStore(),400);
 }
 function showToolboxResults(){
  const source=toolboxSource.value,query=toolboxFilter.value.trim().toLowerCase();
- toolboxFilterLabel.hidden=toolboxResults.hidden=source==="Insert by ID";
+ toolboxManual.hidden=source!=="Insert by ID";
+ toolboxFilterLabel.hidden=toolboxResults.hidden=!toolboxManual.hidden;
  const store=source==="Creator Store";
- for(const control of [storeSortLabel,storeVerifiedLabel,storeSearchStatus,storeNext])control.hidden=!store;
- const items=store?storeItems:source==="RoProfile Assets"?assetCatalog.map(item=>({...item,value:item.imageId||"https://create.roblox.com/store/asset/"+item.storeId})):
+ for(const control of [storeSortLabel,storeVerifiedLabel,storeSearchStatus])control.hidden=!store;
+ storeNext.hidden=!store||!nextStorePage;
+ const items=store?storeItems:source==="RoProfile Assets"?assetCatalog.map(item=>({...item,value:"https://create.roblox.com/store/asset/"+item.storeId})):
   (toolboxHistory[source]??[]).map(value=>({value}));
  toolboxResults.replaceChildren();
  for(const item of items.filter(item=>store||[item.value,item.name,item.author,item.category,item.description,...(item.tags??[])].join(" ").toLowerCase().includes(query)).slice(0,40)){
   const asset=parseImageAsset(item.value);
-  const thumb=document.createElement("span");thumb.className="ui-editor-toolbox-thumb";showImageThumbnail(thumb,{image:asset.id,scaleType:"Fit"});
+  const imageId=typeof item.imageId==="string"&&parseImageAsset(item.imageId)?.store===false?item.imageId:"";
+  const thumb=document.createElement("span");thumb.className="ui-editor-toolbox-thumb";
+  thumb.setAttribute("aria-hidden","true");
+  showImageThumbnail(thumb,{image:imageId||asset.id,scaleType:"Fit"},true);
   const button=action("", "Image",()=>{
+   toolboxListing=asset.store?{storeId:asset.id,imageId}:null;
    toolboxId.value=item.value;previewToolbox();
   });
-  if(!asset.store){
+  if(imageId||!asset.store){
    button.draggable=true;
    button.addEventListener("dragstart",event=>{
-    event.dataTransfer.setData(imageDragType,asset.id);
+    event.dataTransfer.setData(imageDragType,imageId||asset.id);
     event.dataTransfer.effectAllowed="copy";
    });
   }
   button.append((item.name||"#"+asset.id)+(item.author?" · "+item.author:""));
   const row=document.createElement("div");row.append(thumb,button);toolboxResults.append(row);
  }
- if(!toolboxResults.childElementCount)toolboxResults.textContent=tr("No matching assets.");
+ if(!toolboxResults.childElementCount&&(!store||!storeSearchStatus.textContent))toolboxResults.textContent=tr("No matching assets.");
 }
 toolboxSource.onchange=scheduleStoreSearch;toolboxFilter.oninput=scheduleStoreSearch;
 storeSort.onchange=scheduleStoreSearch;storeVerified.onchange=scheduleStoreSearch;
-imageToolbox.addEventListener("close",()=>{clearTimeout(storeTimer);storeGeneration++;});
+imageToolbox.addEventListener("close",stopStoreSearch);
+toolboxId.addEventListener("input",()=>{toolboxListing=null;});
 toolboxId.addEventListener("keydown",event=>{
  if(event.key!=="Enter")return;
  event.preventDefault();event.stopPropagation();previewToolbox();
 });
-imageToolboxTitle.after(toolboxSourceLabel,toolboxFilterLabel,storeSortLabel,storeVerifiedLabel,storeSearchStatus,toolboxResults,storeNext);
-toolboxPreview.after(action("Copy Asset ID","Copy",async()=>{
- const asset=parseImageAsset(toolboxId.value);
+toolboxControls.append(toolboxSourceLabel,toolboxFilterLabel,storeSortLabel,storeVerifiedLabel);
+toolboxControls.after(storeSearchStatus,toolboxResults,storeNext);
+toolboxActions.prepend(action("Copy Asset ID","Copy",async()=>{
+ const asset=toolboxImage();
  if(!asset)return;
  try{await navigator.clipboard.writeText(asset.id);toolboxStatus.textContent=tr("Copied!");}
  catch{toolboxId.focus();toolboxId.select();}
 }),action("Toggle favorite","Image",()=>{
- const asset=parseImageAsset(toolboxId.value);
+ const asset=toolboxImage();
  if(!asset)return;
  rememberToolbox("Favorites",asset.store?"https://create.roblox.com/store/asset/"+asset.id:asset.id,true);
  showToolboxResults();
 }));
 async function openImageToolbox(){
- showPanel(imageToolbox,"image-toolbox",toolboxId);
- scheduleStoreSearch();
+ showPanel(imageToolbox,"image-toolbox",toolboxSource);
+ if(!imageToolbox.open)return;
+ imageToolbox.scrollTop=0;
+ if(toolboxSource.value==="Creator Store"&&storeItems.length)showToolboxResults();
+ else scheduleStoreSearch();
  try{
   const response=await fetch("/assets/roprofile-assets.json",{signal:AbortSignal.timeout(3000)});
   if(response.ok)assetCatalog=readAssetCatalog(await response.json());
@@ -1870,7 +1959,7 @@ workbench.addEventListener("keydown",event=>{
 });
 const keys=document.createElement("dialog"),keysTitle=document.createElement("h2"),keysHelp=document.createElement("p");
 keys.className="ui-editor-shortcuts rp-color-dialog";keys.setAttribute("aria-label",tr("Desktop shortcuts"));keysTitle.textContent=tr("Desktop shortcuts");
-keysHelp.textContent=tr("Desktop offers tree drag-and-drop and keyboard shortcuts. Delete removes a branch, F2 renames, F4 edits text, Ctrl+D duplicates, Ctrl+Z undoes, and Ctrl+Shift+Z redoes. Arrow keys move a focused layer; Shift increases the step and Alt temporarily disables snapping while dragging.");
+keysHelp.textContent=tr("Desktop offers tree drag-and-drop and keyboard shortcuts. Delete removes a branch, F2 renames, F4 edits text, Ctrl+D duplicates, Ctrl+Z undoes, and Ctrl+Shift+Z redoes. Arrow keys move a focused layer; Shift increases the step and Alt temporarily disables snapping while dragging.")+" "+tr("In Explorer, Ctrl+Up and Ctrl+Down move focus. Home and End jump to the first and last layer.");
 const textHelp=document.createElement("p");
 textHelp.textContent=tr("Double-click text on the canvas to edit it. Convert to Scale applies to the selected branch.");
 const viewHelp=document.createElement("p");
@@ -1934,7 +2023,10 @@ function applyGuides(delta,event){
  if(!drag.guides||event.altKey||!objectSnap.checked)return [false,false];
  return guides.map((guide,i)=>{
   const {ranges,position,size}=drag.guides;
-  const match=nearestAlignment(position[i],size[i],delta[i]/drag.scale,ranges[i],6);
+  const side=drag.resize?.[i];
+  if(side===0)return false;
+  const edge=side>0?position[i]+size[i]:position[i];
+  const match=nearestAlignment(edge,side?0:size[i],delta[i]/drag.scale,ranges[i],6);
   if(!match)return false;
   delta[i]+=match.correction*drag.scale;
   guide.style[i?"top":"left"]=match.target+"px";
@@ -1956,9 +2048,11 @@ stage.addEventListener("pointerdown",event=>{
  select(id,selection.has(id));stage.focus({preventScroll:true});
  if(editorTool==="select"||editorTool==="resize"&&!resize||layoutManaged(selected()))return;
  const node=selected(),targets=dragSelection(node,resize||rotation);
+ const canSnapResize=!node.rotation&&!parentRotation(node)&&!node.aspectConstraint&&
+  !node.sizeConstraint&&node.automaticSize==="None";
  drag={nodeId:id,mouse:event.pointerType==="mouse",moved:false,id:event.pointerId,x:event.clientX,y:event.clientY,
   resize:resize?.dataset.axes.split(",").map(Number),rotation:!!rotation,center,
-  guides:!resize&&!rotation?snapTargets(stage.querySelector(`[data-node="${id}"]`),targets):null,
+  guides:!rotation&&(!resize||canSnapResize)?snapTargets(stage.querySelector(`[data-node="${id}"]`),targets):null,
   startAngle:Math.atan2(event.clientY-center[1],event.clientX-center[0]),
   targets:targets.map(item=>{
    const layer=stage.querySelector(`[data-node="${item.id}"]`),geometry=renderedGeometry.get(layer);
@@ -1981,7 +2075,7 @@ stage.addEventListener("pointermove",event=>{
    const radians=Math.atan2(event.clientY-drag.center[1],event.clientX-drag.center[0])-drag.startAngle;
    const next=before.rotation+radians*180/Math.PI;
    item.rotation=wrappedRotation(event.shiftKey?Math.round(next/15)*15:next);
-  }else if(drag.resize)Object.assign(item,resizeGeometry(before,parent,drag.resize,[px/item.uiScale,py/item.uiScale],snap));
+  }else if(drag.resize)Object.assign(item,resizeGeometry(before,parent,drag.resize,[px/item.uiScale,py/item.uiScale],(value,axis)=>aligned[axis]?value:snap(value)));
   else {
    item.x=clamp("x",aligned[0]?before.x+px:snap(before.x+px));item.y=clamp("y",aligned[1]?before.y+py:snap(before.y+py));
    if(layer){
@@ -1997,7 +2091,10 @@ stage.addEventListener("pointermove",event=>{
   canvasInfo.textContent=`X ${node.x} · Y ${node.y} · ${Math.round(width)} × ${Math.round(height)} · ${node.rotation}°`;
   canvasInfo.style.visibility="visible";
  }
- if(drag.resize||drag.rotation)renderStage();else placeGizmo();
+ if(drag.resize||drag.rotation){
+  renderStage();
+  guides.forEach((guide,index)=>{if(aligned[index])stage.append(guide);});
+ }else placeGizmo();
 });
 for(const eventName of ["pointerup","pointercancel","lostpointercapture"]){
  stage.addEventListener(eventName,event=>{

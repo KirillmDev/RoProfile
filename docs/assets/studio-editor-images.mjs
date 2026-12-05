@@ -10,6 +10,11 @@ export function parseImageAsset(value){
  }catch{return null;}
 }
 
+export function imageApiOrigin(location=globalThis.location){
+ return ["localhost","127.0.0.1"].includes(location?.hostname)&&
+  new URLSearchParams(location.search).get("localApi")==="1"?location.origin:"https://api.roprofile.fun";
+}
+
 export function thumbnailLoader(fetcher=fetch){
  const entries=new Map(),pending=new Map();
  let timer;
@@ -18,8 +23,8 @@ export function thumbnailLoader(fetcher=fetch){
   for(const [id] of batch)pending.delete(id);
   let images={},ttl=60_000;
   try{
-   const response=await fetcher("https://api.roprofile.fun/api/asset-thumbnails?ids="+batch.map(([id])=>id).join(","),{
-    credentials:"omit",signal:AbortSignal.timeout(8000)
+   const response=await fetcher(imageApiOrigin()+"/api/asset-thumbnails?ids="+batch.map(([id])=>id).join(","),{
+    credentials:"omit",signal:AbortSignal.timeout(11000)
    });
    if(response.ok){images=(await response.json()).images??{};ttl=300_000;}
    else if(response.status===429)ttl=Math.max(ttl,(Number(response.headers.get("Retry-After"))||0)*1000);
@@ -30,7 +35,7 @@ export function thumbnailLoader(fetcher=fetch){
     const url=new URL(images[id]);
     if(url.protocol==="https:"&&url.hostname.endsWith(".rbxcdn.com")&&!url.username&&!url.password&&!url.port)href=url.href;
    }catch{}
-   entries.get(id).expires=Date.now()+ttl;
+   entries.get(id).expires=Date.now()+(href?ttl:ttl===300_000?60_000:ttl);
    resolve(href);
   }
   if(pending.size)timer=setTimeout(flush,25);else timer=undefined;
@@ -74,29 +79,4 @@ export function readAssetCatalog(document){
    name:value("name"),author:value("author"),category:value("category"),description:value("description"),
    tags:Array.isArray(item.tags)?item.tags.filter(tag=>typeof tag==="string").slice(0,20).map(tag=>tag.slice(0,48)):[]}];
  });
-}
-
-export async function searchCreatorStore({query,sort="Relevance",verified=false,pageToken=""},fetcher=fetch){
- const body={searchCategoryType:"Decal",query:query.trim().slice(0,80),maxPageSize:16,maxPriceCents:0,
-  sortCategory:["Relevance","Trending","UpdatedTime"].includes(sort)?sort:"Relevance",includeOnlyVerifiedCreators:verified===true};
- if(pageToken&&pageToken.length<=2048)body.pageToken=pageToken;
- const response=await fetcher("https://apis.roblox.com/toolbox-service/v2/assets:search",{
-  method:"POST",credentials:"omit",headers:{"Content-Type":"application/json"},
-  body:JSON.stringify(body),signal:AbortSignal.timeout(8000)
- });
- if(!response.ok)throw Error(String(response.status));
- const result=await response.json();
- if(!Array.isArray(result?.creatorStoreAssets))throw Error("Invalid Creator Store response");
- const items=result.creatorStoreAssets.slice(0,16).flatMap(item=>{
-  const {asset,creator}=item??{};
-  const id=asset?.id;
-  if(typeof id!=="string"&&!Number.isSafeInteger(id))return [];
-  if(!/^[1-9]\d{0,17}$/.test(String(id)))return [];
-  const type=asset.type??asset.assetType;
-  if(type!==undefined&&type!=="Decal"&&type!==13)return [];
-  return [{value:"https://create.roblox.com/store/asset/"+id,
-   name:typeof asset.name==="string"?asset.name.slice(0,120):"",
-   author:typeof creator?.name==="string"?creator.name.slice(0,120):""}];
- });
- return {items,next:typeof result.nextPageToken==="string"&&result.nextPageToken.length<=2048?result.nextPageToken:""};
 }
