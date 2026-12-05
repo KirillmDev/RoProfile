@@ -1,0 +1,194 @@
+import assert from "node:assert/strict";
+import {spawn} from "node:child_process";
+import {mkdir} from "node:fs/promises";
+import {resolve} from "node:path";
+import {chromium} from "playwright";
+
+const port=Number(process.env.ROPROFILE_AUDIT_PORT??8115),origin="http://127.0.0.1:"+port;
+const output=resolve(process.env.ROPROFILE_AUDIT_OUTPUT??"audit-screenshots/editor-components");
+const server=spawn(process.execPath,["scripts/preview-ui-editor.mjs"],{
+ env:{...process.env,ROPROFILE_PREVIEW_PORT:String(port)},stdio:["ignore","pipe","inherit"]
+});
+let browser;
+try{
+ await new Promise((resolve,reject)=>{
+  server.once("error",reject);server.once("exit",code=>reject(Error("Preview exited: "+code)));
+  server.stdout.once("data",resolve);
+ });
+ await mkdir(output,{recursive:true});
+ browser=await chromium.launch();
+ const page=await browser.newPage({viewport:{width:1366,height:768},acceptDownloads:true});
+ await page.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+ const errors=[];page.on("pageerror",error=>errors.push(error.message));page.setDefaultTimeout(8500);
+ const exact=(name,scope=page)=>scope.getByRole("button",{name,exact:true});
+ const tree=page.locator("#ui-editor-tree"),stage=page.locator("#ui-editor-stage"),tools=page.locator(".ui-editor-toolbar");
+ const form=page.locator("#ui-editor-inspector"),properties=page.locator(".ui-editor-component-inspector");
+ const row=id=>tree.locator(`[data-node="${id}"]`);
+ const fixture=()=>page.evaluate(()=>{
+  const data=JSON.parse(localStorage.getItem("roprofile.ui-editor.projects.v1"));
+  return data.projects[data.current].nodes;
+ });
+ const code=()=>page.locator("#ui-editor-code").inputValue();
+ const screen=(name)=>page.screenshot({path:resolve(output,name+".png"),animations:"disabled"});
+ async function menu(label,command){
+  const item=page.locator(".ui-editor-menus>details>summary").filter({hasText:new RegExp("^"+label+"$")});
+  await item.click();await exact(command,item.locator("..")).click();
+ }
+ async function set(field,value){
+  await field.fill(String(value));await field.blur();
+ }
+ async function insert(kind,parent){
+  if(parent){
+   const host=row(parent).locator("..");await host.hover();await exact("Insert child object",host).click();
+  }else await menu("Insert","Insert object");
+  const library=page.getByRole("dialog",{name:"Insert object"});
+  await exact(kind,library).click();
+  return (await fixture()).at(-1).id;
+ }
+ const fresh=await page.goto(origin+"/studio/ui-editor/");
+ assert.equal(fresh.status(),200);
+ await exact("Launch workspace").click();
+ // The built-in legacy sample migrates once and retains its original corners.
+ const builtIn=await fixture();
+ assert.equal(builtIn.filter(node=>node.kind==="UICorner").length,3);
+ await page.reload();
+ assert.deepEqual(await fixture(),builtIn);
+ await menu("File","New project");
+ await set(page.getByRole("textbox",{name:"Project name",exact:true}),"Shop UI");
+ const frame=await insert("Frame");
+ assert.equal((await fixture()).length,1);
+ assert.equal(await form.getByLabel("Corner radius",{exact:true}).count(),0);
+ const corner=await insert("UICorner",frame);
+ const cornerInset=properties.getByRole("spinbutton",{name:"CornerRadius Offset",exact:true});
+ await set(cornerInset,22);
+ await screen("RoProfile-UICorner");
+ const stroke=await insert("UIStroke",frame);
+ await set(properties.getByLabel("Thickness",{exact:true}),3);
+ const gradient=await insert("UIGradient",stroke);
+ assert.match(await code(),new RegExp(`element${gradient}\\.Parent = element${stroke}`));
+ await exact("Gradient editor",properties).click();
+ const gradientPanel=page.getByRole("dialog",{name:"Gradient editor"});
+ await exact("Stop color",gradientPanel).click();
+ const picker=page.locator(".ui-editor-color-picker[open]");
+ await picker.locator("input[aria-label=HEX]").fill("#234567");
+ await exact("Apply color",picker).click();
+ assert.match(await code(),/35, 69, 103/);
+ await exact("Close",gradientPanel).click();
+ await screen("RoProfile-UIGradient");
+ const header=await insert("Frame",frame);
+ await form.locator("summary").filter({hasText:/^Object$/}).click();
+ await set(form.getByLabel("Name",{exact:true}),"Header");
+ const text=await insert("TextLabel",header);
+ const button=await insert("TextButton",header);
+ await set(form.getByLabel("Y offset",{exact:true}),92);
+ await row(text).click();
+ const fontSection=form.locator("summary").filter({hasText:/^FontFace$/});
+ await fontSection.click();
+ await exact("Font picker",form).click();
+ const fonts=page.getByRole("dialog",{name:"Font picker"});
+ await fonts.getByLabel("Search fonts").fill("Amatic");
+ await exact("Amatic SC",fonts).click();
+ if(await fonts.isVisible())await exact("Close",fonts).click();
+ assert.match(await code(),/AmaticSC/);
+ // DnD changes the source parent and carries the nested gradient. The destination remains where it was.
+ const headerRow=row(header).locator(".."),box=await headerRow.boundingBox();
+ await row(stroke).dragTo(headerRow,{targetPosition:{x:box.width-48,y:box.height/2}});
+ let nodes=await fixture();
+ assert.equal(nodes.find(node=>node.id===stroke).parent,header);
+ assert.equal(nodes.find(node=>node.id===gradient).parent,stroke);
+ assert.equal(nodes.find(node=>node.id===header).parent,frame);
+ await row(stroke).focus();
+ const physical=(code,key,options={})=>page.evaluate(({code,key,options})=>document.activeElement.dispatchEvent(
+  new KeyboardEvent("keydown",{code,key,bubbles:true,cancelable:true,...options})),{code,key,options});
+ await physical("KeyZ","я",{ctrlKey:true});
+ assert.equal((await fixture()).find(node=>node.id===stroke).parent,frame);
+ await row(stroke).focus();
+ await physical("KeyZ","Я",{ctrlKey:true,shiftKey:true});
+ assert.equal((await fixture()).find(node=>node.id===stroke).parent,header);
+ await row(stroke).click();
+ await physical("KeyD","в",{ctrlKey:true});
+ assert.equal((await fixture()).filter(node=>node.kind==="UIStroke").length,2);
+ await page.keyboard.press("Delete");
+ assert.equal((await fixture()).filter(node=>node.kind==="UIStroke").length,1);
+ await row(stroke).click();await screen("RoProfile-UIStroke-Explorer");
+ await row(text).click();await row(button).click({modifiers:["Control"]});
+ const original=await fixture();
+ const textBox=await stage.locator(`[data-node="${text}"]`).boundingBox();
+ await page.mouse.move(textBox.x+textBox.width/2,textBox.y+textBox.height/2);await page.mouse.down();
+ await page.mouse.move(textBox.x+textBox.width/2+45,textBox.y+textBox.height/2+12,{steps:8});
+ await page.waitForFunction(()=>Number(document.querySelector('#ui-editor-inspector [name=x]').value)>24);
+ assert.deepEqual(await fixture(),original);
+ await page.keyboard.press("Escape");await page.mouse.up();
+ assert.deepEqual(await fixture(),original);
+ assert.equal(await form.getByLabel("X offset",{exact:true}).inputValue(),"24");
+ await page.mouse.move(textBox.x+textBox.width/2,textBox.y+textBox.height/2);await page.mouse.down();
+ await page.mouse.move(textBox.x+textBox.width/2+35,textBox.y+textBox.height/2+10,{steps:5});await page.mouse.up();
+ const moved=await fixture();
+ for(const id of [text,button])assert.ok(moved.find(node=>node.id===id).x>original.find(node=>node.id===id).x);
+
+ const gizmo=stage.locator(".ui-editor-gizmo");
+ const resize=await gizmo.locator('[data-axes="1,0"]').boundingBox();
+ assert.ok(resize);
+ await page.mouse.move(resize.x+resize.width/2,resize.y+resize.height/2);await page.mouse.down();
+ await page.mouse.move(resize.x+50,resize.y+resize.height/2,{steps:7});
+ await page.waitForTimeout(60);
+ assert.notEqual(await form.getByRole("spinbutton",{name:"Width",exact:true}).inputValue(),"");
+ const beforeResize=await fixture();await page.mouse.up();
+ const afterResize=await fixture();
+ for(const id of [text,button])assert.ok(afterResize.find(node=>node.id===id).width>beforeResize.find(node=>node.id===id).width);
+ const rotate=await gizmo.locator(".ui-editor-rotate").boundingBox();
+ await page.mouse.move(rotate.x+rotate.width/2,rotate.y+rotate.height/2);await page.mouse.down();
+ await page.mouse.move(rotate.x+70,rotate.y+40,{steps:8});await page.mouse.up();
+ assert.ok((await fixture()).filter(node=>[text,button].includes(node.id)).every(node=>node.rotation!==0));
+ await row(text).click();
+ await physical("KeyV","м");
+ assert.equal(await stage.getAttribute("data-tool"),"select");
+ const canvas=await stage.boundingBox();
+ const target=await stage.locator(`[data-node="${frame}"]`).boundingBox();
+ await page.mouse.move(canvas.x+2,canvas.y+2);await page.mouse.down();
+ await page.mouse.move(target.x+target.width+30,target.y+target.height+35,{steps:9});
+ await stage.locator(".is-marquee-match").first().waitFor();
+ assert.match(await stage.locator(".ui-editor-marquee").innerText(),/Selected objects/);
+ await page.keyboard.press("Escape");await page.mouse.up();
+ const viewport=page.locator("#ui-editor-viewport");
+ await viewport.selectOption("390x720");
+ assert.equal(await stage.evaluate(node=>node.style.aspectRatio),"390 / 720");
+ await viewport.selectOption("800x450");
+ await exact("Grid settings",tools).click();
+ const grid=page.getByRole("dialog",{name:"Grid settings"});
+ await exact("32",grid).click();
+ assert.equal(await grid.getByLabel("Grid size (px)").inputValue(),"32");
+ await screen("RoProfile-Grid-Settings");
+ await page.keyboard.press("Escape");
+ await row(header).locator("..").hover();await exact("Insert child object",row(header).locator("..")).click();
+ await screen("RoProfile-Insert-Object");await page.keyboard.press("Escape");
+ const roundtrip=await page.evaluate(async()=>{
+  const {exportRbxmx,importRbxmx}=await import("/assets/studio-editor-rbxmx.mjs");
+  const {encodeLuauProject,decodeLuauProject,encodeProject,decodeProject}=await import("/assets/studio-editor-projects.mjs");
+  const data=JSON.parse(localStorage.getItem("roprofile.ui-editor.projects.v1"));
+  const {nodes,name}=data.projects[data.current];
+  return {xml:importRbxmx(exportRbxmx(nodes),{objects:true}),rp:decodeProject(encodeProject("project",name,nodes)),
+   luau:decodeLuauProject(encodeLuauProject(name,nodes))};
+ });
+ assert.ok(roundtrip.rp&&roundtrip.luau&&roundtrip.xml);
+ assert.deepEqual(roundtrip.rp.nodes,roundtrip.luau.nodes);
+ const xml=roundtrip.xml.nodes;
+ assert.equal(xml.find(node=>node.kind==="UIGradient").parent,xml.find(node=>node.kind==="UIStroke").id);
+ assert.equal(xml.find(node=>node.kind==="UICorner").props.CornerRadius[1],22);
+ await page.reload();
+ assert.equal((await fixture()).filter(node=>node.kind==="UIStroke").length,1);
+ await exact("Fullscreen",tools).click();
+ await exact("Exit fullscreen",tools).waitFor();
+ await tools.click({button:"right",position:{x:480,y:12}});
+ assert.equal(await page.locator(".ui-editor-context:popover-open").count(),1);
+ await page.keyboard.press("Escape");
+ await exact("Exit fullscreen",tools).click();
+ await page.setViewportSize({width:390,height:844});
+ assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+ await page.setViewportSize({width:1366,height:768});
+ await screen("RoProfile-Canvas");
+ assert.deepEqual(errors,[]);
+ console.log("Components: legacy migration, Shop authoring, modifier subtree drag, physical shortcuts, group resize/rotation, typed export round-trips and fullscreen context.");
+}finally{
+ await browser?.close();server.kill();
+}

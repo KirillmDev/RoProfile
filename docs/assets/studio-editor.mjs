@@ -1,14 +1,14 @@
 import {parseImageAsset,thumbnailLoader,readAssetCatalog,imageApiOrigin} from "./studio-editor-images.mjs?v=3";
-import {layoutSchemas,nodeLayout,normalizeLayout,layoutBoxes} from "./studio-editor-layouts.mjs?v=5";
-import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=8";
-import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment,screenPreviewRegions} from "./studio-editor-geometry.mjs?v=9";
-import {createSequenceEditor} from "./studio-editor-sequence.mjs?v=7";
-import {builtinTemplates} from "./studio-editor-templates.mjs?v=9";
+import {layoutSchemas,nodeLayout,layoutBoxes} from "./studio-editor-layouts.mjs?v=5";
+import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=9";
+import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment,screenPreviewRegions} from "./studio-editor-geometry.mjs?v=10";
+import {createSequenceEditor} from "./studio-editor-sequence.mjs?v=8";
+import {builtinTemplates} from "./studio-editor-templates.mjs?v=10";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
-import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=10";
-import {tr as translate} from "./locales.mjs?v=2.4.50";
-import {automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage} from "./studio-editor-core.mjs?v=13";
+import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=11";
+import {tr as translate} from "./locales.mjs?v=2.4.51";
+import {automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=14";
 
 const $=selector=>document.querySelector(selector);
 const tr=label=>{
@@ -63,6 +63,7 @@ function section(label,specs,host=form){
  const group=document.createElement("details"),heading=document.createElement("summary"),grid=document.createElement("div");
  heading.textContent=tr(label==="Gradient"?"UI editor Gradient":label);addIcon(heading,({Object:"Layers",Transform:"Grid","Layer appearance":"Eye",Typography:"Message",Image:"Image",Scrolling:"List",FontFace:"Message",Gradient:"Grid","Canvas group":"Layers",Behavior:"Settings","Size constraints":"Grid","Text size constraints":"Message","Text input":"Message","Spacing and scale":"EditorPadding","Flex item":"EditorMove","Automatic sizing":"Maximize","Layout component":"List"})[label]??"Layers");grid.className="ui-editor-fields";
  const inputs=specs.map(spec=>{const [label,input]=control(...spec);grid.append(label);return input;});
+ if(["Gradient","Spacing and scale","Flex item","Size constraints","Text size constraints"].includes(label))group.hidden=true;
  group.append(heading,grid);host.append(group);
  return [group,inputs];
 }
@@ -86,82 +87,20 @@ const [, [fontFamilyInput]]=section("FontFace", [["fontFamily","Font family","se
 fontFamilyInput.add(new Option(tr("Legacy font"),""));
 for(const [family,record] of Object.entries(fontFamilies))fontFamilyInput.add(new Option(record.name+(record.files.length?"":" · "+tr("Roblox export only")),family));
 const fontFaceSection=fontFamilyInput.closest("details");
-const [gradientSection]=section("Gradient", [["gradient","Enable gradient","checkbox"],["gradientTarget","Gradient target","select",["object","stroke"]],
- ["gradientRotation","Gradient rotation","number"],["gradientOffsetX","Gradient X offset","number"],["gradientOffsetY","Gradient Y offset","number"],
- ["gradientStart","Gradient start","color"],["gradientStartTransparency","Start transparency","number"],
- ["gradientMiddle","Middle stop","checkbox"],["gradientTime","Middle position","number"],
- ["gradientMid","Gradient middle","color"],["gradientMidTransparency","Middle transparency","number"],
- ["gradientEnd","Gradient end","color"],["gradientEndTransparency","End transparency","number"]]);
 const [typography]=section("Typography", [["font","Font","select",fonts],["horizontal","Horizontal alignment","select",["Left","Center","Right"]],["vertical","Vertical alignment","select",["Top","Center","Bottom"]],["textTransparency","Text transparency","number"],["wrapped","Wrap text","checkbox"],["textScaled","Scale text","checkbox"]]);
 const [textBoxSettings,[placeholder]]=section("Text input",[["placeholder","Placeholder text","text"],["placeholderColor","Placeholder color","color"],["clearText","Clear on focus","checkbox"],["multiLine","Multiline","checkbox"],["textEditable","Text editable","checkbox"]]);
 placeholder.maxLength=120;
-const [constraintsSection]=section("Size constraints", [
- ["aspectConstraint","Keep aspect ratio","checkbox"],["ratio","Aspect ratio","number"],
- ["sizeConstraint","Limit object size","checkbox"],["minWidth","Minimum width","number"],["minHeight","Minimum height","number"],
- ["maxWidth","Maximum width","number"],["maxHeight","Maximum height","number"]
-]);
-const [textConstraintSection]=section("Text size constraints",[
- ["textConstraint","Limit text size","checkbox"],["minText","Minimum text size","number"],["maxText","Maximum text size","number"]
-]);
 const [imageSettings,[image]]=section("Image", [["image","Image asset ID","text"],["imageTransparency","Image transparency","number"],["imageColor","Image tint","color"],["scaleType","Scale type","select",["Stretch","Slice","Tile","Fit","Crop"]],["resampleMode","ResampleMode","select",["Default","Pixelated"]],["rectOffsetX","ImageRectOffset X","number"],["rectOffsetY","ImageRectOffset Y","number"],["rectSizeX","ImageRectSize X","number"],["rectSizeY","ImageRectSize Y","number"],["sliceLeft","SliceCenter Min X","number"],["sliceTop","SliceCenter Min Y","number"],["sliceRight","SliceCenter Max X","number"],["sliceBottom","SliceCenter Max Y","number"],["tileOffsetX","TileSize X Offset","number"],["tileOffsetY","TileSize Y Offset","number"],["tileScaleX","TileSize X Scale","number"],["tileScaleY","TileSize Y Scale","number"],["sliceScale","SliceScale","number"]]);
 image.inputMode="numeric";image.maxLength=18;
 const [scrollSettings]=section("Scrolling", [["canvasHeight","Canvas height","number"]]);
 const [groupSettings]=section("Canvas group",[["groupColor","Group tint","color"],["groupTransparency","Group transparency","number"]]);
 section("Behavior",[["interactable","Interactable","checkbox"],["selectable","Selectable","checkbox"],["selectionOrder","Selection order","number"],["layoutOrder","Layout order","number"],["borderMode","Border mode","select",["Outline","Middle","Inset"]]]);
-const [layoutProperties]=section("List layout",[["listLayout","Fill direction","select",["None","Vertical","Horizontal"]],["listGap","List gap","number"]]);
 const listNotice=document.createElement("p");listNotice.className="st-help";listNotice.textContent=tr("Position is controlled by the parent layout.");
 transformSection.before(listNotice);
-const [componentSection,[componentKind]]=section("Layout component",[["layoutKind","Roblox class","select",["None",...Object.keys(layoutSchemas)]]]);
-const componentFields=document.createElement("div");componentFields.className="ui-editor-fields";componentSection.append(componentFields);
-const layoutSupport=document.createElement("p");layoutSupport.className="st-help";componentSection.append(layoutSupport);
 const pageIndex=new Map();
-function syncLayout(node){
- componentSection.hidden=!canContain(node.kind);
- const component=nodeLayout(node);
- componentKind.value=component?.kind??"None";
- componentFields.replaceChildren();
- layoutProperties.hidden=!canContain(node.kind)||Boolean(node.layout);
- layoutSupport.textContent=component?.kind==="UITableLayout"?tr("Table preview estimates track sizes from visible cells."):
-  component?.kind==="UIPageLayout"?tr("Page preview shows one child at a time. Studio handles transitions and input."):"";
- if(!component)return;
- function update(key,value){
-  const next=normalizeLayout({...nodeLayout(node),[key]:value});
-  if(next){node.layout=next;renderTree();change();}
- }
- for(const [key,spec] of Object.entries(layoutSchemas[component.kind])){
-  const value=component[key];
-  const parts=Array.isArray(value)?(value.length===2?["Scale","Offset"]:["X Scale","X Offset","Y Scale","Y Offset"]):[""];
-  for(const [index,part] of parts.entries()){
-   const [label,input]=control(key,part?key+" "+part:key,spec.values?"select":spec.type==="bool"?"checkbox":"number",spec.values?.filter(Boolean));
-   if(spec.type==="bool")input.checked=value;else input.value=Array.isArray(value)?value[index]:value;
-   if(input.type==="number")input.step=spec.type==="int"||part.endsWith("Offset")?1:"any";
-   input.onchange=()=>{
-    let next=input.type==="checkbox"?input.checked:input.type==="number"?input.valueAsNumber:input.value;
-    if(Array.isArray(value)){const copy=[...nodeLayout(node)[key]];copy[index]=next;next=copy;}
-    update(key,next);syncLayout(node);
-   };
-   componentFields.append(label);
-  }
- }
- if(component.kind==="UIPageLayout"){
-  const [label,input]=control("previewPage","Preview page","number");
-  const count=nodes.filter(item=>item.parent===node.id&&item.visible).length;
-  Object.assign(input,{min:1,max:Math.max(1,count),step:1,value:Math.min(count||1,(pageIndex.get(node.id)??0)+1),disabled:!count});
-  input.onchange=()=>{pageIndex.set(node.id,Math.max(0,Math.min(count-1,Math.floor(input.valueAsNumber||1)-1)));renderStage();};
-  componentFields.append(label);
- }
-}
-componentKind.onchange=()=>{
- const node=selected();if(!node)return;
- node.layout=normalizeLayout({kind:componentKind.value});
- node.listLayout="None";node.listGap=0;
- sync();change();
-};
-section("Spacing and scale",[...paddingSides.map(side=>["padding"+side+"Scale","Padding "+side.toLowerCase()+" scale","number"]),["uiScale","UI scale","number"],["paddingLeft","Padding left","number"],["paddingRight","Padding right","number"],["paddingTop","Padding top","number"],["paddingBottom","Padding bottom","number"]]);
-section("Flex item",[["flexEnabled","Enable flex item","checkbox"],["flexMode","Flex mode","select",flexModes],
- ["flexGrow","Grow ratio","number"],["flexShrink","Shrink ratio","number"],["flexAlignment","Item line alignment","select",lineAlignments]]);
 section("Automatic sizing",[["automaticSize","Automatic size","select",automaticSizes]]);
-const fields=[...form.querySelectorAll("[name]")].filter(field=>field!==parentChoice&&field!==componentKind);
+for(const field of form.querySelectorAll("[name]"))if(modifierFields.has(field.name))field.closest("label")?.remove();
+const fields=[...form.querySelectorAll("[name]")].filter(field=>field!==parentChoice);
 const toolbar=document.createElement("div");toolbar.className="ui-editor-toolbar";workbench.prepend(toolbar);
 const [gridLabel,grid]=control("grid","Show grid","checkbox");
 const [snapLabel,snapping]=control("snap","Snap to grid","checkbox");
@@ -199,7 +138,7 @@ fullscreen.onclick=async()=>{
 };
 document.addEventListener("fullscreenchange",updateFullscreen);
 document.addEventListener("keydown",event=>{
- if(event.key==="Escape"&&workbench.classList.contains("is-expanded")){workbench.classList.remove("is-expanded");updateFullscreen();fullscreen.focus();}
+ if(event.key==="Escape"&&!event.defaultPrevented&&workbench.classList.contains("is-expanded")){workbench.classList.remove("is-expanded");updateFullscreen();fullscreen.focus();}
 });
 updateFullscreen();
 const collapsed=new Set();
@@ -216,7 +155,7 @@ try{
  if(Array.isArray(data?.projects)&&data.projects.length<=projectLimit){
   projects=data.projects.flatMap(project=>{
    const nodes=restoreNodes(project.nodes);
-   return nodes&&typeof project.name==="string"&&project.name.trim()&&project.name.length<=80?[{name:project.name,nodes,palette:normalizePalette(project.palette)??[],screen:restoreScreenGui(project.screen)??undefined}]:[];
+   return nodes&&typeof project.name==="string"&&project.name.trim()&&project.name.length<=80?[{name:project.name,nodes:migrateComponents(nodes),palette:normalizePalette(project.palette)??[],screen:restoreScreenGui(project.screen)??undefined}]:[];
   });
   if(Number.isInteger(data.current)&&data.current>=0&&data.current<projects.length)current=data.current;
  }
@@ -224,7 +163,7 @@ try{
 if(!projects.length){
  let previous;
  try{previous=restoreNodes(JSON.parse(localStorage.getItem(legacyKey)));}catch{}
- projects=[{name:tr("Untitled project"),nodes:previous??sample}];
+ projects=[{name:tr("Untitled project"),nodes:migrateComponents(previous??sample)}];
 }
 let nodes=projects[current].nodes,active=nodes[0]?.id??null,drag=null;
 const selection=new Set(),hiddenInEditor=new Set(),lockedInEditor=new Set();
@@ -234,7 +173,7 @@ const selected=()=>nodes.find(node=>node.id===active);
 const dimensions=()=>viewport.value==="custom"?[customWidth.valueAsNumber,customHeight.valueAsNumber].map((value,index)=>
  Number.isFinite(value)?Math.min(3840,Math.max(240,Math.round(value))):[800,450][index]):viewport.value.split("x").map(Number);
 const currentScreen=()=>projects[current].screen??screenGuiDefaults;
-const rootSize=()=>screenPreviewRegions(...dimensions(),currentScreen().ScreenInsets).layout.slice(2);
+const rootSize=()=>paddedSize(rootContainer(nodes.filter(node=>node.parent===null&&isComponent(node.kind))),...screenPreviewRegions(...dimensions(),currentScreen().ScreenInsets).layout.slice(2));
 let previous=JSON.stringify(nodes);
 const history=[],future=[];
 let saved=false;
@@ -287,7 +226,7 @@ function convertGeometry(scope="both",unit="scale",wholeBranch=true){
   Number(layer.dataset.node),renderedGeometry.get(layer)?.parent
  ]));
  const converted=editable.map(item=>scaleNode(item,
-  renderedParents.get(item.id)??parentSize(nodes,item.id,rootSize()),scope,unit));
+  renderedParents.get(item.id)??parentSize(projectGui(nodes),item.id,rootSize()),scope,unit));
  if(converted.some(item=>!item)){projectStatus.textContent=tr("This geometry is outside the supported conversion range.");return;}
  const byId=new Map(converted.map(item=>[item.id,item]));
  const proposed=nodes.map(item=>byId.has(item.id)?{...byId.get(item.id),parent:item.parent}:item);
@@ -319,7 +258,7 @@ for(const [row,y] of [[0,0],[1,.5],[2,1]])for(const [column,x] of [[0,0],[1,.5],
  const button=action(label,"Grid",()=>{
   const node=selected();if(!node||layoutManaged(node))return;
   const layer=stage.querySelector(`[data-node="${node.id}"]`);
-  const [width,height]=renderedGeometry.get(layer)?.size??logicalNodeSize(node,...parentSize(nodes,node.id,rootSize()));
+  const [width,height]=renderedGeometry.get(layer)?.size??logicalNodeSize(node,...parentSize(projectGui(nodes),node.id,rootSize()));
   if(keepAnchor.checked){
    const dx=(x-node.anchorX)*width,dy=(y-node.anchorY)*height;
    const [rx,ry]=node.uiScale===1?[dx,dy]:rotateVector([dx*node.uiScale,dy*node.uiScale],node.rotation);
@@ -356,24 +295,23 @@ const responsiveActions=[
 ];
 for(const [label,values] of responsiveActions)toolkit.append(action(label,"Grid",()=>responsiveEdit(values)));
 toolkit.append(action("Scale text in selection","Message",()=>{
- const node=selected();if(!node)return;
+ const node=selected();if(!node||isComponent(node.kind))return;
  const scope=conversionScope(),ids=new Set((scope==="project"?nodes:scope?branchNodes(nodes,node.id):[node]).map(item=>item.id));
  nodes=nodes.map(item=>ids.has(item.id)&&isText(item.kind)?{...item,textScaled:true}:item);
  sync();save();
 }));
 const newTextConstraint=action("Add text size constraint","Message",()=>{
  const node=selected();if(!isText(node?.kind))return;
- node.textConstraint=true;node.textScaled=true;textConstraintSection.open=true;syncFields();change();
+ node.textScaled=true;appendObject("UITextSizeConstraint",node.id);
 });
 toolkit.append(action("Add aspect ratio constraint","Grid",()=>{
  const node=selected();if(!node)return;
  const layer=stage.querySelector(`[data-node="${node.id}"]`);
- const [width,height]=renderedGeometry.get(layer)?.size??logicalNodeSize(node,...parentSize(nodes,node.id,rootSize()));
- node.ratio=clamp("ratio",width/height);node.aspectConstraint=true;
- constraintsSection.open=true;syncFields();change();
+ const [width,height]=renderedGeometry.get(layer)?.size??logicalNodeSize(node,...parentSize(projectGui(nodes),node.id,rootSize()));
+ appendObject("UIAspectRatioConstraint",node.id,{AspectRatio:clamp("ratio",width/height)});
 }),action("Add size constraint","Grid",()=>{
  const node=selected();if(!node)return;
- node.sizeConstraint=true;constraintsSection.open=true;syncFields();change();
+ appendObject("UISizeConstraint",node.id);
 }),newTextConstraint);
 const diagnostics=document.createElement("div");diagnostics.className="ui-editor-diagnostics";diagnostics.setAttribute("aria-live","polite");
 toolkit.append(action("Responsive UI check","Monitor",runDiagnostics),diagnostics);
@@ -431,7 +369,7 @@ function openProject(index){
 }
 function addProject(title,content,palette=[],screen){
  if(projects.length>=projectLimit){projectStatus.textContent=tr("The local project limit is 8.");return;}
- projects.push({name:title,nodes:content,palette,screen});openProject(projects.length-1);persist();
+ projects.push({name:title,nodes:migrateComponents(content),palette,screen});openProject(projects.length-1);persist();
 }
 projectChoice.onchange=()=>{openProject(Number(projectChoice.value));persist();};
 projectName.onchange=()=>{
@@ -450,7 +388,7 @@ openFile.onchange=async()=>{
    if(name.endsWith(".rpui"))data=decodeProject(await file.text());
    else if(name.endsWith(".luau"))data=decodeLuauProject(await file.text());
    else if(name.endsWith(".rbxmx")){
-    const model=importRbxmx(await file.text());
+    const model=importRbxmx(await file.text(),{objects:true});
     if(model){
      addProject(file.name.slice(0,-6).slice(0,80)||tr("Untitled project"),model.nodes,[],model.screen);
      projectStatus.textContent=model.omitted.length?tr("Skipped unsupported Roblox classes:")+" "+model.omitted.join(", "):tr("Roblox model imported.");
@@ -462,7 +400,7 @@ openFile.onchange=async()=>{
  if(!data){projectStatus.textContent=tr("Invalid or unsupported RoProfile file.");return;}
  if(data.kind==="project"){addProject(data.name,data.nodes,data.palette,data.screen);return;}
  const parent=nest.checked&&canContain(selected()?.kind)?active:null;
- const result=insertBranch(nodes,data.nodes,parent);
+ const result=insertBranch(nodes,migrateComponents(data.nodes),parent);
  if(!result){projectStatus.textContent=tr("The layout can contain up to 40 elements.");return;}
  nodes=result.nodes;search.value="";select(result.id);save();
 };
@@ -490,6 +428,9 @@ $(".ui-editor-layers h2").append(explorerTools);
 search.addEventListener("input",renderTree);
 function renameObject(){
  if(!selected())return;
+ if(isComponent(selected().kind)){
+  const field=componentInspector.querySelector('input[name="component-name"]');field.focus();field.select();return;
+ }
  name.closest("details").open=true;
  name.focus();name.select();
 }
@@ -503,33 +444,9 @@ function duplicateObject(){
  save();
 }
 rename.onclick=renameObject;duplicate.onclick=duplicateObject;
-const modifiers=[
- ...Object.keys(layoutSchemas).map(kind=>[kind,"layoutKind",node=>nodeLayout(node)?.kind===kind]),
- ["UIScale","uiScale",node=>node.uiScale!==1],
- ["UIFlexItem","flexEnabled",node=>node.flexEnabled],
- ["UIPadding","paddingLeft",node=>paddingSides.some(side=>node["padding"+side]||node["padding"+side+"Scale"])],
- ["UICorner","radius",node=>node.radius>0&&node.kind!=="ScrollingFrame"],
- ["UIStroke","stroke",node=>node.stroke>0],
- ["UIGradient","gradient",node=>objectGradient(node)||strokeGradient(node)],
- ["UIAspectRatioConstraint","aspectConstraint",node=>node.aspectConstraint],
- ["UISizeConstraint","sizeConstraint",node=>node.sizeConstraint],
- ["UITextSizeConstraint","textConstraint",node=>node.textConstraint]
-];
 const modifierIcons={UICorner:"EditorResponsive",UIStroke:"EditorStroke",UIGradient:"Image",UIScale:"EditorResize",
  UIFlexItem:"EditorMove",UIPadding:"EditorPadding",UIAspectRatioConstraint:"Monitor",UISizeConstraint:"Maximize",UITextSizeConstraint:"Message"};
-function modifierRow(node,[label,key],depth){
- const item=document.createElement("button");item.type="button";item.className="button button-outline ui-editor-modifier";
- item.textContent=label;addIcon(item,modifierIcons[label]??"List");
- item.style.setProperty("--tree-depth",depth);
- item.dataset.depth=depth;
- item.onclick=()=>{
-  select(node.id);
-  const field=form.elements[key];
-  field.closest("details")?.setAttribute("open","");
-  field.scrollIntoView({block:"nearest"});field.focus({preventScroll:true});
- };
- return item;
-}
+const classIcon=kind=>objectIcons[kind]??modifierIcons[kind]??"List";
 function treeStorageKey(){return "roprofile.ui-editor.tree."+current;}
 function storeTreeState(){
  try{
@@ -547,7 +464,7 @@ function restoreTreeState(){
 function renderTree(){
  const query=search.value.trim().toLocaleLowerCase(),matches=new Set(),visible=new Set();
  if(query)for(const node of [...nodes].reverse()){
-  if([node.name,node.kind,...modifiers.filter(([, ,shown])=>shown(node)).map(([title])=>title)].some(text=>text.toLocaleLowerCase().includes(query))){matches.add(node.id);visible.add(node.id);}
+  if([node.name,node.kind].some(text=>text.toLocaleLowerCase().includes(query))){matches.add(node.id);visible.add(node.id);}
   if(visible.has(node.id))visible.add(node.parent);
  }
  rename.disabled=duplicate.disabled=!selected();
@@ -566,24 +483,35 @@ function renderTree(){
  root.textContent="ScreenGui";addIcon(root,"Monitor");tree.append(root);
  tree.tabIndex=0;
  tree.setAttribute("aria-label",tr("UI Explorer"));
- function append(parent,depth){
-  for(const node of children.get(parent)??[]){
+ function append(parent,depth,ancestry=[]){
+  const siblings=children.get(parent)??[];
+  for(const [index,node] of siblings.entries()){
    const row=document.createElement("div"),button=document.createElement("button");
    row.className="ui-editor-tree-row";
    row.style.setProperty("--tree-depth",depth);row.dataset.depth=depth;
+   const continuation=index<siblings.length-1;
+   for(const [column,ongoing] of [...ancestry,continuation].entries()){
+    if(column>=9)break;
+    if(!ongoing&&column!==ancestry.length)continue;
+    const line=document.createElement("span");line.className="ui-editor-tree-line";
+    if(column===ancestry.length)line.classList.add("is-elbow");
+    if(!ongoing)line.classList.add("is-last");
+    line.style.setProperty("--line-depth",column+1);row.append(line);
+   }
    button.type="button";button.className="button button-outline";button.dataset.node=String(node.id);
    button.setAttribute("aria-pressed",String(node.id===active||selection.has(node.id)));
    const title=document.createElement("span"),kind=document.createElement("small");
    title.textContent=node.name;kind.textContent=node.kind;kind.setAttribute("aria-hidden","true");
    const caption=document.createElement("span");
    caption.className="ui-editor-layer-caption";caption.append(title,kind);
-   button.append(icon(objectIcons[node.kind]),caption);button.draggable=!query;
-   if(!node.visible||hiddenInEditor.has(node.id)){
+   button.append(icon(classIcon(node.kind)),caption);button.draggable=!query;
+   if(isComponent(node.kind))row.dataset.component="true";
+   if(node.visible===false||hiddenInEditor.has(node.id)){
     button.append(icon("Eye"));row.classList.add("is-hidden-layer");
    }
    if(lockedInEditor.has(node.id))button.append(icon("Lock"));
-   const components=modifiers.filter(([, ,shown])=>shown(node));
-   if(!query&&(children.has(node.id)||components.length)){
+
+   if(!query&&children.has(node.id)){
     const toggle=document.createElement("button");
     toggle.type="button";toggle.className="button button-outline";toggle.dataset.toggle=String(node.id);
     toggle.setAttribute("aria-expanded",String(!collapsed.has(node.id)));
@@ -592,10 +520,14 @@ function renderTree(){
    }else{
     const spacer=document.createElement("span");spacer.className="ui-tree-toggle-space";row.append(spacer);
    }
-   row.append(button);tree.append(row);
+   row.append(button);
+   if(canInsertChild(node.kind)){
+    const plus=action("Insert child object","Plus",event=>{event.stopPropagation();openInsert(node.id);});
+    compactAction(plus);plus.classList.add("ui-editor-row-insert");row.append(plus);
+   }
+   tree.append(row);
    if(query||!collapsed.has(node.id)){
-    for(const component of components)if(!query||component[0].toLowerCase().includes(query))tree.append(modifierRow(node,component,depth+1));
-    append(node.id,depth+1);
+    append(node.id,depth+1,[...ancestry,continuation]);
    }
   }
  }
@@ -603,7 +535,8 @@ function renderTree(){
  tree.scrollTop=oldScroll;
  if(!query)storeTreeState();
  empty.hidden=nodes.length>0;
- scale.disabled=saveBranch.disabled=toolkit.hidden=!selected();
+ saveBranch.disabled=!selected();
+ scale.disabled=toolkit.hidden=!selected()||isComponent(selected()?.kind);
  for(const button of anchorGrid.children)button.setAttribute("aria-pressed",String(button.dataset.anchor===selected()?.anchorX+","+selected()?.anchorY));
 }
 const loadedFonts=new Map();
@@ -628,14 +561,16 @@ function gradientPaint(node,base,transparency,rotation,{offset=0,span=1}={}){
   `color-mix(in srgb, ${colorAt(color)} ${(1-transparency)*(1-alpha)*100}%, transparent) ${50+(time-.5)*span*100+offset}%`);
  return `linear-gradient(${rotation+90}deg in srgb, ${stops.join(", ")})`;
 }
-function strokeGradient(node){return node.strokeEnabled&&node.gradient&&node.gradientTarget==="stroke"&&node.stroke>0;}
+function strokeGradient(node){return node.strokeEnabled&&node.stroke>0&&(node.strokePaint?.gradient||node.gradient&&node.gradientTarget==="stroke");}
 function objectGradient(node){return node.gradient&&node.gradientTarget==="object"&&hasObjectGradient(node.kind);}
 const renderedGeometry=new WeakMap();
 function placeGizmo(){
  const node=selected(),layer=stage.querySelector(`[data-node="${active}"]`);
  let gizmo=stage.querySelector(".ui-editor-gizmo");
  if(previewMode||!node||layoutManaged(node)||!layer?.getClientRects().length||isLocked(node.id)){gizmo?.remove();return;}
- const box=layer.getBoundingClientRect(),canvas=stage.getBoundingClientRect();
+ const groupItems=groupTargets(node),guis=projectGui(nodes);
+ const group=groupBounds(groupItems);
+ const box=group??layer.getBoundingClientRect(),canvas=stage.getBoundingClientRect();
  if(!gizmo){
   gizmo=document.createElement("div");gizmo.className="ui-editor-gizmo";gizmo.setAttribute("aria-hidden","true");
   for(const [x,y,direction] of grips){
@@ -646,11 +581,12 @@ function placeGizmo(){
   stage.append(gizmo);
  }
  gizmo.dataset.controlFor=node.id;
+ gizmo.classList.toggle("group-cannot-resize",Boolean(group&&!canResizeGroup(groupItems,guis)));
  const scale=canvas.width/dimensions()[0];
  const geometry=renderedGeometry.get(layer);
- const [width,height]=geometry.size.map(value=>value*geometry.ancestorScale*node.uiScale);
+ const [width,height]=geometry.size.map(value=>value*geometry.ancestorScale*(guis.find(item=>item.id===node.id)?.uiScale??1));
  Object.assign(gizmo.style,{left:box.left+box.width/2-canvas.left+"px",top:box.top+box.height/2-canvas.top+"px",
-  width:width*scale+"px",height:height*scale+"px",transform:`translate(-50%,-50%) rotate(${parentRotation(node)+node.rotation}deg)`});
+  width:(group?.width??width*scale)+"px",height:(group?.height??height*scale)+"px",transform:`translate(-50%,-50%) rotate(${group?0:parentRotation(node)+node.rotation}deg)`});
 }
 function renderStage(){
  const [w,h]=dimensions();
@@ -783,7 +719,14 @@ function showImageThumbnail(container,node,compact=false){
   }
  });
 }
+function rootContainer(components){
+ return projectGui([{...makeNode(0,"Frame",null),radius:0},...components.map(node=>({...node,parent:0}))],
+  id=>hiddenInEditor.has(id))[0];
+}
 function renderLayers(surface,w,h,items,preview,editing=false){
+ const rootComponents=items.filter(node=>node.parent===null&&isComponent(node.kind));
+ items=projectGui(componentDraft?items.map(node=>node.id===componentDraft.id?
+  {...node,props:{...node.props,...componentDraft.props}}:node):items,id=>hiddenInEditor.has(id));
  const scrollPositions=new Map([...surface.querySelectorAll("[data-scroll]")].map(el=>[el.dataset.scroll,el.scrollTop]));
  const insets=new Map(),scales=new Map();
  const layers=new Map(),sizes=new Map(),positions=new Map(),children=new Map();
@@ -799,6 +742,10 @@ function renderLayers(surface,w,h,items,preview,editing=false){
  }
  const screen=currentScreen();
  const {layout:[safeX,safeY,safeWidth,safeHeight],device}=screenPreviewRegions(w,h,screen.ScreenInsets);
+ const rootLayout=rootContainer(rootComponents);
+ const rootPadding=paddingInsets(rootLayout,safeWidth,safeHeight);
+ for(const [id,point] of layoutBoxes(nodeLayout(rootLayout),children.get(null)??[],
+  ...paddedSize(rootLayout,safeWidth,safeHeight),measure,pageIndex.get(null),id=>children.get(id)??[]))positions.set(id,point);
  surface.replaceChildren();
  const root=document.createElement("div");
  Object.assign(root.style,{position:"absolute",inset:"0"});
@@ -811,7 +758,7 @@ function renderLayers(surface,w,h,items,preview,editing=false){
   const node=editing&&item.id===colorDraft?.id?{...item,...colorDraft.values}:item;
   const element=document.createElement("div");
   const [pw,ph]=sizes.get(node.parent)??[w,h];
-  const assigned=positions.get(node.id),padding=insets.get(node.parent)??[safeX,w-safeX-safeWidth,safeY,h-safeY-safeHeight];
+  const assigned=positions.get(node.id),padding=insets.get(node.parent)??[safeX+rootPadding[0],w-safeX-safeWidth+rootPadding[1],safeY+rootPadding[2],h-safeY-safeHeight+rootPadding[3]];
   const innerWidth=Math.max(1,pw-padding[0]-padding[1]),innerHeight=Math.max(1,ph-padding[2]-padding[3]);
   const [nw,nh]=assigned?.dimensions??measure(node,innerWidth,innerHeight);
   const [rawX,rawY]=assigned?.position??[node.x+node.xScale*innerWidth-node.anchorX*nw,node.y+node.yScale*innerHeight-node.anchorY*nh];
@@ -835,7 +782,7 @@ function renderLayers(surface,w,h,items,preview,editing=false){
    span:visibleLine/gradientLength,
    offset:(node.gradientOffsetX*nw*direction[0]+node.gradientOffsetY*nh*direction[1])/gradientLength*100
   };
-  const radius=Math.min(node.radius,nw/2,nh/2);
+  const radius=Math.max(0,Math.min(node.radius+(node.cornerScale??0)*Math.min(nw,nh),nw/2,nh/2));
   Object.assign(element.style,{left:x/pw*100+"%",top:y/ph*100+"%",width:nw/pw*100+"%",height:nh/ph*100+"%",
    background:objectGradient(node)?gradientPaint(node,node.color,node.transparency,node.gradientRotation,gradientGeometry):
     `color-mix(in srgb, ${node.color} ${(1-node.transparency)*100}%, transparent)`,
@@ -843,7 +790,7 @@ function renderLayers(surface,w,h,items,preview,editing=false){
    transform:`rotate(${node.rotation}deg) scale(${node.uiScale})`,transformOrigin:node.uiScale===1?"":`${node.anchorX*100}% ${node.anchorY*100}%`,overflow:"visible",
    boxShadow:[
     node.borderSize?`inset 0 0 0 ${node.borderSize/w*100}cqw ${node.borderColor}`:null,
-    node.strokeEnabled&&node.stroke&&!strokeGradient(node)?`0 0 0 ${node.stroke/w*100}cqw color-mix(in srgb, ${node.strokeColor} ${(1-node.strokeTransparency)*100}%, transparent)`:null
+    !node.strokes&&node.strokeEnabled&&node.stroke&&!strokeGradient(node)?`0 0 0 ${node.stroke/w*100}cqw color-mix(in srgb, ${node.strokeColor} ${(1-node.strokeTransparency)*100}%, transparent)`:null
    ].filter(Boolean).join(", ")||"none"});
   if(isText(node.kind)||isImage(node.kind)||["ViewportFrame","VideoFrame"].includes(node.kind)){
    const content=document.createElement("span"),align={Left:"start",Center:"center",Right:"end",Top:"start",Bottom:"end"};
@@ -872,14 +819,37 @@ function renderLayers(surface,w,h,items,preview,editing=false){
    if(isImage(node.kind)&&editorPrefs.thumbnails)showImageThumbnail(content,node,preview);
    element.append(content);
   }
-  if(strokeGradient(node)){
+  if(node.strokes)for(const stroke of [...node.strokes].sort((a,b)=>a.ZIndex-b.ZIndex)){
+   if(!stroke.Enabled||!stroke.Thickness)continue;
+   const color=`color-mix(in srgb, ${stroke.Color} ${(1-stroke.Transparency)*100}%, transparent)`;
+   if(stroke.ApplyStrokeMode==="Contextual"&&isText(node.kind)&&!stroke.gradient){
+    const content=element.querySelector(".ui-editor-layer-content");
+    if(content)content.style.webkitTextStroke=stroke.Thickness/w*100+"cqw "+color;
+    continue;
+   }
+   const ring=document.createElement("span");ring.className="ui-editor-gradient-ring";
+   const width=stroke.Thickness/w*100+"cqw";
+   const border=radius?(radius+stroke.Thickness)/w*100+"cqw":"0";
+   let paint=color;
+   if(stroke.gradient){
+    const gradient=stroke.gradient,radians=gradient.Rotation*Math.PI/180;
+    const x=Math.cos(radians),y=Math.sin(radians);
+    const length=Math.abs((nw+2*stroke.Thickness)*x)+Math.abs((nh+2*stroke.Thickness)*y);
+    paint=gradientPaint({gradientColors:gradient.Color,gradientTransparency:gradient.Transparency},stroke.Color,
+     stroke.Transparency,gradient.Rotation,{span:Math.min(nw/Math.abs(x),nh/Math.abs(y))/length,
+      offset:(gradient.Offset[0]*nw*x+gradient.Offset[1]*nh*y)/length*100});
+   }
+   Object.assign(ring.style,{inset:`calc(-1 * ${width})`,padding:width,borderRadius:border,background:paint});
+   element.append(ring);
+  }
+  if(!node.strokes&&strokeGradient(node)){
    const ring=document.createElement("span");ring.className="ui-editor-gradient-ring";
    const width=node.stroke/w*100+"cqw";
    const originalFraction=gradientLength/(gradientLength+2*node.stroke*(Math.abs(direction[0])+Math.abs(direction[1])));
    const ringGeometry={span:gradientGeometry.span*originalFraction,offset:gradientGeometry.offset*originalFraction};
    Object.assign(ring.style,{inset:`calc(-1 * ${width})`,padding:width,
     borderRadius:radius?(radius+node.stroke)/w*100+"cqw":"0",
-    backgroundImage:gradientPaint(node,node.strokeColor,node.strokeTransparency,node.gradientRotation,ringGeometry)});
+    backgroundImage:gradientPaint(node.strokePaint??node,node.strokeColor,node.strokeTransparency,node.strokePaint?.gradientRotation??node.gradientRotation,ringGeometry)});
 
    element.append(ring);
   }
@@ -981,89 +951,23 @@ function showDeviceComparison(proposed,apply,skipped=0){
  deviceActions.append(action("Close","Close",()=>{deviceDialog.close();showPanel(toolkitDialog,"responsive");}));
  toolkitDialog.close();showPanel(deviceDialog,"devices");
 }
-const gradientPreview=document.createElement("div");
-gradientPreview.className="ui-gradient-preview";
-const gradientActions=document.createElement("div");gradientActions.className="rp-color-actions";
-const gradientHint=document.createElement("p");gradientHint.className="st-help";
-function reverseGradient(){
- const node=selected();if(!node?.gradient)return;
- [node.gradientStart,node.gradientEnd]=[node.gradientEnd,node.gradientStart];
- [node.gradientStartTransparency,node.gradientEndTransparency]=[node.gradientEndTransparency,node.gradientStartTransparency];
- node.gradientTime=clamp("gradientTime",1-node.gradientTime);
- for(const field of ["gradientColors","gradientTransparency"]){
-  if(node[field])node[field]=[...node[field]].reverse().map(([time,value])=>[Number((1-time).toFixed(2)),value]);
- }
- syncFields();change();
-}
-function resetGradient(){
- const node=selected();if(!node?.gradient)return;
- const defaults=makeNode(node.id,node.kind,node.parent);
- for(const field of Object.keys(defaults))if(field.startsWith("gradient")&&field!=="gradient"&&field!=="gradientTarget")node[field]=defaults[field];
- syncFields();change();
-}
-const gradientPresets=[
- ["Ocean",["#22d3ee","#2563eb"],0],
- ["Sunset",["#fcd34d","#f97316","#be185d"],25],
- ["Aurora",["#22c55e","#14b8a6","#7c3aed"],35],
- ["Fade",["#ffffff","#ffffff"],0]
-];
-const [presetLabel,presetSelect]=control("gradient-preset","Gradient presets","select");
-presetSelect.add(new Option(tr("Gradient presets"),""));
-gradientPresets.forEach(([name],i)=>presetSelect.add(new Option(tr("Gradient preset "+name),String(i))));
-presetSelect.onchange=()=>{
- const node=selected(),preset=gradientPresets[presetSelect.value];if(!node||!preset||!presetSelect.value)return;
- const [name,colors,rotation]=preset;
- node.gradientColors=colors.map((color,i)=>[i/(colors.length-1),color]);
- node.gradientTransparency=[[0,0],[1,name==="Fade"?1:0]];
- node.gradientRotation=rotation;presetSelect.value="";syncFields();change();
-};
-gradientActions.append(presetLabel);
-gradientActions.append(action("Reverse gradient","Refresh",reverseGradient),action("Reset gradient","Refresh",resetGradient));
-const advancedStops=document.createElement("details"),stopsTitle=document.createElement("summary");
-stopsTitle.textContent=tr("Gradient keypoints");
-advancedStops.append(stopsTitle);
-const series=["gradientColors","gradientTransparency"].map((field,index)=>createSequenceEditor({
- label:index?"Transparency sequence":"Color sequence",type:index?"number":"color",tr,
- preview(points){const node=selected();setDraft(node,points===null?null:{[field]:points});},
- commit(points){const node=selected();if(!node)return;node[field]=points;syncFields();change();},
- pick(value,preview,commit){openPicker(value,{preview,commit});}
-}));
-advancedStops.append(...series.map(editor=>editor.element));
-gradientSection.append(gradientHint,gradientPreview,gradientActions,advancedStops);
-const gradientDialog=document.createElement("dialog"),gradientDialogTitle=document.createElement("h2");
+const gradientDialog=document.createElement("dialog"),gradientDialogTitle=document.createElement("h2"),gradientDialogBody=document.createElement("div");
 gradientDialog.className="rp-color-dialog ui-editor-gradient-dialog";
 gradientDialogTitle.textContent=tr("Gradient editor");
 gradientDialog.setAttribute("aria-label",gradientDialogTitle.textContent);
-gradientDialog.append(gradientDialogTitle,action("Close","Close",()=>gradientDialog.close()));workbench.append(gradientDialog);
-const openGradient=action("Gradient editor","Grid",()=>{
- if(!selected()?.gradient)return;
- gradientDialog.append(gradientPreview,gradientActions,advancedStops);
- advancedStops.open=true;showPanel(gradientDialog,"gradient");
-});
-gradientSection.append(openGradient);
-gradientDialog.addEventListener("close",()=>{
- if(!gradientDialog.open)openGradient.before(gradientPreview,gradientActions,advancedStops);
-});
-const legacyGradientFields=["gradientStart","gradientStartTransparency","gradientMiddle","gradientTime","gradientMid","gradientMidTransparency","gradientEnd","gradientEndTransparency"];
-function syncGradient(node,refresh=false){
- const applicable=objectGradient(node)||strokeGradient(node);
- gradientPreview.style.setProperty("--editor-gradient",applicable?gradientPaint(node,"#ffffff",0,0):"none");
- gradientPreview.hidden=gradientActions.hidden=advancedStops.hidden=openGradient.hidden=!applicable;
- gradientHint.textContent=node.gradient&&!applicable?tr(node.gradientTarget==="stroke"?"Set a stroke width to use a stroke gradient.":"This Roblox class does not support object gradients."):"";
- if(refresh)for(const name of legacyGradientFields){
-  const label=form.elements[name].closest("label");
-  const middle=["gradientTime","gradientMid","gradientMidTransparency"].includes(name);
-  (label.closest(".ui-editor-color-field")??label).hidden=Boolean(node.gradientColors||node.gradientTransparency)||(middle&&!node.gradientMiddle);
- }
- if(refresh){
-  const {colors,alpha}=gradientSequences(node);series[0].set(colors);series[1].set(alpha);
- }
-}
+gradientDialog.append(gradientDialogTitle,gradientDialogBody);workbench.append(gradientDialog);
+const gradientPresets=[
+ ["Ocean",["#22d3ee","#2563eb"],0],["Sunset",["#fcd34d","#f97316","#be185d"],25],
+ ["Aurora",["#22c55e","#14b8a6","#7c3aed"],35],["Fade",["#ffffff","#ffffff"],0]
+];
 const palettes=new Map();
 let colorSession=null,colorDraft=null;
 function setDraft(node,values){
  colorDraft=values&&node?{id:node.id,values}:null;
- if(node)syncGradient(values?{...node,...values}:node);
+ for(const [key,value] of Object.entries(values??{})){
+  const field=form.elements[key];if(field&&document.activeElement!==field){field.value=value;palettes.get(field)?.();}
+ }
+ if(!values&&node)for(const [field,update] of palettes){field.value=node[field.name];update();}
  renderStage();
 }
 const picker=createColorPicker({
@@ -1204,6 +1108,117 @@ const apiNames={name:"Name",x:"Position.X.Offset",y:"Position.Y.Offset",xScale:"
  color:"BackgroundColor3",transparency:"BackgroundTransparency",visible:"Visible",clip:"ClipsDescendants",
  text:"Text",textColor:"TextColor3",fontFamily:"FontFace.Family",fontWeight:"FontFace.Weight",fontStyle:"FontFace.Style",
  automaticSize:"GuiObject.AutomaticSize",strokeEnabled:"UIStroke.Enabled",textSize:"TextSize",textScaled:"TextScaled",wrapped:"TextWrapped",image:"Image",placeholder:"PlaceholderText"};
+const componentInspector=document.createElement("div");
+componentInspector.className="ui-editor-component-inspector";
+componentInspector.hidden=true;
+form.after(componentInspector);
+let componentDraft=null;
+function showComponentProperties(node){
+ componentInspector.replaceChildren();
+ const group=document.createElement("section"),title=document.createElement("h3");
+ title.textContent=node.kind;addIcon(title,classIcon(node.kind));group.append(title);
+ const changeProperties=values=>{
+  componentDraft=null;
+  const next=normalizeComponent({...node,props:{...node.props,...values}});
+  if(!next){renderStage();return false;}
+  node.props=next.props;
+  renderStage();renderOutput();save();return true;
+ };
+ const changeProperty=(key,value)=>changeProperties({[key]:value});
+ const [nameLabel,input]=control("component-name","Name","text");
+ input.value=node.name;input.maxLength=80;
+ input.onchange=()=>{
+  const value=input.value.trim();
+  if(value){node.name=value;propertyClass.textContent=node.name+" · "+node.kind;renderTree();renderOutput();save();}
+  input.value=node.name;
+ };
+ const [parentLabel,parent]=control("component-parent","Parent","select");
+ if(canParent(node.kind,null))parent.add(new Option("ScreenGui",""));
+ for(const host of removeNode(nodes,node.id))if(canParent(node.kind,host.kind))parent.add(new Option(host.name,host.id));
+ parent.value=node.parent??"";
+ parent.onchange=()=>{nodes=moveInto(nodes,node.id,parent.value?Number(parent.value):null);select(node.id);save();};
+ group.append(nameLabel,parentLabel);
+ const gradientEditors=[];
+ for(const [key,spec] of Object.entries(componentSchemas[node.kind])){
+  const value=node.props[key];
+  if(spec.type==="ColorSequence"||spec.type==="NumberSequence"){
+   const sequence=createSequenceEditor({label:key,type:spec.type==="ColorSequence"?"color":"number",tr,
+    preview(points){componentDraft=points?{id:node.id,props:{[key]:points}}:null;renderStage();},
+    commit(points){changeProperty(key,points);},pick:openSequenceColor
+   });
+   sequence.set(value);gradientEditors.push([key,sequence]);continue;
+  }
+  if(spec.type==="Color3"){
+   const button=action(value,"Edit",()=>openPicker(node.props[key],{
+    preview(color){componentDraft=color?{id:node.id,props:{[key]:color}}:null;renderStage();},
+    commit(color){changeProperty(key,color);button.lastChild.textContent=color;button.style.setProperty("--swatch",color);}
+   }));
+   const label=document.createElement("div");label.className="ui-editor-component-value";
+   button.style.setProperty("--swatch",value);button.setAttribute("aria-label",key);
+   label.append(key,button);group.append(label);continue;
+  }
+  const parts=spec.type==="UDim"?["Scale","Offset"]:spec.type==="UDim2"?["X Scale","X Offset","Y Scale","Y Offset"]:
+   spec.type==="Vector2"?["X","Y"]:[null];
+  const controls=document.createElement(parts[0]?"fieldset":"div");
+  if(parts[0]){
+   const legend=document.createElement("legend");legend.textContent=key;controls.append(legend);
+  }
+  for(const [index,part] of parts.entries()){
+   const [label,field]=control("component-"+key+(part?"-"+index:""),part??key,
+    spec.values?"select":spec.type==="bool"?"checkbox":"number",spec.values?.filter(Boolean));
+   if(part)field.setAttribute("aria-label",key+" "+part);
+   function reset(){
+    const stored=node.props[key];
+    if(field.type==="checkbox")field.checked=stored;else field.value=part?stored[index]:stored;
+   }
+   reset();if(field.type==="number")field.step=spec.type==="int"||part?.endsWith("Offset")?1:"any";
+   field.onchange=()=>{
+    const next=field.type==="checkbox"?field.checked:field.type==="number"?field.valueAsNumber:field.value;
+    if(part){const values=[...node.props[key]];values[index]=next;changeProperty(key,values);}
+    else changeProperty(key,next);
+    reset();
+   };
+   controls.append(label);
+  }
+  group.append(controls);
+ }
+ if(node.kind==="UIGradient"){
+  const preview=document.createElement("div");preview.className="ui-gradient-preview";
+  const paint=()=>preview.style.setProperty("--editor-gradient",gradientPaint({
+   gradientColors:node.props.Color,gradientTransparency:node.props.Transparency
+  },"#ffffff",0,node.props.Rotation));
+  paint();group.append(preview);
+  const [presetsLabel,presets]=control("component-gradient-preset","Gradient presets","select");
+  presets.add(new Option(tr("Gradient presets"),""));
+  gradientPresets.forEach(([name],index)=>presets.add(new Option(tr("Gradient preset "+name),String(index))));
+  const updateEditors=()=>{for(const [key,editor] of gradientEditors)editor.set(node.props[key]);paint();};
+  presets.onchange=()=>{
+   if(!presets.value)return;
+   const [name,colors,rotation]=gradientPresets[Number(presets.value)];
+   changeProperties({Color:colors.map((color,i)=>[i/(colors.length-1),color]),Transparency:[[0,0],[1,name==="Fade"?1:0]],Rotation:rotation});
+   presets.value="";updateEditors();
+  };
+  const reverse=action("Reverse gradient","Refresh",()=>{
+   const reversePoints=points=>[...points].reverse().map(([time,value])=>[Number((1-time).toFixed(4)),value]);
+   changeProperties({Color:reversePoints(node.props.Color),Transparency:reversePoints(node.props.Transparency)});
+   updateEditors();
+  });
+  const reset=action("Reset gradient","Refresh",()=>{changeProperties(makeComponent(node.id,node.kind,node.parent).props);updateEditors();});
+  group.append(action("Gradient editor","Image",()=>{
+   gradientDialogBody.replaceChildren(presetsLabel,reverse,reset,...gradientEditors.map(([,editor])=>editor.element));
+   showPanel(gradientDialog,"gradient");
+  }));
+ }
+ if(node.kind==="UIPageLayout"){
+  const [label,field]=control("previewPage","Preview page","number");
+  const count=nodes.filter(item=>item.parent===node.parent&&item.visible).length;
+  Object.assign(field,{min:1,max:Math.max(1,count),step:1,value:(pageIndex.get(node.parent)??0)+1,disabled:!count});
+  field.onchange=()=>{pageIndex.set(node.parent,Math.max(0,Math.min(count-1,Math.floor(field.valueAsNumber||1)-1)));renderStage();};
+  group.append(label);
+ }
+ componentInspector.append(group);
+ function openSequenceColor(value,preview,commit){openPicker(value,{preview,commit});}
+}
 const commonProperties=new Set(["visible","active","clip","color","transparency","rotation","zIndex","borderColor","borderSize"]);
 const simpleProperties=new Set(["name","x","y","width","height","color","radius","text","textSize","textColor","visible","image"]);
 const inspectorProperties=fields.map(field=>{
@@ -1229,7 +1244,7 @@ function inspectSearch(){
  const modified=propertyMode.value==="Modified properties",favorites=propertyMode.value==="Favorite properties";
  let count=0;
  for(const {field,row,searchText} of inspectorProperties){
-  const applicable=!row.closest("[hidden]");
+  const applicable=!modifierFields.has(field.name)&&!row.closest("[hidden]");
   const shown=applicable&&(!basic||query||simpleProperties.has(field.name))&&(!query||searchText.includes(query))&&(!favorites||favoriteProperties.has(field.name))&&(!modified||node?.[field.name]!==defaults?.[field.name]);
   row.classList.toggle("is-filtered-property",!shown);
   if(!shown||row.closest("[hidden]"))continue;
@@ -1255,7 +1270,7 @@ let propertyClipboard=null;
 form.addEventListener("contextmenu",event=>{
  const metadata=inspectorProperties.find(({row})=>row.contains(event.target));
  const node=selected();
- if(!metadata||!node||!propertyMenu.showPopover||!editorPrefs.menus)return;
+ if(!metadata||!node||!propertyMenu.showPopover||!editorPrefs.menus||event.shiftKey||event.target.closest("input,textarea,select"))return;
  event.preventDefault();
  const {field}=metadata;
  function update(value){
@@ -1283,15 +1298,17 @@ form.addEventListener("contextmenu",event=>{
 });
 function syncFields(){
  const node=selected();
- form.hidden=propertyControls.hidden=!node;
+ const component=isComponent(node?.kind);
+ form.hidden=propertyControls.hidden=!node||component;
+ componentInspector.hidden=!component;
  remove.disabled=branchLua.disabled=!node;
  nest.disabled=!canContain(node?.kind);
  if(nest.disabled)nest.checked=false;
  if(!node)return;
+ if(component){showComponentProperties(node);return;}
  propertyClass.textContent=selection.size>1?selection.size+" · "+tr("Selected objects"):node.name+" · "+node.kind;
  textFields.hidden=typography.hidden=fontFaceSection.hidden=!isText(node.kind);
  textBoxSettings.hidden=node.kind!=="TextBox";
- textConstraintSection.hidden=!isText(node.kind);
  newTextConstraint.disabled=!isText(node.kind);
  imageSettings.hidden=!isImage(node.kind);
  for(const [mode,prefixes] of [["Slice",["slice"]],["Tile",["tile"]]]){
@@ -1299,12 +1316,10 @@ function syncFields(){
    field.closest("label").hidden=node.scaleType!==mode;
  }
  groupSettings.hidden=node.kind!=="CanvasGroup";
- syncLayout(node);
  listNotice.hidden=!layoutManaged(node);
  for(const key of ["x","y","xScale","yScale"])form.elements[key].disabled=!listNotice.hidden;
  branchLua.disabled=false;
  scrollSettings.hidden=node.kind!=="ScrollingFrame";
- form.elements.radius.closest("label").hidden=!scrollSettings.hidden;
  for(const field of fields){
   const mixed=propertyTargets(node,field).some(item=>item[field.name]!==node[field.name]);
   if(field.type==="checkbox"){field.checked=node[field.name];field.indeterminate=mixed;}
@@ -1316,12 +1331,16 @@ function syncFields(){
  }
  parentChoice.replaceChildren(new Option("ScreenGui",""),...removeNode(nodes,node.id).filter(item=>canContain(item.kind)).map(item=>new Option(item.name,item.id)));
  parentChoice.value=node.parent??"";
- syncGradient(node,true);inspectSearch();
+ inspectSearch();
 }
 function renderOutput(){output.value=exportLayout(nodes,projects[current].screen);renderStatus();}
 function sync(){renderTree();syncFields();renderStage();renderOutput();}
-function change(){diagnostics.replaceChildren();if(selected())syncGradient(selected(),true);renderStage();renderOutput();save();}
+function change(){diagnostics.replaceChildren();renderStage();renderOutput();save();}
 function select(id,keep=false){
+ if(id!==active){
+  if(gradientDialog.open)gradientDialog.close();
+  form.closest(".ui-editor-panel").scrollTop=0;
+ }
  if(!keep){selection.clear();selectionAnchor=id;}
  active=id;
  for(let node=selected();node?.parent!=null;node=nodes.find(item=>item.id===node.parent))collapsed.delete(node.parent);
@@ -1332,14 +1351,14 @@ for(const field of fields){
  field.addEventListener("input",()=>{
   const node=selected();
   if(field.type==="number"&&!Number.isFinite(field.valueAsNumber))return;
-  if((field===name&&!field.value.trim())||field===image)return;
+  if(!node||isComponent(node.kind)||(field===name&&!field.value.trim())||field===image)return;
   const value=field.type==="number"?clamp(field.name,field.valueAsNumber):field.type==="checkbox"?field.checked:field.value;
   const atMost={sliceLeft:"sliceRight",sliceTop:"sliceBottom",minWidth:"maxWidth",minHeight:"maxHeight",minText:"maxText"}[field.name];
   const atLeast={sliceRight:"sliceLeft",sliceBottom:"sliceTop",maxWidth:"minWidth",maxHeight:"minHeight",maxText:"minText"}[field.name];
   if((atMost&&value>node[atMost])||(atLeast&&value<node[atLeast]))return;
   for(const item of propertyTargets(node,field))item[field.name]=value;
   palettes.get(field)?.();
-  if(field===name||modifiers.some(([,key])=>key===field.name)||field.name==="gradientTarget"||field.name==="listLayout"||field.name.startsWith("padding"))renderTree();
+  if(field===name)renderTree();
   if(selection.size>1&&field.type!=="number")syncFields();
   change();
  });
@@ -1370,6 +1389,7 @@ tree.addEventListener("click",event=>{
  }
  const button=event.target.closest(".ui-editor-tree-row")?.querySelector("[data-node]");
  if(!button)return;
+ if(event.target.closest(".ui-editor-row-insert"))return;
  const id=Number(button.dataset.node),ordered=[...tree.querySelectorAll("[data-node]")].map(row=>Number(row.dataset.node));
  if(event.shiftKey&&ordered.includes(selectionAnchor)){
   const [start,end]=[ordered.indexOf(selectionAnchor),ordered.indexOf(id)].sort((a,b)=>a-b);
@@ -1386,7 +1406,7 @@ tree.addEventListener("click",event=>{
 tree.addEventListener("keydown",event=>{
  if(event.target.dataset.node===String(active)){
   if(event.key==="F2"){event.preventDefault();renameObject();return;}
-  if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="d"){event.preventDefault();duplicateObject();return;}
+  if((event.ctrlKey||event.metaKey)&&(event.code==="KeyD"||event.key.toLowerCase()==="d")){event.preventDefault();duplicateObject();return;}
  }
  const treeNavigation=(event.ctrlKey||event.metaKey)&&["ArrowUp","ArrowDown"].includes(event.key);
  if(!event.altKey&&(treeNavigation||["Home","End"].includes(event.key))){
@@ -1577,10 +1597,10 @@ function applyToolbox(kind,position,asset=toolboxImage()){
   if(!node||!isImage(node.kind)){toolboxStatus.textContent=tr("Select an ImageLabel or ImageButton.");return;}
   node.image=asset.id;sync();save();
  }else{
-  if(nodes.length>=limit){toolboxStatus.textContent=tr("The layout can contain up to 40 elements.");return;}
+  if(guiCount(nodes)>=limit){toolboxStatus.textContent=tr("The layout can contain up to 40 elements.");return;}
   const used=new Set(nodes.map(node=>node.id));let id=1;
   while(used.has(id))id++;
-  nodes=[...nodes,{...makeNode(id,kind,null),...position,image:asset.id}];
+  nodes=[...nodes,{...makeNode(id,kind,null),...position,radius:0,image:asset.id}];
   select(id);save();
  }
  rememberToolbox("Recent",asset.id);
@@ -1747,7 +1767,10 @@ stage.addEventListener("drop",event=>{
   y:clamp("y",(event.clientY-rect.top)/rect.height*height-top)
  },asset);
 });
-function openInsert(){
+let insertTarget;
+const canInsertChild=kind=>[...kinds,...Object.keys(componentSchemas)].some(child=>canParent(child,kind));
+function openInsert(parent){
+ insertTarget=Number.isInteger(parent)?parent:undefined;
  insertQuery.value="";filterInsertCards();
  showPanel(insertDialog,"insert",insertQuery);
 }
@@ -1756,24 +1779,21 @@ insertQuick.classList.add("ui-editor-insert-quick");
 $(".ui-editor-layers h2").append(insertQuick);
 
 
-const [insertLabel,insertKind]=control("kind","Insert object","select",kinds);
-const insert=document.createElement("button");insert.type="button";insert.className="button button-primary";insert.textContent=tr("Insert");
-add.append(insertLabel,insert);
-for(const button of add.querySelectorAll("button"))addIcon(button,button.dataset.addKind?objectIcons[button.dataset.addKind]:"Plus");
-for(const button of add.querySelectorAll("button")){
- button.addEventListener("click",()=>{
-  if(nodes.length>=limit){status.textContent=tr("The layout can contain up to 40 elements.");return;}
-  const used=new Set(nodes.map(item=>item.id));
-  let id=1;
-  while(used.has(id))id++;
-  const parent=nest.checked&&canContain(selected()?.kind)?active:null;
-  collapsed.delete(parent);
-  const next=makeNode(id,button.dataset.addKind??insertKind.value,parent);
-  insertDialog.close();
-  nodes=[...nodes,next];
-  status.textContent="";
-  select(id);save();
- });
+function appendObject(kind,parent,props){
+ if(nodes.length>=512||!isComponent(kind)&&guiCount(nodes)>=limit){
+  status.textContent=tr("The layout can contain up to 40 elements.");return;
+ }
+ const used=new Set(nodes.map(item=>item.id));
+ let id=1;while(used.has(id))id++;
+ const host=nodes.find(node=>node.id===parent);
+ if(!canParent(kind,host?.kind??null))return;
+ const next=isComponent(kind)?makeComponent(id,kind,parent,props):{...makeNode(id,kind,parent),radius:0};
+ collapsed.delete(parent);nodes=[...nodes,next];status.textContent="";select(id);save();
+}
+function insertionParent(kind){
+ if(insertTarget!==undefined)return insertTarget;
+ const node=selected();
+ return node&&(nest.checked||isComponent(kind))?node.id:null;
 }
 const [insertQueryLabel,insertQuery]=control("insert-query","Search classes","search");
 insertQuery.placeholder=tr("Search classes");
@@ -1783,15 +1803,21 @@ const classHelp={Frame:"Group interface elements",ScrollingFrame:"Scroll through
  ImageButton:"Trigger an action with an image",ViewportFrame:"Preview 3D content in Roblox",VideoFrame:"Play video in Roblox"};
 const insertGroups=[["Containers",["Frame","ScrollingFrame","CanvasGroup"]],
  ["Text and controls",["TextLabel","TextButton","TextBox"]],
- ["Images and media",["ImageLabel","ImageButton","ViewportFrame","VideoFrame"]]];
+ ["Images and media",["ImageLabel","ImageButton","ViewportFrame","VideoFrame"]],
+ ["Appearance modifiers",["UICorner","UIStroke","UIGradient"]],
+ ["Layouts",Object.keys(layoutSchemas)],
+ ["Constraints",["UIAspectRatioConstraint","UISizeConstraint","UITextSizeConstraint"]],
+ ["Sizing and spacing",["UIScale","UIPadding","UIFlexItem"]]];
 for(const [label,group] of insertGroups){
  const section=document.createElement("section"),title=document.createElement("h3");
  title.textContent=tr(label);section.append(title);insertCatalogue.append(section);
  for(const kind of group){
-  const button=action(kind,objectIcons[kind],()=>{insertKind.value=kind;insert.click();});
+  const button=action(kind,classIcon(kind),()=>{
+   appendObject(kind,insertionParent(kind));insertDialog.close();
+  });
   const description=document.createElement("small");
   description.className="ui-editor-class-description";
-  description.textContent=tr(classHelp[kind]);
+  description.textContent=tr(classHelp[kind]??"");
   button.setAttribute("aria-label",kind);
   button.append(description);
   button.dataset.kind=kind;section.append(button);
@@ -1805,7 +1831,9 @@ function filterInsertCards(){
  for(const section of insertCatalogue.querySelectorAll("section")){
   let count=0;
   for(const button of section.querySelectorAll("[data-kind]")){
-   button.hidden=!button.dataset.kind.toLowerCase().includes(query);
+   const kind=button.dataset.kind,parent=insertionParent(kind);
+   button.hidden=!canParent(kind,nodes.find(node=>node.id===parent)?.kind??null)||
+    !kind.toLowerCase().includes(query);
    if(!button.hidden)count++;
   }
   matches+=count;section.hidden=!count;
@@ -1813,6 +1841,7 @@ function filterInsertCards(){
  insertNoResults.hidden=matches!==0;
 }
 insertQuery.addEventListener("input",filterInsertCards);
+nest.addEventListener("change",filterInsertCards);
 insertDialog.insertBefore(insertQueryLabel,add);insertDialog.insertBefore(insertCatalogue,add);
 add.hidden=true;
 
@@ -1831,7 +1860,7 @@ function showThumbnail(template,thumbnail){
  preview.style.aspectRatio=rootWidth+" / "+rootHeight;
  preview.style.width=Math.min(100,rootWidth/rootHeight*31)+"%";
  thumbnail.append(preview);
- for(const node of template.nodes){
+ for(const node of projectGui(template.nodes)){
   const box=layers.get(node.parent),[pw,ph]=boxes.get(node.parent)??[rootWidth,rootHeight];
   const [width,height]=box?logicalNodeSize(node,pw,ph):[pw,ph];
   const layer=document.createElement("span");layer.className="ui-template-layer";
@@ -1888,7 +1917,7 @@ function insertSelectedTemplate(template,position){
  if(!template)return;
  const node=selected(),parent=nest.checked&&canContain(node?.kind)?node.id:null;
  const content=position?template.nodes.map((item,index)=>index===0?{...item,...position}:item):template.nodes;
- const result=insertBranch(nodes,content,position?null:parent);
+ const result=insertBranch(nodes,migrateComponents(content),position?null:parent);
  if(!result){projectStatus.textContent=tr("The layout can contain up to 40 elements.");return;}
  nodes=result.nodes;select(result.id);save();
 }
@@ -1977,9 +2006,10 @@ function copyBranches(){
 }
 function pasteBranches(){
  if(!branchClipboard.length)return;
- const node=selected(),parent=canContain(node?.kind)?node.id:node?.parent??null;
+ const node=selected();
  let next=nodes,last;
  for(const branch of branchClipboard){
+  const root=branch[0],parent=node&&canParent(root.kind,node.kind)?node.id:node?.parent??null;
   const added=insertBranch(next,branch,parent);
   if(!added){projectStatus.textContent=tr("The layout can contain up to 40 elements.");return;}
   next=added.nodes;last=added.id;
@@ -1999,7 +2029,7 @@ document.addEventListener("keydown",event=>{
 function openTreeMenu(id,x,y,canvas=false){
  if(id!==active)select(id);
  const commands=[
-  ["Insert object","Plus",openInsert],["Rename object","Edit",renameObject],["Copy branch","Copy",copyBranches],
+  ["Insert object","Plus",()=>openInsert(id)],["Rename object","Edit",renameObject],["Copy branch","Copy",copyBranches],
   ["Paste branch","Package",pasteBranches],["Duplicate branch","Copy",duplicateObject],
   [hiddenInEditor.has(id)?"Show in editor":"Hide in editor","Eye",()=>togglePreviewFlag(hiddenInEditor)],
   [lockedInEditor.has(id)?"Unlock in editor":"Lock in editor","Lock",()=>togglePreviewFlag(lockedInEditor)],
@@ -2034,7 +2064,7 @@ function openEditorContext(commands,x,y){
 }
 tree.addEventListener("contextmenu",event=>{
  const row=event.target.closest("[data-node]");
- if(!row||!contextMenu.showPopover||!editorPrefs.menus)return;
+ if(!row||!contextMenu.showPopover||!editorPrefs.menus||event.shiftKey)return;
  event.preventDefault();openTreeMenu(Number(row.dataset.node),event.clientX,event.clientY);
 });
 tree.addEventListener("keydown",event=>{
@@ -2051,12 +2081,12 @@ function targetDrop(event){
   {id:null,where:"inside",marker:tree};
  const rect=button.closest(".ui-editor-tree-row").getBoundingClientRect(),fraction=(event.clientY-rect.top)/rect.height;
  const id=Number(button.dataset.node),item=nodes.find(node=>node.id===id);
- const where=canContain(item?.kind)&&fraction>=.17&&fraction<=.83?"inside":fraction<.5?"before":"after";
+ const where=dragIds.some(source=>canParent(nodes.find(node=>node.id===source)?.kind,item.kind))&&fraction>=.17&&fraction<=.83?"inside":fraction<.5?"before":"after";
  return {id,where,marker:button};
 }
 tree.addEventListener("dragstart",event=>{
  const item=event.target.closest("[data-node]");
- if(!item||search.value.trim()||isLocked(Number(item.dataset.node))){event.preventDefault();return;}
+ if(event.target.closest(".ui-editor-row-insert")||!item||search.value.trim()||isLocked(Number(item.dataset.node))){event.preventDefault();return;}
  dragNode=Number(item.dataset.node);
  dragIds=selection.has(dragNode)?[...selection].filter(id=>!isLocked(id)):[dragNode];
  event.dataTransfer.effectAllowed="move";event.dataTransfer.setData("text/plain",String(dragNode));
@@ -2093,7 +2123,7 @@ tree.addEventListener("drop",event=>{
  const {id,where}=target,before=nodes;
  nodes=dropBranch(nodes,dragIds,id,where,(node,parent)=>{
   const next=nodes.find(item=>item.id===parent);
-  if(next&&nodeLayout(next)||!canPreserveDrop(node,parent))return node;
+  if(isComponent(node.kind)||next&&nodeLayout(projectGui(nodes).find(item=>item.id===next.id)??next)||!canPreserveDrop(node,parent))return node;
   const coordinate=id=>id===null?stage:stage.querySelector(`[data-node="${id}"]`);
   const old=coordinate(node.id)?.getBoundingClientRect(),box=coordinate(parent)?.getBoundingClientRect();
   if(!old?.width||!box?.width)return node;
@@ -2105,8 +2135,9 @@ tree.addEventListener("drop",event=>{
  stopDrag();if(nodes!==before){select(moved,true);save();}
 });
 function canPreserveDrop(node,parent){
+ const projected=projectGui(nodes);
  for(const start of [node.id,parent])for(let id=start;id!==null;){
-  const item=nodes.find(candidate=>candidate.id===id);
+  const item=projected.find(candidate=>candidate.id===id);
   if(!item||item.rotation||item.uiScale!==1||item.kind==="ScrollingFrame"||paddingSides.some(side=>item["padding"+side]||item["padding"+side+"Scale"]))return false;
   id=item.parent;
  }
@@ -2125,15 +2156,20 @@ function editText(){
  const field=form.elements.text;field.focus();field.select();
 }
 workbench.addEventListener("keydown",event=>{
- if(event.defaultPrevented||event.target.closest("dialog,input,textarea,select,[contenteditable],.ui-editor-context"))return;
- const key=event.key.toLowerCase(),mod=event.ctrlKey||event.metaKey;
+ if(event.defaultPrevented||event.isComposing||event.keyCode===229||event.target.closest("dialog,input,textarea,select,[contenteditable],.ui-editor-context"))return;
+ const key=/^Key[A-Z]$/.test(event.code)?event.code.slice(3).toLowerCase():event.key.toLowerCase(),mod=event.ctrlKey||event.metaKey;
  if(event.altKey)return;
  const toolKey={v:"select",g:"move",s:"resize",r:"rotate"}[key];
  const run=mod&&key==="0"?fitView:mod&&event.shiftKey&&key==="s"?()=>saveProject.click():
-  mod&&key==="a"?()=>{for(const node of nodes)selection.add(node.id);select(active??nodes[0]?.id??null,true);}:
+  mod&&key==="a"?()=>{
+   const scope=tree.contains(event.target)?tree:stage;
+   selection.clear();
+   for(const {dataset} of scope.querySelectorAll("[data-node]"))if(!editorHidden(Number(dataset.node))&&!isLocked(Number(dataset.node)))selection.add(Number(dataset.node));
+   select([...selection].at(-1)??null,true);
+  }:
   mod&&key==="x"&&selected()?()=>{copyBranches();deleteObject();}:
   !mod&&toolKey?()=>toolButtons.find(button=>button.dataset.tool===toolKey)?.click():
-  !mod&&key==="escape"?()=>select(null):
+  !mod&&key==="escape"?()=>{if(drag)finishDrag(false);else if(marquee)finishMarquee(false);else select(null);}:
   mod&&key==="z"?(event.shiftKey?()=>restoreHistory(future,history):()=>restoreHistory(history,future)):
   mod&&key==="y"?()=>restoreHistory(future,history):
   mod&&key==="s"?persist:mod&&key==="c"&&selected()&&window.getSelection()?.isCollapsed?copyBranches:mod&&key==="v"&&branchClipboard.length?pasteBranches:mod&&key==="d"?duplicateObject:key==="delete"?deleteObject:key==="f2"?renameObject:key==="f4"?editText:key==="f"?focusLayer:null;
@@ -2148,7 +2184,9 @@ const viewHelp=document.createElement("p");
 viewHelp.textContent=tr("F brings the selected layer into view. Ctrl+S saves to this browser.");
 const treeHelp=document.createElement("p");treeHelp.textContent=tr("Ctrl-click or Shift-click selects multiple rows for deletion. Alt+Up and Alt+Down reorder a branch.");
 const clipboardHelp=document.createElement("p");clipboardHelp.textContent=tr("Ctrl+C and Ctrl+V copy and paste branches. Right-click a row for editor visibility and locking.");
-const canvasHelp=document.createElement("p");canvasHelp.textContent=tr("Ctrl + wheel zooms the canvas. Hold the middle mouse button to pan.");
+const canvasHelp=document.createElement("p");
+canvasHelp.textContent=tr("Ctrl + wheel zooms the canvas. Hold the middle mouse button to pan.")+" "+
+ tr("V selects, G moves, S resizes, R rotates, and Space + drag pans. Shift adds to a marquee selection and Alt removes. Shift + right-click opens the browser menu.");
 keys.append(keysTitle,keysHelp,textHelp,viewHelp,treeHelp,clipboardHelp,canvasHelp,action("Close","Close",()=>keys.close()));
 for(const [label,size] of [["Full HD","1920x1080"],["Laptop","1366x768"],["Console","1920x1080"],["Phone landscape","720x390"],["Custom viewport","custom"]])viewport.add(new Option(tr(label),size));
 const [customWidthLabel,customWidth]=control("preview-width","Viewport width","number");
@@ -2175,16 +2213,61 @@ function parentRotation(node){
  return angle;
 }
 function layoutManaged(node){
- const parent=nodes.find(item=>item.id===node.parent);
- return Boolean(parent&&(nodeLayout(parent)||nodes.some(item=>item.id===parent.parent&&nodeLayout(item)?.kind==="UITableLayout")));
+ if(!node||isComponent(node.kind))return true;
+ const guis=projectGui(nodes);
+ const parent=guis.find(item=>item.id===node.parent);
+ return node.parent===null?Boolean(nodeLayout(rootContainer(nodes.filter(item=>item.parent===null&&isComponent(item.kind))))):
+  Boolean(parent&&(nodeLayout(parent)||guis.some(item=>item.id===parent.parent&&nodeLayout(item)?.kind==="UITableLayout")));
 }
 function dragSelection(node,handle){
  const ids=selection.size&&!handle?selection:new Set([node.id]);
  return nodes.filter(item=>{
-  if(!ids.has(item.id)||isLocked(item.id))return false;
+  if(!ids.has(item.id)||isComponent(item.kind)||isLocked(item.id)||layoutManaged(item)||editorHidden(item.id))return false;
   for(let parent=item.parent;parent!==null;parent=nodes.find(candidate=>candidate.id===parent)?.parent??null)if(ids.has(parent))return false;
   return true;
  });
+}
+function groupTargets(node){
+ if(!selection.has(node.id)||parentRotation(node))return [];
+ const roots=dragSelection(node,false);
+ return roots.length>1&&roots.every(item=>item.parent===node.parent)?roots:[];
+}
+function canResizeGroup(items,guis){
+ return items.every(item=>{
+  const effective=guis.find(gui=>gui.id===item.id);
+  return !item.rotation&&!effective.aspectConstraint&&!effective.sizeConstraint&&item.automaticSize==="None";
+ });
+}
+function groupBounds(items){
+ if(items.length<2)return null;
+ const boxes=items.map(item=>stage.querySelector(`[data-node="${item.id}"]`)?.getBoundingClientRect()).filter(Boolean);
+ if(boxes.length!==items.length)return null;
+ const left=Math.min(...boxes.map(box=>box.left)),top=Math.min(...boxes.map(box=>box.top));
+ const right=Math.max(...boxes.map(box=>box.right)),bottom=Math.max(...boxes.map(box=>box.bottom));
+ return {left,top,right,bottom,width:right-left,height:bottom-top};
+}
+function updateGroupTransform(target,delta,degrees){
+ const {item,before,geometry,box}=target,{group,resize,center,scale}=drag;
+ const pixelToLocal=scale/geometry.ancestorScale;
+ const itemCenter=[box.left+box.width/2,box.top+box.height/2];
+ if(drag.rotation){
+  const [x,y]=rotateVector(itemCenter.map((value,index)=>value-center[index]),degrees);
+  item.x=clamp("x",before.x+(center[0]+x-itemCenter[0])*pixelToLocal);
+  item.y=clamp("y",before.y+(center[1]+y-itemCenter[1])*pixelToLocal);
+  item.rotation=wrappedRotation(before.rotation+degrees);
+  return;
+ }
+ const factors=[group.width,group.height].map((size,index)=>Math.max(.05,1+resize[index]*delta[index]/scale/size));
+ const origin=[resize[0]<0?group.right:group.left,resize[1]<0?group.bottom:group.top];
+ const beforeSize=geometry.size;
+ const offsets=["width","height"],positions=["x","y"],anchors=["anchorX","anchorY"];
+ for(const index of [0,1]){
+  const sizeKey=offsets[index],positionKey=positions[index];
+  const change=beforeSize[index]*(factors[index]-1);
+  item[sizeKey]=clamp(sizeKey,before[sizeKey]+change);
+  item[positionKey]=clamp(positionKey,before[positionKey]+(itemCenter[index]-origin[index])*(factors[index]-1)*pixelToLocal+
+   (before[anchors[index]]-.5)*(item[sizeKey]-before[sizeKey]));
+ }
 }
 const guides=[document.createElement("span"),document.createElement("span")];
 guides.forEach((guide,index)=>{guide.className="ui-editor-guide";guide.dataset.axis=index?"y":"x";guide.hidden=true;});
@@ -2217,47 +2300,66 @@ function applyGuides(delta,event){
   return true;
  });
 }
-let marquee=null;
+let marquee=null,marqueeFrame=0,marqueePoint;
 const marqueeBox=document.createElement("span");marqueeBox.className="ui-editor-marquee";
-const canvasVisible=layer=>{
- if(!layer.getClientRects().length)return false;
- const id=Number(layer.dataset.node);
- return !isLocked(id)&&!layer.closest("[hidden]");
-};
-stage.addEventListener("pointerdown",event=>{
- if(event.button!==0||!event.isPrimary||editorTool!=="select"||spacePan||previewMode||
-  event.target.closest("[data-node],[data-control-for]"))return;
- event.preventDefault();
- marquee={id:event.pointerId,x:event.clientX,y:event.clientY,add:event.shiftKey};
- stage.setPointerCapture(event.pointerId);
- stage.focus({preventScroll:true});
-});
-stage.addEventListener("pointermove",event=>{
- if(marquee?.id!==event.pointerId)return;
- const box=stage.getBoundingClientRect();
- Object.assign(marqueeBox.style,{left:Math.min(marquee.x,event.clientX)-box.left+"px",
-  top:Math.min(marquee.y,event.clientY)-box.top+"px",width:Math.abs(event.clientX-marquee.x)+"px",
-  height:Math.abs(event.clientY-marquee.y)+"px"});
- if(!marqueeBox.isConnected)stage.append(marqueeBox);
-});
-for(const type of ["pointerup","pointercancel","lostpointercapture"])stage.addEventListener(type,event=>{
- if(marquee?.id!==event.pointerId)return;
- const {x,y,add}=marquee;marquee=null;marqueeBox.remove();
- if(type!=="pointerup")return;
- const bounds=[Math.min(x,event.clientX),Math.min(y,event.clientY),Math.max(x,event.clientX),Math.max(y,event.clientY)];
- if(!add)selection.clear();
- if(add&&active!==null)selection.add(active);
- if(bounds[2]-bounds[0]>3&&bounds[3]-bounds[1]>3){
-  for(const layer of stage.querySelectorAll(".ui-editor-layer[data-node]")){
-   const box=layer.getBoundingClientRect();
-   if(canvasVisible(layer)&&box.left>=bounds[0]&&box.top>=bounds[1]&&box.right<=bounds[2]&&box.bottom<=bounds[3])
-    selection.add(Number(layer.dataset.node));
-  }
- }
+function marqueeCandidates(x,y){
+ const bounds=[Math.min(marquee.x,x),Math.min(marquee.y,y),Math.max(marquee.x,x),Math.max(marquee.y,y)];
+ return marquee.candidates.filter(({box})=>box.left>=bounds[0]&&box.top>=bounds[1]&&box.right<=bounds[2]&&box.bottom<=bounds[3]);
+}
+function updateMarquee(x,y){
+ const box=marquee.host.getBoundingClientRect();
+ Object.assign(marqueeBox.style,{left:Math.min(marquee.x,x)-box.left+marquee.host.scrollLeft+"px",
+  top:Math.min(marquee.y,y)-box.top+marquee.host.scrollTop+"px",width:Math.abs(x-marquee.x)+"px",height:Math.abs(y-marquee.y)+"px"});
+ const matches=new Set(marqueeCandidates(x,y));
+ for(const entry of marquee.candidates)entry.element.classList.toggle("is-marquee-match",matches.has(entry));
+ marqueeBox.textContent=matches.size+" · "+tr("Selected objects");
+ if(!marqueeBox.isConnected)marquee.host.append(marqueeBox);
+}
+function finishMarquee(commit,x,y){
+ const operation=marquee,candidates=commit?marqueeCandidates(x,y):[];
+ marquee=null;marqueeBox.remove();
+ cancelAnimationFrame(marqueeFrame);marqueeFrame=0;
+ for(const {element} of operation.candidates)element.classList.remove("is-marquee-match");
+ if(operation.host.hasPointerCapture(operation.id))operation.host.releasePointerCapture(operation.id);
+ if(!commit)return;
+ selection.clear();
+ if(operation.mode!=="replace")for(const id of operation.selection)selection.add(id);
+ for(const {id} of candidates)if(operation.mode==="remove")selection.delete(id);else selection.add(id);
  select([...selection].at(-1)??null,true);
-});
+}
+function bindMarquee(host,selector,canStart){
+ host.addEventListener("pointerdown",event=>{
+  if(event.button!==0||!event.isPrimary||event.pointerType!=="mouse"||!canStart(event))return;
+  event.preventDefault();
+  const candidates=[...host.querySelectorAll(selector)].flatMap(element=>{
+   const id=Number(element.dataset.node);
+   return element.getClientRects().length&&!element.closest("[hidden]")&&!isLocked(id)&&!editorHidden(id)?
+    [{id,element,box:element.getBoundingClientRect()}]:[];
+  });
+  marquee={id:event.pointerId,host,x:event.clientX,y:event.clientY,mode:event.altKey?"remove":event.shiftKey?"add":"replace",
+   selection:new Set([...selection,...(active===null?[]:[active])]),candidates};
+  host.setPointerCapture(event.pointerId);host.focus({preventScroll:true});
+ });
+ host.addEventListener("pointermove",event=>{
+  if(marquee?.id!==event.pointerId)return;
+  marqueePoint=[event.clientX,event.clientY];
+  if(!marqueeFrame)marqueeFrame=requestAnimationFrame(()=>{marqueeFrame=0;if(marquee)updateMarquee(...marqueePoint);});
+ });
+ for(const type of ["pointerup","pointercancel","lostpointercapture"])host.addEventListener(type,event=>{
+  if(marquee?.id===event.pointerId)finishMarquee(type==="pointerup",event.clientX,event.clientY);
+ });
+}
+function editorHidden(id){
+ for(let node=nodes.find(item=>item.id===id);node;node=nodes.find(item=>item.id===node.parent)){
+  if(hiddenInEditor.has(node.id)||node.visible===false)return true;
+ }
+ return false;
+}
+bindMarquee(stage,".ui-editor-layer[data-node]",event=>editorTool==="select"&&!spacePan&&!previewMode&&
+ !event.target.closest("[data-node],[data-control-for]"));
+bindMarquee(tree,"[data-node]",event=>!event.target.closest("button,.ui-editor-tree-row"));
 stage.addEventListener("contextmenu",event=>{
- if(!editorPrefs.menus||previewMode||!contextMenu.showPopover)return;
+ if(!editorPrefs.menus||previewMode||!contextMenu.showPopover||event.shiftKey)return;
  event.preventDefault();
  const layer=event.target.closest(".ui-editor-layer[data-node]");
  if(layer&&!isLocked(Number(layer.dataset.node))){
@@ -2278,19 +2380,22 @@ stage.addEventListener("pointerdown",event=>{
  const handle=event.target.closest(".ui-editor-resize");
  const resize=editorTool==="rotate"?null:handle;
  const rotation=editorTool==="rotate"||Boolean(event.target.closest(".ui-editor-rotate"));
- const box=layer.getBoundingClientRect(),center=[box.left+box.width/2,box.top+box.height/2];
  select(id,selection.has(id));stage.focus({preventScroll:true});
  if(editorTool==="select"||editorTool==="resize"&&!resize||layoutManaged(selected()))return;
- const node=selected(),targets=dragSelection(node,resize||rotation);
- const canSnapResize=!node.rotation&&!parentRotation(node)&&!node.aspectConstraint&&
-  !node.sizeConstraint&&node.automaticSize==="None";
+ const node=selected(),guis=projectGui(nodes);
+ const possibleGroup=resize||rotation?groupTargets(node):[];
+ const group=rotation||canResizeGroup(possibleGroup,guis)?groupBounds(possibleGroup):null;
+ const targets=group?possibleGroup:dragSelection(node,resize||rotation);
+ const box=group??layer.getBoundingClientRect(),center=[box.left+box.width/2,box.top+box.height/2];
+ const effective=guis.find(item=>item.id===id);
+ const canSnapResize=!node.rotation&&!parentRotation(node)&&!effective.aspectConstraint&&!effective.sizeConstraint&&node.automaticSize==="None";
  drag={nodeId:id,mouse:event.pointerType==="mouse",moved:false,id:event.pointerId,x:event.clientX,y:event.clientY,
-  resize:resize?.dataset.axes.split(",").map(Number),rotation:!!rotation,center,
-  guides:!rotation&&(!resize||canSnapResize)?snapTargets(stage.querySelector(`[data-node="${id}"]`),targets):null,
+  resize:resize?.dataset.axes.split(",").map(Number),rotation:!!rotation,center,group,
+  guides:!group&&!rotation&&(!resize||canSnapResize)?snapTargets(stage.querySelector(`[data-node="${id}"]`),targets):null,
   startAngle:Math.atan2(event.clientY-center[1],event.clientX-center[0]),
   targets:targets.map(item=>{
    const layer=stage.querySelector(`[data-node="${item.id}"]`),geometry=renderedGeometry.get(layer);
-   return {item,before:{...item},layer,geometry,angle:parentRotation(item)};
+   return {item,before:{...item},layer,geometry,box:layer?.getBoundingClientRect(),angle:parentRotation(item),effective:guis.find(node=>node.id===item.id)};
   }).filter(target=>target.geometry),
   scale:dimensions()[0]/stage.getBoundingClientRect().width};
  stage.setPointerCapture(event.pointerId);
@@ -2302,14 +2407,17 @@ stage.addEventListener("pointermove",event=>{
  const delta=[(event.clientX-drag.x)*drag.scale,(event.clientY-drag.y)*drag.scale];
  const aligned=applyGuides(delta,event);
  const snap=value=>snapping.checked&&!event.altKey?Math.round(value/step())*step():value;
- for(const {item,before,layer,geometry,angle} of drag.targets){
+ const radians=Math.atan2(event.clientY-drag.center[1],event.clientX-drag.center[0])-drag.startAngle;
+ const degrees=event.shiftKey?Math.round(radians*12/Math.PI)*15:radians*180/Math.PI;
+ for(const target of drag.targets){
+  if(drag.group){updateGroupTransform(target,delta,degrees);continue;}
+  const {item,before,layer,geometry,angle,effective}=target;
   const {parent,outer,padding,ancestorScale}=geometry;
   const [px,py]=rotateVector(delta.map(value=>value/ancestorScale),-angle);
   if(drag.rotation){
-   const radians=Math.atan2(event.clientY-drag.center[1],event.clientX-drag.center[0])-drag.startAngle;
    const next=before.rotation+radians*180/Math.PI;
    item.rotation=wrappedRotation(event.shiftKey?Math.round(next/15)*15:next);
-  }else if(drag.resize)Object.assign(item,resizeGeometry(before,parent,drag.resize,[px/item.uiScale,py/item.uiScale],(value,axis)=>aligned[axis]?value:snap(value)));
+  }else if(drag.resize)Object.assign(item,resizeGeometry(effective,parent,drag.resize,[px/effective.uiScale,py/effective.uiScale],(value,axis)=>aligned[axis]?value:snap(value)));
   else {
    item.x=clamp("x",aligned[0]?before.x+px:snap(before.x+px));item.y=clamp("y",aligned[1]?before.y+py:snap(before.y+py));
    if(layer){
@@ -2321,7 +2429,7 @@ stage.addEventListener("pointermove",event=>{
  }
  const node=selected();
  if(node){
-  const [width,height]=logicalNodeSize(node,...parentSize(nodes,node.id,rootSize()));
+  const [width,height]=logicalNodeSize(node,...parentSize(projectGui(nodes),node.id,rootSize()));
   canvasInfo.textContent=`X ${node.x} · Y ${node.y} · ${Math.round(width)} × ${Math.round(height)} · ${node.rotation}°`;
   canvasInfo.style.visibility="visible";
  }
@@ -2329,12 +2437,28 @@ stage.addEventListener("pointermove",event=>{
   renderStage();
   guides.forEach((guide,index)=>{if(aligned[index])stage.append(guide);});
  }else placeGizmo();
+ if(!livePropertiesFrame)livePropertiesFrame=requestAnimationFrame(()=>{
+  livePropertiesFrame=0;
+  const node=selected();if(!drag||!node)return;
+  for(const key of ["x","y","xScale","yScale","width","height","rotation"]){
+   const field=form.elements[key];
+   if(document.activeElement!==field)field.value=node[key];
+  }
+ });
 });
+let livePropertiesFrame=0;
+function finishDrag(commit){
+ const operation=drag;drag=null;
+ if(stage.hasPointerCapture(operation.id))stage.releasePointerCapture(operation.id);
+ if(!commit){for(const {item,before} of operation.targets)Object.assign(item,before);renderStage();}
+ guides.forEach(guide=>{guide.hidden=true;});canvasInfo.style.visibility="hidden";syncFields();renderOutput();
+ if(commit)save();
+}
 for(const eventName of ["pointerup","pointercancel","lostpointercapture"]){
  stage.addEventListener(eventName,event=>{
   if(drag?.id!==event.pointerId)return;
   const click=event.type==="pointerup"&&drag.mouse&&!drag.moved&&!drag.resize&&!drag.rotation,id=drag.nodeId;
-  drag=null;guides.forEach(guide=>{guide.hidden=true;});canvasInfo.style.visibility="hidden";syncFields();renderOutput();save();
+  finishDrag(event.type==="pointerup");
   if(click){
    const time=performance.now();
    if(lastClick?.id===id&&time-lastClick.time<400){lastClick=null;editText();}
@@ -2408,12 +2532,12 @@ function toggleRulers(){
  showRulers=!showRulers;updateZoom();
 }
 function alignSelection(axis,edge){
- const chosen=nodes.filter(node=>selection.has(node.id)&&!isLocked(node.id));
+ const chosen=nodes.filter(node=>!isComponent(node.kind)&&selection.has(node.id)&&!isLocked(node.id));
  if(chosen.length<2||chosen.some(node=>node.parent!==chosen[0].parent||node.rotation!==0)){
   projectStatus.textContent=tr("Select two or more unrotated siblings to align.");
   return;
  }
- const parent=parentSize(nodes,chosen[0].id,rootSize());
+ const parent=parentSize(projectGui(nodes),chosen[0].id,rootSize());
  const targets=chosen.map(node=>{
   const size=logicalNodeSize(node,...parent)[axis],position=axis?node.y:node.x;
   const scale=axis?node.yScale:node.xScale,anchor=axis?node.anchorY:node.anchorX;
@@ -2426,11 +2550,11 @@ function alignSelection(axis,edge){
  sync();save();
 }
 function distributeSelection(axis){
- const chosen=nodes.filter(node=>selection.has(node.id)&&!isLocked(node.id));
+ const chosen=nodes.filter(node=>!isComponent(node.kind)&&selection.has(node.id)&&!isLocked(node.id));
  if(chosen.length<3||chosen.some(node=>node.parent!==chosen[0].parent||node.rotation)){
   projectStatus.textContent=tr("Select three or more unrotated siblings to distribute.");return;
  }
- const parent=parentSize(nodes,chosen[0].id,rootSize()),key=axis?"y":"x";
+ const parent=parentSize(projectGui(nodes),chosen[0].id,rootSize()),key=axis?"y":"x";
  const entries=chosen.map(node=>{
   const size=logicalNodeSize(node,...parent)[axis];
   const start=node[key]+node[axis?"yScale":"xScale"]*parent[axis]-node[axis?"anchorY":"anchorX"]*size;
@@ -2619,11 +2743,32 @@ function toggleToolbar(label,image,field){
  const sync=()=>button.setAttribute("aria-pressed",String(field.checked));
  field.addEventListener("change",sync);sync();compactAction(button);return button;
 }
-const gridSettings=document.createElement("dialog");
-gridSettings.className="rp-color-dialog";gridSettings.setAttribute("aria-label",tr("Grid settings"));
-const gridTitle=document.createElement("h2");gridTitle.textContent=tr("Grid settings");
-gridSettings.append(gridTitle,sizeLabel,action("Close","Close",()=>gridSettings.close()));workbench.append(gridSettings);
-const configureGrid=action("Grid settings","Settings",()=>showPanel(gridSettings,"grid",gridSize));compactAction(configureGrid);
+const gridSettings=document.createElement("div");
+gridSettings.className="ui-editor-grid-popover";
+gridSettings.setAttribute("popover","auto");gridSettings.setAttribute("role","dialog");
+gridSettings.setAttribute("aria-label",tr("Grid settings"));
+const gridTitle=document.createElement("strong");gridTitle.textContent=tr("Grid settings");addIcon(gridTitle,"Grid");
+const gridPresets=document.createElement("div");gridPresets.className="ui-editor-grid-presets";
+for(const value of [4,8,16,20,32,64]){
+ const button=action(String(value),"Grid",()=>{
+  gridSize.value=value;gridSize.dispatchEvent(new Event("change",{bubbles:true}));
+ });
+ button.dataset.gridPreset=value;gridPresets.append(button);
+}
+function syncGridPresets(){
+ for(const button of gridPresets.children)button.setAttribute("aria-pressed",String(Number(button.dataset.gridPreset)===step()));
+}
+gridSize.addEventListener("change",syncGridPresets);
+gridSettings.append(gridTitle,sizeLabel,gridPresets);workbench.append(gridSettings);
+const configureGrid=action("Grid settings","Settings",()=>{
+ if(gridSettings.matches(":popover-open")){gridSettings.hidePopover();return;}
+ const box=configureGrid.getBoundingClientRect();
+ gridSettings.style.left=Math.max(8,Math.min(box.left,innerWidth-248))+"px";
+ gridSettings.style.top=Math.max(8,Math.min(box.bottom+6,innerHeight-150))+"px";
+ syncGridPresets();gridSettings.showPopover();gridSize.focus({preventScroll:true});
+});
+compactAction(configureGrid);
+gridSettings.addEventListener("toggle",()=>configureGrid.setAttribute("aria-expanded",String(gridSettings.matches(":popover-open"))));
 toolbar.replaceChildren(toolbarGroup(...toolButtons),toolbarGroup(
  toggleToolbar("Show grid","Grid",grid),toggleToolbar("Snap to grid","Maximize",snapping),
  toggleToolbar("Snap to objects","EditorSnap",objectSnap),configureGrid),
@@ -2720,7 +2865,7 @@ const screenHelp=document.createElement("p");screenHelp.className="st-help";
 screenHelp.textContent=tr("Safe-area boundaries are estimates. Verify them in Roblox Studio.");
 screenDialog.append(screenTitle,screenHelp,...screenFields.map(([label])=>label),saveScreen,action("Close","Close",()=>screenDialog.close()));workbench.append(screenDialog);
 function renderStatus(){
- const count=1+nodes.reduce((n,node)=>n+1+Number(node.radius>0&&node.kind!=="ScrollingFrame")+Number(node.stroke>0)+Number(objectGradient(node)||strokeGradient(node))+Number(node.aspectConstraint)+Number(node.sizeConstraint)+Number(node.textConstraint)+Number(Boolean(nodeLayout(node))),0);
+ const count=1+nodes.length;
  state.textContent=count+" "+tr("instances")+" · "+tr(saved?"Project saved":"Project in memory");
 }
 function resetPropertyColumn(){setColumnWidth(50,true);}
@@ -2880,4 +3025,37 @@ restoreTreeState();
 if(editorPrefs.restore&&launchSaved)launchWorkspace(true);
 placePanels(false);
 const viewportObserver=new ResizeObserver(()=>{updateZoom();placeGizmo();});viewportObserver.observe(canvasViewport);
+workbench.addEventListener("contextmenu",event=>{
+ if(event.defaultPrevented||event.shiftKey||!editorPrefs.menus||
+  !workbench.matches(".is-launched,.is-expanded,:fullscreen")||event.target.closest("input,textarea,select,[contenteditable]"))return;
+ event.preventDefault();
+ const panel=event.target.closest(".ui-editor-panel-header");
+ const commands=panel?[
+  ["Reset panel position","Refresh",()=>panel.querySelector(".ui-editor-panel-options button")?.click()],
+  ["Close","Close",()=>panel.querySelector(":scope>button:last-child")?.click()]
+ ]:event.target.closest(".ui-editor-toolbar")?[
+  ["Grid settings","Grid",()=>configureGrid.click()],["Editor settings","Settings",()=>settingsButton.click()]
+ ]:event.target.closest("#ui-editor-tree")?[
+  ["Insert object","Plus",()=>openInsert()],["Paste branch","Package",pasteBranches]
+ ]:[
+  ["Fit view","Monitor",fitView],["Insert object","Plus",()=>openInsert()],["Editor settings","Settings",()=>settingsButton.click()]
+ ];
+ openEditorContext(commands,event.clientX,event.clientY);
+});
+const dockTooltip=document.createElement("div");
+dockTooltip.className="ui-editor-dock-tooltip";dockTooltip.setAttribute("popover","manual");
+dockTooltip.setAttribute("aria-hidden","true");workbench.append(dockTooltip);
+function showDockTooltip(event){
+ const button=event.target.closest("[data-caption]");
+ if(!editorPrefs.tips||!button?.closest(".ui-editor-layers"))return;
+ dockTooltip.textContent=button.dataset.caption;
+ if(!dockTooltip.matches(":popover-open"))dockTooltip.showPopover();
+ const box=button.getBoundingClientRect(),tooltip=dockTooltip.getBoundingClientRect();
+ dockTooltip.style.left=Math.max(6,Math.min(box.left,innerWidth-tooltip.width-6))+"px";
+ dockTooltip.style.top=Math.max(6,Math.min(box.bottom+5,innerHeight-tooltip.height-6))+"px";
+}
+for(const type of ["pointerover","focusin"])explorer.addEventListener(type,showDockTooltip);
+for(const type of ["pointerout","focusout","pointerdown"])explorer.addEventListener(type,()=>{
+ if(dockTooltip.matches(":popover-open"))dockTooltip.hidePopover();
+});
 renderProjects();sync();updateHistoryButtons();persist();

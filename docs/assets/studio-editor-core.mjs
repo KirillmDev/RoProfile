@@ -43,11 +43,19 @@ const defaultImageTexture=makeNode(1,"ImageLabel",null);
 const imageTextureKeys=["rectOffsetX","rectOffsetY","rectSizeX","rectSizeY","sliceLeft","sliceTop","sliceRight","sliceBottom",
  "sliceScale","tileScaleX","tileOffsetX","tileScaleY","tileOffsetY","resampleMode"];
 
-export function restoreNodes(raw){
- if(!Array.isArray(raw)||raw.length>limit)return null;
+export function restoreNodes(raw,{detached=false}={}){
+ if(!Array.isArray(raw)||raw.length>512||guiCount(raw.filter(Boolean))>limit)return null;
  const known=new Map(),result=[];
  for(const entry of raw){
   if(!entry||typeof entry!=="object")return null;
+  if(isComponent(entry.kind)){
+   const {id,parent,kind,name}=entry;
+   if(!Number.isSafeInteger(id)||id<1||id>1e6||known.has(id)||typeof name!=="string"||!name.trim()||name.length>80||
+    (parent!==null&&!known.has(parent))||!canParent(kind,parent===null?null:known.get(parent).kind,detached))return null;
+   const component=normalizeComponent(entry);
+   if(!component)return null;
+   known.set(id,component);result.push(component);continue;
+  }
   const node=makeNode(entry.id,entry.kind,entry.parent);
   for(const key of Object.keys(node))if(Object.hasOwn(entry,key))node[key]=entry[key];
   if(!node||!Number.isSafeInteger(node.id)||node.id<1||node.id>1e6||known.has(node.id)||!kinds.includes(node.kind))return null;
@@ -84,7 +92,7 @@ export function moveInto(nodes,id,parent){
  const node=nodes.find(n=>n.id===id);
  if(!node||node.parent===parent)return nodes;
  const others=removeNode(nodes,id);
- if(parent!==null&&!canContain(others.find(n=>n.id===parent)?.kind))return nodes;
+ if((parent!==null&&!others.some(n=>n.id===parent))||!canParent(node.kind,parent===null?null:others.find(n=>n.id===parent).kind))return nodes;
  const kept=new Set(others.map(n=>n.id));
  return [...others,{...node,parent},...nodes.filter(n=>n.id!==id&&!kept.has(n.id))];
 }
@@ -92,7 +100,7 @@ export function moveInto(nodes,id,parent){
 export function duplicateBranch(nodes,id){
  const remaining=new Set(removeNode(nodes,id).map(node=>node.id));
  const branch=nodes.filter(node=>!remaining.has(node.id));
- if(!branch.length||nodes.length+branch.length>limit)return null;
+ if(!branch.length||guiCount(nodes)+guiCount(branch)>limit||nodes.length+branch.length>512)return null;
  const ids=new Map(),used=new Set(nodes.map(node=>node.id));
  let next=1;
  for(const node of branch){
@@ -103,8 +111,158 @@ export function duplicateBranch(nodes,id){
  let suffix=2,label;
  do{label=root.name.slice(0,72)+" ("+(suffix++)+")";}while(names.has(label));
  const copies=branch.map(node=>({...node,id:ids.get(node.id),parent:ids.get(node.parent)??node.parent,
-  ...(node.id===id?{name:label,x:clamp("x",node.x+16),y:clamp("y",node.y+16)}:{})}));
+  ...(node.id===id?{name:label,...(!isComponent(node.kind)?{x:clamp("x",node.x+16),y:clamp("y",node.y+16)}:{})}:{})}));
  return {nodes:[...nodes,...copies],id:ids.get(id)};
+}
+
+const numeric=(value,min,max,type="float")=>({type,default:value,min,max});
+const enumSpec=(name,values,value)=>({type:"token",name,values,default:value});
+const tuple=(type,...value)=>({type,default:value});
+const flag=value=>({type:"bool",default:value});
+const colorSpec={type:"Color3",default:"#ffffff"};
+export const componentSchemas={
+ UICorner:{CornerRadius:tuple("UDim",0,12)},
+ UIStroke:{Color:colorSpec,Thickness:numeric(1,0,100),Transparency:numeric(0,0,1),Enabled:flag(true),
+  ApplyStrokeMode:enumSpec("ApplyStrokeMode",["Contextual","Border"],"Border"),ZIndex:numeric(1,0,10000,"int")},
+ UIGradient:{Color:tuple("ColorSequence",[0,"#ffffff"],[1,"#aaaaaa"]),
+  Transparency:tuple("NumberSequence",[0,0],[1,0]),Rotation:numeric(0,-360,360),Offset:tuple("Vector2",0,0),Enabled:flag(true)},
+ UIPadding:Object.fromEntries(paddingSides.map(side=>["Padding"+side,tuple("UDim",0,0)])),
+ UIScale:{Scale:numeric(1,.01,5)},
+ UIFlexItem:{FlexMode:enumSpec("UIFlexMode",flexModes,"None"),GrowRatio:numeric(1,0,100),
+  ShrinkRatio:numeric(1,0,100),ItemLineAlignment:enumSpec("ItemLineAlignment",lineAlignments,"Automatic")},
+ UIAspectRatioConstraint:{AspectRatio:numeric(1,.01,1000),AspectType:enumSpec("AspectType",["FitWithinMaxSize","ScaleWithParentSize"],"FitWithinMaxSize"),
+  DominantAxis:enumSpec("DominantAxis",["Width","Height"],"Width")},
+ UISizeConstraint:{MinSize:tuple("Vector2",0,0),MaxSize:tuple("Vector2",8192,8192)},
+ UITextSizeConstraint:{MinTextSize:numeric(8,1,100,"int"),MaxTextSize:numeric(36,1,100,"int")},
+ ...layoutSchemas
+};
+export const isComponent=kind=>Object.hasOwn(componentSchemas,kind);
+export const guiCount=nodes=>nodes.reduce((count,node)=>count+Number(!isComponent(node.kind)),0);
+export function canParent(kind,parent,detached=false){
+ if(!isComponent(kind))return parent===null||canContain(parent);
+ if(parent===null)return detached||Object.hasOwn(layoutSchemas,kind)||kind==="UIPadding";
+ if(parent==="UIStroke")return kind==="UIGradient";
+ if(kind==="UITextSizeConstraint")return isText(parent);
+ return kinds.includes(parent);
+}
+export function makeComponent(id,kind,parent,props={}){
+ return {id,kind,parent,name:kind,props:Object.fromEntries(Object.entries(componentSchemas[kind]).map(([key,spec])=>
+  [key,structuredClone(Object.hasOwn(props,key)?props[key]:spec.default)]))};
+}
+function validComponentValue(spec,value){
+ if(spec.values)return value!==null&&spec.values.includes(value);
+ if(spec.type==="Color3")return typeof value==="string"&&/^#[0-9a-f]{6}$/i.test(value);
+ if(spec.type==="ColorSequence"||spec.type==="NumberSequence")return Array.isArray(value)&&validSequence(value,
+  spec.type==="ColorSequence"?v=>typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v):v=>Number.isFinite(v)&&v>=0&&v<=1);
+ if(spec.type==="bool")return typeof value==="boolean";
+ if(Array.isArray(spec.default))return Array.isArray(value)&&value.length===spec.default.length&&value.every((n,i)=>
+  Number.isFinite(n)&&Math.abs(n)<=8192&&(spec.type==="Vector2"||(i%2?Number.isInteger(n):Math.abs(n)<=8)));
+ return Number.isFinite(value)&&value>=spec.min&&value<=spec.max&&(spec.type!=="int"||Number.isInteger(value));
+}
+export function normalizeComponent(entry){
+ if(!entry.props||typeof entry.props!=="object"||Array.isArray(entry.props))return null;
+ const component={...makeComponent(entry.id,entry.kind,entry.parent,entry.props),name:entry.name};
+ const values=component.props;
+ if(!Object.entries(componentSchemas[entry.kind]).every(([key,spec])=>validComponentValue(spec,values[key])))return null;
+ if(entry.kind==="UISizeConstraint"&&values.MinSize.some((v,i)=>v<0||v>values.MaxSize[i]))return null;
+ if(entry.kind==="UITextSizeConstraint"&&values.MinTextSize>values.MaxTextSize)return null;
+ return component;
+}
+const legacyDefaults=()=>({radius:0,stroke:0,strokeEnabled:true,strokeColor:"#ffffff",strokeTransparency:0,
+ gradient:false,gradientStart:"#ffffff",gradientMid:"#aaaaaa",gradientEnd:"#666666",gradientMiddle:false,gradientTime:.5,
+ gradientStartTransparency:0,gradientMidTransparency:0,gradientEndTransparency:0,gradientRotation:0,gradientOffsetX:0,gradientOffsetY:0,
+ gradientColors:null,gradientTransparency:null,gradientTarget:"object",aspectConstraint:false,ratio:1,sizeConstraint:false,
+ minWidth:0,minHeight:0,maxWidth:8192,maxHeight:8192,textConstraint:false,minText:8,maxText:36,uiScale:1,flexEnabled:false,
+ flexMode:"None",flexGrow:1,flexShrink:1,flexAlignment:"Automatic",layout:null,listLayout:"None",listGap:0,
+ ...Object.fromEntries(paddingSides.flatMap(side=>[["padding"+side,0],["padding"+side+"Scale",0]]))});
+export const modifierFields=new Set(Object.keys(legacyDefaults()));
+export function migrateComponents(nodes){
+ const known=new Set(nodes.map(node=>node.id)),byParent=new Map();
+ for(const node of nodes)if(isComponent(node.kind)){
+  if(!byParent.has(node.parent))byParent.set(node.parent,new Set());
+  byParent.get(node.parent).add(node.kind);
+ }
+ let id=1;
+ return nodes.flatMap(node=>{
+  if(isComponent(node.kind))return [node];
+  const result=[{...node,...legacyDefaults()}];
+  const add=(kind,props,parent=node.id)=>{
+   if(byParent.get(parent)?.has(kind))return null;
+   while(known.has(id))id++;
+   const component=makeComponent(id,kind,parent,props);
+   known.add(id++);result.push(component);return component;
+  };
+  if(node.radius&&node.kind!=="ScrollingFrame")add("UICorner",{CornerRadius:[0,node.radius]});
+  const stroke=node.stroke?add("UIStroke",{Thickness:node.stroke,Color:node.strokeColor,Transparency:node.strokeTransparency,Enabled:node.strokeEnabled}):null;
+  if(node.gradient&&(node.gradientTarget==="stroke"?stroke:hasObjectGradient(node.kind))){
+   const {colors,alpha}=gradientSequences(node);
+   add("UIGradient",{Color:colors,Transparency:alpha,Rotation:node.gradientRotation,Offset:[node.gradientOffsetX,node.gradientOffsetY]},
+    node.gradientTarget==="stroke"?stroke.id:node.id);
+  }
+  if(node.uiScale!==1)add("UIScale",{Scale:node.uiScale});
+  const padding=Object.fromEntries(paddingSides.map(side=>["Padding"+side,[node["padding"+side+"Scale"],node["padding"+side]]]));
+  if(Object.values(padding).some(pair=>pair.some(Boolean)))add("UIPadding",padding);
+  if(node.flexEnabled)add("UIFlexItem",{FlexMode:node.flexMode,GrowRatio:node.flexGrow,ShrinkRatio:node.flexShrink,ItemLineAlignment:node.flexAlignment});
+  if(node.aspectConstraint)add("UIAspectRatioConstraint",{AspectRatio:node.ratio});
+  if(node.sizeConstraint)add("UISizeConstraint",{MinSize:[node.minWidth,node.minHeight],MaxSize:[node.maxWidth,node.maxHeight]});
+  if(node.textConstraint)add("UITextSizeConstraint",{MinTextSize:node.minText,MaxTextSize:node.maxText});
+  const layout=nodeLayout(node);
+  if(layout)add(layout.kind,layout);
+  return result;
+ });
+}
+export function projectGui(nodes,isHidden=()=>false){
+ const guis=nodes.filter(node=>!isComponent(node.kind)).map(node=>({...node}));
+ const owners=new Map(guis.map(node=>[node.id,node])),byId=new Map(nodes.map(node=>[node.id,node]));
+ const effects=new Map();
+ function first(owner,key){
+  if(!effects.has(owner.id))effects.set(owner.id,new Set());
+  const seen=effects.get(owner.id);
+  if(seen.has(key))return false;
+  seen.add(key);return true;
+ }
+ for(const {id,kind,parent,props} of nodes){
+  if(!isComponent(kind)||isHidden(id))continue;
+  const host=byId.get(parent),owner=owners.get(host?.kind==="UIStroke"?host.parent:parent);
+  if(!owner)continue;
+  if(kind==="UIStroke"){
+   const child=nodes.find(node=>node.parent===id&&node.kind==="UIGradient"&&!isHidden(node.id));
+   const gradient=child?.props.Enabled?child.props:null;
+   owner.strokes??=[];
+   owner.strokes.push({...props,gradient});
+  }
+  if(!first(host??owner,Object.hasOwn(layoutSchemas,kind)?"Layout":kind))continue;
+  switch(kind){
+   case "UICorner":owner.radius=props.CornerRadius[1];owner.cornerScale=props.CornerRadius[0];break;
+   case "UIStroke":Object.assign(owner,{stroke:props.Thickness,strokeColor:props.Color,strokeTransparency:props.Transparency,strokeEnabled:props.Enabled});break;
+   case "UIGradient":{
+    const gradient={gradient:props.Enabled,gradientColors:props.Color,gradientTransparency:props.Transparency,gradientRotation:props.Rotation,
+     gradientOffsetX:props.Offset[0],gradientOffsetY:props.Offset[1]};
+    if(host?.kind==="UIStroke"){
+     if(nodes.find(node=>node.parent===owner.id&&node.kind==="UIStroke"&&!isHidden(node.id))===host)owner.strokePaint=gradient;
+    }else Object.assign(owner,gradient);
+    break;
+   }
+   case "UIPadding":for(const side of paddingSides)[owner["padding"+side+"Scale"],owner["padding"+side]]=props["Padding"+side];break;
+   case "UIScale":owner.uiScale=props.Scale;break;
+   case "UIFlexItem":Object.assign(owner,{flexEnabled:true,flexMode:props.FlexMode,flexGrow:props.GrowRatio,flexShrink:props.ShrinkRatio,flexAlignment:props.ItemLineAlignment});break;
+   case "UIAspectRatioConstraint":Object.assign(owner,{aspectConstraint:true,ratio:props.AspectRatio});break;
+   case "UISizeConstraint":owner.sizeConstraint=true;[owner.minWidth,owner.minHeight]=props.MinSize;[owner.maxWidth,owner.maxHeight]=props.MaxSize;break;
+   case "UITextSizeConstraint":Object.assign(owner,{textConstraint:true,minText:props.MinTextSize,maxText:props.MaxTextSize});break;
+   default:owner.layout={kind,...props};
+  }
+ }
+ return guis;
+}
+export function componentLuau(spec,value){
+ if(spec.type==="Color3")return colorValue(value).luau;
+ if(spec.type==="Vector2")return `Vector2.new(${value.join(", ")})`;
+ if(spec.type==="ColorSequence"||spec.type==="NumberSequence"){
+  const keypoint=spec.type==="ColorSequence"?"ColorSequenceKeypoint":"NumberSequenceKeypoint";
+  const points=value.map(([time,v])=>`${keypoint}.new(${time}, ${spec.type==="ColorSequence"?colorValue(v).luau:v})`);
+  return `${spec.type}.new({${points.join(", ")}})`;
+ }
+ return layoutLuau(spec,value);
 }
 
 export const gradientLimit=12;
@@ -192,6 +350,12 @@ export function exportLayout(nodes,screen){
  if(screen)for(const [key,value] of Object.entries(screen))lines.push(`screenGui.${key} = ${screenGuiEnums[key]?`Enum.${key}.${value}`:value}`);
  nodes.forEach(item=>{
   const node="element"+item.id,corner="corner"+item.id;
+  if(isComponent(item.kind)){
+   lines.push("",`local ${node} = Instance.new("${item.kind}")`,`${node}.Name = ${quoteLuau(item.name)}`);
+   for(const [key,spec] of Object.entries(componentSchemas[item.kind]))lines.push(`${node}.${key} = ${componentLuau(spec,item.props[key])}`);
+   lines.push(`${node}.Parent = ${item.parent===null?"screenGui":"element"+item.parent}`);
+   return;
+  }
   lines.push("",`local ${node} = Instance.new("${item.kind}")`,
    `${node}.Name = ${quoteLuau(item.name)}`,
    `${node}.Position = UDim2.new(${item.xScale}, ${item.x}, ${item.yScale}, ${item.y})`,

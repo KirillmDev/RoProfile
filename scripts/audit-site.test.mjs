@@ -793,3 +793,40 @@ test("RoProfile asset catalog keeps store and image IDs separate",async()=>{
  catalog.assets[0].imageId="6319951708";
  assert.equal(readAssetCatalog(catalog)[0].imageId,"6319951708");
 });
+
+test("explicit GUI components preserve identities, legacy effects and detached branches",async()=>{
+ const {componentSchemas,isComponent,makeComponent,migrateComponents,projectGui}=await import("../docs/assets/studio-editor-core.mjs");
+ const frame={...makeNode(1,"Frame",null),stroke:4,gradient:true,gradientTarget:"stroke",gradientStart:"#102030",
+  uiScale:1.4,layout:{kind:"UIListLayout",Padding:[0,8]},paddingTop:14,aspectConstraint:true,sizeConstraint:true};
+ const text={...makeNode(2,"TextLabel",1),textScaled:true,textConstraint:true,flexEnabled:true};
+ const nodes=migrateComponents([frame,text]);
+ assert.deepEqual(migrateComponents(nodes),nodes);
+ assert.equal(Object.keys(componentSchemas).length,13);
+ const stroke=nodes.find(node=>node.kind==="UIStroke");
+ const gradient=nodes.find(node=>node.kind==="UIGradient");
+ assert.equal(gradient.parent,stroke.id);
+ assert.deepEqual(projectGui(nodes)[0].strokePaint.gradientColors,[[0,"#102030"],[1,"#666666"]]);
+ assert.equal(projectGui(nodes)[0].paddingTop,14);
+ assert.equal(projectGui(nodes)[1].textConstraint,true);
+ const saved=encodeProject("project","Shop",nodes);
+ assert.equal(JSON.parse(saved).version,10);
+ assert.deepEqual(decodeProject(saved).nodes,restoreNodes(nodes));
+ assert.deepEqual(decodeLuauProject(encodeLuauProject("Shop",nodes)).nodes,restoreNodes(nodes));
+ assert.match(exportLayout(nodes),new RegExp(`element${gradient.id}\\.Parent = element${stroke.id}`));
+ assert.equal(dropBranch(nodes,stroke.id,gradient.id,"inside"),nodes);
+ const moved=dropBranch(nodes,stroke.id,2,"inside");
+ assert.equal(moved.find(node=>node.id===stroke.id).parent,2);
+ assert.equal(projectGui(moved)[0].stroke,0);
+ assert.equal(projectGui(moved)[1].stroke,4);
+ const branch=decodeProject(encodeProject("branch","Border",branchNodes(nodes,stroke.id))).nodes;
+ assert.ok(insertBranch(nodes,branch,1).nodes.filter(node=>node.kind==="UIStroke").length>1);
+ assert.equal(insertBranch(nodes,branch,gradient.id),null);
+ const frameOnly={...makeNode(1,"Frame",null),radius:0};
+ for(const kind of Object.keys(componentSchemas)){
+  const parent=kind==="UITextSizeConstraint"?{...makeNode(1,"TextLabel",null),radius:0}:frameOnly;
+  const component=makeComponent(2,kind,1);
+  const valid=restoreNodes([parent,component]);
+  assert.ok(isComponent(valid?.[1]?.kind),kind);
+  assert.deepEqual(decodeProject(encodeProject("project","Shop",valid)).nodes,valid,kind);
+ }
+});

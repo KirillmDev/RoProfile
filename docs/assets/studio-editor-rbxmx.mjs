@@ -1,5 +1,5 @@
 import {layoutSchemas,nodeLayout,normalizeLayout} from "./studio-editor-layouts.mjs?v=5";
-import {automaticSizes,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,limit,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp} from "./studio-editor-core.mjs?v=13";
+import {automaticSizes,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,limit,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp,isComponent,componentSchemas,makeComponent,canParent,guiCount} from "./studio-editor-core.mjs?v=14";
 
 const escapeXml=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"})[char]);
 const tag=(name,value)=>`<${name}>${value}</${name}>`;
@@ -40,6 +40,17 @@ const dim=(name,xs,xo,ys,yo)=>property("UDim2",name,vector(["XS","XO","YS","YO"]
 export function exportRbxmx(nodes,screen){
  function render(parent){
   return nodes.filter(node=>node.parent===parent).map(node=>{
+   if(isComponent(node.kind)){
+    const properties=property("string","Name",escapeXml(node.name))+Object.entries(componentSchemas[node.kind]).map(([name,spec])=>{
+     const value=node.props[name];
+     const xml=spec.values?spec.values.indexOf(value):spec.type==="UDim"?vector(["S","O"],value):
+      spec.type==="UDim2"?vector(["XS","XO","YS","YO"],value):spec.type==="Vector2"?vector(["X","Y"],value):
+      spec.type==="Color3"?rgb(value):spec.type==="ColorSequence"?value.map(([t,c])=>[t,...components(c),0].join(" ")).join(" ")+" ":
+      spec.type==="NumberSequence"?value.map(([t,v])=>[t,v,0].join(" ")).join(" ")+" ":value;
+     return property(spec.type,name,xml);
+    }).join("");
+    return item(node.kind,properties,render(node.id));
+   }
    let properties=property("string","Name",escapeXml(node.name))+dim("Position",node.xScale,node.x,node.yScale,node.y)+
     dim("Size",node.widthScale,node.width,node.heightScale,node.height)+pair("AnchorPoint",node.anchorX,node.anchorY);
    properties+=fields(node.kind).map(([type,name,key])=>property(type,name,encode(type,node[key]))).join("");
@@ -106,13 +117,13 @@ function sequence(element,size,convert){
  for(let at=0;at<parts.length;at+=size)result.push([Number(parts[at].toFixed(2)),convert(parts.slice(at+1,at+size-1))]);
  return result;
 }
-export function importRbxmx(source){
+export function importRbxmx(source,{objects=false}={}){
  if(typeof source!=="string"||source.length>256*1024||/<!\s*(?:DOCTYPE|ENTITY)/i.test(source))return null;
  const doc=new DOMParser().parseFromString(source,"application/xml"),root=doc.documentElement;
  if(root.tagName!=="roblox"||root.getAttribute("version")!=="4"||doc.querySelector("parsererror"))return null;
  const nodes=[],omitted=new Set();let screen;
  function scan(parent,owner=null,depth=0){
-  if(depth>limit)throw Error("Hierarchy");
+  if(depth>128||nodes.length>=512)throw Error("Hierarchy");
   for(const entry of parent.children){
    if(entry.tagName!=="Item")continue;
    const kind=entry.getAttribute("class");
@@ -126,8 +137,23 @@ export function importRbxmx(source){
     screen=restoreScreenGui(values);if(!screen)throw Error("ScreenGui");
     scan(entry,null,depth+1);continue;
    }
+   if(objects&&isComponent(kind)){
+    const host=nodes.find(node=>node.id===owner);
+    if(!canParent(kind,host?.kind??null)){omitted.add(kind);continue;}
+    const props=direct(entry,"Properties"),fields={};
+    for(const [name,spec] of Object.entries(componentSchemas[kind])){
+     const field=read(props,name);if(!field)continue;
+     fields[name]=spec.values?spec.values[number(field)]:spec.type==="UDim"?values(field,["S","O"]):
+      spec.type==="UDim2"?values(field,["XS","XO","YS","YO"]):spec.type==="Vector2"?values(field,["X","Y"]):
+      spec.type==="ColorSequence"?sequence(field,5,color):spec.type==="NumberSequence"?sequence(field,3,parts=>parts[0]):
+      decode(spec.type,field);
+    }
+    const component=makeComponent(nodes.length+1,kind,owner,fields);
+    component.name=read(props,"Name")?.textContent||kind;
+    nodes.push(component);scan(entry,component.id,depth+1);continue;
+   }
    if(!kinds.includes(kind)){omitted.add(kind);continue;}
-   if(nodes.length>=limit)throw Error("Limit");
+   if(guiCount(nodes)>=limit)throw Error("Limit");
    const node=makeNode(nodes.length+1,kind,owner),props=direct(entry,"Properties");
    const assign=(name,keys,parts)=>{const field=read(props,name);if(field)values(field,parts).forEach((v,i)=>{node[keys[i]]=v;});};
    assign("Position",["xScale","x","yScale","y"],["XS","XO","YS","YO"]);
@@ -153,6 +179,7 @@ export function importRbxmx(source){
     node.fontStyle=direct(font,"Style")?.textContent??"Normal";
    }else if(legacy)node.font=({1:"Arial",3:"SourceSans",4:"SourceSansBold",10:"Code",17:"Gotham",19:"GothamBold"})[number(legacy)]??"SourceSans";
    if(kind==="ScrollingFrame"&&read(props,"CanvasSize"))node.canvasHeight=number(direct(read(props,"CanvasSize"),"YO"));
+   if(objects)node.radius=0;
    nodes.push(node);
    function modifier(child,target="object"){
     const type=child.getAttribute("class"),p=direct(child,"Properties");
@@ -210,7 +237,7 @@ export function importRbxmx(source){
    }
    const children=Array.from(entry.children).filter(child=>child.tagName==="Item");
    const applied=new Set();
-   for(const child of children){
+   for(const child of objects?[]:children){
     const type=child.getAttribute("class");
     if(kinds.includes(type))continue;
     if(applied.has(type)||!modifier(child)){omitted.add(type);continue;}
@@ -220,7 +247,7 @@ export function importRbxmx(source){
     const value=node[key],rounded=clamp(key,value);
     if(Number.isFinite(rounded)&&Math.abs(rounded-value)<.005)node[key]=rounded;
    }
-   scan({children:children.filter(child=>kinds.includes(child.getAttribute("class")))},node.id,depth+1);
+   scan({children:objects?children:children.filter(child=>kinds.includes(child.getAttribute("class")))},node.id,depth+1);
 
   }
  }

@@ -2071,3 +2071,9 @@ Object.assign(dictionaries.uk, {
 
 Object.assign(dictionaries.ru, {"Align and distribute":"Выровнять и распределить"});
 Object.assign(dictionaries.uk, {"Align and distribute":"Вирівняти й розподілити"});
+
+Object.assign(dictionaries.ru,{"Insert child object":"Добавить дочерний объект","Appearance modifiers":"Модификаторы оформления","Sizing and spacing":"Размеры и отступы","Layouts":"Раскладки","Constraints":"Ограничения"});
+Object.assign(dictionaries.uk,{"Insert child object":"Додати дочірній об’єкт","Appearance modifiers":"Модифікатори оформлення","Sizing and spacing":"Розміри й відступи","Layouts":"Компонування","Constraints":"Обмеження"});
+
+Object.assign(dictionaries.ru,{"V selects, G moves, S resizes, R rotates, and Space + drag pans. Shift adds to a marquee selection and Alt removes. Shift + right-click opens the browser menu.":"V — выделение, G — перемещение, S — размер, R — поворот, пробел с перетаскиванием — прокрутка холста. Shift добавляет объекты к выделению прямоугольником, Alt убирает. Shift с правой кнопкой открывает меню браузера."});
+Object.assign(dictionaries.uk,{"V selects, G moves, S resizes, R rotates, and Space + drag pans. Shift adds to a marquee selection and Alt removes. Shift + right-click opens the browser menu.":"V — виділення, G — переміщення, S — розмір, R — обертання, пробіл із перетягуванням — прокручування полотна. Shift додає об’єкти до виділення прямокутником, Alt прибирає. Shift із правою кнопкою відкриває меню браузера."});

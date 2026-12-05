@@ -429,8 +429,8 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  await page.locator(".rp-global-select-popup").getByRole("option",{name:"Laptop · 1366 × 768",exact:true}).click();
  assert.equal(await comparison.locator("figcaption").nth(1).innerText(),"Laptop · 1366 × 768");
  const roundTrip=await page.evaluate(async()=>{
-  const {makeNode}=await import("/assets/studio-editor-core.mjs?v=13");
-  const {exportRbxmx,importRbxmx}=await import("/assets/studio-editor-rbxmx.mjs?v=8");
+  const {makeNode}=await import("/assets/studio-editor-core.mjs?v=14");
+  const {exportRbxmx,importRbxmx}=await import("/assets/studio-editor-rbxmx.mjs?v=9");
   const xml=exportRbxmx([{...makeNode(1,"Frame",null),paddingLeftScale:.125,paddingLeft:8,uiScale:1.25,
    flexEnabled:true,flexMode:"Custom",flexGrow:2,automaticSize:"XY",stroke:3,strokeEnabled:false,
    gradient:true,gradientColors:[[0,"#ffffff"],[.5,"#123456"],[1,"#000000"]],
@@ -853,8 +853,8 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  assert.equal(await advancedCode.inputValue(),beforeScale);
  await ready("/studio/ui-editor/");
  const xmlResult=await page.evaluate(async()=>{
-  const {exportRbxmx,importRbxmx}=await import("/assets/studio-editor-rbxmx.mjs?v=8");
-  const {makeNode}=await import("/assets/studio-editor-core.mjs?v=13");
+  const {exportRbxmx,importRbxmx}=await import("/assets/studio-editor-rbxmx.mjs?v=9");
+  const {makeNode}=await import("/assets/studio-editor-core.mjs?v=14");
   const sample=[
    {...makeNode(1,"CanvasGroup",null),name:"Панель & <é>",groupTransparency:.4,layoutOrder:-5},
    {...makeNode(2,"TextBox",1),placeholder:"Пошук",multiLine:true,stroke:2,gradient:true,gradientTarget:"stroke",

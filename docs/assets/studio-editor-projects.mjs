@@ -1,9 +1,9 @@
-import {paddedSize,restoreScreenGui,bounds,clamp,canContain,limit,makeNode,restoreNodes,removeNode,exportLayout,logicalNodeSize} from "./studio-editor-core.mjs?v=13";
+import {paddedSize,restoreScreenGui,bounds,clamp,canContain,limit,makeNode,restoreNodes,removeNode,exportLayout,logicalNodeSize,isComponent,canParent,guiCount} from "./studio-editor-core.mjs?v=14";
 
 export const projectLimit=8;
 export const fileLimit=256*1024;
 const format="roprofile.ui-editor";
-const version=9;
+const version=10;
 const addedInV8=new Set(["paddingLeftScale","paddingRightScale","paddingTopScale","paddingBottomScale","flexEnabled","flexMode","flexGrow","flexShrink","flexAlignment"]);
 const addedInV5=new Set(["listLayout","listGap"]);
 const addedInV4=new Set(["placeholderColor","clearText","multiLine","textEditable","groupColor","groupTransparency","imageColor","scaleType",
@@ -18,16 +18,16 @@ export function normalizePalette(raw){
  return [...new Set(raw.map(value=>value.toLowerCase()))];
 }
 export function encodeProject(kind,name,nodes,palette,screen){
- return JSON.stringify({format,version,kind,name,nodes,...(kind==="project"&&palette?.length?{palette}:{}),...(kind==="project"&&screen?{screen}:{})},null,2);
+ return JSON.stringify({format,version:nodes.some(node=>isComponent(node.kind))?version:9,kind,name,nodes,...(kind==="project"&&palette?.length?{palette}:{}),...(kind==="project"&&screen?{screen}:{})},null,2);
 }
 export function decodeProject(text){
  if(typeof text!=="string"||text.length>fileLimit)return null;
  try{
   const {format:tag,version:v,kind,name,nodes:data,palette:rawPalette,screen:rawScreen}=JSON.parse(text);
-  if(tag!==format||![1,2,3,4,5,6,7,8,version].includes(v)||!["project","branch"].includes(kind)||typeof name!=="string"||!name.trim()||name.length>80)return null;
+  if(tag!==format||![1,2,3,4,5,6,7,8,9,version].includes(v)||!["project","branch"].includes(kind)||typeof name!=="string"||!name.trim()||name.length>80)return null;
   const fields=Object.keys(makeNode(1,"Frame",null)).filter(key=>(v!==1||!addedInV2.has(key))&&(v>=3||!addedInV3.has(key))&&(v>=4||!addedInV4.has(key))&&(v>=5||!addedInV5.has(key))&&(v>=6||key!=="layout")&&(v>=9||!["automaticSize","strokeEnabled"].includes(key))&&(v>=8||!addedInV8.has(key))&&(v>=7||!["uiScale","paddingLeft","paddingRight","paddingTop","paddingBottom"].includes(key)));
-  if(!Array.isArray(data)||data.some(node=>!node||fields.some(key=>!Object.hasOwn(node,key))))return null;
-  const nodes=restoreNodes(data);
+  if(!Array.isArray(data)||data.some(node=>!node||(isComponent(node.kind)?v<10:fields.some(key=>!Object.hasOwn(node,key)))))return null;
+  const nodes=restoreNodes(data,{detached:kind==="branch"});
   if(!nodes||(kind==="branch"&&nodes.filter(node=>node.parent===null).length!==1))return null;
   const result={kind,name,nodes};
   if(rawPalette!==undefined){const palette=normalizePalette(rawPalette);if(!palette||kind!=="project")return null;result.palette=palette;}
@@ -40,8 +40,9 @@ export function branchNodes(nodes,id){
  return nodes.filter(node=>!rest.has(node.id)).map(node=>node.id===id?{...node,parent:null}:node);
 }
 export function insertBranch(nodes,branch,parent){
- if(!branch.length||nodes.length+branch.length>limit)return null;
- if(parent!==null&&!canContain(nodes.find(node=>node.id===parent)?.kind))return null;
+ if(!branch.length||guiCount(nodes)+guiCount(branch)>limit||nodes.length+branch.length>512)return null;
+ const destination=nodes.find(node=>node.id===parent);
+ if((parent!==null&&!destination)||!branch.filter(node=>node.parent===null).every(node=>canParent(node.kind,destination?.kind??null)))return null;
  const used=new Set(nodes.map(node=>node.id)),ids=new Map();
  let next=1;
  const copies=branch.map(node=>{
@@ -64,7 +65,7 @@ export function dropBranch(nodes,id,target,placement,reposition){
  const parent=placement==="inside"?target:destination.parent;
  const moving=new Set(roots.map(node=>node.id));
  for(let ancestor=target;ancestor!==null;ancestor=byId.get(ancestor).parent)if(moving.has(ancestor))return nodes;
- if(parent!==null&&!canContain(byId.get(parent)?.kind))return nodes;
+ if(roots.some(node=>!canParent(node.kind,parent===null?null:byId.get(parent)?.kind)))return nodes;
  const children=new Map();
  for(const node of nodes){
   if(moving.has(node.id))continue;

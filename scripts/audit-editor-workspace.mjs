@@ -58,7 +58,7 @@ try{
  await setup();
  const parents=async()=>page.evaluate(()=>{
   const saved=JSON.parse(localStorage.getItem("roprofile.ui-editor.projects.v1"));
-  return Object.fromEntries(saved.projects[saved.current].nodes.map(({id,parent})=>[id,parent]));
+  return Object.fromEntries(saved.projects[saved.current].nodes.filter(node=>!node.props).map(({id,parent})=>[id,parent]));
  });
  async function drag(source,target,mode){
   const targetRow=row(target).locator("..");
@@ -73,9 +73,9 @@ try{
  await drag(6,5,"inside");
  assert.equal((await parents())[6],5);assert.equal((await parents())[7],6);assert.equal((await parents())[5],4);
  await drag(2,1,"before");
- assert.deepEqual(await tree.locator("[data-node]").evaluateAll(rows=>rows.map(row=>row.dataset.node)),["2","1","3","4","5","6","7"]);
+ assert.deepEqual(await tree.locator(".ui-editor-tree-row:not([data-component]) [data-node]").evaluateAll(rows=>rows.map(row=>row.dataset.node)),["2","1","3","4","5","6","7"]);
  await drag(2,4,"after");
- assert.deepEqual(await tree.locator("[data-node]").evaluateAll(rows=>rows.map(row=>row.dataset.node)),["1","3","4","5","6","7","2"]);
+ assert.deepEqual(await tree.locator(".ui-editor-tree-row:not([data-component]) [data-node]").evaluateAll(rows=>rows.map(row=>row.dataset.node)),["1","3","4","5","6","7","2"]);
  await row(2).click();await row(3).click({modifiers:["Control"]});
  await drag(2,5,"inside");
  assert.equal((await parents())[2],5);assert.equal((await parents())[3],5);
@@ -128,7 +128,7 @@ try{
  await close("Compare device previews");
  await dialog("Responsive UI Toolkit").getByRole("button",{name:"Close",exact:true}).click();
  await button("Grid settings",page.locator(".ui-editor-toolbar")).click();
- await close("Grid settings");
+ await page.keyboard.press("Escape");
  await tree.getByRole("button",{name:"ScreenGui",exact:true}).click();await close("ScreenGui");
  await menu("Help","Desktop shortcuts");await close("Desktop shortcuts");
  await row(7).click();
@@ -144,9 +144,11 @@ try{
  await button("Amatic SC",dialog("Font picker")).waitFor();
  await capture("RoProfile-Font-Picker-1366");
  await close("Font picker");
- await inspector.locator("summary").filter({hasText:/^Gradient$/}).click();
- await inspector.getByLabel("Enable gradient",{exact:true}).check();
- await button("Gradient editor",inspector).click();
+ const gradientHost=row(7).locator("..");
+ await gradientHost.hover();
+ await button("Insert child object",gradientHost).click();
+ await button("UIGradient",dialog("Insert object")).click();
+ await button("Gradient editor",page.locator(".ui-editor-component-inspector")).click();
  await capture("RoProfile-Gradient-Editor-1366");
  await button("Stop color",dialog("Gradient editor")).click();
  const picker=page.locator(".ui-editor-color-picker[open]");

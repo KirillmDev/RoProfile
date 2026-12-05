@@ -565,3 +565,44 @@ body.roprofile-workspace-open{overflow:hidden;overscroll-behavior:none}
  #ui-editor-workbench .ui-editor-footer .button{min-height:33px;padding:4px 8px;font-size:.92em}
  #ui-editor-workbench .ui-editor-footer p{flex:1 1 100%}
 }
+
+.ui-editor-component-inspector h3{font-size:1em;margin:6px 0}
+.ui-editor-component-inspector label,.ui-editor-component-value{display:grid;grid-template-columns:minmax(0,1fr) minmax(72px,1fr);align-items:center;gap:6px;padding:4px 0;border-block-end:1px solid var(--panel-border)}
+.ui-editor-component-inspector :is(input,select){min-width:0;width:100%;padding:3px 6px}
+.ui-editor-component-inspector input[type=checkbox]{width:auto;justify-self:start}
+.ui-editor-component-inspector fieldset{margin:8px 0;padding:0 6px 4px;border:1px solid var(--panel-border);min-width:0}
+.ui-editor-component-inspector legend{padding:0 4px;color:var(--muted)}
+.ui-editor-component-inspector .ui-sequence{margin-block:8px}
+.ui-editor-component-value button{min-width:0;overflow:hidden}
+#ui-editor-tree{position:relative}
+#ui-editor-tree .ui-editor-row-insert{flex:0 0 22px;width:22px;opacity:0}
+#ui-editor-tree .ui-editor-tree-row:is(:hover,:focus-within) .ui-editor-row-insert{opacity:1}
+#ui-editor-tree [data-component] [data-node]>.rp-tool-icon{color:var(--muted)}
+#ui-editor-workbench .ui-editor-layers [data-caption]::after{display:none}
+.ui-editor-dock-tooltip,.ui-editor-grid-popover{position:fixed;inset:auto;margin:0;padding:8px;color:var(--text);background:var(--panel);border:1px solid var(--panel-border);border-radius:6px;box-shadow:0 6px 24px #0005}
+.ui-editor-dock-tooltip{pointer-events:none;font-size:.76rem}
+.ui-editor-grid-popover{width:232px;max-width:calc(100vw - 16px)}
+.ui-editor-grid-popover>label{display:grid;grid-template-columns:1fr 66px;align-items:center;gap:8px;margin-block:8px}
+.ui-editor-grid-popover input{min-width:0;width:100%;padding:4px 6px}
+.ui-editor-grid-presets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px}
+.ui-editor-grid-presets .button{padding:2px;min-width:0;min-height:28px;justify-content:center}
+.ui-editor-grid-presets .rp-tool-icon{display:none}
+.ui-editor-grid-presets [aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+.ui-editor-layer.is-marquee-match,#ui-editor-tree .is-marquee-match{outline:2px solid var(--accent);outline-offset:-2px}
+.ui-editor-marquee{font:600 11px/1.25 system-ui;color:var(--text);white-space:nowrap;padding:3px;min-width:0;box-sizing:border-box}
+@media(hover:none){#ui-editor-tree .ui-editor-row-insert{opacity:1}}
+#ui-editor-workbench[data-tree-lines=true] .ui-editor-tree-row::before{content:none}
+.ui-editor-tree-line{display:none}
+#ui-editor-workbench[data-tree-lines=true] .ui-editor-tree-line{
+ display:block;position:absolute;pointer-events:none;
+ inset-inline-start:calc(var(--editor-indent) * var(--line-depth) + 8px);
+ inset-block:0 -1px;width:1px;background:var(--panel-border)
+}
+#ui-editor-workbench[data-tree-lines=true] .ui-editor-tree-line.is-last{inset-block-end:50%}
+.ui-editor-tree-line.is-elbow::after{
+ content:"";position:absolute;inset-inline-start:0;inset-block-start:calc(var(--editor-row) / 2);
+ width:7px;height:1px;background:var(--panel-border)
+}
+.ui-editor-tree-line.is-elbow.is-last::after{inset-block:auto -1px}
+
+.ui-editor-gizmo.group-cannot-resize .ui-editor-resize{display:none}

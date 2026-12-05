@@ -127,3 +127,7 @@ Creator Store anonymous search, verified texture IDs and PNG thumbnails were exe
 ## Professional Editor Workspace review
 
 The development branch has the dock, local editor settings and Chromium hierarchy regression coverage. See [editor progress](UI_EDITOR_2_PROGRESS.md) for the tested matrix and the remaining native and visual acceptance.
+
+## Roblox object architecture review
+
+The editor uses named first-class GUI component instances and validates hierarchy and persistence through targeted browser and static coverage. [Progress and remaining native acceptance](UI_EDITOR_2_PROGRESS.md).
