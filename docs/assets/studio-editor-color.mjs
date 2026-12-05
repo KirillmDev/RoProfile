@@ -1,5 +1,5 @@
 // Shared Color3 controls use the selected property's own commit callback.
-export function createColorPicker({tr,preview,commit,paletteGroups,togglePalette}){
+export function createColorPicker({tr,preview,commit,paletteGroups,togglePalette,show}){
  const dialog=document.createElement("dialog");
  dialog.className="rp-color-dialog ui-editor-color-picker";
  const controls=document.createElement("form");controls.method="dialog";
@@ -111,25 +111,10 @@ export function createColorPicker({tr,preview,commit,paletteGroups,togglePalette
   if(dialog.open){preview(null);dialog.close();}
  }
  dialog.addEventListener("cancel",()=>preview(null));
- dialog.addEventListener("keydown",event=>{
-  if(event.key==="Escape"&&dialog.classList.contains("is-floating")){
-   event.preventDefault();event.stopPropagation();dismiss();
-  }
- });
- document.addEventListener("pointerdown",event=>{
-  if(dialog.open&&dialog.classList.contains("is-floating")&&!dialog.contains(event.target))dismiss();
- },true);
  controls.append(title,surface,hue,comparison,fields,swatchGroups,actions);dialog.append(controls);
+ dialog.addEventListener("close",()=>{if(!dialog.open)preview(null);});
  return {dialog,dismiss,open(value){
-  const anchor=document.activeElement?.getBoundingClientRect();
   original=value;dialog.returnValue="";renderPalettes();setHex(value);
-  const floating=matchMedia("(min-width: 900px) and (pointer: fine)").matches;
-  dialog.classList.toggle("is-floating",floating);
-  if(!floating){dialog.showModal();return;}
-  dialog.show();
-  const box=dialog.getBoundingClientRect();
-  const left=anchor?Math.min(innerWidth-box.width-12,anchor.left-box.width-12):innerWidth-box.width-12;
-  dialog.style.setProperty("--picker-x",Math.max(10,left)+"px");
-  dialog.style.setProperty("--picker-y",Math.max(10,Math.min(innerHeight-box.height-10,anchor?.top??10))+"px");
+  show(dialog,inputs.HEX);
  }};
 }

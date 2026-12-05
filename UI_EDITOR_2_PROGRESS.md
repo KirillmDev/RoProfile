@@ -80,6 +80,13 @@ Tests in this batch: 54 static tests, targeted Chromium workbench and feature fl
 - Inspector has sticky object/class/search, Modified and Favorites filters and pin/unpin. Added keyboard tool switching, Select All, Cut, Export Project and Fit Canvas. New original Select and Move icons and compact fullscreen control reduce ambiguity and toolbar wrapping. Complete shortcut, menu and icon requirements remain open.
 - Chromium verified fullscreen device selection, actual Font Picker option selection, pointer dragging and Escape, responsive centering and Undo, and the earlier three nesting gestures. Captured both desktop sizes. Full fullscreen interaction matrix and Roblox Studio rendering comparison remain pending. No production release.
 
+## Responsive comparison and floating tools
+
+- Responsive Toolkit is independent of Properties. Anchor presets show the selected anchor, and conversions open a before/after review with an explicit apply action, skipped layout-managed object count, stale-preview protection and Undo.
+- Device comparison renders the same project using the canvas renderer at current, phone and tablet resolutions. Color Picker and the optional floating Gradient Editor reuse workspace panel positioning. Grid/snap toggles now use compact toolbar buttons, and the grid-size input lives in Grid Settings. Added a Pan mode and Space + drag when the stage has focus.
+- Targeted Chromium checks cover fullscreen device switching, font panel/Dropdown, comparison without model mutation, conversion and Undo, and opening the Color Picker from the floating Gradient Editor and applying a stop color. Captured 1366×768 and 1920×1080. No public deployment.
+- Still open: full desktop/mobile and fullscreen matrix, all remaining tool panels, Inspector and menu polishing, rendering and RBXMX parity in Roblox Studio, nested conversions, percentage padding and UIFlexItem. Browser comparison shares the renderer and therefore shares its known Roblox differences.
+
 ## Full acceptance work still open
 
 - Workspace: match the approved concept more closely at desktop resolutions, including panel arrangement, compact icon toolbar, contextual menus and bottom status. Add panel dragging/rearrangement if needed by the reference and check overflow, fullscreen exit, mobile touch alternatives and narrow layouts. Check all modes in light/dark and each locale.

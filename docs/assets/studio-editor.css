@@ -340,3 +340,16 @@ main.ui-editor{max-width:none;width:min(100%,1840px);margin-inline:auto}
 .ui-editor-property-controls label:has(input[type=search]){grid-template-columns:minmax(0,1fr)}
 #ui-editor-workbench .ui-editor-fullscreen.ui-editor-icon-action{font-size:0;gap:0}
 #ui-editor-workbench .ui-editor-fullscreen.ui-editor-icon-action::after{inset-inline-start:auto;inset-inline-end:0;transform:none}
+.ui-editor-device-dialog{width:min(900px,calc(100vw - 24px))}
+.ui-editor-device-previews{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,190px),1fr));gap:12px;margin-block:12px}
+.ui-editor-device-previews figure{margin:0;min-width:0}
+.ui-editor-device-previews figcaption{margin-bottom:6px;font-size:.8rem;color:var(--muted)}
+.ui-editor-device-surface{position:relative;overflow:hidden;container-type:inline-size;background:var(--control-bg);outline:1px solid var(--panel-border)}
+.ui-editor-toolkit-dialog{width:min(390px,calc(100vw - 24px))}
+.ui-editor-anchor-grid .button[aria-pressed=true]{background:var(--accent);color:#101725}
+.ui-editor-toolkit-dialog .ui-editor-scale-toolkit{margin-block-start:8px}
+.rp-color-dialog{overflow:auto;box-sizing:border-box}
+.ui-editor-gradient-dialog .ui-sequence-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.ui-editor-gradient-dialog .ui-sequence-controls label{grid-column:1/-1}
+.rp-color-dialog h3{cursor:inherit}
+.ui-editor-floating:not(:modal) h3{cursor:move;touch-action:none}
