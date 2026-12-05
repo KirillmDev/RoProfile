@@ -360,8 +360,17 @@ main.ui-editor{max-width:none;width:min(100%,1840px);margin-inline:auto}
 .ui-editor-comparison-controls select{width:100%;min-width:0}
 .ui-editor-menu .button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .ui-editor-menu .button{white-space:normal;line-height:1.25}
-#ui-editor-inspector .ui-editor-fields>label,#ui-editor-inspector .ui-editor-fields>.ui-editor-color-field:not(:has(details[open])){grid-template-columns:minmax(0,var(--property-name-width,50%)) minmax(0,1fr)}
+#ui-editor-inspector .ui-editor-fields>label,#ui-editor-inspector .ui-editor-fields>.ui-editor-color-field:not(:has(details[open])){grid-template-columns:minmax(0,min(var(--property-name-width,50%), calc(100% - var(--property-value-min) - 6px))) minmax(var(--property-value-min),1fr)}
 .ui-editor-templates-dialog{width:min(490px,calc(100vw - 24px))}
 .ui-editor-menu kbd{margin-inline-start:auto;color:var(--muted);white-space:nowrap;font-size:.7rem;font-weight:400}
 .ui-editor-child-clip{position:absolute;inset:0;overflow:hidden;border-radius:inherit;pointer-events:none}
 .ui-editor-child-clip>.ui-editor-layer{pointer-events:auto}
+
+.ui-editor-property-controls,#ui-editor-inspector{--property-value-min: min(100px, 60%)}
+.ui-editor-property-column-track{position:relative;height:12px;border-bottom:1px solid var(--panel-border)}
+.ui-editor-property-divider{position:absolute;inset-block:0;inset-inline-start:min(var(--property-name-width,50%),calc(100% - var(--property-value-min) - 6px));width:24px;transform:translateX(-50%);cursor:col-resize;touch-action:none;display:grid;place-items:center}
+.ui-editor-property-divider::before{content:"";width:5px;height:9px;border-inline:1px solid var(--muted)}
+.ui-editor-property-divider:is(:hover,:focus-visible)::before{border-color:var(--accent)}
+#ui-editor-inspector .ui-palette summary{white-space:nowrap;overflow:hidden;overflow-wrap:normal;gap:4px}
+#ui-editor-inspector .ui-palette summary::before{width:12px;height:12px}
+.ui-editor-floating:not(:modal){max-height:var(--floating-max-height,calc(100dvh - 16px));overflow:auto}

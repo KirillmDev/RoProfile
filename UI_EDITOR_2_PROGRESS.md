@@ -120,6 +120,13 @@ Tests in this batch: 54 static tests, targeted Chromium workbench and feature fl
 - The full Chromium audit caught a real grid/snapping regression: detached checkboxes did not dispatch change events. Toolbar and View commands now share an explicit toggle. A targeted Chromium test verified actual grid rendering and persistence after reload with the fix. The next full Chromium run passed the grid regression and reached Luau download, where the open Responsive UI Toolkit covered the footer button. The audit now closes that movable panel before proceeding to download. A clean end-to-end rerun is still pending.
 - Local launch from the repository root: `py -m http.server 8080 --directory docs` on Windows, then open `http://localhost:8080/studio/ui-editor/`. Import the existing test RBXMX using File and choose Custom at 1270×830 to compare geometry. No production publication.
 
+## Properties divider and Studio compatibility fixture
+
+- Replaced the width slider with an accessible drag separator with Arrow Left/Right and Home/End support. The stored width remains compatible. Property values retain a minimum column width and compact HEX labels stay on one line.
+- Floating panels use the area between the toolbar and footer. New panels choose among right, left and center placements to minimize overlap with open panels. Saved positions are clamped to the current work area.
+- Added [one Studio model](scripts/fixtures/RoProfile-Studio-Compatibility.rbxmx) and [a Russian verification checklist](scripts/fixtures/ROBLOX_STUDIO_CHECKLIST.md). The model includes the original layout cases and new mixed padding, nested scale, flex, wrapped text, anchoring and independent stroke gradient cases. Validated all 116 XML referents are unique and the import logic accepts all 34 GUI objects with zero omissions using a Node XML adapter.
+- 66 static tests passed. The Chromium runtime in the restored executor is missing its binary and the Playwright download is blocked. Browser layout, pointer interaction, offline cache v33 and the native Studio checklist still require execution. Browser assertions for the divider and floating panel bounds are in the audit. No production publication.
+
 ## Full acceptance work still open
 
 - Workspace: match the approved concept more closely at desktop resolutions, including panel arrangement, compact icon toolbar, contextual menus and bottom status. Add panel dragging/rearrangement if needed by the reference and check overflow, fullscreen exit, mobile touch alternatives and narrow layouts. Check all modes in light/dark and each locale.

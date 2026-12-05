@@ -465,10 +465,22 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  await page.getByRole("dialog",{name:"Gradient editor"}).getByRole("button",{name:"Close",exact:true}).click();
  await page.getByRole("button",{name:"Object templates",exact:true}).click();
  const library=page.getByRole("dialog",{name:"Object templates"});
+ const panelBounds=await library.evaluate(el=>({
+  top:el.getBoundingClientRect().top,bottom:el.getBoundingClientRect().bottom,
+  toolbar:document.querySelector(".ui-editor-toolbar").getBoundingClientRect().bottom,
+  footer:document.querySelector(".ui-editor-footer").getBoundingClientRect().top
+ }));
+ assert.ok(panelBounds.top>=panelBounds.toolbar&&panelBounds.bottom<=panelBounds.footer);
  await library.getByLabel("Search templates").fill("Admin");
  assert.match(await library.locator("select").last().innerText(),/Admin panel/i);
  await library.getByRole("button",{name:"Close",exact:true}).click();
- const column=page.getByLabel("Property name column width",{exact:true});
+ const column=page.getByRole("separator",{name:"Property name column width",exact:true});
+ const dividerBox=await column.boundingBox();
+ await page.mouse.move(dividerBox.x+dividerBox.width/2,dividerBox.y+dividerBox.height/2);
+ await page.mouse.down();
+ await page.mouse.move(dividerBox.x+dividerBox.width/2-50,dividerBox.y+dividerBox.height/2,{steps:4});
+ await page.mouse.up();
+ assert.ok(Number(await column.getAttribute("aria-valuenow"))<50);
  await column.focus();await column.press("End");
  assert.equal(await page.locator("#ui-editor-inspector").evaluate(el=>el.style.getPropertyValue("--property-name-width")),"65%");
  await page.getByRole("button",{name:"Exit fullscreen",exact:true}).click();

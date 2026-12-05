@@ -1030,17 +1030,46 @@ const [propertyModeLabel,propertyMode]=control("property-mode","Properties view"
 const propertyControls=document.createElement("div");propertyControls.className="ui-editor-property-controls";
 const propertyFeedback=document.createElement("p");propertyFeedback.className="st-help";
 const propertyClass=document.createElement("output");propertyClass.className="ui-editor-property-class";
-const columnWidth=document.createElement("input");columnWidth.type="range";
-Object.assign(columnWidth,{min:35,max:65,step:1,value:50});
-columnWidth.setAttribute("aria-label",tr("Property name column width"));
-const columnLabel=document.createElement("label");columnLabel.append(tr("Property name column width"),columnWidth);
+const columnDivider=document.createElement("div");
+columnDivider.className="ui-editor-property-divider";
+columnDivider.tabIndex=0;
+columnDivider.setAttribute("role","separator");
+columnDivider.setAttribute("aria-orientation","vertical");
+columnDivider.setAttribute("aria-label",tr("Property name column width"));
+columnDivider.setAttribute("aria-valuemin","35");
+columnDivider.setAttribute("aria-valuemax","65");
 const widthKey="roprofile.ui-editor.property-column.v1";
-try{const stored=localStorage.getItem(widthKey);if(stored!==null)columnWidth.value=stored;}catch{}
-function applyColumnWidth(){form.style.setProperty("--property-name-width",columnWidth.value+"%");}
-columnWidth.addEventListener("input",applyColumnWidth);
-columnWidth.addEventListener("change",()=>{try{localStorage.setItem(widthKey,columnWidth.value);}catch{}});
-applyColumnWidth();
-propertyControls.append(propertyClass,propertySearchLabel,propertyModeLabel,columnLabel,propertyFeedback);form.before(propertyControls);
+let columnWidth=50;
+function setColumnWidth(value,persist=false){
+ columnWidth=Math.round(Math.max(35,Math.min(65,value)));
+ propertyControls.style.setProperty("--property-name-width",columnWidth+"%");
+ form.style.setProperty("--property-name-width",columnWidth+"%");
+ columnDivider.setAttribute("aria-valuenow",columnWidth);
+ if(persist)try{localStorage.setItem(widthKey,String(columnWidth));}catch{}
+}
+let storedWidth;
+try{storedWidth=localStorage.getItem(widthKey);}catch{}
+setColumnWidth(Number(storedWidth)||50);
+columnDivider.addEventListener("pointerdown",event=>{
+ if(event.button!==0)return;
+ columnDivider.setPointerCapture(event.pointerId);
+});
+columnDivider.addEventListener("pointermove",event=>{
+ if(!columnDivider.hasPointerCapture(event.pointerId))return;
+ const box=columnDivider.parentElement.getBoundingClientRect();
+ setColumnWidth((event.clientX-box.left)/box.width*100);
+});
+columnDivider.addEventListener("lostpointercapture",()=>setColumnWidth(columnWidth,true));
+columnDivider.addEventListener("keydown",event=>{
+ const values={ArrowLeft:columnWidth-2,ArrowRight:columnWidth+2,Home:35,End:65};
+ if(!Object.hasOwn(values,event.key))return;
+ event.preventDefault();event.stopPropagation();
+ setColumnWidth(values[event.key],true);
+});
+const columnTrack=document.createElement("div");
+columnTrack.className="ui-editor-property-column-track";
+columnTrack.append(columnDivider);
+propertyControls.append(propertyClass,propertySearchLabel,propertyModeLabel,columnTrack,propertyFeedback);form.before(propertyControls);
 const apiNames={name:"Name",x:"Position.X.Offset",y:"Position.Y.Offset",xScale:"Position.X.Scale",yScale:"Position.Y.Scale",
  width:"Size.X.Offset",height:"Size.Y.Offset",widthScale:"Size.X.Scale",heightScale:"Size.Y.Scale",
  anchorX:"AnchorPoint.X",anchorY:"AnchorPoint.Y",rotation:"Rotation",zIndex:"ZIndex",radius:"CornerRadius.Offset",
@@ -1288,10 +1317,29 @@ function showPanel(dialog,title,focus){
  let saved;
  try{saved=JSON.parse(localStorage.getItem(key));}catch{}
  place(...(Array.isArray(saved)?saved:[]));focus?.focus();
- function place(x=innerWidth-dialog.offsetWidth-24,y=96){
-  const bound=(value,max)=>Math.max(8,Math.min(Number.isFinite(value)?value:8,max-8));
-  dialog.style.setProperty("--floating-x",bound(x,innerWidth-dialog.offsetWidth)+"px");
-  dialog.style.setProperty("--floating-y",bound(y,innerHeight-dialog.offsetHeight)+"px");
+ function place(x,y){
+  const toolbarBottom=toolbar.getBoundingClientRect().bottom;
+  const footerTop=footer.getBoundingClientRect().top;
+  const top=Math.max(8,Math.min(toolbarBottom+8,innerHeight-180));
+  const bottom=Math.max(top+100,Math.min(innerHeight-8,footerTop-8));
+  dialog.style.setProperty("--floating-max-height",bottom-top+"px");
+  const width=dialog.offsetWidth,height=dialog.offsetHeight;
+  const clampTo=(value,min,max)=>Math.max(min,Math.min(value,max));
+  const left=Math.max(8,workbench.getBoundingClientRect().left+8);
+  const right=Math.min(innerWidth-8,workbench.getBoundingClientRect().right-8);
+  const fitX=value=>clampTo(value,left,right-width);
+  if(!Number.isFinite(x)||!Number.isFinite(y)){
+   const others=[...workbench.querySelectorAll(".ui-editor-floating[open]")].filter(panel=>panel!==dialog)
+    .map(panel=>panel.getBoundingClientRect());
+   const candidates=[fitX(right-width),fitX(left),fitX((left+right-width)/2)];
+   const overlap=position=>others.reduce((area,box)=>area+
+    Math.max(0,Math.min(position+width,box.right)-Math.max(position,box.left))*
+    Math.max(0,Math.min(top+height,box.bottom)-Math.max(top,box.top)),0);
+   x=candidates.sort((a,b)=>overlap(a)-overlap(b))[0];
+   y=top;
+  }
+  dialog.style.setProperty("--floating-x",fitX(x)+"px");
+  dialog.style.setProperty("--floating-y",clampTo(y,top,bottom-height)+"px");
  }
 }
 function openInsert(){showPanel(insertDialog,"insert",insertKind);}
