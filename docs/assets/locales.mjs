@@ -1943,3 +1943,5 @@ Object.assign(dictionaries.ru,{"First comparison device":"Первое устр�
 Object.assign(dictionaries.uk,{"First comparison device":"Перший пристрій","Second comparison device":"Другий пристрій","Root objects outside the viewport:":"Кореневих об’єктів за межами екрана:"});
 Object.assign(dictionaries.ru,{"Automatic sizing":"Автоматический размер","Automatic size":"Оси авторазмера","Stroke enabled":"Обводка включена"});
 Object.assign(dictionaries.uk,{"Automatic sizing":"Автоматичний розмір","Automatic size":"Осі авторозміру","Stroke enabled":"Обведення ввімкнено"});
+Object.assign(dictionaries.ru,{"Property name column width":"Ширина колонки свойств"});
+Object.assign(dictionaries.uk,{"Property name column width":"Ширина колонки властивостей"});

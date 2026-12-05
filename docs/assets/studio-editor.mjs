@@ -6,7 +6,7 @@ import {builtinTemplates} from "./studio-editor-templates.mjs?v=9";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=10";
-import {tr as translate} from "./locales.mjs?v=2.4.43";
+import {tr as translate} from "./locales.mjs?v=2.4.44";
 import {automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage} from "./studio-editor-core.mjs?v=12";
 
 const $=selector=>document.querySelector(selector);
@@ -729,7 +729,7 @@ function renderLayers(surface,w,h,items,preview,editing=false){
    background:objectGradient(node)?gradientPaint(node,node.color,node.transparency,node.gradientRotation,offset):
     `color-mix(in srgb, ${node.color} ${(1-node.transparency)*100}%, transparent)`,
    borderRadius:Math.min(node.radius,nw/2,nh/2)/w*100+"cqw",zIndex:node.zIndex,
-   transform:`rotate(${node.rotation}deg) scale(${node.uiScale})`,transformOrigin:node.uiScale===1?"":`${node.anchorX*100}% ${node.anchorY*100}%`,overflow:node.clip&&node.rotation===0?"hidden":"visible",
+   transform:`rotate(${node.rotation}deg) scale(${node.uiScale})`,transformOrigin:node.uiScale===1?"":`${node.anchorX*100}% ${node.anchorY*100}%`,overflow:"visible",
    boxShadow:[
     node.borderSize?`inset 0 0 0 ${node.borderSize/w*100}cqw ${node.borderColor}`:null,
     node.strokeEnabled&&node.stroke&&!strokeGradient(node)?`0 0 0 ${node.stroke/w*100}cqw color-mix(in srgb, ${node.strokeColor} ${(1-node.strokeTransparency)*100}%, transparent)`:null
@@ -769,6 +769,10 @@ function renderLayers(surface,w,h,items,preview,editing=false){
    scroll.className="ui-editor-scroll";scroll.dataset.scroll=String(node.id);
    canvas.style.height=canvasHeight/nh*100+"%";canvas.style.position="relative";
    scroll.append(canvas);element.prepend(scroll);layers.set(node.id,canvas);
+  }else if(node.clip&&!node.rotation){
+   // Clip descendants independently so this GuiObject's own stroke stays visible.
+   const clip=document.createElement("div");clip.className="ui-editor-child-clip";
+   element.append(clip);layers.set(node.id,clip);
   }else layers.set(node.id,element);
  });
  for(const scroll of surface.querySelectorAll("[data-scroll]"))scroll.scrollTop=scrollPositions.get(scroll.dataset.scroll)??0;
@@ -1004,7 +1008,17 @@ const [propertyModeLabel,propertyMode]=control("property-mode","Properties view"
 const propertyControls=document.createElement("div");propertyControls.className="ui-editor-property-controls";
 const propertyFeedback=document.createElement("p");propertyFeedback.className="st-help";
 const propertyClass=document.createElement("output");propertyClass.className="ui-editor-property-class";
-propertyControls.append(propertyClass,propertySearchLabel,propertyModeLabel,propertyFeedback);form.before(propertyControls);
+const columnWidth=document.createElement("input");columnWidth.type="range";
+Object.assign(columnWidth,{min:35,max:65,step:1,value:50});
+columnWidth.setAttribute("aria-label",tr("Property name column width"));
+const columnLabel=document.createElement("label");columnLabel.append(tr("Property name column width"),columnWidth);
+const widthKey="roprofile.ui-editor.property-column.v1";
+try{const stored=localStorage.getItem(widthKey);if(stored!==null)columnWidth.value=stored;}catch{}
+function applyColumnWidth(){form.style.setProperty("--property-name-width",columnWidth.value+"%");}
+columnWidth.addEventListener("input",applyColumnWidth);
+columnWidth.addEventListener("change",()=>{try{localStorage.setItem(widthKey,columnWidth.value);}catch{}});
+applyColumnWidth();
+propertyControls.append(propertyClass,propertySearchLabel,propertyModeLabel,columnLabel,propertyFeedback);form.before(propertyControls);
 const apiNames={name:"Name",x:"Position.X.Offset",y:"Position.Y.Offset",xScale:"Position.X.Scale",yScale:"Position.Y.Scale",
  width:"Size.X.Offset",height:"Size.Y.Offset",widthScale:"Size.X.Scale",heightScale:"Size.Y.Scale",
  anchorX:"AnchorPoint.X",anchorY:"AnchorPoint.Y",rotation:"Rotation",zIndex:"ZIndex",radius:"CornerRadius.Offset",
@@ -1036,7 +1050,8 @@ function inspectSearch(){
  const modified=propertyMode.value==="Modified properties",favorites=propertyMode.value==="Favorite properties";
  let count=0;
  for(const {field,row,searchText} of inspectorProperties){
-  const shown=(!basic||query||simpleProperties.has(field.name))&&(!query||searchText.includes(query))&&(!favorites||favoriteProperties.has(field.name))&&(!modified||node?.[field.name]!==defaults?.[field.name]);
+  const applicable=!row.closest("[hidden]");
+  const shown=applicable&&(!basic||query||simpleProperties.has(field.name))&&(!query||searchText.includes(query))&&(!favorites||favoriteProperties.has(field.name))&&(!modified||node?.[field.name]!==defaults?.[field.name]);
   row.classList.toggle("is-filtered-property",!shown);
   if(!shown||row.closest("[hidden]"))continue;
   count++;
@@ -1205,16 +1220,18 @@ const insertTitle=document.createElement("h2");insertTitle.textContent=tr("Inser
 const insertClose=action("Close","Close",()=>insertDialog.close());
 insertDialog.append(insertTitle,add,nest.closest("label"),insertClose);workbench.append(insertDialog);
 const floatingPanels=new WeakSet();
-let activePanel;
+let panelLayer=150;
 function showPanel(dialog,title,focus){
  if(dialog.open){dialog.close();return;}
  if(!matchMedia("(min-width: 900px) and (pointer:fine)").matches){dialog.showModal();focus?.focus();return;}
- if(activePanel?.open)activePanel.close();
- activePanel=dialog;
+
  const heading=dialog.querySelector("h2,h3");
  const key="roprofile.ui-editor.panel."+title;
  if(!floatingPanels.has(dialog)){
   floatingPanels.add(dialog);
+  const raise=()=>{dialog.style.zIndex=String(++panelLayer);};
+  dialog.addEventListener("pointerdown",raise);
+  dialog.addEventListener("focusin",raise);
   dialog.classList.add("ui-editor-floating");
   const reset=action("Reset panel position","Refresh",()=>{
    try{localStorage.removeItem(key);}catch{}
@@ -1238,7 +1255,7 @@ function showPanel(dialog,title,focus){
   });
   window.addEventListener("resize",()=>{if(dialog.open&&!dialog.matches(":modal")){const {left,top}=dialog.getBoundingClientRect();place(left,top);}});
  }
- dialog.show();
+ dialog.show();dialog.style.zIndex=String(++panelLayer);
  let saved;
  try{saved=JSON.parse(localStorage.getItem(key));}catch{}
  place(...(Array.isArray(saved)?saved:[]));focus?.focus();
@@ -1273,8 +1290,8 @@ for(const button of add.querySelectorAll("button")){
   select(id);save();
  });
 }
-const templates=document.createElement("details"),templatesTitle=document.createElement("summary");
-templatesTitle.textContent=tr("Object templates");addIcon(templatesTitle,"Grid");
+const templates=document.createElement("div"),templatesTitle=document.createElement("h2");
+templatesTitle.textContent=tr("Object templates");addIcon(templatesTitle,"EditorTemplates");
 const [templateSearchLabel,templateSearch]=control("template-search","Search templates","search");
 const [templateLabel,templateChoice]=control("template-choice","Template","select");
 const [categoryLabel,categoryChoice]=control("template-category","Template category","select",["All categories","Controls","Feedback","Panels","Commerce","Navigation","Local templates"]);
@@ -1365,8 +1382,15 @@ templateFile.onchange=async()=>{
   templateChoice.value=String(matches.length-1);showTemplate();
  }
 };
-templates.append(templatesTitle,templateSearchLabel,categoryLabel,templateLabel,thumbnail,templateSummary,insertTemplate,saveTemplate,exportTemplate,importTemplate,removeTemplate,templateFile);
-templates.className="ui-editor-templates";explorerTools.after(templates);renderTemplates();
+templates.append(templateSearchLabel,categoryLabel,templateLabel,thumbnail,templateSummary,insertTemplate,saveTemplate,exportTemplate,importTemplate,removeTemplate,templateFile);
+templates.className="ui-editor-templates";
+const templatesDialog=document.createElement("dialog");
+templatesDialog.className="rp-color-dialog ui-editor-templates-dialog";
+templatesDialog.setAttribute("aria-label",tr("Object templates"));
+templatesDialog.append(templatesTitle,templates,action("Close","Close",()=>templatesDialog.close()));
+workbench.append(templatesDialog);
+function openTemplates(){showPanel(templatesDialog,"templates",templateSearch);}
+explorerTools.after(action("Object templates","EditorTemplates",openTemplates));renderTemplates();
 remove.addEventListener("click",deleteObject);
 function deleteObject(){
  if(!selected())return;
@@ -1518,6 +1542,7 @@ function editText(){
 workbench.addEventListener("keydown",event=>{
  if(event.defaultPrevented||event.target.closest("dialog,input,textarea,select,[contenteditable],.ui-editor-context"))return;
  const key=event.key.toLowerCase(),mod=event.ctrlKey||event.metaKey;
+ if(event.altKey)return;
  const toolKey={v:"select",g:"move",s:"resize",r:"rotate"}[key];
  const run=mod&&key==="0"?fitView:mod&&event.shiftKey&&key==="s"?()=>saveProject.click():
   mod&&key==="a"?()=>{for(const node of nodes)selection.add(node.id);select(active??nodes[0]?.id??null,true);}:
@@ -1844,6 +1869,15 @@ function menu(label,entries){
   const [title,iconName,run]=entry;
   body.append(action(title,iconName,()=>{details.open=false;run();}));
  }
+ const keysByCommand={"Undo":"Ctrl+Z","Redo":"Ctrl+Y","Rename object":"F2","Duplicate branch":"Ctrl+D",
+  "Delete selected element":"Del","Fit view":"Ctrl+0","Save project file":"Ctrl+Shift+S"};
+ for(const button of body.querySelectorAll("button")){
+  const label=button.textContent.trim();
+  const shortcut=Object.entries(keysByCommand).find(([name])=>tr(name)===label)?.[1];
+  if(!shortcut)continue;
+  button.setAttribute("aria-label",label);
+  const hint=document.createElement("kbd");hint.textContent=shortcut;hint.setAttribute("aria-hidden","true");button.append(hint);
+ }
  details.append(summary,body);menus.append(details);
  details.addEventListener("toggle",()=>{if(details.open)for(const peer of menus.children)if(peer!==details)peer.open=false;});
  body.addEventListener("click",event=>{if(event.target.closest("button"))details.open=false;});
@@ -1863,7 +1897,7 @@ function menu(label,entries){
 const togglePanel=key=>{arrangement[key]=!arrangement[key];placePanels();};
 menu("File",[newButton,["Rename project","Edit",()=>{projectTools.hidden=false;projectName.focus();}],importButton,saveProject,saveBranch,xmlModel,branchLua,["Export Luau","Code",()=>lua.click()],deleteButton]);
 menu("Edit",[["Undo","ArrowLeft",()=>undo.click()],["Redo","ArrowRight",()=>redo.click()],["Rename object","Edit",renameObject],["Duplicate branch","Copy",duplicateObject],["Align left","Grid",()=>alignSelection(0,0)],["Center horizontally","Grid",()=>alignSelection(0,.5)],["Align right","Grid",()=>alignSelection(0,1)],["Align top","Grid",()=>alignSelection(1,0)],["Center vertically","Grid",()=>alignSelection(1,.5)],["Align bottom","Grid",()=>alignSelection(1,1)],["Distribute horizontally","Grid",()=>distributeSelection(0)],["Distribute vertically","Grid",()=>distributeSelection(1)],["Delete selected element","Trash",deleteObject]]);
-menu("Insert",[["Object templates","Grid",()=>{arrangement.hideExplorer=false;placePanels();templates.open=true;templates.scrollIntoView({block:"nearest"});templateSearch.focus();}],["Insert object","Plus",openInsert]]);
+menu("Insert",[["Object templates","EditorTemplates",openTemplates],["Insert object","Plus",openInsert]]);
 menu("View",[["Fullscreen","Monitor",()=>fullscreen.click()],["Preview mode","Eye",()=>previewButton.click()],["Toggle rulers","Grid",toggleRulers],["Show grid","Grid",()=>grid.click()],["Snap to grid","Grid",()=>snapping.click()],
  ["Expand all","Layers",()=>{collapsed.clear();renderTree();}],
  ["Collapse all","Layers",()=>{nodes.forEach(node=>collapsed.add(node.id));renderTree();}],

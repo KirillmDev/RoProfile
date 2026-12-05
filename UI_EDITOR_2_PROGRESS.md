@@ -103,6 +103,13 @@ Tests in this batch: 54 static tests, targeted Chromium workbench and feature fl
 - Menus support keyboard traversal and Escape. Added distinct snap and responsive icons. Full menu/Properties polishing and remaining floating panels are open.
 - 65 static tests, targeted Chromium AutomaticSize, RBXMX, menu and fullscreen checks, and PWA passed. No new screenshot set or production release.
 
+## Workspace polish and stroke clipping
+
+- Templates now open independently through the shared floating panel mechanism. Desktop panels can remain open together and raise on interaction; mobile retains modal behavior.
+- Properties name/value column width is adjustable and persistent. Inapplicable fields no longer keep unrelated categories visible in filtered results. Menus display existing shortcuts, retain clean accessible names, and ignore Alt combinations in the editor shortcut handler. Added a Templates icon.
+- ClipDescendants clips the child layer separately from its parent drawing, so a gradient border stroke can extend outside its own GuiObject while respecting ancestor clipping. Existing rotated clipping limitation remains. Native stroke and gradient parity and the observed UITableLayout axis discrepancy remain open.
+- Verified 65 static tests, focused Chromium fullscreen interactions including Templates and Inspector width, and the Chromium offline audit. The full acceptance matrix and a release candidate remain pending. No production publication.
+
 ## Full acceptance work still open
 
 - Workspace: match the approved concept more closely at desktop resolutions, including panel arrangement, compact icon toolbar, contextual menus and bottom status. Add panel dragging/rearrangement if needed by the reference and check overflow, fullscreen exit, mobile touch alternatives and narrow layouts. Check all modes in light/dark and each locale.
