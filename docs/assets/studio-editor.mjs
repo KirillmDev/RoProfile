@@ -1944,7 +1944,7 @@ const togglePanel=key=>{arrangement[key]=!arrangement[key];placePanels();};
 menu("File",[newButton,["Rename project","Edit",()=>{projectTools.hidden=false;projectName.focus();}],importButton,saveProject,saveBranch,xmlModel,branchLua,["Export Luau","Code",()=>lua.click()],deleteButton]);
 menu("Edit",[["Undo","ArrowLeft",()=>undo.click()],["Redo","ArrowRight",()=>redo.click()],["Rename object","Edit",renameObject],["Duplicate branch","Copy",duplicateObject],["Align left","Grid",()=>alignSelection(0,0)],["Center horizontally","Grid",()=>alignSelection(0,.5)],["Align right","Grid",()=>alignSelection(0,1)],["Align top","Grid",()=>alignSelection(1,0)],["Center vertically","Grid",()=>alignSelection(1,.5)],["Align bottom","Grid",()=>alignSelection(1,1)],["Distribute horizontally","Grid",()=>distributeSelection(0)],["Distribute vertically","Grid",()=>distributeSelection(1)],["Delete selected element","Trash",deleteObject]]);
 menu("Insert",[["Object templates","EditorTemplates",openTemplates],["Insert object","Plus",openInsert]]);
-menu("View",[["Fullscreen","Monitor",()=>fullscreen.click()],["Preview mode","Eye",()=>previewButton.click()],["Toggle rulers","Grid",toggleRulers],["Show grid","Grid",()=>grid.click()],["Snap to grid","Grid",()=>snapping.click()],
+menu("View",[["Fullscreen","Monitor",()=>fullscreen.click()],["Preview mode","Eye",()=>previewButton.click()],["Toggle rulers","Grid",toggleRulers],["Show grid","Grid",()=>toggleCheckbox(grid)],["Snap to grid","Grid",()=>toggleCheckbox(snapping)],
  ["Expand all","Layers",()=>{collapsed.clear();renderTree();}],
  ["Collapse all","Layers",()=>{nodes.forEach(node=>collapsed.add(node.id));renderTree();}],
  ["Expand selected branch","Layers",()=>{if(selected())for(const node of branchNodes(nodes,active))collapsed.delete(node.id);select(active,true);}],
@@ -1975,8 +1975,12 @@ const toolButtons=[["select","Select tool","EditorSelect"],["move","Move tool","
  });
  button.dataset.tool=tool;button.setAttribute("aria-pressed",String(tool===editorTool));compactAction(button);button.dataset.caption+=" · "+({select:"V",move:"G",resize:"S",rotate:"R",pan:"Space + Drag"}[tool]??"");return button;
 });
+function toggleCheckbox(field){
+ field.checked=!field.checked;
+ field.dispatchEvent(new Event("change",{bubbles:true}));
+}
 function toggleToolbar(label,image,field){
- const button=action(label,image,()=>field.click());
+ const button=action(label,image,()=>toggleCheckbox(field));
  const sync=()=>button.setAttribute("aria-pressed",String(field.checked));
  field.addEventListener("change",sync);sync();compactAction(button);return button;
 }
