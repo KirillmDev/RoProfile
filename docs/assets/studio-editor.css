@@ -311,3 +311,21 @@ main.ui-editor{max-width:none;width:min(100%,1840px);margin-inline:auto}
 #ui-editor-inspector{min-width:0;width:100%}
 #ui-editor-inspector .ui-sequence{grid-template-columns:minmax(0,1fr)}
 #ui-editor-inspector .ui-sequence-strip,#ui-editor-inspector .ui-gradient-preview{width:100%;box-sizing:border-box}
+.ui-editor-tree-root.button{justify-content:flex-start;min-height:27px;background:transparent;border-color:transparent}
+.ui-editor-tree-row,.ui-editor-modifier{position:relative}
+#ui-editor-tree .ui-editor-modifier{border-inline-start:1px solid var(--panel-border);border-start-start-radius:0;border-end-start-radius:0}
+.ui-editor-udim2>summary{padding:4px 2px}
+.ui-editor-font-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px}
+.ui-editor-font-row .button:first-child{min-width:0;white-space:normal}
+.ui-editor-font-row .ui-editor-icon-action{width:32px;justify-content:center}
+.ui-editor-font-row [aria-pressed=true]{color:var(--accent);background:var(--control-bg)}
+.ui-editor-color-picker.is-floating{position:fixed;inset:var(--picker-y,10px) auto auto var(--picker-x,10px);margin:0;z-index:95;width:min(370px,calc(100vw - 24px));box-shadow:0 12px 32px #0007}
+.ui-editor-color-picker form{gap:7px}
+.ui-editor-color-picker .rp-color-plane{height:clamp(95px,19vh,145px)}
+.ui-editor-color-picker .rp-color-fields input{min-height:29px;padding:3px 6px}
+.ui-editor-color-picker .rp-color-swatches{max-height:145px;overflow:auto}
+.ui-editor-color-picker .rp-color-swatch-group button{min-width:19px;height:19px}
+.ui-editor-screen-dialog>label{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-block:5px}
+.ui-editor-screen-dialog .button{margin:8px 6px 0 0}
+#ui-editor-stage[data-tool=select] .ui-editor-layer{cursor:default}
+#ui-editor-stage[data-tool=rotate] .ui-editor-layer{cursor:crosshair}

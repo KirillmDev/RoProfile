@@ -1,9 +1,10 @@
-import {bounds,clamp,canContain,limit,makeNode,restoreNodes,removeNode,exportLayout,logicalNodeSize} from "./studio-editor-core.mjs?v=7";
+import {restoreScreenGui,bounds,clamp,canContain,limit,makeNode,restoreNodes,removeNode,exportLayout,logicalNodeSize} from "./studio-editor-core.mjs?v=8";
 
 export const projectLimit=8;
 export const fileLimit=256*1024;
 const format="roprofile.ui-editor";
-const version=4;
+const version=5;
+const addedInV5=new Set(["listLayout","listGap"]);
 const addedInV4=new Set(["placeholderColor","clearText","multiLine","textEditable","groupColor","groupTransparency","imageColor","scaleType",
  "interactable","selectable","layoutOrder","selectionOrder","borderMode"]);
 const addedInV3=new Set(["gradientColors","gradientTransparency","gradientOffsetX","gradientOffsetY","gradientTarget","aspectConstraint","ratio","sizeConstraint","minWidth","minHeight","maxWidth","maxHeight","textConstraint","minText","maxText"]);
@@ -15,21 +16,22 @@ export function normalizePalette(raw){
  if(!Array.isArray(raw)||raw.length>paletteLimit||raw.some(value=>typeof value!=="string"||!/^#[0-9a-f]{6}$/i.test(value)))return null;
  return [...new Set(raw.map(value=>value.toLowerCase()))];
 }
-export function encodeProject(kind,name,nodes,palette){
- return JSON.stringify({format,version,kind,name,nodes,...(kind==="project"&&palette?.length?{palette}:{})},null,2);
+export function encodeProject(kind,name,nodes,palette,screen){
+ return JSON.stringify({format,version,kind,name,nodes,...(kind==="project"&&palette?.length?{palette}:{}),...(kind==="project"&&screen?{screen}:{})},null,2);
 }
 export function decodeProject(text){
  if(typeof text!=="string"||text.length>fileLimit)return null;
  try{
-  const {format:tag,version:v,kind,name,nodes:data,palette:rawPalette}=JSON.parse(text);
-  if(tag!==format||![1,2,3,version].includes(v)||!["project","branch"].includes(kind)||typeof name!=="string"||!name.trim()||name.length>80)return null;
-  const fields=Object.keys(makeNode(1,"Frame",null)).filter(key=>(v!==1||!addedInV2.has(key))&&(v>=3||!addedInV3.has(key))&&(v>=4||!addedInV4.has(key)));
+  const {format:tag,version:v,kind,name,nodes:data,palette:rawPalette,screen:rawScreen}=JSON.parse(text);
+  if(tag!==format||![1,2,3,4,version].includes(v)||!["project","branch"].includes(kind)||typeof name!=="string"||!name.trim()||name.length>80)return null;
+  const fields=Object.keys(makeNode(1,"Frame",null)).filter(key=>(v!==1||!addedInV2.has(key))&&(v>=3||!addedInV3.has(key))&&(v>=4||!addedInV4.has(key))&&(v>=5||!addedInV5.has(key)));
   if(!Array.isArray(data)||data.some(node=>!node||fields.some(key=>!Object.hasOwn(node,key))))return null;
   const nodes=restoreNodes(data);
   if(!nodes||(kind==="branch"&&nodes.filter(node=>node.parent===null).length!==1))return null;
-  if(rawPalette===undefined)return {kind,name,nodes};
-  const palette=normalizePalette(rawPalette);
-  return palette&&kind==="project"?{kind,name,nodes,palette}:null;
+  const result={kind,name,nodes};
+  if(rawPalette!==undefined){const palette=normalizePalette(rawPalette);if(!palette||kind!=="project")return null;result.palette=palette;}
+  if(rawScreen!==undefined){const screen=restoreScreenGui(rawScreen);if(!screen||kind!=="project")return null;result.screen=screen;}
+  return result;
  }catch{return null;}
 }
 export function branchNodes(nodes,id){
@@ -104,11 +106,11 @@ export function scaleNode(node,[width,height],scope="both",unit="scale"){
 
 
 const luauMarker="-- RoProfile UI project: ";
-export function encodeLuauProject(name,nodes,palette){
- const data=new TextEncoder().encode(JSON.stringify(JSON.parse(encodeProject("project",name,nodes,palette))));
+export function encodeLuauProject(name,nodes,palette,screen){
+ const data=new TextEncoder().encode(JSON.stringify(JSON.parse(encodeProject("project",name,nodes,palette,screen))));
  let binary="";
  for(const byte of data)binary+=String.fromCharCode(byte);
- return luauMarker+btoa(binary)+"\n"+exportLayout(nodes);
+ return luauMarker+btoa(binary)+"\n"+exportLayout(nodes,screen);
 }
 export function decodeLuauProject(text){
  if(typeof text!=="string"||text.length>fileLimit||!text.startsWith(luauMarker))return null;
@@ -119,6 +121,6 @@ export function decodeLuauProject(text){
   const binary=atob(text.slice(luauMarker.length,lineBreak).trim());
   const data=decodeProject(new TextDecoder("utf-8",{fatal:true}).decode(Uint8Array.from(binary,c=>c.charCodeAt(0))));
   const version=JSON.parse(new TextDecoder().decode(Uint8Array.from(binary,c=>c.charCodeAt(0)))).version;
-  return data?.kind==="project"&&(version<4||exportLayout(data.nodes)===code)?data:null;
+  return data?.kind==="project"&&(version<4||exportLayout(data.nodes,data.screen)===code)?data:null;
  }catch{return null;}
 }

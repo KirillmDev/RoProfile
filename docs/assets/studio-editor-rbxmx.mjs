@@ -1,4 +1,4 @@
-import {kinds,makeNode,restoreNodes,limit,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp} from "./studio-editor-core.mjs?v=7";
+import {screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,limit,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp} from "./studio-editor-core.mjs?v=8";
 
 const escapeXml=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"})[char]);
 const tag=(name,value)=>`<${name}>${value}</${name}>`;
@@ -34,7 +34,7 @@ function enumFields(kind){
 const encode=(type,value)=>type==="Color3"?rgb(value):type==="Content"?tag(value?"url":"null",value?"rbxassetid://"+value:""):escapeXml(value);
 const pair=(name,x,y)=>property("Vector2",name,vector(["X","Y"],[x,y]));
 const dim=(name,xs,xo,ys,yo)=>property("UDim2",name,vector(["XS","XO","YS","YO"],[xs,xo,ys,yo]));
-export function exportRbxmx(nodes){
+export function exportRbxmx(nodes,screen){
  function render(parent){
   return nodes.filter(node=>node.parent===parent).map(node=>{
    let properties=property("string","Name",escapeXml(node.name))+dim("Position",node.xScale,node.x,node.yScale,node.y)+
@@ -50,6 +50,8 @@ export function exportRbxmx(nodes){
     property("NumberSequence","Transparency",gradients.alpha.map(([time,alpha])=>[time,alpha,0].join(" ")).join(" "))+
     property("float","Rotation",node.gradientRotation)+pair("Offset",node.gradientOffsetX,node.gradientOffsetY));
    let modifiers="";
+   if(node.listLayout!=="None")modifiers+=item("UIListLayout",property("token","FillDirection",node.listLayout==="Horizontal"?0:1)+
+    property("token","SortOrder",2)+property("UDim","Padding",vector(["S","O"],[0,node.listGap])));
    if(node.radius&&node.kind!=="ScrollingFrame")modifiers+=item("UICorner",property("UDim","CornerRadius",vector(["S","O"],[0,node.radius])));
    if(node.stroke)modifiers+=item("UIStroke",property("float","Thickness",node.stroke)+property("float","Transparency",node.strokeTransparency)+
     property("Color3","Color",rgb(node.strokeColor))+property("token","ApplyStrokeMode",1),node.gradient&&node.gradientTarget==="stroke"?gradient:"");
@@ -61,7 +63,8 @@ export function exportRbxmx(nodes){
   }).join("");
  }
  let id=0;
- return ('<roblox version="4">'+item("ScreenGui",property("string","Name","RoProfileUIEditor")+property("bool","ResetOnSpawn","false"),render(null))+"</roblox>")
+ const rootFields=screen?Object.entries(screen).map(([key,value])=>property(screenGuiEnums[key]?"token":typeof value==="boolean"?"bool":"int",key,screenGuiEnums[key]?.indexOf(value)??value)).join(""):property("bool","ResetOnSpawn","false");
+ return ('<roblox version="4">'+item("ScreenGui",property("string","Name","RoProfileUIEditor")+rootFields,render(null))+"</roblox>")
   .replace(/<Item class="(\w+)">/g,(_,kind)=>`<Item class="${kind}" referent="RBX${++id}">`);
 }
 
@@ -90,13 +93,22 @@ export function importRbxmx(source){
  if(typeof source!=="string"||source.length>256*1024||/<!\s*(?:DOCTYPE|ENTITY)/i.test(source))return null;
  const doc=new DOMParser().parseFromString(source,"application/xml"),root=doc.documentElement;
  if(root.tagName!=="roblox"||root.getAttribute("version")!=="4"||doc.querySelector("parsererror"))return null;
- const nodes=[],omitted=new Set();
+ const nodes=[],omitted=new Set();let screen;
  function scan(parent,owner=null,depth=0){
   if(depth>limit)throw Error("Hierarchy");
   for(const entry of parent.children){
    if(entry.tagName!=="Item")continue;
    const kind=entry.getAttribute("class");
-   if(kind==="ScreenGui"&&parent===root){scan(entry,null,depth+1);continue;}
+   if(kind==="ScreenGui"&&parent===root){
+    if(screen){omitted.add(kind);continue;}
+    const props=direct(entry,"Properties"),values={};
+    for(const [key,fallback] of Object.entries(screenGuiDefaults)){
+     const element=read(props,key);if(!element)continue;
+     values[key]=screenGuiEnums[key]?screenGuiEnums[key][number(element)]:decode(typeof fallback==="boolean"?"bool":"int",element);
+    }
+    screen=restoreScreenGui(values);if(!screen)throw Error("ScreenGui");
+    scan(entry,null,depth+1);continue;
+   }
    if(!kinds.includes(kind)){omitted.add(kind);continue;}
    if(nodes.length>=limit)throw Error("Limit");
    const node=makeNode(nodes.length+1,kind,owner),props=direct(entry,"Properties");
@@ -119,6 +131,13 @@ export function importRbxmx(source){
     const type=child.getAttribute("class"),p=direct(child,"Properties");
     const get=(name,fallback)=>read(p,name)?number(read(p,name)):fallback;
     const vec=(name,fallback)=>read(p,name)?values(read(p,name),["X","Y"]):fallback;
+    if(type==="UIListLayout"){
+     node.listLayout=get("FillDirection",1)===0?"Horizontal":"Vertical";
+     const padding=read(p,"Padding");
+     node.listGap=padding?number(direct(padding,"O")):0;
+     if(get("SortOrder",2)!==2||(padding&&number(direct(padding,"S"))!==0))omitted.add("UIListLayout");
+     return true;
+    }
     if(type==="UICorner"){node.radius=number(direct(read(p,"CornerRadius"),"O"));return true;}
     if(type==="UIStroke"){
      node.stroke=get("Thickness",1);node.strokeTransparency=get("Transparency",0);
@@ -157,5 +176,5 @@ export function importRbxmx(source){
 
   }
  }
- try{scan(root);const valid=restoreNodes(nodes);return valid?.length?{nodes:valid,omitted:[...omitted]}:null;}catch{return null;}
+ try{scan(root);const valid=restoreNodes(nodes);return valid&&(valid.length||screen)?{nodes:valid,omitted:[...omitted],screen}:null;}catch{return null;}
 }

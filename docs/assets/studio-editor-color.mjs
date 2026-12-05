@@ -40,9 +40,9 @@ export function createColorPicker({tr,preview,commit,paletteGroups,togglePalette
  function pack(values){return "#"+values.map(n=>n.toString(16).padStart(2,"0")).join("");}
  function renderPalettes(){
   const activeColor=document.activeElement?.dataset.color;
-  swatchGroups.replaceChildren(...paletteGroups().filter(([,colors])=>colors.length).map(([label,colors])=>{
+  swatchGroups.replaceChildren(...paletteGroups().map(([label,colors])=>{
    const group=document.createElement("div");group.className="rp-color-swatch-group";
-   const heading=document.createElement("span");heading.textContent=tr(label);group.append(heading);
+   const heading=document.createElement("span");heading.textContent=tr(label)+(colors.length?"":" · "+tr("Empty palette"));group.append(heading);
    for(const value of colors){
     const chip=document.createElement("button");chip.type="button";chip.dataset.color=value;
     chip.setAttribute("aria-label",tr(label)+" · "+value);chip.style.setProperty("--chip-color",value);
@@ -107,7 +107,29 @@ export function createColorPicker({tr,preview,commit,paletteGroups,togglePalette
  button("UI editor Cancel",()=>{preview(null);dialog.close();});
  button("Apply color",apply,true);
  controls.onsubmit=event=>{event.preventDefault();apply();};
+ function dismiss(){
+  if(dialog.open){preview(null);dialog.close();}
+ }
  dialog.addEventListener("cancel",()=>preview(null));
+ dialog.addEventListener("keydown",event=>{
+  if(event.key==="Escape"&&dialog.classList.contains("is-floating")){
+   event.preventDefault();event.stopPropagation();dismiss();
+  }
+ });
+ document.addEventListener("pointerdown",event=>{
+  if(dialog.open&&dialog.classList.contains("is-floating")&&!dialog.contains(event.target))dismiss();
+ },true);
  controls.append(title,surface,hue,comparison,fields,swatchGroups,actions);dialog.append(controls);
- return {dialog,open(value){original=value;dialog.returnValue="";renderPalettes();setHex(value);dialog.showModal();}};
+ return {dialog,dismiss,open(value){
+  const anchor=document.activeElement?.getBoundingClientRect();
+  original=value;dialog.returnValue="";renderPalettes();setHex(value);
+  const floating=matchMedia("(min-width: 900px) and (pointer: fine)").matches;
+  dialog.classList.toggle("is-floating",floating);
+  if(!floating){dialog.showModal();return;}
+  dialog.show();
+  const box=dialog.getBoundingClientRect();
+  const left=anchor?Math.min(innerWidth-box.width-12,anchor.left-box.width-12):innerWidth-box.width-12;
+  dialog.style.setProperty("--picker-x",Math.max(10,left)+"px");
+  dialog.style.setProperty("--picker-y",Math.max(10,Math.min(innerHeight-box.height-10,anchor?.top??10))+"px");
+ }};
 }

@@ -9,7 +9,7 @@ export const isImage=kind=>["ImageLabel","ImageButton"].includes(kind);
 export const fonts=["SourceSans","SourceSansBold","Gotham","GothamBold","Arial","Code"];
 export const fontWeights=["Thin","ExtraLight","Light","Regular","Medium","SemiBold","Bold","ExtraBold","Heavy"];
 export const limit=40;
-export const bounds={groupTransparency:[0,1,.01],layoutOrder:[-100000,100000],selectionOrder:[-100000,100000],x:[-4096,4096],y:[-4096,4096],width:[0,4096],height:[0,4096],radius:[0,1000],textSize:[1,100], xScale:[-2,2,.000001],yScale:[-2,2,.000001],widthScale:[0,2,.000001],heightScale:[0,2,.000001],
+export const bounds={listGap:[0,512],groupTransparency:[0,1,.01],layoutOrder:[-100000,100000],selectionOrder:[-100000,100000],x:[-4096,4096],y:[-4096,4096],width:[0,4096],height:[0,4096],radius:[0,1000],textSize:[1,100], xScale:[-2,2,.000001],yScale:[-2,2,.000001],widthScale:[0,2,.000001],heightScale:[0,2,.000001],
  anchorX:[0,1,.01],anchorY:[0,1,.01],rotation:[-180,180],transparency:[0,1,.01],textTransparency:[0,1,.01],imageTransparency:[0,1,.01],zIndex:[1,100],stroke:[0,20],strokeTransparency:[0,1,.01],borderSize:[0,20],gradientRotation:[-180,180],gradientOffsetX:[-2,2,.01],gradientOffsetY:[-2,2,.01],gradientTime:[.01,.99,.01],gradientStartTransparency:[0,1,.01],gradientMidTransparency:[0,1,.01],gradientEndTransparency:[0,1,.01],canvasHeight:[1,8192],ratio:[.001,4096,.001],minWidth:[0,8192],minHeight:[0,8192],maxWidth:[1,8192],maxHeight:[1,8192],minText:[1,100],maxText:[1,100]};
 export function clamp(key,value){
  const [min,max,step=1]=bounds[key];
@@ -21,7 +21,7 @@ export function makeNode(id,kind,parent){
   radius:kind==="ScrollingFrame"?0:12,color:canContain(kind)?"#233557":"#4569d8",textColor:"#ffffff",text:canContain(kind)?"":kind,textSize:18,xScale:0,yScale:0,widthScale:0,heightScale:0,anchorX:0,anchorY:0,rotation:0,zIndex:Math.min(id,100),
   transparency:0,textTransparency:0,imageTransparency:0,visible:true,clip:false,wrapped:true,
   horizontal:"Center",vertical:"Center",font:"SourceSans",fontFamily:"",fontWeight:"Regular",fontStyle:"Normal",
-  placeholder:"",placeholderColor:"#b2b2b2",clearText:true,multiLine:false,textEditable:true,groupColor:"#ffffff",groupTransparency:0,
+  listLayout:"None",listGap:0,placeholder:"",placeholderColor:"#b2b2b2",clearText:true,multiLine:false,textEditable:true,groupColor:"#ffffff",groupTransparency:0,
   imageColor:"#ffffff",scaleType:"Stretch",interactable:true,selectable:["TextButton","ImageButton","TextBox","ScrollingFrame"].includes(kind),
   layoutOrder:0,selectionOrder:0,borderMode:"Outline",active:["TextButton","ImageButton","ScrollingFrame"].includes(kind),textScaled:false,stroke:0,strokeColor:"#ffffff",strokeTransparency:0,borderSize:0,borderColor:"#1b2a35",
   gradient:false,gradientStart:"#ffffff",gradientMid:"#aaaaaa",gradientEnd:"#666666",gradientRotation:0,gradientMiddle:false,gradientTime:.5,gradientStartTransparency:0,gradientMidTransparency:0,gradientEndTransparency:0,gradientColors:null,gradientTransparency:null,gradientOffsetX:0,gradientOffsetY:0,gradientTarget:"object",image:"",canvasHeight:500,aspectConstraint:false,ratio:1,sizeConstraint:false,minWidth:0,minHeight:0,maxWidth:8192,maxHeight:8192,textConstraint:false,minText:8,maxText:36};
@@ -46,6 +46,7 @@ export function restoreNodes(raw){
    !validSequence(node.gradientTransparency,value=>Number.isFinite(value)&&value>=0&&value<=1))return null;
   if(node.minWidth>node.maxWidth||node.minHeight>node.maxHeight||node.minText>node.maxText||node.textConstraint&&!isText(node.kind))return null;
   if(!["Stretch","Slice","Tile","Fit","Crop"].includes(node.scaleType)||!["Outline","Middle","Inset"].includes(node.borderMode))return null;
+  if(!["None","Vertical","Horizontal"].includes(node.listLayout)||node.listLayout!=="None"&&!canContain(node.kind))return null;
   known.set(node.id,node);result.push(node);
  }
  return result;
@@ -139,8 +140,34 @@ export function logicalNodeSize(node,pw,ph){
  return [width,height];
 }
 
-export function exportLayout(nodes){
+export function listPositions(container,children,width,height){
+ if(!container||container.listLayout==="None")return new Map();
+ const axis=container.listLayout==="Horizontal"?0:1,positions=new Map();
+ let offset=0;
+ for(const child of children.filter(node=>node.visible).sort((a,b)=>a.layoutOrder-b.layoutOrder)){
+  positions.set(child.id,axis?[0,offset]:[offset,0]);
+  offset+=logicalNodeSize(child,width,height)[axis]+container.listGap;
+ }
+ return positions;
+}
+
+export const screenGuiEnums={ScreenInsets:["None","DeviceSafeInsets","CoreUISafeInsets","TopbarSafeInsets"],ZIndexBehavior:["Global","Sibling"]};
+export const screenGuiDefaults={Enabled:true,ResetOnSpawn:true,IgnoreGuiInset:false,ClipToDeviceSafeArea:true,DisplayOrder:0,ScreenInsets:"CoreUISafeInsets",ZIndexBehavior:"Sibling"};
+export function restoreScreenGui(value){
+ if(!value||typeof value!=="object"||Array.isArray(value))return null;
+ const result={...screenGuiDefaults};
+ for(const [key,fallback] of Object.entries(screenGuiDefaults)){
+  if(!Object.hasOwn(value,key))continue;
+  const item=value[key],choices=screenGuiEnums[key];
+  if(choices?!choices.includes(item):typeof fallback==="boolean"?typeof item!=="boolean":!Number.isSafeInteger(item)||Math.abs(item)>2147483647)return null;
+  result[key]=item;
+ }
+ return result;
+}
+
+export function exportLayout(nodes,screen){
  const lines=screenGuiLines("RoProfileUIEditor");
+ if(screen)for(const [key,value] of Object.entries(screen))lines.push(`screenGui.${key} = ${screenGuiEnums[key]?`Enum.${key}.${value}`:value}`);
  nodes.forEach(item=>{
   const node="element"+item.id,corner="corner"+item.id;
   lines.push("",`local ${node} = Instance.new("${item.kind}")`,
@@ -191,6 +218,11 @@ export function exportLayout(nodes){
    const modifier="textConstraint"+item.id;
    lines.push(`local ${modifier} = Instance.new("UITextSizeConstraint")`,
     `${modifier}.MinTextSize = ${item.minText}`,`${modifier}.MaxTextSize = ${item.maxText}`,`${modifier}.Parent = ${node}`);
+  }
+  if(item.listLayout!=="None"){
+   const layout="listLayout"+item.id;
+   lines.push(`local ${layout} = Instance.new("UIListLayout")`,`${layout}.FillDirection = Enum.FillDirection.${item.listLayout}`,
+    `${layout}.SortOrder = Enum.SortOrder.LayoutOrder`,`${layout}.Padding = UDim.new(0, ${item.listGap})`,`${layout}.Parent = ${node}`);
   }
   if(item.radius&&item.kind!=="ScrollingFrame")lines.push(`local ${corner} = Instance.new("UICorner")`,
    `${corner}.CornerRadius = UDim.new(0, ${item.radius})`,`${corner}.Parent = ${node}`);

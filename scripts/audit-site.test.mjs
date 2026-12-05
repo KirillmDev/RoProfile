@@ -542,7 +542,7 @@ test("UI project files validate their version, shape and hierarchy",()=>{
  assert.equal(decodeProject(encodeProject("branch","Menu",nodes)),null);
  assert.equal(decodeProject(encodeProject("project","Menu",[{id:1,kind:"Frame",parent:null}])),null);
  assert.equal(decodeProject(encodeProject("project","Menu",[{...root,parent:2},child])),null);
- assert.equal(decodeProject(encodeProject("project","Menu",nodes).replace('"version": 4','"version": 9')),null);
+ assert.equal(decodeProject(encodeProject("project","Menu",nodes).replace('"version": 5','"version": 9')),null);
  const inserted=insertBranch(nodes,branchNodes(nodes,1),3);
  assert.deepEqual(inserted.nodes.slice(-2).map(node=>[node.id,node.parent]),[[4,3],[5,4]]);
  assert.equal(dropBranch(nodes,1,2,"inside"),nodes);
@@ -629,4 +629,15 @@ test("object snapping uses the closest edge or center within the screen toleranc
  assert.deepEqual(nearestAlignment(10,20,37,[48,60,100],6),{target:48,correction:1});
  assert.deepEqual(nearestAlignment(10,20,19,[53],5),{target:53,correction:4});
  assert.equal(nearestAlignment(10,20,19,[100],6),null);
+});
+
+test("ScreenGui settings and list layout survive project and Luau exchange",()=>{
+ const nodes=[{...makeNode(1,"Frame",null),listLayout:"Horizontal",listGap:12},makeNode(2,"TextLabel",1)];
+ const settings={Enabled:false,ResetOnSpawn:false,IgnoreGuiInset:true,ClipToDeviceSafeArea:true,DisplayOrder:17,ScreenInsets:"DeviceSafeInsets",ZIndexBehavior:"Global"};
+ const saved=decodeProject(encodeProject("project","Lists",nodes,[],settings));
+ assert.deepEqual(saved.screen,settings);
+ assert.deepEqual(decodeLuauProject(encodeLuauProject("Lists",nodes,[],settings)).nodes,nodes);
+ assert.match(exportLayout(nodes,settings),/screenGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets/);
+ assert.match(exportLayout(nodes,settings),/Enum.FillDirection.Horizontal/);
+ assert.equal(decodeProject(encodeProject("project","Invalid",nodes,[],{DisplayOrder:.1})),null);
 });

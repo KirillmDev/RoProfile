@@ -706,8 +706,8 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  assert.equal(await advancedCode.inputValue(),beforeScale);
  await ready("/studio/ui-editor/");
  const xmlResult=await page.evaluate(async()=>{
-  const {exportRbxmx,importRbxmx}=await import("/assets/studio-editor-rbxmx.mjs?v=1");
-  const {makeNode}=await import("/assets/studio-editor-core.mjs?v=7");
+  const {exportRbxmx,importRbxmx}=await import("/assets/studio-editor-rbxmx.mjs?v=2");
+  const {makeNode}=await import("/assets/studio-editor-core.mjs?v=8");
   const sample=[
    {...makeNode(1,"CanvasGroup",null),name:"Панель & <é>",groupTransparency:.4,layoutOrder:-5},
    {...makeNode(2,"TextBox",1),placeholder:"Пошук",multiLine:true,stroke:2,gradient:true,gradientTarget:"stroke",
@@ -745,6 +745,38 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
   await page.getByLabel(caption,{exact:true}).waitFor();
  }
 
+ {
+ await ready("/studio/ui-editor/");
+ const inspector=page.locator("#ui-editor-inspector");
+ assert.equal(await inspector.locator(".ui-editor-udim2").count(),2);
+ await page.getByRole("button",{name:"ScreenGui",exact:true}).click();
+ const screenDialog=page.getByRole("dialog",{name:"ScreenGui"});
+ await screenDialog.getByLabel("DisplayOrder").fill("17");
+ await screenDialog.getByRole("button",{name:"Apply settings"}).click();
+ assert.match(await page.locator("#ui-editor-code").inputValue(),/screenGui.DisplayOrder = 17/);
+ await page.locator('#ui-editor-tree [data-node="1"]').click();
+ await inspector.locator("summary").filter({hasText:/^List layout$/}).click();
+ await inspector.getByLabel("Fill direction").selectOption("Vertical");
+ await inspector.getByLabel("List gap").fill("12");
+ assert.match(await page.locator("#ui-editor-code").inputValue(),/UIListLayout/);
+ await page.locator('#ui-editor-tree [data-node="2"]').click();
+ assert.ok(await inspector.getByLabel("X offset",{exact:true}).isDisabled());
+ await inspector.locator("summary").filter({hasText:/^FontFace$/}).click();
+ await page.getByRole("button",{name:"Font picker",exact:true}).click();
+ const fonts=page.getByRole("dialog",{name:"Font picker"});
+ await fonts.getByLabel("Search fonts").fill("Amatic");
+ const font=fonts.getByRole("button",{name:"Amatic SC",exact:true});
+ await font.waitFor();
+ await page.waitForFunction(()=>[...document.fonts].some(face=>face.family.startsWith("RoProfilePreview")&&face.status==="loaded"));
+ assert.match(await font.evaluate(node=>getComputedStyle(node).fontFamily),/RoProfilePreview/);
+ await fonts.getByRole("button",{name:"Favorite fonts",exact:true}).click();
+ await fonts.getByLabel("Font category").selectOption("Favorite fonts");
+ await font.click();
+ assert.match(await page.locator("#ui-editor-code").inputValue(),/AmaticSC/);
+ const selectTool=page.getByRole("button",{name:"Select tool",exact:true});
+ await selectTool.click();
+ assert.equal(await selectTool.getAttribute("aria-pressed"),"true");
+ }
  await ready("/studio/#colorsequence");
  await page.getByRole("button",{name:"Add keypoint",exact:true}).click();
  assert.equal(await page.locator(".st-keypoint").count(),3);
