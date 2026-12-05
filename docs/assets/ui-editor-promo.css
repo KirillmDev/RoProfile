@@ -1,0 +1,9 @@
+.rp-editor-promo{display:grid;grid-template-columns:minmax(0,4fr) minmax(0,5fr);gap:clamp(16px,3vw,42px);align-items:center;padding:clamp(16px,3.4vw,42px);margin:0 0 22px;border:1px solid var(--panel-border);border-radius:20px;background:linear-gradient(135deg,color-mix(in srgb,var(--accent) 10%,var(--panel)),var(--panel));box-shadow:var(--rp-shadow)}
+.rp-editor-promo h3{font-size:clamp(1.4rem,2.7vw,2.25rem);line-height:1.12;margin:.5em 0}
+.rp-editor-promo p,.rp-editor-promo ul{color:var(--secondary-text);margin:0 0 16px}
+.rp-editor-promo ul{padding-inline-start:1.2em;display:grid;gap:5px}
+.rp-editor-promo li::marker{color:var(--accent)}
+.rp-editor-badge{display:inline-block;padding:3px 10px;border:1px solid var(--panel-border);border-radius:999px;color:var(--accent);font-weight:650}
+.rp-editor-preview{display:block;overflow:hidden;border:1px solid var(--panel-border);border-radius:12px}
+.rp-editor-preview img{display:block;width:100%;height:auto}
+@media(max-width:760px){.rp-editor-promo{grid-template-columns:1fr}}

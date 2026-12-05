@@ -50,14 +50,51 @@ try{
     make(5,"Frame",4,"Nested container",30,30),
     make(6,"Frame",1,"Branch source",16,120),
     make(7,"TextLabel",6,"Branch child",26,26)];
-   localStorage.setItem("roprofile.ui-editor.projects.v1",JSON.stringify({current:0,projects:[{name:"Hierarchy regression",nodes}]}));
+   localStorage.setItem("roprofile.ui-editor.projects.v2",JSON.stringify({current:0,projects:[{name:"Hierarchy regression",nodes}]}));
   });
   await page.reload();
   await row(2).waitFor();
  };
  await setup();
+ const limits=await tree.boundingBox(),first=await row(1).boundingBox(),last=await row(7).boundingBox();
+ const rangeStart=first.y+first.height/2,rangeEnd=last.y+last.height+18;
+ assert.ok(rangeEnd<limits.y+limits.height,"Empty space below Explorer rows must be selectable");
+ const startX=limits.x+4,endX=limits.x+36;
+ async function explorerMarquee(from,to){
+  await page.mouse.move(startX,from);await page.mouse.down();
+  await page.mouse.move(endX,to,{steps:12});
+  await page.waitForFunction(()=>document.querySelectorAll("#ui-editor-tree .is-marquee-match").length>=3);
+  await page.mouse.up();
+  const pressed=tree.locator('[data-node][aria-pressed="true"]');
+  assert.ok(await pressed.count()>=3);
+  assert.ok(await row(7).getAttribute("aria-pressed")==="true");
+ }
+ await explorerMarquee(rangeEnd,rangeStart);
+ await page.keyboard.press("Escape");
+ await explorerMarquee(rangeStart,rangeEnd);
+ await row(1).click();await row(7).click({modifiers:["Shift"]});
+ assert.ok(await tree.locator('[data-node][aria-pressed="true"]').count()>5);
+ await row(7).click({modifiers:["Control"]});
+ assert.equal(await row(7).getAttribute("aria-pressed"),"false");
+ await page.evaluate(()=>{
+  const key="roprofile.ui-editor.projects.v2",data=JSON.parse(localStorage.getItem(key));
+  for(let id=20;id<38;id++)data.projects[0].nodes.push({id,kind:"TextLabel",parent:1,name:"Scroll row "+id});
+  localStorage.setItem(key,JSON.stringify(data));
+ });
+ await page.reload();
+ await row(1).waitFor();
+ const scrollArea=await tree.boundingBox();
+ await page.mouse.move(scrollArea.x+4,scrollArea.y+65);await page.mouse.down();
+ await page.mouse.move(scrollArea.x+65,scrollArea.y+160,{steps:6});
+ await page.mouse.wheel(0,300);
+ await page.waitForFunction(()=>document.querySelector("#ui-editor-tree").scrollTop>70);
+ await page.mouse.move(scrollArea.x+66,scrollArea.y+180,{steps:5});
+ assert.ok(await tree.locator(".is-marquee-match").count()>4);
+ await page.mouse.up();
+ assert.ok(await tree.locator('[data-node][aria-pressed="true"]').count()>4);
+ await setup();
  const parents=async()=>page.evaluate(()=>{
-  const saved=JSON.parse(localStorage.getItem("roprofile.ui-editor.projects.v1"));
+  const saved=JSON.parse(localStorage.getItem("roprofile.ui-editor.projects.v2"));
   return Object.fromEntries(saved.projects[saved.current].nodes.filter(node=>!node.props).map(({id,parent})=>[id,parent]));
  });
  async function drag(source,target,mode){

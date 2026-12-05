@@ -7,7 +7,7 @@ import {builtinTemplates} from "./studio-editor-templates.mjs?v=10";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=11";
-import {tr as translate} from "./locales.mjs?v=2.4.51";
+import {tr as translate} from "./locales.mjs?v=2.4.52";
 import {automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=14";
 
 const $=selector=>document.querySelector(selector);
@@ -15,7 +15,7 @@ const tr=label=>{
  const localized=translate(document.documentElement.lang,label);
  return localized===label?label.replace(/^UI editor /,""):localized;
 };
-const legacyKey="roprofile.ui-editor.v1",key="roprofile.ui-editor.projects.v1";
+const legacyKey="roprofile.ui-editor.v1",legacyProjectsKey="roprofile.ui-editor.projects.v1",key="roprofile.ui-editor.projects.v2";
 const stage=$("#ui-editor-stage"),tree=$("#ui-editor-tree"),form=$("#ui-editor-inspector");
 const output=$("#ui-editor-code"),status=$("#ui-editor-status"),empty=$("#ui-editor-empty");
 const remove=$("#ui-editor-delete"),viewport=$("#ui-editor-viewport"),nest=$("#ui-editor-nest");
@@ -151,7 +151,7 @@ const sample=[
 ];
 let projects=[],current=0;
 try{
- const data=JSON.parse(localStorage.getItem(key));
+ const data=JSON.parse(localStorage.getItem(key)??localStorage.getItem(legacyProjectsKey));
  if(Array.isArray(data?.projects)&&data.projects.length<=projectLimit){
   projects=data.projects.flatMap(project=>{
    const nodes=restoreNodes(project.nodes);
@@ -1387,7 +1387,7 @@ tree.addEventListener("click",event=>{
   if(!collapsed.delete(id))collapsed.add(id);
   renderTree();tree.querySelector(`[data-toggle="${id}"]`).focus();return;
  }
- const button=event.target.closest(".ui-editor-tree-row")?.querySelector("[data-node]");
+ const button=event.target.closest("[data-node]");
  if(!button)return;
  if(event.target.closest(".ui-editor-row-insert"))return;
  const id=Number(button.dataset.node),ordered=[...tree.querySelectorAll("[data-node]")].map(row=>Number(row.dataset.node));
@@ -2302,14 +2302,24 @@ function applyGuides(delta,event){
 }
 let marquee=null,marqueeFrame=0,marqueePoint;
 const marqueeBox=document.createElement("span");marqueeBox.className="ui-editor-marquee";
+function marqueeBounds(x,y){
+ const {host}=marquee,rect=host.getBoundingClientRect();
+ const originX=rect.left+marquee.x-host.scrollLeft,originY=rect.top+marquee.y-host.scrollTop;
+ return [Math.min(originX,x),Math.min(originY,y),Math.max(originX,x),Math.max(originY,y)];
+}
 function marqueeCandidates(x,y){
- const bounds=[Math.min(marquee.x,x),Math.min(marquee.y,y),Math.max(marquee.x,x),Math.max(marquee.y,y)];
- return marquee.candidates.filter(({box})=>box.left>=bounds[0]&&box.top>=bounds[1]&&box.right<=bounds[2]&&box.bottom<=bounds[3]);
+ const [left,top,right,bottom]=marqueeBounds(x,y);
+ if(right-left<3&&bottom-top<3)return [];
+ return marquee.candidates.filter(({element})=>{
+  const box=(marquee.intersect?element.closest(".ui-editor-tree-row"):element).getBoundingClientRect();
+  return marquee.intersect?box.right>left&&box.left<right&&box.bottom>top&&box.top<bottom:
+   box.left>=left&&box.top>=top&&box.right<=right&&box.bottom<=bottom;
+ });
 }
 function updateMarquee(x,y){
- const box=marquee.host.getBoundingClientRect();
- Object.assign(marqueeBox.style,{left:Math.min(marquee.x,x)-box.left+marquee.host.scrollLeft+"px",
-  top:Math.min(marquee.y,y)-box.top+marquee.host.scrollTop+"px",width:Math.abs(x-marquee.x)+"px",height:Math.abs(y-marquee.y)+"px"});
+ const box=marquee.host.getBoundingClientRect(),[left,top,right,bottom]=marqueeBounds(x,y);
+ Object.assign(marqueeBox.style,{left:left-box.left+marquee.host.scrollLeft+"px",
+  top:top-box.top+marquee.host.scrollTop+"px",width:right-left+"px",height:bottom-top+"px"});
  const matches=new Set(marqueeCandidates(x,y));
  for(const entry of marquee.candidates)entry.element.classList.toggle("is-marquee-match",matches.has(entry));
  marqueeBox.textContent=matches.size+" · "+tr("Selected objects");
@@ -2327,16 +2337,18 @@ function finishMarquee(commit,x,y){
  for(const {id} of candidates)if(operation.mode==="remove")selection.delete(id);else selection.add(id);
  select([...selection].at(-1)??null,true);
 }
-function bindMarquee(host,selector,canStart){
+function bindMarquee(host,selector,canStart,intersect=false){
  host.addEventListener("pointerdown",event=>{
   if(event.button!==0||!event.isPrimary||event.pointerType!=="mouse"||!canStart(event))return;
   event.preventDefault();
   const candidates=[...host.querySelectorAll(selector)].flatMap(element=>{
    const id=Number(element.dataset.node);
    return element.getClientRects().length&&!element.closest("[hidden]")&&!isLocked(id)&&!editorHidden(id)?
-    [{id,element,box:element.getBoundingClientRect()}]:[];
+    [{id,element}]:[];
   });
-  marquee={id:event.pointerId,host,x:event.clientX,y:event.clientY,mode:event.altKey?"remove":event.shiftKey?"add":"replace",
+  const rect=host.getBoundingClientRect();
+  marqueePoint=[event.clientX,event.clientY];
+  marquee={id:event.pointerId,host,intersect,x:event.clientX-rect.left+host.scrollLeft,y:event.clientY-rect.top+host.scrollTop,mode:event.altKey?"remove":event.shiftKey?"add":"replace",
    selection:new Set([...selection,...(active===null?[]:[active])]),candidates};
   host.setPointerCapture(event.pointerId);host.focus({preventScroll:true});
  });
@@ -2345,6 +2357,7 @@ function bindMarquee(host,selector,canStart){
   marqueePoint=[event.clientX,event.clientY];
   if(!marqueeFrame)marqueeFrame=requestAnimationFrame(()=>{marqueeFrame=0;if(marquee)updateMarquee(...marqueePoint);});
  });
+ host.addEventListener("scroll",()=>{if(marquee?.host===host)updateMarquee(...marqueePoint);},{passive:true});
  for(const type of ["pointerup","pointercancel","lostpointercapture"])host.addEventListener(type,event=>{
   if(marquee?.id===event.pointerId)finishMarquee(type==="pointerup",event.clientX,event.clientY);
  });
@@ -2357,7 +2370,7 @@ function editorHidden(id){
 }
 bindMarquee(stage,".ui-editor-layer[data-node]",event=>editorTool==="select"&&!spacePan&&!previewMode&&
  !event.target.closest("[data-node],[data-control-for]"));
-bindMarquee(tree,"[data-node]",event=>!event.target.closest("button,.ui-editor-tree-row"));
+bindMarquee(tree,"[data-node]",event=>!event.target.closest("button"),true);
 stage.addEventListener("contextmenu",event=>{
  if(!editorPrefs.menus||previewMode||!contextMenu.showPopover||event.shiftKey)return;
  event.preventDefault();
@@ -2627,6 +2640,8 @@ const zoomOut=action("Zoom out","Minus",()=>zoomBy(-editorPrefs.zoomSpeed/100)),
 toolbar.insertBefore(zoomOut,fullscreen);toolbar.insertBefore(zoomBadge,fullscreen);toolbar.insertBefore(zoomIn,fullscreen);toolbar.insertBefore(fit,fullscreen);
 const titleBar=document.createElement("div");titleBar.className="ui-editor-titlebar";
 const heading=document.createElement("strong");heading.textContent="RoProfile UI Editor";addIcon(heading,"Layers");
+const betaBadge=document.createElement("span");betaBadge.className="rp-beta-label";betaBadge.textContent=tr("Beta");
+heading.append(" 2.0 ",betaBadge);
 titleBar.append(heading,projectLabel);workbench.prepend(titleBar);
 const menus=document.createElement("nav");menus.className="ui-editor-menus";
 toolbar.before(menus);
@@ -2938,7 +2953,12 @@ const settingActions=document.createElement("div");settingActions.className="ui-
 const settingsButton=action("Editor settings","Settings",()=>showPanel(editorSettings,"editor-settings"));
 const titleActions=document.createElement("div");titleActions.className="ui-editor-title-actions";
 compactAction(settingsButton);
-titleActions.append(projectLabel,settingsButton,workspaceExit);titleBar.append(titleActions);
+const feedbackLink=document.createElement("a");
+feedbackLink.className="button button-outline ui-editor-feedback";
+feedbackLink.href="https://github.com/KirillmDev/RoProfile/issues";
+feedbackLink.target="_blank";feedbackLink.rel="noopener noreferrer";
+feedbackLink.textContent=tr("Report a bug");addIcon(feedbackLink,"Bug");
+titleActions.append(projectLabel,feedbackLink,settingsButton,workspaceExit);titleBar.append(titleActions);
 const settingFields=[];
 function applyEditorPrefs(){
  const {scale,text,density,icons,buttons,toolbarMode,tips,animation,lines}=editorPrefs;
@@ -3022,7 +3042,7 @@ editorSettings.append(editorSettingsTitle,settingContent,settingActions);workben
 settingsButton.addEventListener("click",()=>settingFields.forEach(refresh=>refresh()));
 applyEditorPrefs();
 restoreTreeState();
-if(editorPrefs.restore&&launchSaved)launchWorkspace(true);
+if(new URLSearchParams(location.search).get("workspace")==="1"||editorPrefs.restore&&launchSaved)launchWorkspace(true);
 placePanels(false);
 const viewportObserver=new ResizeObserver(()=>{updateZoom();placeGizmo();});viewportObserver.observe(canvasViewport);
 workbench.addEventListener("contextmenu",event=>{

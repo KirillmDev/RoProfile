@@ -25,7 +25,7 @@ try{
  const form=page.locator("#ui-editor-inspector"),properties=page.locator(".ui-editor-component-inspector");
  const row=id=>tree.locator(`[data-node="${id}"]`);
  const fixture=()=>page.evaluate(()=>{
-  const data=JSON.parse(localStorage.getItem("roprofile.ui-editor.projects.v1"));
+  const data=JSON.parse(localStorage.getItem("roprofile.ui-editor.projects.v2"));
   return data.projects[data.current].nodes;
  });
  const code=()=>page.locator("#ui-editor-code").inputValue();
@@ -45,12 +45,24 @@ try{
   await exact(kind,library).click();
   return (await fixture()).at(-1).id;
  }
+ await page.addInitScript(()=>{
+  const key="roprofile.ui-editor.projects.v1";
+  if(!localStorage.getItem(key))localStorage.setItem(key,JSON.stringify({current:0,projects:[{
+   name:"Legacy Shop",nodes:[
+    {id:1,parent:null,kind:"Frame",name:"Shop"},
+    {id:2,parent:1,kind:"TextLabel",name:"Title"},
+    {id:3,parent:1,kind:"TextButton",name:"Buy"}
+   ]
+  }]}));
+ });
  const fresh=await page.goto(origin+"/studio/ui-editor/");
  assert.equal(fresh.status(),200);
  await exact("Launch workspace").click();
  // The built-in legacy sample migrates once and retains its original corners.
  const builtIn=await fixture();
  assert.equal(builtIn.filter(node=>node.kind==="UICorner").length,3);
+ const legacyBackup=await page.evaluate(()=>localStorage.getItem("roprofile.ui-editor.projects.v1"));
+ assert.equal(JSON.parse(legacyBackup).projects[0].nodes.length,3);
  await page.reload();
  assert.deepEqual(await fixture(),builtIn);
  await menu("File","New project");
@@ -165,7 +177,7 @@ try{
  const roundtrip=await page.evaluate(async()=>{
   const {exportRbxmx,importRbxmx}=await import("/assets/studio-editor-rbxmx.mjs");
   const {encodeLuauProject,decodeLuauProject,encodeProject,decodeProject}=await import("/assets/studio-editor-projects.mjs");
-  const data=JSON.parse(localStorage.getItem("roprofile.ui-editor.projects.v1"));
+  const data=JSON.parse(localStorage.getItem("roprofile.ui-editor.projects.v2"));
   const {nodes,name}=data.projects[data.current];
   return {xml:importRbxmx(exportRbxmx(nodes),{objects:true}),rp:decodeProject(encodeProject("project",name,nodes)),
    luau:decodeLuauProject(encodeLuauProject(name,nodes))};
@@ -187,6 +199,7 @@ try{
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.setViewportSize({width:1366,height:768});
  await screen("RoProfile-Canvas");
+ assert.equal(await page.evaluate(()=>localStorage.getItem("roprofile.ui-editor.projects.v1")),legacyBackup);
  assert.deepEqual(errors,[]);
  console.log("Components: legacy migration, Shop authoring, modifier subtree drag, physical shortcuts, group resize/rotation, typed export round-trips and fullscreen context.");
 }finally{

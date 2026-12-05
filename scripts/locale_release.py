@@ -32,7 +32,7 @@ def runtime(path, lang, paths):
     return '<script src="/assets/locale-navigation.js?v=2" data-locale="' + lang + '" data-route="' + escape(path, quote=True) + '" data-routes="' + escape(" ".join(sorted(paths)), quote=True) + '"></script>'
 
 def versions(html):
-    return re.sub(r'/assets/preferences\.js\?v=[\w.-]+', '/assets/preferences.js?v=2.4.4', re.sub(r'/assets/i18n\.js\?v=[\w.-]+', '/assets/i18n.js?v=2.4.11', html))
+    return re.sub(r'/assets/i18n\.js\?v=[\w.-]+', '/assets/i18n.js?v=2.4.11', html)
 
 def english(html, path, paths):
     html = clean_head(html)
@@ -91,7 +91,6 @@ def offline_pack(output):
     text = worker.read_text(encoding="utf-8")
     # Keep the explicit offline allowlist and add only their locale
     # variants. Never cache Workspace, Explorer, OAuth or API responses.
-    text = re.sub(r'const CACHE="roprofile-offline-v\d+";', 'const CACHE="roprofile-offline-v30";', text)
     text = re.sub(r'\n// RP-LOCALE-OFFLINE:START[\s\S]*?// RP-LOCALE-OFFLINE:END\n', '', text)
     marker = 'self.addEventListener("install"'
     if marker not in text:
@@ -104,6 +103,25 @@ for(const path of ["/assets/locale-navigation.js?v=2","/assets/preferences.js?v=
 '''
     text = text.replace(marker, block + marker, 1)
     worker.write_text(text, encoding="utf-8")
+
+def localized_guides():
+    script = '''
+import {studioRoutes,studioPath} from "./docs/assets/studio-routes.mjs";
+import {tradingRoutes,tradingPath} from "./docs/assets/trading-routes.mjs";
+import {renderStudioGuide} from "./scripts/render-studio-pages.mjs";
+import {renderTradingGuide} from "./scripts/render-trading-pages.mjs";
+const results={};
+for(const lang of ["uk","ru"]){
+ results[lang]={};
+ for(const tool of studioRoutes)results[lang][studioPath(tool.id)]=renderStudioGuide(tool.id,lang);
+ for(const tool of tradingRoutes)results[lang][tradingPath(tool.id)]=renderTradingGuide(tool.id,lang);
+}
+console.log(JSON.stringify(results));
+'''
+    return json.loads(subprocess.check_output(
+        ["node", "--input-type=module", "-e", script], cwd=ROOT, text=True
+    ))
+
 
 def generate(docs, output, d, release_date):
     if output.exists():
@@ -132,13 +150,23 @@ def generate(docs, output, d, release_date):
         for lang in LANGS:
             if (output/lang).exists():
                 shutil.rmtree(output/lang)
+        guides = localized_guides()
         for path in paths:
             dest = output/path.lstrip("/")/"index.html"
             dest.write_text(english(clean_head(paths[path].read_text(encoding="utf-8")), path, paths), encoding="utf-8")
+            preference = re.search(r'/assets/preferences\.js\?v=[\w.-]+', paths[path].read_text(encoding="utf-8"))
             for lang in LANGS:
                 dest = output/localized(path,lang).lstrip("/")/"index.html"
                 dest.parent.mkdir(parents=True, exist_ok=True)
-                dest.write_text(public_html((previews/localized(path,lang).lstrip("/")/"index.html").read_text(encoding="utf-8"),lang), encoding="utf-8")
+                html = public_html((previews/localized(path,lang).lstrip("/")/"index.html").read_text(encoding="utf-8"),lang)
+                if preference:
+                    html = re.sub(r'/assets/preferences\.js\?v=[\w.-]+', lambda _: preference.group(0), html)
+                guide = guides[lang].get(path)
+                if guide:
+                    html, count = re.subn(r'<div class="rp-tool-depth" id="(?:studio|trading)-tool-guide">[\s\S]*?</div>', lambda _: guide, html)
+                    if count != 1:
+                        raise ValueError("Missing localized guide: " + path)
+                dest.write_text(html, encoding="utf-8")
         sitemap(docs/"sitemap.xml",paths,output/"sitemap.xml",release_date)
         offline_pack(output)
     print("Release:",len(paths)*3,"pages; zero missing exact-string translations")

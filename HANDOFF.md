@@ -4,7 +4,7 @@ Updated 2026-12-05. Read AGENTS.md, ROADMAP.md, AUDIT.md and this file before ed
 
 Latest UI Editor work and pending acceptance are documented in [UI_EDITOR_2_PROGRESS.md](UI_EDITOR_2_PROGRESS.md). Continue the development branch; the release remains unpublished. The current Studio model and checklist are in `scripts/fixtures/`.
 
-The current workspace branch adds first-class Roblox modifiers and live interactions. Run scripts/audit-editor-components.mjs and scripts/audit-editor-workspace.mjs for the two targeted Chromium suites. Native Roblox Studio acceptance remains open. See UI_EDITOR_2_PROGRESS.md.
+The Public Beta release integrates UI Editor 2.0 at /studio/ui-editor/. Review UI_EDITOR_2_PROGRESS.md and the two targeted Chromium suites for remaining native behavior and editor regression coverage. Verify Pages, Worker and IndexNow from their corresponding Actions runs.
 
 ## UI Editor 2.0 development batch — 2026-12-05
 

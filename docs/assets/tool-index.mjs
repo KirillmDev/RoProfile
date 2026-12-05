@@ -227,7 +227,7 @@ export const tools = [
   {
     "href": "/studio/ui-preview/",
     "category": "studio",
-    "keywords": "ui anchor size position label",
+    "keywords": "ui editor gui builder roblox rbxmx luau responsive explorer properties",
     "title": "Roblox UI Preview",
     "description": "Preview a single Roblox UI label and export Luau.",
     "icon": "/assets/icons/Grid.svg"
@@ -235,9 +235,9 @@ export const tools = [
   {
     "href": "/studio/ui-editor/",
     "category": "studio",
-    "keywords": "ui anchor size position label",
-    "title": "Roblox Visual UI Editor",
-    "description": "Build a Roblox interface on a visual canvas and export a ready-to-use Luau LocalScript.",
+    "keywords": "ui editor gui builder roblox rbxmx luau responsive explorer properties",
+    "title": "RoProfile UI Editor 2.0",
+    "description": "Build Roblox interfaces in a free browser workspace. Use Explorer, responsive previews and Creator Store assets, then export RBXMX or Luau.",
     "icon": "/assets/icons/Grid.svg"
   },
   {

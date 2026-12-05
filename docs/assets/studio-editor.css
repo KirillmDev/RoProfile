@@ -606,3 +606,13 @@ body.roprofile-workspace-open{overflow:hidden;overscroll-behavior:none}
 .ui-editor-tree-line.is-elbow.is-last::after{inset-block:auto -1px}
 
 .ui-editor-gizmo.group-cannot-resize .ui-editor-resize{display:none}
+#ui-editor-workbench .ui-editor-layout>.ui-editor-layers{display:flex;flex-direction:column;overflow:hidden}
+#ui-editor-workbench .ui-editor-layout>.ui-editor-layers[hidden]{display:none}
+#ui-editor-tree{flex:1 1 auto;min-height:86px;display:flex;flex-direction:column;overflow:auto}
+#ui-editor-tree>*{flex-shrink:0}
+#ui-editor-tree .ui-editor-marquee{pointer-events:none}
+.ui-editor-feedback{min-height:32px;padding:4px 8px;font-size:inherit}
+.ui-editor-titlebar .rp-beta-label,.rp-beta-label{display:inline-flex;padding:2px 7px;border:1px solid var(--panel-border);border-radius:999px;color:var(--accent);font-size:.76rem;font-weight:650;vertical-align:middle}
+.ui-editor-release{max-width:850px;margin-block:18px 42px}
+.ui-editor-release details{padding:9px 0;border-block-end:1px solid var(--panel-border)}
+.ui-editor-release summary{cursor:pointer;font-weight:650}

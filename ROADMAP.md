@@ -131,3 +131,7 @@ The development branch has the dock, local editor settings and Chromium hierarch
 ## Roblox object architecture review
 
 The editor uses named first-class GUI component instances and validates hierarchy and persistence through targeted browser and static coverage. [Progress and remaining native acceptance](UI_EDITOR_2_PROGRESS.md).
+
+## UI Editor Public Beta
+
+Use the Public Beta to collect reproducible reports on Roblox Studio parity, original texture display, and editor workflow improvements. Native acceptance and the remaining browser approximation work are tracked in [UI Editor progress](UI_EDITOR_2_PROGRESS.md).
