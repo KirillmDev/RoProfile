@@ -815,6 +815,8 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  assert.match(await advancedCode.inputValue(),/Instance.new\("UIAspectRatioConstraint"\)/);
  await page.getByRole("button",{name:"Responsive UI check",exact:true}).click();
  assert.equal(await page.locator(".ui-editor-diagnostics details").count(),4);
+ assert.equal(await page.locator(".ui-editor-diagnostics .ui-editor-device-surface").count(),0);
+ assert.ok((await page.locator(".ui-editor-diagnostics").innerText()).includes("Verify safe areas"));
  await page.getByRole("button",{name:"Undo",exact:true}).click();
  assert.equal(await advancedCode.inputValue(),beforeScale);
  await page.getByRole("dialog",{name:"Responsive UI Toolkit"}).getByRole("button",{name:"Close",exact:true}).click();

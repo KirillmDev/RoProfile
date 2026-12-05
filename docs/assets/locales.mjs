@@ -1945,3 +1945,6 @@ Object.assign(dictionaries.ru,{"Automatic sizing":"Автоматический 
 Object.assign(dictionaries.uk,{"Automatic sizing":"Автоматичний розмір","Automatic size":"Осі авторозміру","Stroke enabled":"Обведення ввімкнено"});
 Object.assign(dictionaries.ru,{"Property name column width":"Ширина колонки свойств"});
 Object.assign(dictionaries.uk,{"Property name column width":"Ширина колонки властивостей"});
+
+Object.assign(dictionaries.ru,{"Touch target below 44 px":"Область нажатия меньше 44 px","Text below 12 px":"Текст меньше 12 px","Preview uses the full logical viewport. Verify safe areas and overlaps in Roblox Studio.":"Предпросмотр использует всю логическую область. Проверьте безопасные зоны и перекрытия в Roblox Studio."});
+Object.assign(dictionaries.uk,{"Touch target below 44 px":"Область натискання менша за 44 px","Text below 12 px":"Текст менший за 12 px","Preview uses the full logical viewport. Verify safe areas and overlaps in Roblox Studio.":"Попередній перегляд використовує всю логічну область. Перевірте безпечні зони та перекриття в Roblox Studio."});

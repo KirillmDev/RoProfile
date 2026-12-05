@@ -6,7 +6,7 @@ import {builtinTemplates} from "./studio-editor-templates.mjs?v=9";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=10";
-import {tr as translate} from "./locales.mjs?v=2.4.44";
+import {tr as translate} from "./locales.mjs?v=2.4.45";
 import {automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage} from "./studio-editor-core.mjs?v=12";
 
 const $=selector=>document.querySelector(selector);
@@ -357,7 +357,8 @@ const newTextConstraint=action("Add text size constraint","Message",()=>{
 });
 toolkit.append(action("Add aspect ratio constraint","Grid",()=>{
  const node=selected();if(!node)return;
- const [width,height]=logicalNodeSize(node,...parentSize(nodes,node.id,dimensions()));
+ const layer=stage.querySelector(`[data-node="${node.id}"]`);
+ const [width,height]=renderedGeometry.get(layer)?.size??logicalNodeSize(node,...parentSize(nodes,node.id,dimensions()));
  node.ratio=clamp("ratio",width/height);node.aspectConstraint=true;
  constraintsSection.open=true;syncFields();change();
 }),action("Add size constraint","Grid",()=>{
@@ -368,25 +369,17 @@ const diagnostics=document.createElement("div");diagnostics.className="ui-editor
 toolkit.append(action("Responsive UI check","Monitor",runDiagnostics),diagnostics);
 function runDiagnostics(){
  diagnostics.replaceChildren();
- for(const [label,screenWidth,screenHeight] of [["Desktop",800,450],["Tablet",768,600],["Phone",390,720],["Phone landscape",720,390]]){
-  const sizes=new Map(),issues=[];
-  for(const node of nodes){
-   if(!node.visible)continue;
-   const container=sizes.get(node.parent);
-   if(node.parent!==null&&!container)continue;
-   const [pw,ph]=container?.size??[screenWidth,screenHeight];
-   const [width,height]=logicalNodeSize(node,pw,ph);
-   const x=node.x+node.xScale*pw-width*node.anchorX,y=node.y+node.yScale*ph-height*node.anchorY;
-   const left=(container?.left??0)+x,top=(container?.top??0)+y;
-   const size=[width,node.kind==="ScrollingFrame"?Math.max(height,node.canvasHeight):height];
-   sizes.set(node.id,{size,left,top});
-   if(node.parent===null||!container?.scroller){
-    if(left<-.5||top<-.5||left+width>screenWidth+.5||top+height>screenHeight+.5)issues.push([node,"Outside the viewport"]);
-   }
-   if(isText(node.kind)&&!node.textScaled&&node.textSize<12)issues.push([node,"Small fixed text"]);
-   if(isText(node.kind)&&!node.textScaled&&node.textSize>height)issues.push([node,"Text may be clipped"]);
-   sizes.get(node.id).scroller=node.kind==="ScrollingFrame"||Boolean(container?.scroller);
-  }
+ for(const [label,screenWidth,screenHeight] of [["Desktop",1920,1080],["Tablet",820,1180],["Phone",390,844],["Phone landscape",874,401]]){
+  const surface=document.createElement("div");
+  surface.className="ui-editor-device-surface";
+  Object.assign(surface.style,{position:"fixed",left:"-20000px",top:"0",width:screenWidth+"px",
+   height:screenHeight+"px",maxWidth:"none",visibility:"hidden",pointerEvents:"none"});
+  workbench.append(surface);
+  let issues;
+  try{
+   renderLayers(surface,screenWidth,screenHeight,nodes,true);
+   issues=responsiveIssues(surface,screenWidth,screenHeight,nodes);
+  }finally{surface.remove();}
   const result=document.createElement("details"),heading=document.createElement("summary");
   heading.textContent=tr(label)+" · "+issues.length;result.append(heading);
   if(!issues.length){
@@ -396,7 +389,7 @@ function runDiagnostics(){
   diagnostics.append(result);
  }
  const explanation=document.createElement("p");explanation.className="st-help";
- explanation.textContent=tr("Estimates use logical bounds without rotation. Review overlaps and layout in Roblox Studio.");
+ explanation.textContent=tr("Preview uses the full logical viewport. Verify safe areas and overlaps in Roblox Studio.");
  diagnostics.prepend(explanation);
 }
 
@@ -803,13 +796,38 @@ function renderLayers(surface,w,h,items,preview,editing=false){
  });
  for(const scroll of surface.querySelectorAll("[data-scroll]"))scroll.scrollTop=scrollPositions.get(scroll.dataset.scroll)??0;
 }
+function responsiveIssues(surface,width,height,items){
+ const byId=new Map(items.map(node=>[node.id,node]));
+ const viewport=surface.getBoundingClientRect();
+ const issues=[];
+ for(const layer of surface.querySelectorAll("[data-node]")){
+  if(layer.closest("[hidden]"))continue;
+  const node=byId.get(Number(layer.dataset.node));
+  const geometry=renderedGeometry.get(layer);
+  const scale=geometry.ancestorScale*node.uiScale;
+  const [w,h]=geometry.size.map(value=>value*scale);
+  const bounds=layer.getBoundingClientRect();
+  if(!layer.closest("[data-scroll]")&&(bounds.left<viewport.left-.5||bounds.top<viewport.top-.5||
+   bounds.right>viewport.right+.5||bounds.bottom>viewport.bottom+.5))issues.push([node,"Outside the viewport"]);
+  if(["TextButton","ImageButton","TextBox"].includes(node.kind)&&Math.min(w,h)<44)
+   issues.push([node,"Touch target below 44 px"]);
+  const text=layer.querySelector(":scope > .ui-editor-layer-content");
+  if(isText(node.kind)&&text?.textContent){
+   const size=parseFloat(text.style.fontSize)*width/100*scale;
+   if(size<12)issues.push([node,"Text below 12 px"]);
+   if(text.scrollHeight>text.clientHeight+1||text.scrollWidth>text.clientWidth+1)
+    issues.push([node,"Text may be clipped"]);
+  }
+ }
+ return issues;
+}
 const deviceDialog=document.createElement("dialog");
 deviceDialog.className="rp-color-dialog ui-editor-device-dialog";
 const deviceTitle=document.createElement("h2"),deviceInfo=document.createElement("p"),devicePreviews=document.createElement("div");
 devicePreviews.className="ui-editor-device-previews";
 const deviceActions=document.createElement("div");deviceActions.className="rp-color-actions";
 const comparisonControls=document.createElement("div");comparisonControls.className="ui-editor-comparison-controls";
-const comparisonPresets=[["Phone",390,844],["Tablet",820,1180],["Laptop",1366,768],["Desktop",1920,1080],["Phone landscape",844,390],["Console",1920,1080]];
+const comparisonPresets=[["Phone",390,844],["Tablet",820,1180],["Laptop",1366,768],["Desktop",1920,1080],["Phone landscape",844,390],["iPhone 17 Pro · landscape",874,401],["Console",1920,1080]];
 const comparisonSelects=["First comparison device","Second comparison device"].map((label,i)=>{
  const [wrapper,field]=control("device-"+i,label,"select");
  for(const [name,width,height] of comparisonPresets)field.add(new Option(tr(name)+" · "+width+" × "+height,name));
