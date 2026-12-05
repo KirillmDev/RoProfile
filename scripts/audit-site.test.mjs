@@ -749,3 +749,19 @@ test("ScreenGui preview separates the full viewport, device and core UI bounds",
  assert.deepEqual(screenPreviewRegions(874,401,"CoreUISafeInsets").layout,[62,36,750,345]);
  assert.deepEqual(screenPreviewRegions(1270,830,"TopbarSafeInsets").layout,[0,0,1270,36]);
 });
+
+test("image toolbox distinguishes storefront IDs and filters thumbnail responses",async()=>{
+ const {parseImageAsset,thumbnailLoader}=await import("../docs/assets/studio-editor-images.mjs");
+ assert.deepEqual(parseImageAsset("rbxassetid://6319951708"),{id:"6319951708",store:false});
+ assert.deepEqual(parseImageAsset("https://create.roblox.com/store/asset/6319951718/example"),{id:"6319951718",store:true});
+ assert.equal(parseImageAsset("https://create.roblox.com.example/store/asset/1"),null);
+ const calls=[];
+ const load=thumbnailLoader(async(url,options)=>{
+  calls.push(url);assert.equal(options.credentials,"omit");
+  return {ok:true,json:async()=>({images:{"1":"https://t0.rbxcdn.com/test","2":"https://external.example/test"}})};
+ });
+ const first=load("1");
+ assert.equal(first,load("1"));
+ assert.deepEqual(await Promise.all([first,load("2")]),["https://t0.rbxcdn.com/test",null]);
+ assert.equal(calls.length,1);
+});

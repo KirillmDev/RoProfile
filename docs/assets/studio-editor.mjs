@@ -1,3 +1,4 @@
+import {parseImageAsset,thumbnailLoader} from "./studio-editor-images.mjs?v=1";
 import {layoutSchemas,nodeLayout,normalizeLayout,layoutBoxes} from "./studio-editor-layouts.mjs?v=5";
 import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=7";
 import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment,screenPreviewRegions} from "./studio-editor-geometry.mjs?v=8";
@@ -6,7 +7,7 @@ import {builtinTemplates} from "./studio-editor-templates.mjs?v=9";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=10";
-import {tr as translate} from "./locales.mjs?v=2.4.46";
+import {tr as translate} from "./locales.mjs?v=2.4.47";
 import {automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage} from "./studio-editor-core.mjs?v=12";
 
 const $=selector=>document.querySelector(selector);
@@ -698,6 +699,23 @@ function measureAutomaticSize(node,pw,ph,children,measure){
  const padding=paddingInsets(node,width,height);
  return logicalNodeSize(node,pw,ph,[content[0]+padding[0]+padding[1],content[1]+padding[2]+padding[3]]);
 }
+const loadImageThumbnail=thumbnailLoader();
+function showImageThumbnail(container,node){
+ if(!node.image)return;
+ container.textContent=tr("Loading thumbnail…");
+ loadImageThumbnail(node.image).then(url=>{
+  if(!container.isConnected)return;
+  if(!url){container.textContent=tr("Thumbnail unavailable");return;}
+  const picture=document.createElement("img");
+  picture.alt="";picture.loading="lazy";picture.referrerPolicy="no-referrer";
+  Object.assign(picture.style,{width:"100%",height:"100%",minHeight:0,
+   objectFit:({Fit:"contain",Crop:"cover"})[node.scaleType]??"fill"});
+  picture.addEventListener("error",()=>{container.textContent=tr("Thumbnail unavailable");},{once:true});
+  const badge=document.createElement("small");badge.textContent=tr("Approximate thumbnail");
+  Object.assign(badge.style,{position:"absolute",bottom:"0",left:"0",background:"#111",color:"#fff",fontSize:"10px"});
+  picture.src=url;container.replaceChildren(picture,badge);
+ });
+}
 function renderLayers(surface,w,h,items,preview,editing=false){
  const scrollPositions=new Map([...surface.querySelectorAll("[data-scroll]")].map(el=>[el.dataset.scroll,el.scrollTop]));
  const insets=new Map(),scales=new Map();
@@ -784,7 +802,7 @@ function renderLayers(surface,w,h,items,preview,editing=false){
    content.textContent=isImage(node.kind)?(node.image?"#"+node.image:(preview?"":tr("Image placeholder"))):node.text||(node.kind==="TextBox"?node.placeholder:"");
    if(["ViewportFrame","VideoFrame"].includes(node.kind))content.textContent=tr("Preview unavailable")+" · "+node.kind;
    if(node.kind==="TextBox"&&!node.text)content.style.color=node.placeholderColor;
-   if(isImage(node.kind))content.style.color=node.imageColor;
+   if(isImage(node.kind)){content.style.color=node.imageColor;showImageThumbnail(content,node);}
    element.append(content);
   }
   if(strokeGradient(node)){
@@ -1243,7 +1261,7 @@ for(const field of fields){
  field.addEventListener("input",()=>{
   const node=selected();
   if(field.type==="number"&&!Number.isFinite(field.valueAsNumber))return;
-  if((field===name&&!field.value.trim())||(field===image&&!/^\d{0,18}$/.test(field.value)))return;
+  if((field===name&&!field.value.trim())||field===image)return;
   const value=field.type==="number"?clamp(field.name,field.valueAsNumber):field.type==="checkbox"?field.checked:field.value;
   const atMost={minWidth:"maxWidth",minHeight:"maxHeight",minText:"maxText"}[field.name];
   const atLeast={maxWidth:"minWidth",maxHeight:"minHeight",maxText:"minText"}[field.name];
@@ -1254,7 +1272,16 @@ for(const field of fields){
   if(selection.size>1&&field.type!=="number")syncFields();
   change();
  });
- field.addEventListener("change",syncFields);
+ if(field===image)field.addEventListener("change",()=>{
+  const node=selected(),asset=parseImageAsset(image.value);
+  if(!node||!isImage(node.kind))return;
+  if(image.value.trim()&&(!asset||asset.store)){
+   projectStatus.textContent=tr(asset?.store?"Use the verified Image ID for export.":"Enter a Roblox Image ID or asset URI.");
+   return;
+  }
+  node.image=asset?.id??"";projectStatus.textContent="";change();
+ });
+ if(field!==image)field.addEventListener("change",syncFields);
 }
 parentChoice.addEventListener("change",()=>{
  const parent=parentChoice.value?Number(parentChoice.value):null;
@@ -1385,6 +1412,46 @@ function showPanel(dialog,title,focus){
   dialog.style.setProperty("--floating-y",clampTo(y,top,bottom-height)+"px");
  }
 }
+const imageToolbox=document.createElement("dialog"),imageToolboxTitle=document.createElement("h2");
+imageToolbox.className="rp-color-dialog";
+imageToolboxTitle.textContent=tr("Roblox Toolbox");
+imageToolbox.setAttribute("aria-label",imageToolboxTitle.textContent);
+const [toolboxLabel,toolboxId]=control("toolbox-image","Image asset ID","text");
+const toolboxPreview=document.createElement("div");toolboxPreview.style.cssText="position:relative;width:150px;height:150px";
+const toolboxStatus=document.createElement("p");toolboxStatus.className="st-help";toolboxStatus.setAttribute("role","status");
+const storeLink=document.createElement("a");storeLink.textContent=tr("Open in Creator Store");storeLink.target="_blank";storeLink.rel="noopener noreferrer";storeLink.hidden=true;
+function previewToolbox(){
+ const asset=parseImageAsset(toolboxId.value);
+ toolboxPreview.replaceChildren();storeLink.hidden=!asset;
+ if(asset){
+  storeLink.href="https://create.roblox.com/store/asset/"+asset.id;
+  const result=document.createElement("div");result.style.height="100%";
+  toolboxPreview.append(result);showImageThumbnail(result,{image:asset.id,scaleType:"Fit"});
+ }
+ toolboxStatus.textContent=tr(!asset?"Enter a Roblox Image ID or asset URI.":asset.store?"Use the verified Image ID for export.":"Approximate thumbnail");
+}
+function applyToolbox(kind){
+ const asset=parseImageAsset(toolboxId.value);
+ if(!asset||asset.store){previewToolbox();return;}
+ if(!kind){
+  const node=selected();
+  if(!node||!isImage(node.kind)){toolboxStatus.textContent=tr("Select an ImageLabel or ImageButton.");return;}
+  node.image=asset.id;sync();save();
+ }else{
+  if(nodes.length>=limit){toolboxStatus.textContent=tr("The layout can contain up to 40 elements.");return;}
+  const used=new Set(nodes.map(node=>node.id));let id=1;
+  while(used.has(id))id++;
+  nodes=[...nodes,{...makeNode(id,kind,null),image:asset.id}];
+  select(id);save();
+ }
+ imageToolbox.close();
+}
+imageToolbox.append(imageToolboxTitle,toolboxLabel,action("Preview thumbnail","Image",previewToolbox),
+ storeLink,toolboxStatus,toolboxPreview,action("Apply to selected object","Check",()=>applyToolbox()),
+ action("Insert ImageLabel","Plus",()=>applyToolbox("ImageLabel")),
+ action("Insert ImageButton","Plus",()=>applyToolbox("ImageButton")),action("Close","Close",()=>imageToolbox.close()));
+workbench.append(imageToolbox);
+function openImageToolbox(){showPanel(imageToolbox,"image-toolbox",toolboxId);}
 function openInsert(){showPanel(insertDialog,"insert",insertKind);}
 const insertQuick=action("Insert object","Plus",openInsert);
 insertQuick.classList.add("ui-editor-insert-quick");
@@ -2034,7 +2101,7 @@ function menu(label,entries){
 const togglePanel=key=>{arrangement[key]=!arrangement[key];placePanels();};
 menu("File",[newButton,["Rename project","Edit",()=>{projectTools.hidden=false;projectName.focus();}],importButton,saveProject,saveBranch,xmlModel,branchLua,["Export Luau","Code",()=>lua.click()],deleteButton]);
 menu("Edit",[["Undo","ArrowLeft",()=>undo.click()],["Redo","ArrowRight",()=>redo.click()],["Rename object","Edit",renameObject],["Duplicate branch","Copy",duplicateObject],["Align left","Grid",()=>alignSelection(0,0)],["Center horizontally","Grid",()=>alignSelection(0,.5)],["Align right","Grid",()=>alignSelection(0,1)],["Align top","Grid",()=>alignSelection(1,0)],["Center vertically","Grid",()=>alignSelection(1,.5)],["Align bottom","Grid",()=>alignSelection(1,1)],["Distribute horizontally","Grid",()=>distributeSelection(0)],["Distribute vertically","Grid",()=>distributeSelection(1)],["Delete selected element","Trash",deleteObject]]);
-menu("Insert",[["Object templates","EditorTemplates",openTemplates],["Insert object","Plus",openInsert]]);
+menu("Insert",[["Object templates","EditorTemplates",openTemplates],["Insert object","Plus",openInsert],["Roblox Toolbox","Image",openImageToolbox]]);
 menu("View",[["Fullscreen","Monitor",()=>fullscreen.click()],["Preview mode","Eye",()=>previewButton.click()],["Toggle rulers","Grid",toggleRulers],["Show grid","Grid",()=>toggleCheckbox(grid)],["Snap to grid","Grid",()=>toggleCheckbox(snapping)],
  ["Expand all","Layers",()=>{collapsed.clear();renderTree();}],
  ["Collapse all","Layers",()=>{nodes.forEach(node=>collapsed.add(node.id));renderTree();}],
