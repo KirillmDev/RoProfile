@@ -1,14 +1,14 @@
-import {parseImageAsset,thumbnailLoader} from "./studio-editor-images.mjs?v=1";
+import {parseImageAsset,thumbnailLoader,readAssetCatalog} from "./studio-editor-images.mjs?v=2";
 import {layoutSchemas,nodeLayout,normalizeLayout,layoutBoxes} from "./studio-editor-layouts.mjs?v=5";
-import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=7";
+import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=8";
 import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment,screenPreviewRegions} from "./studio-editor-geometry.mjs?v=8";
 import {createSequenceEditor} from "./studio-editor-sequence.mjs?v=7";
 import {builtinTemplates} from "./studio-editor-templates.mjs?v=9";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=10";
-import {tr as translate} from "./locales.mjs?v=2.4.47";
-import {automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage} from "./studio-editor-core.mjs?v=12";
+import {tr as translate} from "./locales.mjs?v=2.4.48";
+import {automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage} from "./studio-editor-core.mjs?v=13";
 
 const $=selector=>document.querySelector(selector);
 const tr=label=>{
@@ -103,7 +103,7 @@ const [constraintsSection]=section("Size constraints", [
 const [textConstraintSection]=section("Text size constraints",[
  ["textConstraint","Limit text size","checkbox"],["minText","Minimum text size","number"],["maxText","Maximum text size","number"]
 ]);
-const [imageSettings,[image]]=section("Image", [["image","Image asset ID","text"],["imageTransparency","Image transparency","number"],["imageColor","Image tint","color"],["scaleType","Scale type","select",["Stretch","Slice","Tile","Fit","Crop"]]]);
+const [imageSettings,[image]]=section("Image", [["image","Image asset ID","text"],["imageTransparency","Image transparency","number"],["imageColor","Image tint","color"],["scaleType","Scale type","select",["Stretch","Slice","Tile","Fit","Crop"]],["resampleMode","ResampleMode","select",["Default","Pixelated"]],["rectOffsetX","ImageRectOffset X","number"],["rectOffsetY","ImageRectOffset Y","number"],["rectSizeX","ImageRectSize X","number"],["rectSizeY","ImageRectSize Y","number"],["sliceLeft","SliceCenter Min X","number"],["sliceTop","SliceCenter Min Y","number"],["sliceRight","SliceCenter Max X","number"],["sliceBottom","SliceCenter Max Y","number"],["tileOffsetX","TileSize X Offset","number"],["tileOffsetY","TileSize Y Offset","number"],["tileScaleX","TileSize X Scale","number"],["tileScaleY","TileSize Y Scale","number"],["sliceScale","SliceScale","number"]]);
 image.inputMode="numeric";image.maxLength=18;
 const [scrollSettings]=section("Scrolling", [["canvasHeight","Canvas height","number"]]);
 const [groupSettings]=section("Canvas group",[["groupColor","Group tint","color"],["groupTransparency","Group transparency","number"]]);
@@ -709,7 +709,7 @@ function showImageThumbnail(container,node){
   const picture=document.createElement("img");
   picture.alt="";picture.loading="lazy";picture.referrerPolicy="no-referrer";
   Object.assign(picture.style,{width:"100%",height:"100%",minHeight:0,
-   objectFit:({Fit:"contain",Crop:"cover"})[node.scaleType]??"fill"});
+   imageRendering:node.resampleMode==="Pixelated"?"pixelated":"auto",objectFit:({Fit:"contain",Crop:"cover"})[node.scaleType]??"fill"});
   picture.addEventListener("error",()=>{container.textContent=tr("Thumbnail unavailable");},{once:true});
   const badge=document.createElement("small");badge.textContent=tr("Approximate thumbnail");
   Object.assign(badge.style,{position:"absolute",bottom:"0",left:"0",background:"#111",color:"#fff",fontSize:"10px"});
@@ -1227,6 +1227,10 @@ function syncFields(){
  textConstraintSection.hidden=!isText(node.kind);
  newTextConstraint.disabled=!isText(node.kind);
  imageSettings.hidden=!isImage(node.kind);
+ for(const [mode,prefixes] of [["Slice",["slice"]],["Tile",["tile"]]]){
+  for(const field of fields.filter(field=>prefixes.some(prefix=>field.name.startsWith(prefix))))
+   field.closest("label").hidden=node.scaleType!==mode;
+ }
  groupSettings.hidden=node.kind!=="CanvasGroup";
  syncLayout(node);
  listNotice.hidden=!layoutManaged(node);
@@ -1263,8 +1267,8 @@ for(const field of fields){
   if(field.type==="number"&&!Number.isFinite(field.valueAsNumber))return;
   if((field===name&&!field.value.trim())||field===image)return;
   const value=field.type==="number"?clamp(field.name,field.valueAsNumber):field.type==="checkbox"?field.checked:field.value;
-  const atMost={minWidth:"maxWidth",minHeight:"maxHeight",minText:"maxText"}[field.name];
-  const atLeast={maxWidth:"minWidth",maxHeight:"minHeight",maxText:"minText"}[field.name];
+  const atMost={sliceLeft:"sliceRight",sliceTop:"sliceBottom",minWidth:"maxWidth",minHeight:"maxHeight",minText:"maxText"}[field.name];
+  const atLeast={sliceRight:"sliceLeft",sliceBottom:"sliceTop",maxWidth:"minWidth",maxHeight:"minHeight",maxText:"minText"}[field.name];
   if((atMost&&value>node[atMost])||(atLeast&&value<node[atLeast]))return;
   for(const item of propertyTargets(node,field))item[field.name]=value;
   palettes.get(field)?.();
@@ -1425,13 +1429,13 @@ function previewToolbox(){
  toolboxPreview.replaceChildren();storeLink.hidden=!asset;
  if(asset){
   storeLink.href="https://create.roblox.com/store/asset/"+asset.id;
+  rememberToolbox("Recent",asset.store?storeLink.href:asset.id);
   const result=document.createElement("div");result.style.height="100%";
   toolboxPreview.append(result);showImageThumbnail(result,{image:asset.id,scaleType:"Fit"});
  }
  toolboxStatus.textContent=tr(!asset?"Enter a Roblox Image ID or asset URI.":asset.store?"Use the verified Image ID for export.":"Approximate thumbnail");
 }
-function applyToolbox(kind){
- const asset=parseImageAsset(toolboxId.value);
+function applyToolbox(kind,position,asset=parseImageAsset(toolboxId.value)){
  if(!asset||asset.store){previewToolbox();return;}
  if(!kind){
   const node=selected();
@@ -1441,9 +1445,10 @@ function applyToolbox(kind){
   if(nodes.length>=limit){toolboxStatus.textContent=tr("The layout can contain up to 40 elements.");return;}
   const used=new Set(nodes.map(node=>node.id));let id=1;
   while(used.has(id))id++;
-  nodes=[...nodes,{...makeNode(id,kind,null),image:asset.id}];
+  nodes=[...nodes,{...makeNode(id,kind,null),...position,image:asset.id}];
   select(id);save();
  }
+ rememberToolbox("Recent",asset.id);
  imageToolbox.close();
 }
 imageToolbox.append(imageToolboxTitle,toolboxLabel,action("Preview thumbnail","Image",previewToolbox),
@@ -1451,7 +1456,129 @@ imageToolbox.append(imageToolboxTitle,toolboxLabel,action("Preview thumbnail","I
  action("Insert ImageLabel","Plus",()=>applyToolbox("ImageLabel")),
  action("Insert ImageButton","Plus",()=>applyToolbox("ImageButton")),action("Close","Close",()=>imageToolbox.close()));
 workbench.append(imageToolbox);
-function openImageToolbox(){showPanel(imageToolbox,"image-toolbox",toolboxId);}
+const [toolboxSourceLabel,toolboxSource]=control("toolbox-source","Resources","select",["Insert by ID","Creator Store","RoProfile Assets","Favorites","Recent"]);
+const [toolboxFilterLabel,toolboxFilter]=control("toolbox-filter","Search assets","search");
+const toolboxResults=document.createElement("div");toolboxResults.className="ui-editor-toolbox-results";
+const toolboxKey="roprofile.ui-editor.assets.v1";
+let toolboxHistory={Favorites:[],Recent:[]},assetCatalog=[];
+try{
+ const stored=JSON.parse(localStorage.getItem(toolboxKey));
+ for(const key of Object.keys(toolboxHistory))if(Array.isArray(stored?.[key]))
+  toolboxHistory[key]=stored[key].filter(value=>typeof value==="string"&&parseImageAsset(value)).slice(0,40);
+}catch{}
+function rememberToolbox(key,value,toggle=false){
+ const exists=toolboxHistory[key].includes(value);
+ toolboxHistory[key]=[...((exists&&toggle)?[]:[value]),...toolboxHistory[key].filter(item=>item!==value)].slice(0,40);
+ try{localStorage.setItem(toolboxKey,JSON.stringify(toolboxHistory));}catch{}
+}
+const [storeSortLabel,storeSort]=control("store-sort","Sort by","select",["Relevance","Trending","UpdatedTime"]);
+const [storeVerifiedLabel,storeVerified]=control("store-verified","Verified creators only","checkbox");
+const storeSearchStatus=document.createElement("p");storeSearchStatus.setAttribute("role","status");
+let storeItems=[],nextStorePage="",storeGeneration=0,storeTimer;
+const storeNext=action("Next page","ChevronRight",()=>loadStore(nextStorePage));
+async function loadStore(token=""){
+ const generation=++storeGeneration;
+ const query=toolboxFilter.value.trim();
+ if(query.length<2)return;
+ storeSearchStatus.textContent=tr("Searching Creator Store…");
+ storeNext.disabled=true;
+ try{
+  const params=new URLSearchParams({query,sort:storeSort.value,verified:String(storeVerified.checked)});
+  if(token)params.set("pageToken",token);
+  const response=await fetch("https://api.roprofile.fun/api/creator-store-images?"+params,{
+   credentials:"omit",signal:AbortSignal.timeout(10000)
+  });
+  if(!response.ok)throw Error(String(response.status));
+  const result=await response.json();
+  if(!Array.isArray(result?.items))throw Error("Invalid Creator Store response");
+  if(generation!==storeGeneration)return;
+  storeItems=result.items;nextStorePage=result.next;
+  storeSearchStatus.textContent="";
+  showToolboxResults();
+ }catch(error){
+  if(generation!==storeGeneration)return;
+  storeSearchStatus.textContent=tr(error.message==="429"?"Creator Store rate limit reached.":"Creator Store search unavailable.");
+ }finally{
+  if(generation===storeGeneration)storeNext.disabled=!nextStorePage;
+ }
+}
+function scheduleStoreSearch(){
+ clearTimeout(storeTimer);storeGeneration++;
+ storeItems=[];nextStorePage="";storeNext.disabled=true;
+ storeSearchStatus.textContent="";
+ showToolboxResults();
+ if(toolboxSource.value==="Creator Store")storeTimer=setTimeout(()=>loadStore(),400);
+}
+function showToolboxResults(){
+ const source=toolboxSource.value,query=toolboxFilter.value.trim().toLowerCase();
+ toolboxFilterLabel.hidden=toolboxResults.hidden=source==="Insert by ID";
+ const store=source==="Creator Store";
+ for(const control of [storeSortLabel,storeVerifiedLabel,storeSearchStatus,storeNext])control.hidden=!store;
+ const items=store?storeItems:source==="RoProfile Assets"?assetCatalog.map(item=>({...item,value:item.imageId||"https://create.roblox.com/store/asset/"+item.storeId})):
+  (toolboxHistory[source]??[]).map(value=>({value}));
+ toolboxResults.replaceChildren();
+ for(const item of items.filter(item=>store||[item.value,item.name,item.author,item.category,item.description,...(item.tags??[])].join(" ").toLowerCase().includes(query)).slice(0,40)){
+  const asset=parseImageAsset(item.value);
+  const thumb=document.createElement("span");thumb.className="ui-editor-toolbox-thumb";showImageThumbnail(thumb,{image:asset.id,scaleType:"Fit"});
+  const button=action("", "Image",()=>{
+   toolboxId.value=item.value;previewToolbox();
+  });
+  if(!asset.store){
+   button.draggable=true;
+   button.addEventListener("dragstart",event=>{
+    event.dataTransfer.setData(imageDragType,asset.id);
+    event.dataTransfer.effectAllowed="copy";
+   });
+  }
+  button.append((item.name||"#"+asset.id)+(item.author?" · "+item.author:""));
+  const row=document.createElement("div");row.append(thumb,button);toolboxResults.append(row);
+ }
+ if(!toolboxResults.childElementCount)toolboxResults.textContent=tr("No matching assets.");
+}
+toolboxSource.onchange=scheduleStoreSearch;toolboxFilter.oninput=scheduleStoreSearch;
+storeSort.onchange=scheduleStoreSearch;storeVerified.onchange=scheduleStoreSearch;
+imageToolbox.addEventListener("close",()=>{clearTimeout(storeTimer);storeGeneration++;});
+toolboxId.addEventListener("keydown",event=>{
+ if(event.key!=="Enter")return;
+ event.preventDefault();event.stopPropagation();previewToolbox();
+});
+imageToolboxTitle.after(toolboxSourceLabel,toolboxFilterLabel,storeSortLabel,storeVerifiedLabel,storeSearchStatus,toolboxResults,storeNext);
+toolboxPreview.after(action("Copy Asset ID","Copy",async()=>{
+ const asset=parseImageAsset(toolboxId.value);
+ if(!asset)return;
+ try{await navigator.clipboard.writeText(asset.id);toolboxStatus.textContent=tr("Copied!");}
+ catch{toolboxId.focus();toolboxId.select();}
+}),action("Toggle favorite","Image",()=>{
+ const asset=parseImageAsset(toolboxId.value);
+ if(!asset)return;
+ rememberToolbox("Favorites",asset.store?"https://create.roblox.com/store/asset/"+asset.id:asset.id,true);
+ showToolboxResults();
+}));
+async function openImageToolbox(){
+ showPanel(imageToolbox,"image-toolbox",toolboxId);
+ scheduleStoreSearch();
+ try{
+  const response=await fetch("/assets/roprofile-assets.json",{signal:AbortSignal.timeout(3000)});
+  if(response.ok)assetCatalog=readAssetCatalog(await response.json());
+ }catch{}
+ if(imageToolbox.open&&toolboxSource.value==="RoProfile Assets")showToolboxResults();
+}
+const imageDragType="application/x-roprofile-image-id";
+stage.addEventListener("dragover",event=>{
+ if(!previewMode&&event.dataTransfer.types.includes(imageDragType))event.preventDefault();
+});
+stage.addEventListener("drop",event=>{
+ if(previewMode||!event.dataTransfer.types.includes(imageDragType))return;
+ event.preventDefault();
+ const asset=parseImageAsset(event.dataTransfer.getData(imageDragType));
+ if(!asset||asset.store)return;
+ const rect=stage.getBoundingClientRect(),[width,height]=dimensions();
+ const [left,top]=screenPreviewRegions(width,height,currentScreen().ScreenInsets).layout;
+ applyToolbox("ImageLabel",{
+  x:clamp("x",(event.clientX-rect.left)/rect.width*width-left),
+  y:clamp("y",(event.clientY-rect.top)/rect.height*height-top)
+ },asset);
+});
 function openInsert(){showPanel(insertDialog,"insert",insertKind);}
 const insertQuick=action("Insert object","Plus",openInsert);
 insertQuick.classList.add("ui-editor-insert-quick");

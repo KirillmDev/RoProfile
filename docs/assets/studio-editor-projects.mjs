@@ -1,4 +1,4 @@
-import {paddedSize,restoreScreenGui,bounds,clamp,canContain,limit,makeNode,restoreNodes,removeNode,exportLayout,logicalNodeSize} from "./studio-editor-core.mjs?v=12";
+import {paddedSize,restoreScreenGui,bounds,clamp,canContain,limit,makeNode,restoreNodes,removeNode,exportLayout,logicalNodeSize} from "./studio-editor-core.mjs?v=13";
 
 export const projectLimit=8;
 export const fileLimit=256*1024;

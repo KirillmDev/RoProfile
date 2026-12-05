@@ -114,7 +114,7 @@ test("offline pack contains only static public local-tool files",()=>{
  assert.equal(manifest.start_url,"/tools/");assert.equal(manifest.scope,"/");assert.equal(manifest.display,"standalone");assert.equal(pages.length,25);
  if(international)for(const a of ["/assets/locale-navigation.js?v=2","/assets/preferences.js?v=2.4.3","/assets/i18n.js?v=2.4.11"])assets.push(a);
  for(const p of pages){assert.ok(/^\/(?:tools\/(?:devex\/|tax\/|reversetax\/|revenue\/|split\/|ugcprofit\/)?|studio\/)$/ .test(p)||p==="/studio/ui-editor/"||studioRoutes.some(t=>studioPath(t.id)===p),p);const html=read(p.slice(1)+"index.html");for(const m of html.matchAll(/(?:src|href)="([^"]+)"/g)){const u=new URL(m[1],"https://roprofile.fun"+p);if(u.origin==="https://roprofile.fun"&&/\.(?:css|m?js|svg|png|webp|ico|webmanifest)$/.test(u.pathname))assert.ok(assets.includes(u.pathname+u.search),p+" "+u.pathname+u.search)}}
- for(const p of assets){assert.match(p,/^\/(?:assets\/[A-Za-z0-9_.\/-]+\.(?:css|m?js|svg|png|webp)(?:\?v=[\d.]+)?|favicon\.png|manifest\.webmanifest)$/);assert.ok(readFileSync(new URL(p.slice(1).split("?")[0],docs)).length>0,p)}
+ for(const p of assets){assert.match(p,/^\/(?:assets\/[A-Za-z0-9_.\/-]+\.(?:css|m?js|svg|png|webp)(?:\?v=[\d.]+)?|assets\/roprofile-assets\.json|favicon\.png|manifest\.webmanifest)$/);assert.ok(readFileSync(new URL(p.slice(1).split("?")[0],docs)).length>0,p)}
  assert.equal(new Set(assets).size,assets.length);
  for(const icon of manifest.icons){const png=readFileSync(new URL(icon.src.slice(1),docs));assert.equal(icon.sizes,png.readUInt32BE(16)+"x"+png.readUInt32BE(20))}
  assert.match(worker,/request\.method!=="GET"\|\|url\.origin!==self\.location\.origin/);
@@ -764,4 +764,28 @@ test("image toolbox distinguishes storefront IDs and filters thumbnail responses
  assert.equal(first,load("1"));
  assert.deepEqual(await Promise.all([first,load("2")]),["https://t0.rbxcdn.com/test",null]);
  assert.equal(calls.length,1);
+});
+
+test("image texture settings persist and preserve legacy Luau defaults",async()=>{
+ const {exportRbxmx}=await import("../docs/assets/studio-editor-rbxmx.mjs");
+ const legacy=makeNode(1,"ImageButton",null);
+ assert.doesNotMatch(exportLayout([legacy]),/SliceCenter/);
+ const node={...legacy,image:"6319951708",rectOffsetX:32,rectSizeX:128,sliceRight:24,sliceBottom:16,
+  sliceScale:1.5,tileScaleX:.5,tileOffsetY:40,resampleMode:"Pixelated"};
+ assert.deepEqual(decodeProject(encodeProject("project","Sprites",[node])).nodes,[node]);
+ assert.deepEqual(decodeLuauProject(encodeLuauProject("Sprites",[node])).nodes,[node]);
+ assert.match(exportLayout([node]),/ImageRectOffset = Vector2.new\(32, 0\)/);
+ assert.match(exportRbxmx([node]),/<Rect2D name="SliceCenter"><min>/);
+ assert.match(exportRbxmx([node]),/<token name="ResampleMode">1<\/token>/);
+ assert.equal(restoreNodes([{...node,sliceLeft:30}]),null);
+});
+
+test("RoProfile asset catalog keeps store and image IDs separate",async()=>{
+ const {catalogFromLinks,readAssetCatalog}=await import("../docs/assets/studio-editor-images.mjs");
+ const link="https://create.roblox.com/store/asset/6319951718/example";
+ const catalog=catalogFromLinks(link+"\n"+link+"\nhttps://example.com/store/asset/2");
+ assert.equal(catalog.assets.length,1);
+ assert.equal(readAssetCatalog(catalog)[0].imageId,"");
+ catalog.assets[0].imageId="6319951708";
+ assert.equal(readAssetCatalog(catalog)[0].imageId,"6319951708");
 });

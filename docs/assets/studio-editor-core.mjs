@@ -21,7 +21,7 @@ export function paddedSize(node,width,height){
  return [Math.max(1,width-left-right),Math.max(1,height-top-bottom)];
 }
 export const automaticSizes=["None","X","Y","XY"];
-export const bounds={paddingLeftScale:[0,2,.000001],paddingRightScale:[0,2,.000001],paddingTopScale:[0,2,.000001],paddingBottomScale:[0,2,.000001],flexGrow:[0,100,.01],flexShrink:[0,100,.01],uiScale:[.01,5,.01],paddingLeft:[0,4096],paddingRight:[0,4096],paddingTop:[0,4096],paddingBottom:[0,4096],listGap:[0,512],groupTransparency:[0,1,.01],layoutOrder:[-100000,100000],selectionOrder:[-100000,100000],x:[-4096,4096],y:[-4096,4096],width:[0,4096],height:[0,4096],radius:[0,1000],textSize:[1,100], xScale:[-2,2,.000001],yScale:[-2,2,.000001],widthScale:[0,2,.000001],heightScale:[0,2,.000001],
+export const bounds={rectOffsetX:[0,16384],rectOffsetY:[0,16384],rectSizeX:[0,16384],rectSizeY:[0,16384],sliceLeft:[0,16384],sliceTop:[0,16384],sliceRight:[0,16384],sliceBottom:[0,16384],tileOffsetX:[0,16384],tileOffsetY:[0,16384],tileScaleX:[0,8,.000001],tileScaleY:[0,8,.000001],sliceScale:[.01,100,.01],paddingLeftScale:[0,2,.000001],paddingRightScale:[0,2,.000001],paddingTopScale:[0,2,.000001],paddingBottomScale:[0,2,.000001],flexGrow:[0,100,.01],flexShrink:[0,100,.01],uiScale:[.01,5,.01],paddingLeft:[0,4096],paddingRight:[0,4096],paddingTop:[0,4096],paddingBottom:[0,4096],listGap:[0,512],groupTransparency:[0,1,.01],layoutOrder:[-100000,100000],selectionOrder:[-100000,100000],x:[-4096,4096],y:[-4096,4096],width:[0,4096],height:[0,4096],radius:[0,1000],textSize:[1,100], xScale:[-2,2,.000001],yScale:[-2,2,.000001],widthScale:[0,2,.000001],heightScale:[0,2,.000001],
  anchorX:[0,1,.01],anchorY:[0,1,.01],rotation:[-180,180],transparency:[0,1,.01],textTransparency:[0,1,.01],imageTransparency:[0,1,.01],zIndex:[1,100],stroke:[0,20],strokeTransparency:[0,1,.01],borderSize:[0,20],gradientRotation:[-180,180],gradientOffsetX:[-2,2,.01],gradientOffsetY:[-2,2,.01],gradientTime:[.01,.99,.01],gradientStartTransparency:[0,1,.01],gradientMidTransparency:[0,1,.01],gradientEndTransparency:[0,1,.01],canvasHeight:[1,8192],ratio:[.001,4096,.001],minWidth:[0,8192],minHeight:[0,8192],maxWidth:[1,8192],maxHeight:[1,8192],minText:[1,100],maxText:[1,100]};
 export function clamp(key,value){
  const [min,max,step=1]=bounds[key];
@@ -34,10 +34,14 @@ export function makeNode(id,kind,parent){
   transparency:0,textTransparency:0,imageTransparency:0,visible:true,clip:false,wrapped:true,
   horizontal:"Center",vertical:"Center",font:"SourceSans",fontFamily:"",fontWeight:"Regular",fontStyle:"Normal",
   automaticSize:"None",strokeEnabled:true,flexEnabled:false,flexMode:"None",flexGrow:1,flexShrink:1,flexAlignment:"Automatic",paddingLeftScale:0,paddingRightScale:0,paddingTopScale:0,paddingBottomScale:0,uiScale:1,paddingLeft:0,paddingRight:0,paddingTop:0,paddingBottom:0,layout:null,listLayout:"None",listGap:0,placeholder:"",placeholderColor:"#b2b2b2",clearText:true,multiLine:false,textEditable:true,groupColor:"#ffffff",groupTransparency:0,
-  imageColor:"#ffffff",scaleType:"Stretch",interactable:true,selectable:["TextButton","ImageButton","TextBox","ScrollingFrame"].includes(kind),
+  imageColor:"#ffffff",resampleMode:"Default",rectOffsetX:0,rectOffsetY:0,rectSizeX:0,rectSizeY:0,sliceLeft:0,sliceTop:0,sliceRight:0,sliceBottom:0,tileOffsetX:0,tileOffsetY:0,tileScaleX:1,tileScaleY:1,sliceScale:1,scaleType:"Stretch",interactable:true,selectable:["TextButton","ImageButton","TextBox","ScrollingFrame"].includes(kind),
   layoutOrder:0,selectionOrder:0,borderMode:"Outline",active:["TextButton","ImageButton","ScrollingFrame"].includes(kind),textScaled:false,stroke:0,strokeColor:"#ffffff",strokeTransparency:0,borderSize:0,borderColor:"#1b2a35",
   gradient:false,gradientStart:"#ffffff",gradientMid:"#aaaaaa",gradientEnd:"#666666",gradientRotation:0,gradientMiddle:false,gradientTime:.5,gradientStartTransparency:0,gradientMidTransparency:0,gradientEndTransparency:0,gradientColors:null,gradientTransparency:null,gradientOffsetX:0,gradientOffsetY:0,gradientTarget:"object",image:"",canvasHeight:500,aspectConstraint:false,ratio:1,sizeConstraint:false,minWidth:0,minHeight:0,maxWidth:8192,maxHeight:8192,textConstraint:false,minText:8,maxText:36};
 }
+
+const defaultImageTexture=makeNode(1,"ImageLabel",null);
+const imageTextureKeys=["rectOffsetX","rectOffsetY","rectSizeX","rectSizeY","sliceLeft","sliceTop","sliceRight","sliceBottom",
+ "sliceScale","tileScaleX","tileOffsetX","tileScaleY","tileOffsetY","resampleMode"];
 
 export function restoreNodes(raw){
  if(!Array.isArray(raw)||raw.length>limit)return null;
@@ -57,7 +61,8 @@ export function restoreNodes(raw){
    !validSequence(node.gradientColors,value=>typeof value==="string"&&/^#[0-9a-f]{6}$/i.test(value))||
    !validSequence(node.gradientTransparency,value=>Number.isFinite(value)&&value>=0&&value<=1))return null;
   if(node.minWidth>node.maxWidth||node.minHeight>node.maxHeight||node.minText>node.maxText||node.textConstraint&&!isText(node.kind))return null;
-  if(!["Stretch","Slice","Tile","Fit","Crop"].includes(node.scaleType)||!["Outline","Middle","Inset"].includes(node.borderMode))return null;
+  if(!["Default","Pixelated"].includes(node.resampleMode)||node.sliceLeft>node.sliceRight||node.sliceTop>node.sliceBottom)return null;
+ if(!["Stretch","Slice","Tile","Fit","Crop"].includes(node.scaleType)||!["Outline","Middle","Inset"].includes(node.borderMode))return null;
   if(!["None","Vertical","Horizontal"].includes(node.listLayout)||node.listLayout!=="None"&&!canContain(node.kind))return null;
   if(node.layout!==null){node.layout=canContain(node.kind)?normalizeLayout(node.layout):null;if(!node.layout)return null;}
   if(typeof node.flexEnabled!=="boolean"||!flexModes.includes(node.flexMode)||!lineAlignments.includes(node.flexAlignment))return null;
@@ -204,6 +209,14 @@ export function exportLayout(nodes,screen){
    `${node}.PlaceholderColor3 = ${colorValue(item.placeholderColor).luau}`,`${node}.ClearTextOnFocus = ${item.clearText}`,
    `${node}.MultiLine = ${item.multiLine}`,`${node}.TextEditable = ${item.textEditable}`);
   if(isImage(item.kind))lines.push(`${node}.Image = "${item.image?"rbxassetid://"+item.image:""}"`,`${node}.ImageTransparency = ${item.imageTransparency}`,`${node}.ImageColor3 = ${colorValue(item.imageColor).luau}`,`${node}.ScaleType = Enum.ScaleType.${item.scaleType}`);
+  if(isImage(item.kind)&&imageTextureKeys.some(key=>item[key]!==defaultImageTexture[key])){
+   lines.push(`${node}.ImageRectOffset = Vector2.new(${item.rectOffsetX}, ${item.rectOffsetY})`,
+    `${node}.ImageRectSize = Vector2.new(${item.rectSizeX}, ${item.rectSizeY})`,
+    `${node}.SliceCenter = Rect.new(${item.sliceLeft}, ${item.sliceTop}, ${item.sliceRight}, ${item.sliceBottom})`,
+    `${node}.SliceScale = ${item.sliceScale}`,
+    `${node}.TileSize = UDim2.new(${item.tileScaleX}, ${item.tileOffsetX}, ${item.tileScaleY}, ${item.tileOffsetY})`,
+    `${node}.ResampleMode = Enum.ResamplerMode.${item.resampleMode}`);
+  }
   if(item.kind==="CanvasGroup")lines.push(`${node}.GroupColor3 = ${colorValue(item.groupColor).luau}`,`${node}.GroupTransparency = ${item.groupTransparency}`);
   if(item.kind==="ScrollingFrame")lines.push(`${node}.CanvasSize = UDim2.fromOffset(0, ${item.canvasHeight})`,`${node}.ScrollingDirection = Enum.ScrollingDirection.Y`);
   if(item.automaticSize!=="None")lines.push(`${node}.AutomaticSize = Enum.AutomaticSize.${item.automaticSize}`);

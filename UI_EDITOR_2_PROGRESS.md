@@ -174,3 +174,10 @@ Use the original brief for exact expectations. This checklist records remaining 
 - Canvas requests approximate thumbnails through the existing bounded asset-thumbnails endpoint. Requests are batched, deduplicated and credential-free. Failed requests show an explicit unavailable state. Store links may preview the listing ID but require a verified Image ID for export. No arithmetic Decal-to-Image mapping.
 - Live requests to Roblox thumbnails, asset delivery, Creator Store details and the RoProfile thumbnail endpoint timed out from this executor. No usable response bodies, CORS headers or resolver contract were obtained. Creator Store search, upstream Image ID resolution, original image rendering, sprite/nine-slice/tile support, local catalog, favorites/recent and drag-to-canvas remain open.
 - Added native Safe Insets scenarios to the Studio checklist. 69 static tests pass, including typed thumbnail response validation and request batching. Browser and native checks remain open. No deployment.
+
+## Consolidated acceptance build
+
+- Added image texture properties to Properties, RPUI, Luau and RBXMX. Default properties are omitted from Luau to preserve exact-source reopening of older generated scripts. Thumbnail display remains approximate.
+- Added the empty RoProfile Assets JSON catalog and a TXT importer that keeps listing IDs distinct from verified Image IDs. Toolbox now includes catalog filtering, Favorites, Recent, ID copy, and draft drag-to-canvas for known Image IDs.
+- Added an unpublished, admission-limited Worker route for Creator Store Decal search using Roblox's documented beta POST endpoint. Includes a fixed zero price cap, sort, verified creator filter and next-page token. The Worker contract is mock-tested. Live availability and Decal texture resolution remain open. No user cookies or proxy for arbitrary URLs.
+- The [acceptance guide](UI_EDITOR_2_RC_TEST.md) lists implemented, unverified, unfinished and blocked items. Production remains unchanged.

@@ -1,5 +1,5 @@
 import {layoutSchemas,nodeLayout,normalizeLayout} from "./studio-editor-layouts.mjs?v=5";
-import {automaticSizes,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,limit,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp} from "./studio-editor-core.mjs?v=12";
+import {automaticSizes,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,limit,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp} from "./studio-editor-core.mjs?v=13";
 
 const escapeXml=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"})[char]);
 const tag=(name,value)=>`<${name}>${value}</${name}>`;
@@ -16,13 +16,14 @@ const common=[
  ["int","BorderSizePixel","borderSize"],["Color3","BorderColor3","borderColor"]
 ];
 const textFields=[["string","Text","text"],["float","TextSize","textSize"],["bool","TextScaled","textScaled"],["bool","TextWrapped","wrapped"],["float","TextTransparency","textTransparency"],["Color3","TextColor3","textColor"]];
-const imageFields=[["Content","Image","image"],["float","ImageTransparency","imageTransparency"],["Color3","ImageColor3","imageColor"]];
+const imageFields=[["Content","Image","image"],["float","ImageTransparency","imageTransparency"],["Color3","ImageColor3","imageColor"],["float","SliceScale","sliceScale"]];
 const textBox=[["string","PlaceholderText","placeholder"],["Color3","PlaceholderColor3","placeholderColor"],["bool","ClearTextOnFocus","clearText"],["bool","MultiLine","multiLine"],["bool","TextEditable","textEditable"]];
 const group=[["Color3","GroupColor3","groupColor"],["float","GroupTransparency","groupTransparency"]];
 const tokens=[
  ["AutomaticSize","automaticSize",automaticSizes],
  ["TextXAlignment","horizontal",["Left","Right","Center"]],
  ["TextYAlignment","vertical",["Top","Center","Bottom"]],
+ ["ResampleMode","resampleMode",["Default","Pixelated"]],
  ["ScaleType","scaleType",["Stretch","Slice","Tile","Fit","Crop"]],
  ["BorderMode","borderMode",["Outline","Middle","Inset"]]
 ];
@@ -31,7 +32,7 @@ function fields(kind){
   ...(kind==="TextBox"?textBox:[]),...(kind==="CanvasGroup"?group:[])];
 }
 function enumFields(kind){
- return tokens.filter(([name])=>name==="BorderMode"||name==="AutomaticSize"||(name==="ScaleType"?isImage(kind):isText(kind)));
+ return tokens.filter(([name])=>name==="BorderMode"||name==="AutomaticSize"||(["ScaleType","ResampleMode"].includes(name)?isImage(kind):isText(kind)));
 }
 const encode=(type,value)=>type==="Color3"?rgb(value):type==="Content"?tag(value?"url":"null",value?"rbxassetid://"+value:""):escapeXml(value);
 const pair=(name,x,y)=>property("Vector2",name,vector(["X","Y"],[x,y]));
@@ -46,6 +47,10 @@ export function exportRbxmx(nodes,screen){
    if(isText(node.kind)&&node.fontFamily)properties+=property("Font","FontFace",
     tag("Family",tag("url",escapeXml(node.fontFamily)))+tag("Weight",100*(["Thin","ExtraLight","Light","Regular","Medium","SemiBold","Bold","ExtraBold","Heavy"].indexOf(node.fontWeight)+1))+tag("Style",node.fontStyle));
    else if(isText(node.kind))properties+=property("token","Font",({Legacy:0,Arial:1,SourceSans:3,SourceSansBold:4,Code:10,Gotham:17,GothamBold:19})[node.font]);
+   if(isImage(node.kind))properties+=pair("ImageRectOffset",node.rectOffsetX,node.rectOffsetY)+
+    pair("ImageRectSize",node.rectSizeX,node.rectSizeY)+dim("TileSize",node.tileScaleX,node.tileOffsetX,node.tileScaleY,node.tileOffsetY)+
+    property("Rect2D","SliceCenter",tag("min",vector(["X","Y"],[node.sliceLeft,node.sliceTop]))+
+     tag("max",vector(["X","Y"],[node.sliceRight,node.sliceBottom])));
    if(node.kind==="ScrollingFrame")properties+=dim("CanvasSize",0,0,0,node.canvasHeight);
    const gradients=gradientSequences(node);
    const gradient=item("UIGradient",property("ColorSequence","Color",gradients.colors.map(([time,color])=>[time,...components(color),0].join(" ")).join(" ")+" ")+
@@ -128,6 +133,16 @@ export function importRbxmx(source){
    assign("Position",["xScale","x","yScale","y"],["XS","XO","YS","YO"]);
    assign("Size",["widthScale","width","heightScale","height"],["XS","XO","YS","YO"]);
    assign("AnchorPoint",["anchorX","anchorY"],["X","Y"]);
+   if(isImage(kind)){
+    assign("ImageRectOffset",["rectOffsetX","rectOffsetY"],["X","Y"]);
+    assign("ImageRectSize",["rectSizeX","rectSizeY"],["X","Y"]);
+    assign("TileSize",["tileScaleX","tileOffsetX","tileScaleY","tileOffsetY"],["XS","XO","YS","YO"]);
+    const rect=read(props,"SliceCenter");
+    if(rect){
+     [node.sliceLeft,node.sliceTop]=values(direct(rect,"min"),["X","Y"]);
+     [node.sliceRight,node.sliceBottom]=values(direct(rect,"max"),["X","Y"]);
+    }
+   }
    const name=read(props,"Name");if(name)node.name=name.textContent;
    for(const [type,key,field] of fields(kind)){const el=read(props,key);if(el)node[field]=decode(type,el);}
    for(const [key,field,list] of enumFields(kind)){const el=read(props,key);if(el)node[field]=list[number(el)];}
