@@ -33,7 +33,7 @@ test("sitemap pages have matching canonical, one heading, unique IDs and aligned
   assert.equal((html.match(/<h1\b/g)||[]).length,1,path);
   const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(new Set(ids).size,ids.length,path);
-  for(const [asset,version] of versions)assert.ok(html.includes("/assets/"+asset+"?v="+version),path+" "+asset);
+  for(const [asset,version] of versions)assert.ok(html.includes("/assets/"+asset+"?v="+(asset==="preferences.js"&&path.endsWith("studio/ui-editor/index.html")?"2.4.4":version)),path+" "+asset);
  }
 });
 test("saved request storage drops malformed and duplicate records and canonicalizes IDs",()=>{
@@ -548,7 +548,7 @@ test("UI project files validate their version, shape and hierarchy",()=>{
  assert.equal(dropBranch(nodes,1,2,"inside"),nodes);
  const moved=dropBranch(nodes,1,3,"after");
  assert.deepEqual(moved.map(node=>node.id),[3,1,2]);
- assert.ok(moved[1].zIndex>moved[0].zIndex);
+ assert.equal(moved[1].zIndex,nodes[0].zIndex);
  assert.equal(dropBranch(nodes,2,3,"inside").find(node=>node.id===2).parent,3);
  const relative=scaleNode(child,parentSize(nodes,2,[800,600]));
  assert.equal(relative.width,0);

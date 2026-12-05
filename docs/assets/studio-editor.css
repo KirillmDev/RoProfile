@@ -329,3 +329,7 @@ main.ui-editor{max-width:none;width:min(100%,1840px);margin-inline:auto}
 .ui-editor-screen-dialog .button{margin:8px 6px 0 0}
 #ui-editor-stage[data-tool=select] .ui-editor-layer{cursor:default}
 #ui-editor-stage[data-tool=rotate] .ui-editor-layer{cursor:crosshair}
+.ui-editor-anchor-grid{display:grid;grid-template-columns:repeat(3,34px);gap:4px}
+.ui-editor-anchor-grid .button{min-height:30px;padding:3px}
+#ui-editor-tree [data-drop=before]{box-shadow:inset 0 2px var(--accent)!important}
+#ui-editor-tree [data-drop=after]{box-shadow:inset 0 -2px var(--accent)!important}

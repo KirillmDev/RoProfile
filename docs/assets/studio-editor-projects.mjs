@@ -50,34 +50,36 @@ export function insertBranch(nodes,branch,parent){
  });
  return {nodes:[...nodes,...copies],id:copies[0].id};
 }
-export function dropBranch(nodes,id,target,placement){
- const source=nodes.find(node=>node.id===id),destination=nodes.find(node=>node.id===target);
- if(!source||(!destination&&target!==null)||!["before","after","inside"].includes(placement))return nodes;
+export function dropBranch(nodes,id,target,placement,reposition){
+ const selected=new Set(Array.isArray(id)?id:[id]),byId=new Map(nodes.map(node=>[node.id,node]));
+ const roots=nodes.filter(node=>{
+  if(!selected.has(node.id))return false;
+  for(let parent=node.parent;parent!==null;parent=byId.get(parent).parent)if(selected.has(parent))return false;
+  return true;
+ });
+ const destination=byId.get(target);
+ if(!roots.length||(!destination&&target!==null)||!["before","after","inside"].includes(placement))return nodes;
  if(placement!=="inside"&&!destination)return nodes;
- const rest=removeNode(nodes,id),ids=new Set(rest.map(node=>node.id));
- if(target!==null&&!ids.has(target))return nodes;
  const parent=placement==="inside"?target:destination.parent;
- if(parent!==null&&!canContain(rest.find(node=>node.id===parent)?.kind))return nodes;
- const moved=nodes.filter(node=>!ids.has(node.id));
+ const moving=new Set(roots.map(node=>node.id));
+ for(let ancestor=target;ancestor!==null;ancestor=byId.get(ancestor).parent)if(moving.has(ancestor))return nodes;
+ if(parent!==null&&!canContain(byId.get(parent)?.kind))return nodes;
  const children=new Map();
- for(const node of rest){
+ for(const node of nodes){
+  if(moving.has(node.id))continue;
   if(!children.has(node.parent))children.set(node.parent,[]);
   children.get(node.parent).push(node);
  }
  const siblings=children.get(parent)??[];
  const index=placement==="inside"?siblings.length:siblings.findIndex(node=>node.id===target)+(placement==="after"?1:0);
- siblings.splice(index,0,{...source,parent});
- children.set(parent,placement==="inside"?siblings:siblings.map((node,i)=>({...node,zIndex:i+1})));
+ siblings.splice(index,0,...roots.map(node=>node.parent===parent?node:{...(reposition?.(node,parent)??node),parent}));
+ children.set(parent,siblings);
  const result=[];
  function visit(key){
-  for(const node of children.get(key)??[]){
-   result.push(node);
-   if(node.id===id)result.push(...moved.slice(1));
-   else visit(node.id);
-  }
+  for(const node of children.get(key)??[]){result.push(node);visit(node.id);}
  }
  visit(null);
- return result;
+ return result.every((node,i)=>node===nodes[i])?nodes:result;
 }
 export function parentSize(nodes,id,viewport){
  const byId=new Map(nodes.map(node=>[node.id,node]));

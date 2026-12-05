@@ -32,7 +32,7 @@ def runtime(path, lang, paths):
     return '<script src="/assets/locale-navigation.js?v=2" data-locale="' + lang + '" data-route="' + escape(path, quote=True) + '" data-routes="' + escape(" ".join(sorted(paths)), quote=True) + '"></script>'
 
 def versions(html):
-    return re.sub(r'/assets/preferences\.js\?v=[\w.-]+', '/assets/preferences.js?v=2.4.3', re.sub(r'/assets/i18n\.js\?v=[\w.-]+', '/assets/i18n.js?v=2.4.11', html))
+    return re.sub(r'/assets/preferences\.js\?v=[\w.-]+', '/assets/preferences.js?v=2.4.4', re.sub(r'/assets/i18n\.js\?v=[\w.-]+', '/assets/i18n.js?v=2.4.11', html))
 
 def english(html, path, paths):
     html = clean_head(html)
@@ -91,7 +91,7 @@ def offline_pack(output):
     text = worker.read_text(encoding="utf-8")
     # Keep the explicit offline allowlist and add only their locale
     # variants. Never cache Workspace, Explorer, OAuth or API responses.
-    text = re.sub(r'const CACHE="roprofile-offline-v\d+";', 'const CACHE="roprofile-offline-v24";', text)
+    text = re.sub(r'const CACHE="roprofile-offline-v\d+";', 'const CACHE="roprofile-offline-v25";', text)
     text = re.sub(r'\n// RP-LOCALE-OFFLINE:START[\s\S]*?// RP-LOCALE-OFFLINE:END\n', '', text)
     marker = 'self.addEventListener("install"'
     if marker not in text:
@@ -99,7 +99,7 @@ def offline_pack(output):
     block = '''
 // RP-LOCALE-OFFLINE:START
 for(const path of [...PAGES])for(const lang of ["uk","ru"])PAGES.add("/"+lang+path);
-for(const path of ["/assets/locale-navigation.js?v=2","/assets/preferences.js?v=2.4.3","/assets/i18n.js?v=2.4.11"])ASSETS.add(path);
+for(const path of ["/assets/locale-navigation.js?v=2","/assets/preferences.js?v=2.4.4","/assets/i18n.js?v=2.4.11"])ASSETS.add(path);
 // RP-LOCALE-OFFLINE:END
 '''
     text = text.replace(marker, block + marker, 1)

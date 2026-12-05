@@ -66,6 +66,13 @@ Tests in this batch: 54 static tests, targeted Chromium workbench and feature fl
 - Fixed the exported fixture's newline-only TextBox text on XML import and hid the missing-image caption in canvas Preview. Added offset-only UIPadding and UIScale to the inspector, model, RPUI migration, Luau and RBXMX. Browser padding affects child/layout space and UIScale scales the subtree visually; coordinate manipulation and native parity under nesting need additional work. Percentage padding and UIFlexItem remain pending.
 - 62 static tests and targeted Chromium import/re-export plus a real screenshot passed. No new global audit or production release.
 
+## Quality fixes checkpoint
+
+- Fixed the shared dropdown popup host when its originating select is inside the browser fullscreen element. Closing on fullscreen transitions prevents stale popovers. Real Chromium clicks selected Phone, Tablet and Desktop in fullscreen and Phone after exit, without changing the generated project.
+- Explorer drop targets use the whole row, with distinct edge/inside feedback, delayed expansion and edge scrolling. Selected branches move together, overlapping selections collapse to their outer roots, invalid cycles are rejected and ZIndex/LayoutOrder are preserved. Position is compensated only for ordinary unrotated, unscaled containers without padding or scrolling. Chromium verified three actual reparenting gestures (TextLabel, TextButton, Frame). Expand/Collapse commands and double-click rename were added.
+- Responsive Toolkit now opens from the toolbar and has nine anchor presets, a position-preserving option and centering. Fixed Offset remains tied to its offset when resolution changes; centering uses Position Scale and AnchorPoint together.
+- Open for this quality iteration: comprehensive fullscreen dropdown and panel matrix, multi-drag/undo and responsive geometry regression matrix, modern device presets and comparison, advanced Inspector, unified draggable panels, toolbar/menus/icons and shortcuts, rendering parity, mobile/theme/language/large-project checks and the new screenshot set. Previous original brief remains applicable. No production release.
+
 ## Full acceptance work still open
 
 - Workspace: match the approved concept more closely at desktop resolutions, including panel arrangement, compact icon toolbar, contextual menus and bottom status. Add panel dragging/rearrangement if needed by the reference and check overflow, fullscreen exit, mobile touch alternatives and narrow layouts. Check all modes in light/dark and each locale.

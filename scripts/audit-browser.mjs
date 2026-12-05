@@ -404,6 +404,34 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2),tool+" overflow");
  }
 
+ {
+ await ready("/studio/ui-editor/");
+ const code=page.locator("#ui-editor-code"),before=await code.inputValue();
+ const device=page.locator("#ui-editor-viewport");
+ await page.getByRole("button",{name:"Fullscreen",exact:true}).click();
+ await page.waitForFunction(()=>document.fullscreenElement?.id==="ui-editor-workbench");
+ for(const [name,value] of [["Phone","390x720"],["Tablet","768x600"],["Desktop","800x450"]]){
+  await device.click();await page.locator(".rp-global-select-popup").getByRole("option",{name,exact:true}).click();
+  assert.equal(await device.inputValue(),value);
+  assert.equal(await page.locator("#ui-editor-stage").evaluate(el=>el.style.aspectRatio),value.replace("x"," / "));
+ }
+ assert.equal(await code.inputValue(),before);
+ await page.getByRole("button",{name:"Exit fullscreen",exact:true}).click();
+ await device.click();await page.locator(".rp-global-select-popup").getByRole("option",{name:"Phone",exact:true}).click();
+ assert.equal(await device.inputValue(),"390x720");
+ await page.locator(".ui-editor-layers h2").getByRole("button",{name:"Insert object"}).click();
+ await page.getByRole("button",{name:"Add Frame",exact:true}).click();
+ const tree=page.locator("#ui-editor-tree");
+ for(const id of [2,3,1]){
+  const target=tree.locator('[data-node="4"]');
+  await tree.locator(`[data-node="${id}"]`).dragTo(target);
+  assert.ok((await code.inputValue()).includes(`element${id}.Parent = element4`));
+ }
+ await page.evaluate(()=>{
+  localStorage.removeItem("roprofile.ui-editor.projects.v1");
+  localStorage.removeItem("roprofile.ui-editor.v1");
+ });
+ }
  await ready("/studio/ui-editor/");
  await page.locator(".ui-editor-titlebar").waitFor();
  for(const [width,height] of [[1920,1080],[1366,768]]){
@@ -589,7 +617,7 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  await labelLayer.dragTo(anotherFrame);
  assert.match(await editorCode.inputValue(),/element2.Parent = element3/);
  await anotherFrame.dragTo(frame,{targetPosition:{x:12,y:1}});
- assert.match(await editorCode.inputValue(),/element3.ZIndex = 1/);
+ assert.match(await editorCode.inputValue(),/element3.ZIndex = 3/);
  await anotherFrame.focus();
  await page.keyboard.press("Delete");
  assert.equal(await page.locator('#ui-editor-tree [data-node="3"]').count(),0);
