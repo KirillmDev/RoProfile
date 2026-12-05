@@ -73,6 +73,13 @@ Tests in this batch: 54 static tests, targeted Chromium workbench and feature fl
 - Responsive Toolkit now opens from the toolbar and has nine anchor presets, a position-preserving option and centering. Fixed Offset remains tied to its offset when resolution changes; centering uses Position Scale and AnchorPoint together.
 - Open for this quality iteration: comprehensive fullscreen dropdown and panel matrix, multi-drag/undo and responsive geometry regression matrix, modern device presets and comparison, advanced Inspector, unified draggable panels, toolbar/menus/icons and shortcuts, rendering parity, mobile/theme/language/large-project checks and the new screenshot set. Previous original brief remains applicable. No production release.
 
+## Responsive and workspace interaction checkpoint
+
+- Added center and fit commands, Laptop/Console presets and confirmation with eligible object counts for batch geometry conversion. Parent layouts are excluded from conversion. Before/after diffs, true device comparison and nested UIScale/UIPadding parity remain open.
+- Shared draggable desktop panel behavior now serves Insert, Font Picker, shortcut help and ScreenGui settings, with persisted positions and viewport clamping. Unifying Color Picker, Gradient, Templates, diagnostics and Responsive Toolkit remains open.
+- Inspector has sticky object/class/search, Modified and Favorites filters and pin/unpin. Added keyboard tool switching, Select All, Cut, Export Project and Fit Canvas. New original Select and Move icons and compact fullscreen control reduce ambiguity and toolbar wrapping. Complete shortcut, menu and icon requirements remain open.
+- Chromium verified fullscreen device selection, actual Font Picker option selection, pointer dragging and Escape, responsive centering and Undo, and the earlier three nesting gestures. Captured both desktop sizes. Full fullscreen interaction matrix and Roblox Studio rendering comparison remain pending. No production release.
+
 ## Full acceptance work still open
 
 - Workspace: match the approved concept more closely at desktop resolutions, including panel arrangement, compact icon toolbar, contextual menus and bottom status. Add panel dragging/rearrangement if needed by the reference and check overflow, fullscreen exit, mobile touch alternatives and narrow layouts. Check all modes in light/dark and each locale.

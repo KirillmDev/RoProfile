@@ -22,7 +22,7 @@ try{
  await page.locator("[data-offline-status]").filter({hasText:"Offline tools ready."}).waitFor({timeout:60000});
  assert.ok(await page.evaluate(()=>!!navigator.serviceWorker.controller));
  const international=(await readFile(resolve(root,"sitemap.xml"),"utf8")).includes("<loc>https://roprofile.fun/uk/</loc>");
- const entries=await page.evaluate(async(version)=>{const cache=await caches.open("roprofile-offline-v"+version);return(await cache.keys()).map(r=>new URL(r.url).pathname+new URL(r.url).search)},international?25:5);
+ const entries=await page.evaluate(async(version)=>{const cache=await caches.open("roprofile-offline-v"+version);return(await cache.keys()).map(r=>new URL(r.url).pathname+new URL(r.url).search)},international?26:5);
  assert.ok(entries.includes("/tools/devex/"));assert.ok(entries.includes("/studio/"));assert.ok(entries.every(value=>{const x=value.replace(/^\/(uk|ru)(?=\/)/,"");return x.startsWith("/assets/")||x.startsWith("/tools/")||studioRoutes.some(t=>studioPath(t.id)===x)||["/studio/","/studio/ui-editor/","/favicon.png","/manifest.webmanifest"].includes(x)}));
  assert.ok(!entries.some(x=>/workspace|oauth|\/api\/|supabase/i.test(x)));
  for(const t of studioRoutes)assert.ok(entries.includes(studioPath(t.id)),t.slug);

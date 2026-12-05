@@ -6,7 +6,7 @@ import {builtinTemplates} from "./studio-editor-templates.mjs?v=7";
 import {createColorPicker} from "./studio-editor-color.mjs?v=4";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=8";
-import {tr as translate} from "./locales.mjs?v=2.4.39";
+import {tr as translate} from "./locales.mjs?v=2.4.40";
 import {screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage} from "./studio-editor-core.mjs?v=10";
 
 const $=selector=>document.querySelector(selector);
@@ -181,6 +181,8 @@ for(const input of [grid,snapping,objectSnap,gridSize])input.addEventListener("c
 function updateFullscreen(){
  const on=document.fullscreenElement===workbench||workbench.classList.contains("is-expanded");
  fullscreen.textContent=tr(on?"Exit fullscreen":"Fullscreen");
+ fullscreen.setAttribute("aria-label",fullscreen.textContent);
+ fullscreen.dataset.caption=fullscreen.textContent;
  addIcon(fullscreen,on?"Close":"Maximize");
  fullscreen.setAttribute("aria-pressed",String(on));
 }
@@ -273,8 +275,10 @@ function convertGeometry(scope="both",unit="scale",wholeBranch=true){
  const node=selected();
  if(!node&&wholeBranch!=="project")return;
  const targets=wholeBranch==="project"?nodes:wholeBranch?branchNodes(nodes,node.id):[node];
- const converted=targets.map(item=>scaleNode(item,parentSize(nodes,item.id,dimensions()),scope,unit));
+ const editable=targets.filter(item=>!layoutManaged(item));
+ const converted=editable.map(item=>scaleNode(item,parentSize(nodes,item.id,dimensions()),scope,unit));
  if(converted.some(item=>!item)){projectStatus.textContent=tr("This geometry is outside the supported conversion range.");return;}
+ if(targets.length>1&&!window.confirm(tr("Apply geometry conversion to eligible objects?")+" "+editable.length+" / "+targets.length))return;
  const byId=new Map(converted.map(item=>[item.id,item]));
  nodes=nodes.map(item=>byId.has(item.id)?{...byId.get(item.id),parent:item.parent}:item);
  sync();save();
@@ -315,6 +319,18 @@ for(const [scope,title] of [["position","Position"],["size","Size"]]){
  row.append(caption,...[["scale","To Scale"],["offset","To Offset"]].map(([unit,label])=>action(label,"Grid",()=>convertGeometry(scope,unit,conversionScope()))));
  toolkit.append(row);
 }
+function responsiveEdit(values){
+ const node=selected();if(!node||layoutManaged(node))return;
+ Object.assign(node,values);sync();save();
+}
+const responsiveActions=[
+ ["Center horizontally",{x:0,xScale:.5,anchorX:.5}],
+ ["Center vertically",{y:0,yScale:.5,anchorY:.5}],
+ ["Fit width",{width:0,widthScale:1,x:0,xScale:0,anchorX:0}],
+ ["Fit height",{height:0,heightScale:1,y:0,yScale:0,anchorY:0}],
+ ["Fit parent",{width:0,widthScale:1,height:0,heightScale:1,x:0,y:0,xScale:0,yScale:0,anchorX:0,anchorY:0}]
+];
+for(const [label,values] of responsiveActions)toolkit.append(action(label,"Grid",()=>responsiveEdit(values)));
 toolkit.append(action("Scale text in selection","Message",()=>{
  const node=selected();if(!node)return;
  const scope=conversionScope(),ids=new Set((scope==="project"?nodes:scope?branchNodes(nodes,node.id):[node]).map(item=>item.id));
@@ -825,7 +841,7 @@ for(const input of fields.filter(field=>field.type==="color")){
  palettes.set(input,()=>{hex.value=input.value;trigger.textContent=input.value;trigger.style.setProperty("--swatch",input.value);});
 }
 const [propertySearchLabel,propertySearch]=control("property-search","Search properties","search");
-const [propertyModeLabel,propertyMode]=control("property-mode","Properties view","select",["All properties","Basic properties"]);
+const [propertyModeLabel,propertyMode]=control("property-mode","Properties view","select",["All properties","Basic properties","Modified properties","Favorite properties"]);
 const propertyControls=document.createElement("div");propertyControls.className="ui-editor-property-controls";
 const propertyFeedback=document.createElement("p");propertyFeedback.className="st-help";
 const propertyClass=document.createElement("output");propertyClass.className="ui-editor-property-class";
@@ -844,27 +860,37 @@ const inspectorProperties=fields.map(field=>{
  label.title=api;
  return {field,row,label,api,searchText:`${label.textContent.trim()} ${api}`.toLocaleLowerCase()};
 });
+const favoritesKey="roprofile.ui-editor.property-favorites.v1";
+let favoriteProperties=new Set();
+try{
+ const stored=JSON.parse(localStorage.getItem(favoritesKey));
+ if(Array.isArray(stored))favoriteProperties=new Set(stored);
+}catch{}
+propertySearch.placeholder=tr("Search properties");propertySearch.setAttribute("aria-label",tr("Search properties"));
+propertySearchLabel.querySelector("span").hidden=true;
 const temporarilyOpened=new Set();
 function inspectSearch(){
  const query=propertySearch.value.trim().toLocaleLowerCase(),basic=propertyMode.value==="Basic properties";
  for(const details of temporarilyOpened)details.open=false;
  temporarilyOpened.clear();
+ const node=selected(),defaults=node?makeNode(node.id,node.kind,node.parent):null;
+ const modified=propertyMode.value==="Modified properties",favorites=propertyMode.value==="Favorite properties";
  let count=0;
  for(const {field,row,searchText} of inspectorProperties){
-  const shown=(!basic||query||simpleProperties.has(field.name))&&(!query||searchText.includes(query));
+  const shown=(!basic||query||simpleProperties.has(field.name))&&(!query||searchText.includes(query))&&(!favorites||favoriteProperties.has(field.name))&&(!modified||node?.[field.name]!==defaults?.[field.name]);
   row.classList.toggle("is-filtered-property",!shown);
   if(!shown||row.closest("[hidden]"))continue;
   count++;
-  if(query){
+  if(query||modified||favorites){
    const details=row.closest("details");
    if(details&&!details.open){details.open=true;temporarilyOpened.add(details);}
   }
  }
  for(const details of form.querySelectorAll(":scope>details")){
   const children=inspectorProperties.filter(({row})=>details.contains(row));
-  details.classList.toggle("is-filtered-property",Boolean((basic||query)&&children.length&&children.every(({row})=>row.classList.contains("is-filtered-property"))));
+  details.classList.toggle("is-filtered-property",Boolean((basic||query||modified||favorites)&&children.length&&children.every(({row})=>row.classList.contains("is-filtered-property"))));
  }
- propertyFeedback.textContent=query&&!count?tr("No matching properties."):"";
+ propertyFeedback.textContent=(query||modified||favorites)&&!count?tr("No matching properties."):"";
 }
 propertySearch.oninput=inspectSearch;propertyMode.onchange=inspectSearch;
 function propertyTargets(node,field){
@@ -889,7 +915,12 @@ form.addEventListener("contextmenu",event=>{
  const copy=action("Copy property value","Copy",()=>{propertyClipboard={name:field.name,value:node[field.name]};propertyMenu.hidePopover();});
  const paste=action("Paste property value","Package",()=>{propertyMenu.hidePopover();update(propertyClipboard.value);});
  paste.disabled=propertyClipboard?.name!==field.name;
- propertyMenu.replaceChildren(reset,copy,paste);
+ const favorite=action(favoriteProperties.has(field.name)?"Unpin property":"Pin property","Star",()=>{
+  if(!favoriteProperties.delete(field.name))favoriteProperties.add(field.name);
+  try{localStorage.setItem(favoritesKey,JSON.stringify([...favoriteProperties]));}catch{}
+  propertyMenu.hidePopover();inspectSearch();
+ });
+ propertyMenu.replaceChildren(reset,copy,paste,favorite);
  if(!propertyMenu.matches(":popover-open"))propertyMenu.showPopover();
  const box=propertyMenu.getBoundingClientRect();
  propertyMenu.style.left=Math.max(4,Math.min(event.clientX,innerWidth-box.width-4))+"px";
@@ -903,7 +934,7 @@ function syncFields(){
  nest.disabled=!canContain(node?.kind);
  if(nest.disabled)nest.checked=false;
  if(!node)return;
- propertyClass.textContent=selection.size>1?selection.size+" · "+tr("Selected objects"):"ClassName · "+node.kind;
+ propertyClass.textContent=selection.size>1?selection.size+" · "+tr("Selected objects"):node.name+" · "+node.kind;
  textFields.hidden=typography.hidden=fontFaceSection.hidden=!isText(node.kind);
  textBoxSettings.hidden=node.kind!=="TextBox";
  textConstraintSection.hidden=!isText(node.kind);
@@ -1014,7 +1045,51 @@ insertDialog.setAttribute("aria-label",tr("Insert object"));
 const insertTitle=document.createElement("h2");insertTitle.textContent=tr("Insert object");
 const insertClose=action("Close","Close",()=>insertDialog.close());
 insertDialog.append(insertTitle,add,nest.closest("label"),insertClose);workbench.append(insertDialog);
-function openInsert(){insertDialog.showModal();insertKind.focus();}
+const floatingPanels=new WeakSet();
+let activePanel;
+function showPanel(dialog,title,focus){
+ if(dialog.open){dialog.close();return;}
+ if(!matchMedia("(min-width: 900px) and (pointer:fine)").matches){dialog.showModal();focus?.focus();return;}
+ if(activePanel?.open)activePanel.close();
+ activePanel=dialog;
+ const heading=dialog.querySelector("h2,h3");
+ const key="roprofile.ui-editor.panel."+title;
+ if(!floatingPanels.has(dialog)){
+  floatingPanels.add(dialog);
+  dialog.classList.add("ui-editor-floating");
+  const reset=action("Reset panel position","Refresh",()=>{
+   try{localStorage.removeItem(key);}catch{}
+   place();
+  });
+  heading.after(reset);
+  let drag;
+  heading.addEventListener("pointerdown",event=>{
+   if(event.button!==0)return;
+   const box=dialog.getBoundingClientRect();
+   drag=[event.clientX-box.left,event.clientY-box.top];heading.setPointerCapture(event.pointerId);
+  });
+  heading.addEventListener("pointermove",event=>{if(drag)place(event.clientX-drag[0],event.clientY-drag[1]);});
+  heading.addEventListener("lostpointercapture",()=>{
+   if(!drag)return;drag=null;
+   const {left,top}=dialog.getBoundingClientRect();
+   try{localStorage.setItem(key,JSON.stringify([left,top]));}catch{}
+  });
+  dialog.addEventListener("keydown",event=>{
+   if(event.key==="Escape"&&!event.defaultPrevented){event.preventDefault();event.stopPropagation();dialog.close();}
+  });
+  window.addEventListener("resize",()=>{if(dialog.open&&!dialog.matches(":modal")){const {left,top}=dialog.getBoundingClientRect();place(left,top);}});
+ }
+ dialog.show();
+ let saved;
+ try{saved=JSON.parse(localStorage.getItem(key));}catch{}
+ place(...(Array.isArray(saved)?saved:[]));focus?.focus();
+ function place(x=innerWidth-dialog.offsetWidth-24,y=96){
+  const bound=(value,max)=>Math.max(8,Math.min(Number.isFinite(value)?value:8,max-8));
+  dialog.style.setProperty("--floating-x",bound(x,innerWidth-dialog.offsetWidth)+"px");
+  dialog.style.setProperty("--floating-y",bound(y,innerHeight-dialog.offsetHeight)+"px");
+ }
+}
+function openInsert(){showPanel(insertDialog,"insert",insertKind);}
 const insertQuick=action("Insert object","Plus",openInsert);
 insertQuick.classList.add("ui-editor-insert-quick");
 $(".ui-editor-layers h2").append(insertQuick);
@@ -1284,7 +1359,13 @@ function editText(){
 workbench.addEventListener("keydown",event=>{
  if(event.defaultPrevented||event.target.closest("dialog,input,textarea,select,[contenteditable],.ui-editor-context"))return;
  const key=event.key.toLowerCase(),mod=event.ctrlKey||event.metaKey;
- const run=mod&&key==="z"?(event.shiftKey?()=>restoreHistory(future,history):()=>restoreHistory(history,future)):
+ const toolKey={v:"select",g:"move",s:"resize",r:"rotate"}[key];
+ const run=mod&&key==="0"?fitView:mod&&event.shiftKey&&key==="s"?()=>saveProject.click():
+  mod&&key==="a"?()=>{for(const node of nodes)selection.add(node.id);select(active??nodes[0]?.id??null,true);}:
+  mod&&key==="x"&&selected()?()=>{copyBranches();deleteObject();}:
+  !mod&&toolKey?()=>toolButtons.find(button=>button.dataset.tool===toolKey)?.click():
+  !mod&&key==="escape"?()=>select(null):
+  mod&&key==="z"?(event.shiftKey?()=>restoreHistory(future,history):()=>restoreHistory(history,future)):
   mod&&key==="y"?()=>restoreHistory(future,history):
   mod&&key==="s"?persist:mod&&key==="c"&&selected()&&window.getSelection()?.isCollapsed?copyBranches:mod&&key==="v"&&branchClipboard.length?pasteBranches:mod&&key==="d"?duplicateObject:key==="delete"?deleteObject:key==="f2"?renameObject:key==="f4"?editText:key==="f"?focusLayer:null;
  if(run){event.preventDefault();run();}
@@ -1300,7 +1381,7 @@ const treeHelp=document.createElement("p");treeHelp.textContent=tr("Ctrl-click o
 const clipboardHelp=document.createElement("p");clipboardHelp.textContent=tr("Ctrl+C and Ctrl+V copy and paste branches. Right-click a row for editor visibility and locking.");
 const canvasHelp=document.createElement("p");canvasHelp.textContent=tr("Ctrl + wheel zooms the canvas. Hold the middle mouse button to pan.");
 keys.append(keysTitle,keysHelp,textHelp,viewHelp,treeHelp,clipboardHelp,canvasHelp,action("Close","Close",()=>keys.close()));
-for(const [label,size] of [["Full HD","1920x1080"],["Phone landscape","720x390"],["Custom viewport","custom"]])viewport.add(new Option(tr(label),size));
+for(const [label,size] of [["Full HD","1920x1080"],["Laptop","1366x768"],["Console","1920x1080"],["Phone landscape","720x390"],["Custom viewport","custom"]])viewport.add(new Option(tr(label),size));
 const [customWidthLabel,customWidth]=control("preview-width","Viewport width","number");
 const [customHeightLabel,customHeight]=control("preview-height","Viewport height","number");
 const customViewport=document.createElement("div");customViewport.className="ui-editor-custom-viewport";
@@ -1610,8 +1691,8 @@ menu("View",[["Fullscreen","Monitor",()=>fullscreen.click()],["Preview mode","Ey
  ["Expand selected branch","Layers",()=>{if(selected())for(const node of branchNodes(nodes,active))collapsed.delete(node.id);select(active,true);}],
  ["UI Explorer","Layers",()=>togglePanel("hideExplorer")],["Properties","Settings",()=>togglePanel("hideProperties")],
  ["Zoom in","Plus",()=>zoomBy(.1)],["Zoom out","Minus",()=>zoomBy(-.1)],["Fit view","Monitor",fitView],
- ["Reset layout","Refresh",()=>{arrangement={...defaults};placePanels();fitView();}],["Desktop shortcuts","Help",()=>keys.showModal()]]);
-menu("Help",[["Desktop shortcuts","Help",()=>keys.showModal()]]);
+ ["Reset layout","Refresh",()=>{arrangement={...defaults};placePanels();fitView();}],["Desktop shortcuts","Help",()=>showPanel(keys,"shortcuts")]]);
+menu("Help",[["Desktop shortcuts","Help",()=>showPanel(keys,"shortcuts")]]);
 const footer=document.createElement("div"),state=document.createElement("p");footer.className="ui-editor-footer";state.setAttribute("role","status");
 footer.append(state,action("Open project or branch","Package",()=>importButton.click()),action("Save project file","Download",()=>saveProject.click()),lua);
 lua.classList.replace("button-outline","button-primary");
@@ -1628,15 +1709,17 @@ function toolbarGroup(...controls){
  const group=document.createElement("div");group.className="ui-editor-toolbar-group";group.append(...controls);return group;
 }
 let editorTool="move";
-const toolButtons=[["select","Select tool","Eye"],["move","Move tool","Layers"],["resize","Resize tool","Maximize"],["rotate","Rotate tool","Refresh"]].map(([tool,label,iconName])=>{
+const toolButtons=[["select","Select tool","EditorSelect"],["move","Move tool","EditorMove"],["resize","Resize tool","Maximize"],["rotate","Rotate tool","Refresh"]].map(([tool,label,iconName])=>{
  const button=action(label,iconName,()=>{
   editorTool=tool;stage.dataset.tool=tool;
   for(const item of toolButtons)item.setAttribute("aria-pressed",String(item.dataset.tool===tool));
  });
- button.dataset.tool=tool;button.setAttribute("aria-pressed",String(tool===editorTool));compactAction(button);return button;
+ button.dataset.tool=tool;button.setAttribute("aria-pressed",String(tool===editorTool));compactAction(button);button.dataset.caption+=" · "+({select:"V",move:"G",resize:"S",rotate:"R"}[tool]??"");return button;
 });
 toolbar.replaceChildren(toolbarGroup(...toolButtons),toolbarGroup(gridLabel,snapLabel,objectSnapLabel,sizeLabel),
  toolbarGroup(zoomOut,zoomBadge,zoomIn,fit),toolbarGroup(undo,redo),toolbarGroup(previewButton,action("Responsive UI Toolkit","Grid",()=>{arrangement.hideProperties=false;placePanels();toolkit.open=true;toolkit.scrollIntoView({block:"nearest"});})),toolbarGroup(fullscreen));
+fullscreen.classList.add("ui-editor-icon-action");
+fullscreen.setAttribute("aria-label",fullscreen.textContent.trim());
 const fontDialog=document.createElement("dialog");fontDialog.className="rp-color-dialog ui-editor-font-dialog";
 fontDialog.setAttribute("aria-label",tr("Font picker"));
 const fontTitle=document.createElement("h2");fontTitle.textContent=tr("Font picker");
@@ -1701,7 +1784,7 @@ function showFonts(){
 }
 fontCategory.onchange=showFonts;
 fontQuery.oninput=showFonts;
-const browseFonts=action("Font picker","Message",()=>{fontQuery.value="";showFonts();showFontSample(fontFamilyInput.value);fontDialog.showModal();fontQuery.focus();});
+const browseFonts=action("Font picker","Message",()=>{fontQuery.value="";showFonts();showFontSample(fontFamilyInput.value);showPanel(fontDialog,"fonts",fontQuery);});
 fontFaceSection.append(browseFonts);
 fontDialog.append(fontTitle,fontQueryLabel,fontCategoryLabel,fontSample,fontList,action("Close","Close",()=>fontDialog.close()));workbench.append(fontDialog);
 const screenDialog=document.createElement("dialog");screenDialog.className="rp-color-dialog ui-editor-screen-dialog";
@@ -1713,7 +1796,7 @@ function openScreenSettings(){
  for(const [,field] of screenFields){
   if(field.type==="checkbox")field.checked=screen[field.name];else field.value=screen[field.name];
  }
- screenDialog.showModal();
+ showPanel(screenDialog,"screen");
 }
 const saveScreen=action("Apply settings","Check",()=>{
  const screen=restoreScreenGui(Object.fromEntries(screenFields.map(([,field])=>[field.name,field.type==="checkbox"?field.checked:field.type==="number"?field.valueAsNumber:field.value])));
