@@ -1,9 +1,15 @@
-import {projectLimit,fileLimit,encodeProject,decodeProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=1";
-import {tr as translate} from "./locales.mjs?v=2.4.31";
-import {bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,canContain,isText,isImage} from "./studio-editor-core.mjs?v=4";
+import {builtinTemplates} from "./studio-editor-templates.mjs?v=1";
+import {createColorPicker} from "./studio-editor-color.mjs?v=1";
+import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
+import {projectLimit,fileLimit,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=2";
+import {tr as translate} from "./locales.mjs?v=2.4.32";
+import {bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,gradientStops,canContain,isText,isImage} from "./studio-editor-core.mjs?v=5";
 
 const $=selector=>document.querySelector(selector);
-const tr=label=>translate(document.documentElement.lang,label);
+const tr=label=>{
+ const localized=translate(document.documentElement.lang,label);
+ return localized===label?label.replace(/^UI editor /,""):localized;
+};
 const legacyKey="roprofile.ui-editor.v1",key="roprofile.ui-editor.projects.v1";
 const stage=$("#ui-editor-stage"),tree=$("#ui-editor-tree"),form=$("#ui-editor-inspector");
 const output=$("#ui-editor-code"),status=$("#ui-editor-status"),empty=$("#ui-editor-empty");
@@ -25,7 +31,7 @@ function addIcon(element,image){
  element.prepend(icon(image));
 }
 for(const input of $(".ui-editor").querySelectorAll("input:not([type=checkbox]),select,textarea"))input.classList.add("rp-tool-field");
-const objectIcons={Frame:"Layers",ScrollingFrame:"List",TextLabel:"Message",TextButton:"Commands",TextBox:"Code",ImageLabel:"Image",ImageButton:"Image"};
+const objectIcons={Frame:"Layers",CanvasGroup:"Layers",ScrollingFrame:"List",TextLabel:"Message",TextButton:"Commands",TextBox:"Code",ImageLabel:"Image",ImageButton:"Image"};
 nest.classList.add("rp-check");
 nest.closest("label").classList.add("rp-check-label");
 for(const [element,image] of [[$(".ui-editor-layers h2"),"Layers"],[$(".ui-editor-canvas-head h2"),"Monitor"],[form.previousElementSibling,"Settings"],[$('label[for="ui-editor-code"]'),"Code"],[$("#ui-editor-copy"),"Copy"],[remove,"Trash"]]){
@@ -38,7 +44,7 @@ function control(name,label,type,options=[]){
  input.name=name;
  if(type==="select"){
   input.setAttribute("aria-label",tr(label));
-  for(const option of options)input.add(new Option(tr(option),option));
+  for(const option of options)input.add(new Option(tr((name==="fontWeight"||name==="fontStyle"?"UI editor ":"")+option),option));
  }else input.type=type;
  if(type!=="checkbox")input.classList.add("rp-tool-field");
  if(type==="checkbox"){
@@ -50,7 +56,7 @@ function control(name,label,type,options=[]){
 }
 function section(label,specs,host=form){
  const group=document.createElement("details"),heading=document.createElement("summary"),grid=document.createElement("div");
- heading.textContent=tr(label);addIcon(heading,({Object:"Layers",Transform:"Grid","Layer appearance":"Eye",Typography:"Message",Image:"Image",Scrolling:"List"})[label]);grid.className="ui-editor-fields";
+ heading.textContent=tr(label==="Gradient"?"UI editor Gradient":label);addIcon(heading,({Object:"Layers",Transform:"Grid","Layer appearance":"Eye",Typography:"Message",Image:"Image",Scrolling:"List",FontFace:"Message",Gradient:"Grid"})[label]);grid.className="ui-editor-fields";
  const inputs=specs.map(spec=>{const [label,input]=control(...spec);grid.append(label);return input;});
  group.append(heading,grid);host.append(group);
  return [group,inputs];
@@ -58,8 +64,20 @@ function section(label,specs,host=form){
 const [, [name,parentChoice]]=section("Object", [["name","Name","text"],["parent","Parent","select"]]);
 name.maxLength=80;
 section("Transform", [["xScale","X scale","number"],["yScale","Y scale","number"],["widthScale","Width scale","number"],["heightScale","Height scale","number"],["anchorX","Anchor X","number"],["anchorY","Anchor Y","number"],["rotation","Rotation","number"],["zIndex","Z-index","number"]]);
-section("Layer appearance", [["visible","Visible","checkbox"],["clip","Clip descendants","checkbox"],["transparency","Background transparency","number"],["stroke","Stroke width","number"],["strokeColor","Stroke color","color"]]);
-const [typography]=section("Typography", [["font","Font","select",fonts],["horizontal","Horizontal alignment","select",["Left","Center","Right"]],["vertical","Vertical alignment","select",["Top","Center","Bottom"]],["textTransparency","Text transparency","number"],["wrapped","Wrap text","checkbox"]]);
+section("Layer appearance", [["visible","Visible","checkbox"],["active","Active object","checkbox"],["clip","Clip descendants","checkbox"],["transparency","Background transparency","number"],["stroke","Stroke width","number"],["strokeColor","Stroke color","color"],["strokeTransparency","Stroke transparency","number"],
+ ["borderSize","Border size","number"],["borderColor","Border color","color"]]);
+const [, [fontFamilyInput]]=section("FontFace", [["fontFamily","Font family","select"],["fontWeight","Font weight","select",fontWeights],["fontStyle","Font style","select",["Normal","Italic"]]]);
+fontFamilyInput.add(new Option(tr("Legacy font"),""));
+for(const [family,record] of Object.entries(fontFamilies))fontFamilyInput.add(new Option(record.name+(record.files.length?"":" · "+tr("Roblox export only")),family));
+const fontFaceSection=fontFamilyInput.closest("details");
+const [gradientSection]=section("Gradient", [["gradient","Enable gradient","checkbox"],["gradientRotation","Gradient rotation","number"],
+ ["gradientStart","Gradient start","color"],["gradientStartTransparency","Start transparency","number"],
+ ["gradientMiddle","Middle stop","checkbox"],["gradientTime","Middle position","number"],
+ ["gradientMid","Gradient middle","color"],["gradientMidTransparency","Middle transparency","number"],
+ ["gradientEnd","Gradient end","color"],["gradientEndTransparency","End transparency","number"]]);
+const [typography]=section("Typography", [["font","Font","select",fonts],["horizontal","Horizontal alignment","select",["Left","Center","Right"]],["vertical","Vertical alignment","select",["Top","Center","Bottom"]],["textTransparency","Text transparency","number"],["wrapped","Wrap text","checkbox"],["textScaled","Scale text","checkbox"]]);
+const [textBoxSettings,[placeholder]]=section("Text input",[["placeholder","Placeholder text","text"]]);
+placeholder.maxLength=120;
 const [imageSettings,[image]]=section("Image", [["image","Image asset ID","text"],["imageTransparency","Image transparency","number"]]);
 image.inputMode="numeric";image.maxLength=18;
 const [scrollSettings]=section("Scrolling", [["canvasHeight","Canvas height","number"]]);
@@ -122,8 +140,12 @@ if(!projects.length){
  projects=[{name:tr("Untitled project"),nodes:previous??sample}];
 }
 let nodes=projects[current].nodes,active=nodes[0]?.id??null,drag=null;
+const selection=new Set(),hiddenInEditor=new Set(),lockedInEditor=new Set();
+let branchClipboard=[];
+let selectionAnchor=null;
 const selected=()=>nodes.find(node=>node.id===active);
-const dimensions=()=>viewport.value.split("x").map(Number);
+const dimensions=()=>viewport.value==="custom"?[customWidth.valueAsNumber,customHeight.valueAsNumber].map((value,index)=>
+ Number.isFinite(value)?Math.min(3840,Math.max(240,Math.round(value))):[800,450][index]):viewport.value.split("x").map(Number);
 let previous=JSON.stringify(nodes);
 const history=[],future=[];
 let saved=false;
@@ -146,7 +168,7 @@ function save(){
 function restoreHistory(from,to){
  if(!from.length)return;
  to.push(JSON.stringify(nodes));
- previous=from.pop();nodes=JSON.parse(previous);
+ previous=from.pop();nodes=JSON.parse(previous);selection.clear();
  if(!selected())active=nodes[0]?.id??null;
  sync();persist();updateHistoryButtons();
 }
@@ -167,18 +189,37 @@ const deleteButton=action("Delete project","Trash",()=>{
 });
 const undo=action("Undo","ArrowLeft",()=>restoreHistory(history,future)),redo=action("Redo","ArrowRight",()=>restoreHistory(future,history));
 function updateHistoryButtons(){undo.disabled=!history.length;redo.disabled=!future.length;}
-const scale=action("Convert to Scale","Grid",()=>{
+function convertGeometry(scope="both",unit="scale",wholeBranch=true){
  const node=selected();
  if(!node)return;
- const branch=branchNodes(nodes,node.id);
- const converted=branch.map(item=>scaleNode(item,parentSize(nodes,item.id,dimensions())));
- if(converted.some(item=>!item)){projectStatus.textContent=tr("This geometry is outside the supported Scale range.");return;}
+ const targets=wholeBranch?branchNodes(nodes,node.id):[node];
+ const converted=targets.map(item=>scaleNode(item,parentSize(nodes,item.id,dimensions()),scope,unit));
+ if(converted.some(item=>!item)){projectStatus.textContent=tr("This geometry is outside the supported conversion range.");return;}
  const byId=new Map(converted.map(item=>[item.id,item]));
  nodes=nodes.map(item=>byId.has(item.id)?{...byId.get(item.id),parent:item.parent}:item);
  sync();save();
  projectStatus.textContent=tr("Converted relative to the current parent size.");
-});
+}
+const scale=action("Convert to Scale","Grid",()=>convertGeometry());
+const toolkit=document.createElement("details"),toolkitTitle=document.createElement("summary");
+toolkit.className="ui-editor-scale-toolkit";toolkitTitle.textContent=tr("UI Scale Toolkit");addIcon(toolkitTitle,"Grid");
+const [branchLabel,wholeBranch]=control("scale-branch","Include descendants","checkbox");
+toolkit.append(toolkitTitle,branchLabel);
+for(const [scope,title] of [["position","Position"],["size","Size"]]){
+ const row=document.createElement("fieldset"),caption=document.createElement("legend");
+ caption.textContent=tr(title);
+ row.append(caption,...[["scale","To Scale"],["offset","To Offset"]].map(([unit,label])=>action(label,"Grid",()=>convertGeometry(scope,unit,wholeBranch.checked))));
+ toolkit.append(row);
+}
+toolkit.append(action("Scale text in selection","Message",()=>{
+ const node=selected();if(!node)return;
+ const ids=new Set((wholeBranch.checked?branchNodes(nodes,node.id):[node]).map(item=>item.id));
+ nodes=nodes.map(item=>ids.has(item.id)&&isText(item.kind)?{...item,textScaled:true}:item);
+ sync();save();
+}));
+toolkit.addEventListener("toggle",()=>{if(toolkit.open)toolkit.scrollIntoView({block:"nearest"});});
 toolbar.append(undo,redo,scale);
+form.after(toolkit);
 function download(content,suffix,type){
  const link=document.createElement("a"),url=URL.createObjectURL(new Blob([content],{type}));
  link.href=url;link.download="roprofile-"+suffix;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
@@ -188,7 +229,7 @@ const saveBranch=action("Save selected branch","Download",()=>{
  const node=selected();if(node)download(encodeProject("branch",node.name,branchNodes(nodes,node.id)),"branch.rpui","application/json");
 });
 const openFile=document.createElement("input");
-openFile.type="file";openFile.accept=".rpui,application/json";openFile.hidden=true;
+openFile.type="file";openFile.accept=".rpui,.luau,application/json";openFile.hidden=true;
 const importButton=action("Open project or branch","Package",()=>openFile.click());
 projectActions.append(newButton,deleteButton,saveProject,saveBranch,importButton);
 projectTools.append(projectLabel,projectNameLabel,projectActions,projectStatus,openFile);toolbar.before(projectTools);
@@ -198,7 +239,7 @@ function renderProjects(){
  deleteButton.disabled=projects.length===1;newButton.disabled=projects.length>=projectLimit;
 }
 function openProject(index){
- current=index;nodes=projects[index].nodes;active=nodes[0]?.id??null;
+ current=index;nodes=projects[index].nodes;selection.clear();selectionAnchor=null;hiddenInEditor.clear();lockedInEditor.clear();active=nodes[0]?.id??null;
  previous=JSON.stringify(nodes);history.length=future.length=0;collapsed.clear();search.value="";
  renderProjects();sync();updateHistoryButtons();
 }
@@ -217,7 +258,13 @@ openFile.onchange=async()=>{
  const file=openFile.files[0];openFile.value="";
  if(!file)return;
  let data;
- try{if(file.size<=fileLimit&&file.name.toLowerCase().endsWith(".rpui"))data=decodeProject(await file.text());}catch{}
+ try{
+  const name=file.name.toLowerCase();
+  if(file.size<=fileLimit){
+   if(name.endsWith(".rpui"))data=decodeProject(await file.text());
+   else if(name.endsWith(".luau"))data=decodeLuauProject(await file.text());
+  }
+ }catch{}
  if(!data){projectStatus.textContent=tr("Invalid or unsupported RoProfile file.");return;}
  if(data.kind==="project"){addProject(data.name,data.nodes);return;}
  const parent=nest.checked&&canContain(selected()?.kind)?active:null;
@@ -225,7 +272,7 @@ openFile.onchange=async()=>{
  if(!result){projectStatus.textContent=tr("The layout can contain up to 40 elements.");return;}
  nodes=result.nodes;search.value="";select(result.id);save();
 };
-const lua=action("Download Luau","Download",()=>download(output.value,"ui.luau","text/plain"));
+const lua=action("Download Luau","Download",()=>download(encodeLuauProject(projects[current].name,nodes),"ui.luau","text/plain"));
 $("#ui-editor-copy").after(lua);
 const explorerTools=document.createElement("div"),treeFeedback=document.createElement("p");
 explorerTools.className="ui-editor-explorer-tools";
@@ -270,6 +317,8 @@ function renderTree(){
   children.get(node.parent).push(node);
  }
  tree.replaceChildren();
+ const root=document.createElement("div");root.className="ui-editor-tree-root";
+ root.textContent="ScreenGui";addIcon(root,"Monitor");tree.append(root);
  tree.tabIndex=0;
  tree.setAttribute("aria-label",tr("UI Explorer"));
  function append(parent,depth){
@@ -278,14 +327,16 @@ function renderTree(){
    row.className="ui-editor-tree-row";
    row.style.paddingInlineStart=Math.min(depth,6)*8+"px";
    button.type="button";button.className="button button-outline";button.dataset.node=String(node.id);
-   button.setAttribute("aria-pressed",String(node.id===active));
+   button.setAttribute("aria-pressed",String(node.id===active||selection.has(node.id)));
    const title=document.createElement("span"),kind=document.createElement("small");
    title.textContent=node.name;kind.textContent=node.kind;kind.setAttribute("aria-hidden","true");
    const caption=document.createElement("span");
    caption.className="ui-editor-layer-caption";caption.append(title,kind);
    button.append(icon(objectIcons[node.kind]),caption);button.draggable=!query;
-   if(!node.visible)button.append(icon("Eye"));
-   if(!node.visible)row.classList.add("is-hidden-layer");
+   if(!node.visible||hiddenInEditor.has(node.id)){
+    button.append(icon("Eye"));row.classList.add("is-hidden-layer");
+   }
+   if(lockedInEditor.has(node.id))button.append(icon("Lock"));
    if(!query&&children.has(node.id)){
     const toggle=document.createElement("button");
     toggle.type="button";toggle.className="button button-outline";toggle.dataset.toggle=String(node.id);
@@ -297,9 +348,25 @@ function renderTree(){
    if(query||!collapsed.has(node.id))append(node.id,depth+1);
   }
  }
- append(null,0);
+ append(null,1);
  empty.hidden=nodes.length>0;
- scale.disabled=saveBranch.disabled=!selected();
+ scale.disabled=saveBranch.disabled=toolkit.hidden=!selected();
+}
+const loadedFonts=new Map();
+function fontPreview(node){
+ const record=fontFamilies[node.fontFamily];
+ if(!record?.files.length)return node.font==="Code"?"monospace":node.font==="Arial"?"Arial,sans-serif":"system-ui";
+ const italic=node.fontStyle==="Italic",weight=(fontWeights.indexOf(node.fontWeight)+1)*100;
+ const variant=node.fontWeight;
+ const candidates=record.files.filter(path=>/italic/i.test(path)===italic);
+ const file=candidates.find(path=>path.includes("[wght]"))??candidates.find(path=>path.includes("-"+variant))??candidates[0]??record.files[0];
+ if(!loadedFonts.has(file)){
+  const key="RoProfilePreview"+loadedFonts.size;
+  const face=new FontFace(key,`url("/assets/fonts/${encodeURI(file)}")`,{weight:file.includes("[wght]")?"100 900":String(weight)});
+  loadedFonts.set(file,key);
+  face.load().then(loaded=>document.fonts.add(loaded)).catch(()=>{});
+ }
+ return loadedFonts.get(file)+", system-ui";
 }
 function renderStage(){
  const [w,h]=dimensions();
@@ -310,7 +377,8 @@ function renderStage(){
  const scrollPositions=new Map([...stage.querySelectorAll("[data-scroll]")].map(el=>[el.dataset.scroll,el.scrollTop]));
  const layers=new Map(),sizes=new Map();
  stage.replaceChildren();
- nodes.forEach(node=>{
+ nodes.forEach(item=>{
+  const node=item.id===colorDraft?.id?{...item,[colorDraft.property]:colorDraft.value}:item;
   const element=document.createElement("div");
   const [pw,ph]=sizes.get(node.parent)??[w,h];
   const nw=Math.max(1,node.width+node.widthScale*pw),nh=Math.max(1,node.height+node.heightScale*ph);
@@ -318,25 +386,31 @@ function renderStage(){
   const scrolling=node.kind==="ScrollingFrame",canvasHeight=scrolling?Math.max(nh,node.canvasHeight):nh;
   sizes.set(node.id,[nw,canvasHeight]);
   element.className="ui-editor-layer";element.dataset.node=String(node.id);
-  element.classList.toggle("is-selected",node.id===active);
-  element.hidden=!node.visible;
+  element.classList.toggle("is-selected",node.id===active||selection.has(node.id));
+  element.hidden=!node.visible||hiddenInEditor.has(node.id);
+  const stops=node.gradient?gradientStops(node).map(([time,color,alpha])=>`color-mix(in srgb, ${color} ${(1-node.transparency)*(1-alpha)*100}%, transparent) ${time*100}%`):null;
   Object.assign(element.style,{left:x/pw*100+"%",top:y/ph*100+"%",width:nw/pw*100+"%",height:nh/ph*100+"%",
-   background:`color-mix(in srgb, ${node.color} ${(1-node.transparency)*100}%, transparent)`,
+   background:node.gradient?`linear-gradient(${node.gradientRotation+90}deg, ${stops.join(", ")})`:
+    `color-mix(in srgb, ${node.color} ${(1-node.transparency)*100}%, transparent)`,
    borderRadius:Math.min(node.radius,nw/2,nh/2)/w*100+"cqw",zIndex:node.zIndex,
    transform:`rotate(${node.rotation}deg)`,overflow:node.clip&&node.rotation===0?"hidden":"visible",
-   boxShadow:node.stroke?`0 0 0 ${node.stroke/w*100}cqw ${node.strokeColor}`:"none"});
+   boxShadow:[
+    node.borderSize?`inset 0 0 0 ${node.borderSize/w*100}cqw ${node.borderColor}`:null,
+    node.stroke?`0 0 0 ${node.stroke/w*100}cqw color-mix(in srgb, ${node.strokeColor} ${(1-node.strokeTransparency)*100}%, transparent)`:null
+   ].filter(Boolean).join(", ")||"none"});
   if(isText(node.kind)||isImage(node.kind)){
    const content=document.createElement("span"),align={Left:"start",Center:"center",Right:"end",Top:"start",Bottom:"end"};
    content.className="ui-editor-layer-content";
-   Object.assign(content.style,{fontSize:node.textSize/w*100+"cqw",color:node.textColor,
+   Object.assign(content.style,{fontSize:(node.textScaled?Math.max(1,Math.min(nh*.7,nw/Math.max(1,node.text.length)*1.6)):node.textSize)/w*100+"cqw",color:node.textColor,
     opacity:1-(isImage(node.kind)?node.imageTransparency:node.textTransparency),
     justifyItems:align[node.horizontal],alignItems:align[node.vertical],textAlign:node.horizontal.toLowerCase(),
-    whiteSpace:node.wrapped?"pre-wrap":"pre",fontWeight:node.font.endsWith("Bold")?"700":"400",
-    fontFamily:node.font==="Code"?"monospace":node.font==="Arial"?"Arial,sans-serif":"system-ui"});
-   content.textContent=isImage(node.kind)?(node.image?"#"+node.image:tr("Image placeholder")):node.text;
+    whiteSpace:node.wrapped?"pre-wrap":"pre",fontWeight:node.fontFamily?(fontWeights.indexOf(node.fontWeight)+1)*100:node.font.endsWith("Bold")?"700":"400",
+    fontStyle:node.fontFamily&&node.fontStyle==="Italic"?"italic":"normal",
+    fontFamily:fontPreview(node)});
+   content.textContent=isImage(node.kind)?(node.image?"#"+node.image:tr("Image placeholder")):node.text||(node.kind==="TextBox"?node.placeholder:"");
    element.append(content);
   }
-  if(node.id===active){
+  if(node.id===active&&!isLocked(node.id)){
    const handle=document.createElement("span");
    handle.className="ui-editor-resize";
    handle.setAttribute("aria-hidden","true");
@@ -352,20 +426,92 @@ function renderStage(){
  });
  for(const scroll of stage.querySelectorAll("[data-scroll]"))scroll.scrollTop=scrollPositions.get(scroll.dataset.scroll)??0;
 }
+const gradientPreview=document.createElement("div");
+gradientPreview.className="ui-gradient-preview";
+const gradientActions=document.createElement("div");gradientActions.className="rp-color-actions";
+function reverseGradient(){
+ const node=selected();if(!node?.gradient)return;
+ [node.gradientStart,node.gradientEnd]=[node.gradientEnd,node.gradientStart];
+ [node.gradientStartTransparency,node.gradientEndTransparency]=[node.gradientEndTransparency,node.gradientStartTransparency];
+ node.gradientTime=clamp("gradientTime",1-node.gradientTime);syncFields();change();
+}
+function resetGradient(){
+ const node=selected();if(!node?.gradient)return;
+ const defaults=makeNode(node.id,node.kind,node.parent);
+ for(const field of fields.filter(input=>input.name.startsWith("gradient")&&input.name!=="gradient"))node[field.name]=defaults[field.name];
+ syncFields();change();
+}
+gradientActions.append(action("Reverse gradient","Refresh",reverseGradient),action("Reset gradient","Refresh",resetGradient));
+gradientSection.append(gradientPreview,gradientActions);
+function syncGradient(node){
+ gradientPreview.style.setProperty("--editor-gradient",node.gradient?`linear-gradient(90deg, ${gradientStops(node).map(([time,color,alpha])=>`color-mix(in srgb, ${color} ${(1-alpha)*100}%, transparent) ${time*100}%`).join(", ")})`:"none");
+ gradientPreview.hidden=gradientActions.hidden=!node.gradient;
+ for(const name of ["gradientTime","gradientMid","gradientMidTransparency"]){
+  const label=form.elements[name].closest("label");
+  (label.closest(".ui-editor-color-field")??label).hidden=!node.gradientMiddle;
+ }
+}
 const palettes=new Map();
+let editingColor=null,colorDraft=null;
+const picker=createColorPicker({
+ tr,
+ preview(value){
+  colorDraft=value&&editingColor?{id:editingColor.id,property:editingColor.input.name,value}:null;renderStage();
+ },
+ commit(value){
+  if(editingColor?.id===active){
+   editingColor.input.value=value;
+   editingColor.input.dispatchEvent(new Event("input",{bubbles:true}));
+  }
+  rememberColor(value);
+ }
+});
+workbench.append(picker.dialog);
+const swatches=["#ffffff","#111827","#1e293b","#233557","#4569d8","#0284c7","#14b8a6","#22c55e","#eab308","#f97316","#ef4444","#ec4899","#a855f7","#64748b"];
+let recentColors=[];
+try{
+ const data=JSON.parse(localStorage.getItem("roprofile.ui-editor.colors.v1"));
+ if(Array.isArray(data))recentColors=data.filter(value=>typeof value==="string"&&/^#[0-9a-f]{6}$/i.test(value)).slice(0,8);
+}catch{}
+function rememberColor(value){
+ recentColors=[value,...recentColors.filter(color=>color!==value)].slice(0,8);
+ try{localStorage.setItem("roprofile.ui-editor.colors.v1",JSON.stringify(recentColors));}catch{}
+}
+function projectColors(){
+ return [...new Set(nodes.flatMap(node=>[node.color,
+  ...(isText(node.kind)?[node.textColor]:[]),...(node.stroke?[node.strokeColor]:[]),
+  ...(node.gradient?gradientStops(node).map(([,color])=>color):[]),...(node.borderSize?[node.borderColor]:[])]))].slice(0,16);
+}
+
 for(const input of fields.filter(field=>field.type==="color")){
  const menu=document.createElement("details"),trigger=document.createElement("summary"),panel=document.createElement("div"),hex=document.createElement("input");
  menu.className="ui-palette";panel.className="ui-palette-panel";hex.className="rp-tool-field";
  hex.type="text";hex.maxLength=7;hex.setAttribute("aria-label","HEX");
- for(const color of ["#ffffff","#111827","#1e293b","#233557","#4569d8","#0284c7","#14b8a6","#22c55e","#eab308","#f97316","#ef4444","#ec4899","#a855f7","#64748b"]){
-  const chip=document.createElement("button");chip.type="button";chip.style.background=color;
-  chip.setAttribute("aria-label",color);chip.onclick=()=>apply(color);panel.append(chip);
+ function colorGroup(title,colors){
+  const group=document.createElement("div");group.className="ui-palette-panel";
+  const heading=document.createElement("span");heading.textContent=tr(title);heading.className="ui-color-group-title";group.append(heading);
+  for(const color of colors){
+   const chip=document.createElement("button");chip.type="button";chip.style.background=color;
+   chip.setAttribute("aria-label",color);chip.onclick=()=>apply(color);group.append(chip);
+  }
+  return group;
  }
+ const builtIn=colorGroup("Preset colors",swatches);
+ const extras=document.createElement("div");extras.className="ui-palette-extra";
+ menu.addEventListener("toggle",()=>{
+  if(!menu.open)return;
+  const uniqueProject=projectColors().filter(value=>!swatches.includes(value)&&!recentColors.includes(value));
+  const recent=recentColors.filter(value=>!swatches.includes(value));
+  extras.replaceChildren(...(recent.length?[colorGroup("Recent colors",recent)]:[]),...(uniqueProject.length?[colorGroup("Project colors",uniqueProject)]:[]));
+ });
+ const more=action("Color picker","Grid",()=>{
+  editingColor={input,id:active};menu.open=false;picker.open(input.value);
+ });
  function apply(color){
-  input.value=color;input.dispatchEvent(new Event("input",{bubbles:true}));menu.open=false;trigger.focus();
+  input.value=color;input.dispatchEvent(new Event("input",{bubbles:true}));rememberColor(color);menu.open=false;trigger.focus();
  }
  hex.onchange=()=>{if(/^#[0-9a-f]{6}$/i.test(hex.value))apply(hex.value);else hex.value=input.value;};
- panel.append(hex);menu.append(trigger,panel);
+ panel.append(hex,more);menu.append(trigger,builtIn,extras,panel);
  const label=input.closest("label"),wrapper=document.createElement("div");
  wrapper.className="ui-editor-color-field";
  trigger.setAttribute("aria-label",label.textContent.trim());
@@ -379,7 +525,8 @@ function syncFields(){
  nest.disabled=!canContain(node?.kind);
  if(nest.disabled)nest.checked=false;
  if(!node)return;
- textFields.hidden=typography.hidden=!isText(node.kind);
+ textFields.hidden=typography.hidden=fontFaceSection.hidden=!isText(node.kind);
+ textBoxSettings.hidden=node.kind!=="TextBox";
  imageSettings.hidden=!isImage(node.kind);
  scrollSettings.hidden=node.kind!=="ScrollingFrame";
  form.elements.radius.closest("label").hidden=!scrollSettings.hidden;
@@ -390,11 +537,13 @@ function syncFields(){
  }
  parentChoice.replaceChildren(new Option("ScreenGui",""),...removeNode(nodes,node.id).filter(item=>canContain(item.kind)).map(item=>new Option(item.name,item.id)));
  parentChoice.value=node.parent??"";
+ syncGradient(node);
 }
 function renderOutput(){output.value=exportLayout(nodes);renderStatus();}
 function sync(){renderTree();syncFields();renderStage();renderOutput();}
-function change(){renderStage();renderOutput();save();}
-function select(id){
+function change(){if(selected())syncGradient(selected());renderStage();renderOutput();save();}
+function select(id,keep=false){
+ if(!keep){selection.clear();selectionAnchor=id;}
  active=id;
  for(let node=selected();node?.parent!=null;node=nodes.find(item=>item.id===node.parent))collapsed.delete(node.parent);
  sync();
@@ -428,7 +577,17 @@ tree.addEventListener("click",event=>{
  }
  const button=event.target.closest("[data-node]");
  if(!button)return;
- select(Number(button.dataset.node));
+ const id=Number(button.dataset.node),ordered=[...tree.querySelectorAll("[data-node]")].map(row=>Number(row.dataset.node));
+ if(event.shiftKey&&ordered.includes(selectionAnchor)){
+  const [start,end]=[ordered.indexOf(selectionAnchor),ordered.indexOf(id)].sort((a,b)=>a-b);
+  selection.clear();for(const key of ordered.slice(start,end+1))selection.add(key);
+  select(id,true);
+ }else if(event.ctrlKey||event.metaKey){
+  if(active!==null&&!selection.size)selection.add(active);
+  if(!selection.delete(id))selection.add(id);
+  selectionAnchor=id;
+  select(selection.has(id)?id:[...selection].at(-1)??null,true);
+ }else select(id);
  tree.querySelector(`[data-node="${active}"]`)?.focus();
 });
 tree.addEventListener("keydown",event=>{
@@ -437,7 +596,14 @@ tree.addEventListener("keydown",event=>{
   if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="d"){event.preventDefault();duplicateObject();return;}
  }
  const direction={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[event.key];
- if(!direction||!selected()||event.target.dataset.node!==String(active))return;
+ if(event.altKey&&["ArrowUp","ArrowDown"].includes(event.key)&&event.target.dataset.node===String(active)&&!search.value.trim()){
+  event.preventDefault();
+  const siblings=nodes.filter(node=>node.parent===selected().parent),index=siblings.findIndex(node=>node.id===active);
+  const up=event.key==="ArrowUp",target=siblings[index+(up?-1:1)];
+  if(target){nodes=dropBranch(nodes,active,target.id,up?"before":"after");sync();save();tree.querySelector(`[data-node="${active}"]`)?.focus();}
+  return;
+ }
+ if(!direction||!selected()||event.target.dataset.node!==String(active)||isLocked(active))return;
  event.preventDefault();
  const distance=snapping.checked?step()*(event.shiftKey?5:1):event.shiftKey?10:1,node=selected();
  for(const [key,delta] of [["x",direction[0]],["y",direction[1]]]){
@@ -467,13 +633,132 @@ for(const button of add.querySelectorAll("button")){
   select(id);save();
  });
 }
+const templates=document.createElement("details"),templatesTitle=document.createElement("summary");
+templatesTitle.textContent=tr("Object templates");addIcon(templatesTitle,"Grid");
+const [templateSearchLabel,templateSearch]=control("template-search","Search templates","search");
+const [templateLabel,templateChoice]=control("template-choice","Template","select");
+const templateSummary=document.createElement("p");templateSummary.className="st-help";
+const templateKey="roprofile.ui-editor.templates.v1",maxTemplates=12;
+let localTemplates=[];
+try{
+ const data=JSON.parse(localStorage.getItem(templateKey));
+ if(Array.isArray(data))localTemplates=data.slice(0,maxTemplates).map(decodeProject).filter(item=>item?.kind==="branch");
+}catch{}
+let matches=[];
+function showTemplate(){
+ const template=matches[Number(templateChoice.value)];
+ templateSummary.textContent=template?template.nodes.map(node=>node.name+" · "+node.kind).join(" / "):tr("No matching templates.");
+ insertTemplate.disabled=!template;removeTemplate.disabled=!localTemplates.includes(template);
+}
+function renderTemplates(){
+ const query=templateSearch.value.trim().toLocaleLowerCase();
+ matches=[...builtinTemplates.map(item=>({...item,name:tr(item.name)})),...localTemplates].filter(item=>item.name.toLocaleLowerCase().includes(query));
+ templateChoice.replaceChildren(...matches.map((item,i)=>new Option(item.name,String(i))));
+ showTemplate();
+}
+const insertTemplate=action("Insert template","Plus",()=>{
+ const node=selected(),parent=nest.checked&&canContain(node?.kind)?node.id:null;
+ const result=insertBranch(nodes,matches[Number(templateChoice.value)]?.nodes??[],parent);
+ if(!result){projectStatus.textContent=tr("The layout can contain up to 40 elements.");return;}
+ nodes=result.nodes;select(result.id);save();
+});
+const saveTemplate=action("Save branch as template","Download",()=>{
+ const node=selected();if(!node)return;
+ if(localTemplates.length>=maxTemplates){templateSummary.textContent=tr("The local template limit is 12.");return;}
+ if(!storeTemplates([...localTemplates,{name:node.name,nodes:branchNodes(nodes,node.id)}]))return;
+ templateSearch.value="";renderTemplates();templateChoice.value=String(matches.length-1);showTemplate();
+});
+function storeTemplates(next){
+ try{localStorage.setItem(templateKey,JSON.stringify(next.map(item=>encodeProject("branch",item.name,item.nodes))));}
+ catch{templateSummary.textContent=tr("Browser storage is unavailable. Save a project file to keep your changes.");return false;}
+ localTemplates=next;return true;
+}
+const removeTemplate=action("Delete local template","Trash",()=>{
+ const template=matches[Number(templateChoice.value)];
+ if(localTemplates.includes(template)&&storeTemplates(localTemplates.filter(item=>item!==template)))renderTemplates();
+});
+templateSearch.oninput=renderTemplates;templateChoice.onchange=showTemplate;
+templates.append(templatesTitle,templateSearchLabel,templateLabel,templateSummary,insertTemplate,saveTemplate,removeTemplate);
+templates.className="ui-editor-templates";add.after(templates);renderTemplates();
 remove.addEventListener("click",deleteObject);
 function deleteObject(){
  if(!selected())return;
  const parent=selected().parent;
- nodes=removeNode(nodes,active);
- select(parent??nodes[0]?.id??null);save();
+ for(const id of selection.size?selection:[active])nodes=removeNode(nodes,id);
+ const remaining=new Set(nodes.map(node=>node.id));
+ for(const flags of [hiddenInEditor,lockedInEditor])for(const id of flags)if(!remaining.has(id))flags.delete(id);
+ select(remaining.has(parent)?parent:nodes[0]?.id??null);save();
 }
+function isLocked(id){
+ for(let node=nodes.find(item=>item.id===id);node;node=nodes.find(item=>item.id===node.parent)){
+  if(lockedInEditor.has(node.id))return true;
+ }
+ return false;
+}
+function copyBranches(){
+ const candidates=selection.size?selection:new Set([active]);
+ branchClipboard=nodes.filter(node=>{
+  if(!candidates.has(node.id))return false;
+  for(let id=node.parent;id!==null;id=nodes.find(item=>item.id===id)?.parent??null)if(candidates.has(id))return false;
+  return true;
+ }).map(node=>branchNodes(nodes,node.id).map(item=>({...item})));
+}
+function pasteBranches(){
+ if(!branchClipboard.length)return;
+ const node=selected(),parent=canContain(node?.kind)?node.id:node?.parent??null;
+ let next=nodes,last;
+ for(const branch of branchClipboard){
+  const added=insertBranch(next,branch,parent);
+  if(!added){projectStatus.textContent=tr("The layout can contain up to 40 elements.");return;}
+  next=added.nodes;last=added.id;
+ }
+ nodes=next;select(last);save();
+}
+const contextMenu=document.createElement("div");
+contextMenu.className="ui-editor-context";contextMenu.setAttribute("popover","manual");
+workbench.append(contextMenu);
+document.addEventListener("pointerdown",event=>{
+ if(contextMenu.matches(":popover-open")&&!contextMenu.contains(event.target))contextMenu.hidePopover();
+});
+document.addEventListener("keydown",event=>{
+ if(event.key!=="Escape"||!contextMenu.matches(":popover-open"))return;
+ event.preventDefault();contextMenu.hidePopover();tree.querySelector(`[data-node="${active}"]`)?.focus();
+});
+function openTreeMenu(id,x,y){
+ if(id!==active)select(id);
+ const commands=[
+  ["Rename object","Edit",renameObject],["Copy branch","Copy",copyBranches],
+  ["Paste branch","Package",pasteBranches],["Duplicate branch","Copy",duplicateObject],
+  [hiddenInEditor.has(id)?"Show in editor":"Hide in editor","Eye",()=>togglePreviewFlag(hiddenInEditor)],
+  [lockedInEditor.has(id)?"Unlock in editor":"Lock in editor","Lock",()=>togglePreviewFlag(lockedInEditor)],
+  ["Delete selected element","Trash",deleteObject]
+ ];
+ contextMenu.replaceChildren(...commands.map(([label,image,run])=>{
+  const button=action(label,image,()=>{
+   contextMenu.hidePopover();run();
+   if(!form.contains(document.activeElement))tree.querySelector(`[data-node="${active}"]`)?.focus();
+  });
+  if(run===pasteBranches)button.disabled=!branchClipboard.length;
+  return button;
+ }));
+ if(!contextMenu.matches(":popover-open"))contextMenu.showPopover();
+ const bounds=contextMenu.getBoundingClientRect();
+ contextMenu.style.left=Math.max(4,Math.min(x,window.innerWidth-bounds.width-4))+"px";
+ contextMenu.style.top=Math.max(4,Math.min(y,window.innerHeight-bounds.height-4))+"px";
+ contextMenu.querySelector("button").focus();
+ function togglePreviewFlag(flags){if(!flags.delete(id))flags.add(id);sync();}
+}
+tree.addEventListener("contextmenu",event=>{
+ const row=event.target.closest("[data-node]");
+ if(!row||!contextMenu.showPopover)return;
+ event.preventDefault();openTreeMenu(Number(row.dataset.node),event.clientX,event.clientY);
+});
+tree.addEventListener("keydown",event=>{
+ const row=event.target.closest("[data-node]");
+ if(!row||!contextMenu.showPopover||!(event.key==="ContextMenu"||(event.shiftKey&&event.key==="F10")))return;
+ event.preventDefault();
+ const box=row.getBoundingClientRect();openTreeMenu(Number(row.dataset.node),box.left,box.bottom);
+});
 let dragNode=null,dropMarker=null;
 function clearDrop(){dropMarker?.removeAttribute("data-drop");dropMarker=null;}
 function targetDrop(event){
@@ -486,7 +771,7 @@ function targetDrop(event){
 }
 tree.addEventListener("dragstart",event=>{
  const item=event.target.closest("[data-node]");
- if(!item||search.value.trim()){event.preventDefault();return;}
+ if(!item||search.value.trim()||isLocked(Number(item.dataset.node))){event.preventDefault();return;}
  dragNode=Number(item.dataset.node);
  event.dataTransfer.effectAllowed="move";event.dataTransfer.setData("text/plain",String(dragNode));
 });
@@ -511,11 +796,11 @@ function editText(){
  const field=form.elements.text;field.focus();field.select();
 }
 workbench.addEventListener("keydown",event=>{
- if(event.defaultPrevented||event.target.closest("input,textarea,select,[contenteditable]"))return;
+ if(event.defaultPrevented||event.target.closest("dialog,input,textarea,select,[contenteditable],.ui-editor-context"))return;
  const key=event.key.toLowerCase(),mod=event.ctrlKey||event.metaKey;
  const run=mod&&key==="z"?(event.shiftKey?()=>restoreHistory(future,history):()=>restoreHistory(history,future)):
   mod&&key==="y"?()=>restoreHistory(future,history):
-  mod&&key==="s"?persist:mod&&key==="d"?duplicateObject:key==="delete"?deleteObject:key==="f2"?renameObject:key==="f4"?editText:key==="f"?focusLayer:null;
+  mod&&key==="s"?persist:mod&&key==="c"&&selected()&&window.getSelection()?.isCollapsed?copyBranches:mod&&key==="v"&&branchClipboard.length?pasteBranches:mod&&key==="d"?duplicateObject:key==="delete"?deleteObject:key==="f2"?renameObject:key==="f4"?editText:key==="f"?focusLayer:null;
  if(run){event.preventDefault();run();}
 });
 const keys=document.createElement("details"),keysTitle=document.createElement("summary"),keysHelp=document.createElement("p");
@@ -525,13 +810,26 @@ const textHelp=document.createElement("p");
 textHelp.textContent=tr("Double-click text on the canvas to edit it. Convert to Scale applies to the selected branch.");
 const viewHelp=document.createElement("p");
 viewHelp.textContent=tr("F brings the selected layer into view. Ctrl+S saves to this browser.");
-keys.append(keysTitle,keysHelp,textHelp,viewHelp);
-viewport.addEventListener("change",renderStage);
+const treeHelp=document.createElement("p");treeHelp.textContent=tr("Ctrl-click or Shift-click selects multiple rows for deletion. Alt+Up and Alt+Down reorder a branch.");
+const clipboardHelp=document.createElement("p");clipboardHelp.textContent=tr("Ctrl+C and Ctrl+V copy and paste branches. Right-click a row for editor visibility and locking.");
+const canvasHelp=document.createElement("p");canvasHelp.textContent=tr("Ctrl + wheel zooms the canvas. Hold the middle mouse button to pan.");
+keys.append(keysTitle,keysHelp,textHelp,viewHelp,treeHelp,clipboardHelp,canvasHelp);
+for(const [label,size] of [["Full HD","1920x1080"],["Phone landscape","720x390"],["Custom viewport","custom"]])viewport.add(new Option(tr(label),size));
+const [customWidthLabel,customWidth]=control("preview-width","Viewport width","number");
+const [customHeightLabel,customHeight]=control("preview-height","Viewport height","number");
+const customViewport=document.createElement("div");customViewport.className="ui-editor-custom-viewport";
+for(const [input,value] of [[customWidth,800],[customHeight,450]]){
+ Object.assign(input,{min:240,max:3840,step:1,value});
+ input.addEventListener("change",()=>{[customWidth.value,customHeight.value]=dimensions();renderStage();});
+}
+customViewport.append(customWidthLabel,customHeightLabel);stage.parentElement.before(customViewport);customViewport.hidden=true;
+viewport.addEventListener("change",()=>{customViewport.hidden=viewport.value!=="custom";renderStage();});
+
 let lastClick=null;
 stage.tabIndex=0;
 stage.addEventListener("pointerdown",event=>{
  const layer=event.target.closest("[data-node]");
- if(!layer||!event.isPrimary||event.button!==0)return;
+ if(!layer||!event.isPrimary||event.button!==0||isLocked(Number(layer.dataset.node)))return;
  event.preventDefault();
  select(Number(layer.dataset.node));
  stage.focus({preventScroll:true});
@@ -621,6 +919,29 @@ function zoomBy(delta){
  const current=Number(zoomBadge.textContent.replace("%",""))/100||1;
  zoom=Math.min(2,Math.max(.1,Math.round((current+delta)*100)/100));updateZoom();
 }
+canvasViewport.addEventListener("wheel",event=>{
+ if(!event.ctrlKey||event.deltaY===0)return;
+ event.preventDefault();
+ const before=stage.getBoundingClientRect(),x=(event.clientX-before.left)/before.width,y=(event.clientY-before.top)/before.height;
+ zoomBy(event.deltaY<0?.1:-.1);
+ const after=stage.getBoundingClientRect();
+ canvasViewport.scrollLeft+=after.left+x*after.width-event.clientX;
+ canvasViewport.scrollTop+=after.top+y*after.height-event.clientY;
+},{passive:false});
+let pan;
+canvasViewport.addEventListener("pointerdown",event=>{
+ if(event.button!==1)return;
+ event.preventDefault();
+ pan={x:event.clientX,y:event.clientY,left:canvasViewport.scrollLeft,top:canvasViewport.scrollTop};
+ canvasViewport.setPointerCapture(event.pointerId);
+ canvasViewport.classList.add("is-panning");
+});
+canvasViewport.addEventListener("pointermove",event=>{
+ if(!pan||!canvasViewport.hasPointerCapture(event.pointerId))return;
+ canvasViewport.scrollLeft=pan.left+pan.x-event.clientX;
+ canvasViewport.scrollTop=pan.top+pan.y-event.clientY;
+});
+canvasViewport.addEventListener("lostpointercapture",()=>{pan=null;canvasViewport.classList.remove("is-panning");});
 function fitView(){zoom=null;canvasViewport.scrollTop=canvasViewport.scrollLeft=0;updateZoom();}
 function focusLayer(){
  const item=stage.querySelector(`[data-node="${active}"]`);
@@ -650,7 +971,7 @@ function menu(label,entries){
 const togglePanel=key=>{arrangement[key]=!arrangement[key];placePanels();};
 menu("File",[newButton,["Rename project","Edit",()=>{projectTools.hidden=false;projectName.focus();}],importButton,saveProject,saveBranch,["Export Luau","Code",()=>lua.click()],deleteButton]);
 menu("Edit",[["Undo","ArrowLeft",()=>undo.click()],["Redo","ArrowRight",()=>redo.click()],["Rename object","Edit",renameObject],["Duplicate branch","Copy",duplicateObject],["Delete selected element","Trash",deleteObject]]);
-menu("Insert",[["Insert object","Plus",()=>{arrangement.hideExplorer=false;placePanels();insertKind.focus();}]]);
+menu("Insert",[["Object templates","Grid",()=>{arrangement.hideExplorer=false;placePanels();templates.open=true;templates.scrollIntoView({block:"nearest"});templateSearch.focus();}],["Insert object","Plus",()=>{arrangement.hideExplorer=false;placePanels();insertKind.focus();}]]);
 menu("View",[["Fullscreen","Monitor",()=>fullscreen.click()],["Show grid","Grid",()=>grid.click()],["Snap to grid","Grid",()=>snapping.click()],
  ["UI Explorer","Layers",()=>togglePanel("hideExplorer")],["Properties","Settings",()=>togglePanel("hideProperties")],
  ["Zoom in","Plus",()=>zoomBy(.1)],["Zoom out","Minus",()=>zoomBy(-.1)],["Fit view","Monitor",fitView],
@@ -661,7 +982,7 @@ lua.classList.replace("button-outline","button-primary");
 workbench.append(footer,projectStatus,keys);
 projectTools.hidden=true;
 function renderStatus(){
- const count=1+nodes.reduce((n,node)=>n+1+Number(node.radius>0&&node.kind!=="ScrollingFrame")+Number(node.stroke>0),0);
+ const count=1+nodes.reduce((n,node)=>n+1+Number(node.radius>0&&node.kind!=="ScrollingFrame")+Number(node.stroke>0)+Number(node.gradient),0);
  state.textContent=count+" "+tr("instances")+" · "+tr(saved?"Project saved":"Project in memory");
 }
 placePanels(false);

@@ -1,4 +1,4 @@
-import {branchNodes,decodeProject,dropBranch,encodeProject,insertBranch,parentSize,scaleNode} from "../docs/assets/studio-editor-projects.mjs";
+import {branchNodes,decodeProject,dropBranch,encodeProject,encodeLuauProject,decodeLuauProject,insertBranch,parentSize,scaleNode} from "../docs/assets/studio-editor-projects.mjs";
 import {exportLayout,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch} from "../docs/assets/studio-editor-core.mjs";
 import {studioRoutes,studioPath,canonicalToolHref,legacyToolHref} from "../docs/assets/studio-routes.mjs";
 import {renderStudioPage,renderStudioGuide} from "./render-studio-pages.mjs";
@@ -540,7 +540,7 @@ test("UI project files validate their version, shape and hierarchy",()=>{
  assert.equal(decodeProject(encodeProject("branch","Menu",nodes)),null);
  assert.equal(decodeProject(encodeProject("project","Menu",[{id:1,kind:"Frame",parent:null}])),null);
  assert.equal(decodeProject(encodeProject("project","Menu",[{...root,parent:2},child])),null);
- assert.equal(decodeProject(encodeProject("project","Menu",nodes).replace('"version": 1','"version": 9')),null);
+ assert.equal(decodeProject(encodeProject("project","Menu",nodes).replace('"version": 2','"version": 9')),null);
  const inserted=insertBranch(nodes,branchNodes(nodes,1),3);
  assert.deepEqual(inserted.nodes.slice(-2).map(node=>[node.id,node.parent]),[[4,3],[5,4]]);
  assert.equal(dropBranch(nodes,1,2,"inside"),nodes);
@@ -552,4 +552,31 @@ test("UI project files validate their version, shape and hierarchy",()=>{
  assert.equal(relative.width,0);
  assert.equal(relative.widthScale,0.5625);
  assert.ok(restoreNodes([root,relative]));
+});
+
+
+test("UI projects preserve FontFace and gradient stops while upgrading version 1",()=>{
+ const node={...makeNode(1,"TextLabel",null),fontFamily:"rbxasset://fonts/families/AmaticSC.json",fontWeight:"Bold",
+  gradient:true,gradientMiddle:true,gradientTime:.3,gradientMidTransparency:.6};
+ const file=encodeProject("project","Styles",[node]);
+ const restored=decodeProject(file).nodes;
+ assert.deepEqual(restored,[node]);
+ const code=exportLayout(restored);
+ assert.match(code,/Font.new\("rbxasset:\/\/fonts\/families\/AmaticSC.json", Enum.FontWeight.Bold/);
+ assert.match(code,/NumberSequenceKeypoint.new\(0.3, 0.6\)/);
+ assert.equal(decodeProject(file.replace("AmaticSC.json","unknown.json")),null);
+ const legacy=JSON.parse(file);legacy.version=1;
+ for(const key of ["fontFamily","fontWeight","fontStyle","gradient","gradientMid","gradientTime"])delete legacy.nodes[0][key];
+ const migrated=decodeProject(JSON.stringify(legacy));
+ assert.equal(migrated.nodes[0].fontFamily,"");
+ assert.equal(migrated.nodes[0].gradient,false);
+});
+
+
+test("generated Luau files restore Unicode projects and reject modified scripts",()=>{
+ const nodes=[{...makeNode(1,"TextLabel",null),text:"Привіт!"}];
+ const source=encodeLuauProject("Проєкт",nodes);
+ assert.deepEqual(decodeLuauProject(source.replaceAll("\n","\r\n")),{kind:"project",name:"Проєкт",nodes});
+ assert.equal(decodeLuauProject(source+"\nprint('extra')"),null);
+ assert.equal(decodeLuauProject("print('external')"),null);
 });

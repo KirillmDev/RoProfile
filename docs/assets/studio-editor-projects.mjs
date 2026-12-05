@@ -1,9 +1,12 @@
-import {canContain,limit,makeNode,restoreNodes,removeNode} from "./studio-editor-core.mjs?v=4";
+import {bounds,clamp,canContain,limit,makeNode,restoreNodes,removeNode,exportLayout} from "./studio-editor-core.mjs?v=5";
 
 export const projectLimit=8;
 export const fileLimit=256*1024;
 const format="roprofile.ui-editor";
-const version=1;
+const version=2;
+const addedInV2=new Set(["fontFamily","fontWeight","fontStyle","placeholder","active","textScaled","strokeTransparency","borderSize","borderColor",
+ "gradient","gradientStart","gradientMid","gradientEnd","gradientRotation","gradientMiddle","gradientTime",
+ "gradientStartTransparency","gradientMidTransparency","gradientEndTransparency"]);
 export function encodeProject(kind,name,nodes){
  return JSON.stringify({format,version,kind,name,nodes},null,2);
 }
@@ -11,8 +14,8 @@ export function decodeProject(text){
  if(typeof text!=="string"||text.length>fileLimit)return null;
  try{
   const {format:tag,version:v,kind,name,nodes:data}=JSON.parse(text);
-  if(tag!==format||v!==version||!["project","branch"].includes(kind)||typeof name!=="string"||!name.trim()||name.length>80)return null;
-  const fields=Object.keys(makeNode(1,"Frame",null));
+  if(tag!==format||![1,version].includes(v)||!["project","branch"].includes(kind)||typeof name!=="string"||!name.trim()||name.length>80)return null;
+  const fields=Object.keys(makeNode(1,"Frame",null)).filter(key=>v!==1||!addedInV2.has(key));
   if(!Array.isArray(data)||data.some(node=>!node||fields.some(key=>!Object.hasOwn(node,key))))return null;
   const nodes=restoreNodes(data);
   if(!nodes||(kind==="branch"&&nodes.filter(node=>node.parent===null).length!==1))return null;
@@ -74,12 +77,37 @@ export function parentSize(nodes,id,viewport){
   return [width,item.kind==="ScrollingFrame"?Math.max(height,item.canvasHeight):height];
  },viewport);
 }
-export function scaleNode(node,[width,height]){
+export function scaleNode(node,[width,height],scope="both",unit="scale"){
  const converted={...node};
- for(const [offset,scale,base,min] of [["x","xScale",width,-2],["y","yScale",height,-2],["width","widthScale",width,0],["height","heightScale",height,0]]){
-  const next=Number((node[scale]+node[offset]/base).toFixed(6));
-  if(!Number.isFinite(next)||next<min||next>2)return null;
-  converted[scale]=next;converted[offset]=0;
+ const position=[["x","xScale",width],["y","yScale",height]];
+ const size=[["width","widthScale",width],["height","heightScale",height]];
+ for(const [offset,scale,base] of scope==="position"?position:scope==="size"?size:[...position,...size]){
+  const value=unit==="offset"?node[offset]+node[scale]*base:node[scale]+node[offset]/base;
+  const field=unit==="offset"?offset:scale;
+  const [min,max]=bounds[field];
+  if(!Number.isFinite(value)||value<min||value>max)return null;
+  converted[field]=clamp(field,value);
+  converted[unit==="offset"?scale:offset]=0;
  }
  return converted;
+}
+
+
+const luauMarker="-- RoProfile UI project: ";
+export function encodeLuauProject(name,nodes){
+ const data=new TextEncoder().encode(encodeProject("project",name,nodes));
+ let binary="";
+ for(const byte of data)binary+=String.fromCharCode(byte);
+ return luauMarker+btoa(binary)+"\n"+exportLayout(nodes);
+}
+export function decodeLuauProject(text){
+ if(typeof text!=="string"||text.length>fileLimit||!text.startsWith(luauMarker))return null;
+ const lineBreak=text.indexOf("\n");
+ if(lineBreak<0)return null;
+ const code=text.slice(lineBreak+1).replace(/\r\n/g,"\n").trimEnd();
+ try{
+  const binary=atob(text.slice(luauMarker.length,lineBreak).trim());
+  const data=decodeProject(new TextDecoder("utf-8",{fatal:true}).decode(Uint8Array.from(binary,c=>c.charCodeAt(0))));
+  return data?.kind==="project"&&exportLayout(data.nodes)===code?data:null;
+ }catch{return null;}
 }
