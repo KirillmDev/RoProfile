@@ -123,3 +123,7 @@ Read with [AGENTS.md](AGENTS.md). This is the implementation order, not a claim 
 ## UI Editor 2.0 acceptance
 
 Creator Store anonymous search, verified texture IDs and PNG thumbnails were exercised against Roblox from the development branch. See [the progress log](UI_EDITOR_2_PROGRESS.md) for browser checks and open acceptance items. Native matching, original texture preview and release approval remain pending.
+
+## Professional Editor Workspace review
+
+The development branch has the dock, local editor settings and Chromium hierarchy regression coverage. See [editor progress](UI_EDITOR_2_PROGRESS.md) for the tested matrix and the remaining native and visual acceptance.

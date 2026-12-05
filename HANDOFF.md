@@ -4,7 +4,7 @@ Updated 2026-12-05. Read AGENTS.md, ROADMAP.md, AUDIT.md and this file before ed
 
 Latest UI Editor work and pending acceptance are documented in [UI_EDITOR_2_PROGRESS.md](UI_EDITOR_2_PROGRESS.md). Continue the development branch; the release remains unpublished. The current Studio model and checklist are in `scripts/fixtures/`.
 
-The latest test build uses the live anonymous Creator Store GET route and real Roblox thumbnails. Run `node scripts/preview-ui-editor.mjs` for localhost acceptance with the Worker image routes. The progress file records verified texture IDs, the original texture access blocker, and pending native and browser acceptance.
+The latest test build is the Professional Workspace overhaul on feat/ui-editor-2-workspace. Launch the editor from the localized tool entry page. Run node scripts/audit-editor-workspace.mjs for Chromium workspace acceptance and see the progress log for the remaining native checks. The branch retains the live Creator Store GET integration.
 
 ## UI Editor 2.0 development batch — 2026-12-05
 

@@ -1,0 +1,193 @@
+import assert from "node:assert/strict";
+import {spawn} from "node:child_process";
+import {mkdir} from "node:fs/promises";
+import {resolve} from "node:path";
+import {chromium} from "playwright";
+
+const port=Number(process.env.ROPROFILE_AUDIT_PORT??8102);
+const origin="http://127.0.0.1:"+port;
+const output=resolve(process.env.ROPROFILE_AUDIT_OUTPUT??"audit-screenshots/editor-workspace");
+const server=spawn(process.execPath,["scripts/preview-ui-editor.mjs"],{
+ env:{...process.env,ROPROFILE_PREVIEW_PORT:String(port)},stdio:["ignore","pipe","inherit"]
+});
+let browser;
+try{
+ await new Promise((resolve,reject)=>{
+  server.once("error",reject);server.once("exit",code=>reject(Error("Preview exited: "+code)));
+  server.stdout.once("data",resolve);
+ });
+ await mkdir(output,{recursive:true});
+ browser=await chromium.launch();
+ const context=await browser.newContext({viewport:{width:1366,height:768}});
+ await context.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
+ const page=await context.newPage();
+ page.setDefaultTimeout(8500);
+ const errors=[];page.on("pageerror",error=>errors.push(error.message));
+ const button=(name,scope=page)=>scope.getByRole("button",{name,exact:true});
+ const code=()=>page.locator("#ui-editor-code").inputValue();
+ const tree=page.locator("#ui-editor-tree");
+ const row=id=>tree.locator('[data-node="'+id+'"]');
+ const dialog=name=>page.getByRole("dialog",{name,exact:true});
+ async function menu(title,command){
+  const trigger=page.locator(".ui-editor-menus summary").filter({hasText:new RegExp("^"+title+"$")});
+  await trigger.click();await button(command,trigger.locator("..")).click();
+ }
+ async function close(name){await button("Close",dialog(name)).click();}
+ async function capture(name){await page.screenshot({path:resolve(output,name+".png"),animations:"disabled"});}
+ await page.goto(origin+"/studio/ui-editor/");
+ await button("Launch workspace").click();
+ assert.equal(await page.evaluate(()=>document.fullscreenElement),null);
+ assert.equal(await page.locator("#ui-editor-workbench").evaluate(el=>el.getBoundingClientRect().top),0);
+ assert.equal(await tree.getByText("StarterGui",{exact:true}).count(),1);
+ assert.doesNotMatch(await code(),/Instance.new\("StarterGui"\)/);
+ const setup=async()=>{
+  await page.evaluate(async()=>{
+   const {makeNode}=await import("/assets/studio-editor-core.mjs");
+   const make=(id,kind,parent,name,x,y)=>({...makeNode(id,kind,parent),name,x,y});
+   const nodes=[make(1,"Frame",null,"First container",44,64),
+    make(2,"TextLabel",1,"Move me",20,24),make(3,"TextButton",1,"Move too",185,90),
+    make(4,"Frame",null,"Second container",405,65),
+    make(5,"Frame",4,"Nested container",30,30),
+    make(6,"Frame",1,"Branch source",16,120),
+    make(7,"TextLabel",6,"Branch child",26,26)];
+   localStorage.setItem("roprofile.ui-editor.projects.v1",JSON.stringify({current:0,projects:[{name:"Hierarchy regression",nodes}]}));
+  });
+  await page.reload();
+  await row(2).waitFor();
+ };
+ await setup();
+ const parents=async()=>page.evaluate(()=>{
+  const saved=JSON.parse(localStorage.getItem("roprofile.ui-editor.projects.v1"));
+  return Object.fromEntries(saved.projects[saved.current].nodes.map(({id,parent})=>[id,parent]));
+ });
+ async function drag(source,target,mode){
+  const targetRow=row(target).locator("..");
+  const {width,height}=await targetRow.boundingBox();
+  await row(source).dragTo(targetRow,{targetPosition:{x:width-10,y:mode==="before"?2:mode==="after"?height-2:height/2}});
+ }
+ await drag(2,4,"inside");
+ assert.deepEqual(await parents(),{1:null,2:4,3:1,4:null,5:4,6:1,7:6});
+ assert.match(await code(),/element2\.Parent = element4/);
+ await button("Undo",page.locator(".ui-editor-toolbar")).click();assert.equal((await parents())[2],1);
+ await button("Redo",page.locator(".ui-editor-toolbar")).click();assert.equal((await parents())[2],4);
+ await drag(6,5,"inside");
+ assert.equal((await parents())[6],5);assert.equal((await parents())[7],6);assert.equal((await parents())[5],4);
+ await drag(2,1,"before");
+ assert.deepEqual(await tree.locator("[data-node]").evaluateAll(rows=>rows.map(row=>row.dataset.node)),["2","1","3","4","5","6","7"]);
+ await drag(2,4,"after");
+ assert.deepEqual(await tree.locator("[data-node]").evaluateAll(rows=>rows.map(row=>row.dataset.node)),["1","3","4","5","6","7","2"]);
+ await row(2).click();await row(3).click({modifiers:["Control"]});
+ await drag(2,5,"inside");
+ assert.equal((await parents())[2],5);assert.equal((await parents())[3],5);
+ assert.equal((await parents())[5],4);
+ await button("Editor settings").click();
+ const settings=dialog("Editor settings");
+ await settings.getByLabel("Density").selectOption("Compact");
+ await settings.getByLabel("Interface scale (%)").fill("115");
+ await settings.getByLabel("Interface scale (%)").blur();
+ await button("Toolbar",settings).click();
+ await settings.getByLabel("Toolbar labels").selectOption("Icons and text");
+ assert.equal(await page.locator("#ui-editor-workbench").getAttribute("data-toolbar-mode"),"Icons and text");
+ await capture("RoProfile-Editor-Settings-1366");
+ await close("Editor settings");
+ const edit=page.locator(".ui-editor-menus details").nth(1);
+ await edit.locator(":scope>summary").click();
+ const alignment=edit.locator(".ui-editor-submenu summary");
+ await alignment.press("ArrowRight");
+ assert.equal(await edit.locator(".ui-editor-submenu").getAttribute("open"),"");
+ await page.keyboard.press("Escape");await page.keyboard.press("Escape");
+ await page.reload();await button("Editor settings").click();
+ assert.equal(await settings.getByLabel("Density").inputValue(),"Compact");
+ assert.equal(await settings.getByLabel("Interface scale (%)").inputValue(),"115");
+ await button("Workspace",settings).click();
+ await settings.getByLabel("Explorer width").fill("305");await settings.getByLabel("Explorer width").blur();
+ assert.equal(await page.getByRole("separator",{name:"Resize Explorer"}).getAttribute("aria-valuenow"),"305");
+ await button("Reset workspace layout",settings).click();
+ assert.equal(await page.getByRole("separator",{name:"Resize Explorer"}).getAttribute("aria-valuenow"),"248");
+ await button("Reset to defaults",settings).click();await close("Editor settings");
+ await menu("Insert","Insert object");
+ const library=dialog("Insert object");
+ await library.getByRole("searchbox").fill("imagebutton");await button("ImageButton",library).click();
+ assert.match(await code(),/Instance.new\("ImageButton"\)/);
+ await menu("Insert","Object templates");
+ const templates=dialog("Object templates");
+ assert.ok(await templates.locator(".ui-editor-template-cards button").count()>8);
+ await templates.locator(".ui-editor-template-cards button").first().click();
+ await capture("RoProfile-Template-Library-1366");
+ await button("Insert template",templates).click();
+ const beforeTemplateDrag=await tree.locator("[data-node]").count();
+ await templates.locator(".ui-editor-template-cards button").first().dragTo(page.locator("#ui-editor-stage"),{targetPosition:{x:100,y:40}});
+ assert.ok(await tree.locator("[data-node]").count()>beforeTemplateDrag);
+ await close("Object templates");
+ await menu("Insert","Roblox Toolbox");await capture("RoProfile-Toolbox-1366");await close("Roblox Toolbox");
+ await button("Responsive UI Toolkit",page.locator(".ui-editor-toolbar")).click();
+ await capture("RoProfile-Responsive-Toolkit-1366");
+ await button("Compare device previews",dialog("Responsive UI Toolkit")).click();
+ assert.equal(await dialog("Compare device previews").locator("figure").count(),3);
+ await capture("RoProfile-Device-Comparison-1366");
+ await close("Compare device previews");
+ await dialog("Responsive UI Toolkit").getByRole("button",{name:"Close",exact:true}).click();
+ await button("Grid settings",page.locator(".ui-editor-toolbar")).click();
+ await close("Grid settings");
+ await tree.getByRole("button",{name:"ScreenGui",exact:true}).click();await close("ScreenGui");
+ await menu("Help","Desktop shortcuts");await close("Desktop shortcuts");
+ await row(7).click();
+ const beforeContext=await code();
+ await row(7).click({button:"right"});
+ assert.equal(await page.locator(".ui-editor-context:popover-open").count(),1);
+ await page.keyboard.press("Escape");
+ assert.equal(await code(),beforeContext);
+ const inspector=page.locator("#ui-editor-inspector");
+ await inspector.locator("summary").filter({hasText:/^FontFace$/}).click();
+ await button("Font picker",inspector).click();
+ await dialog("Font picker").getByLabel("Search fonts").fill("Amatic");
+ await button("Amatic SC",dialog("Font picker")).waitFor();
+ await capture("RoProfile-Font-Picker-1366");
+ await close("Font picker");
+ await inspector.locator("summary").filter({hasText:/^Gradient$/}).click();
+ await inspector.getByLabel("Enable gradient",{exact:true}).check();
+ await button("Gradient editor",inspector).click();
+ await capture("RoProfile-Gradient-Editor-1366");
+ await button("Stop color",dialog("Gradient editor")).click();
+ const picker=page.locator(".ui-editor-color-picker[open]");
+ await picker.locator("input[aria-label=HEX]").fill("#123456");
+ await capture("RoProfile-Color-Picker-1366");
+ await button("Apply color",picker).click();
+ assert.match(await code(),/18, 52, 86/);
+ await close("Gradient editor");
+ await setup();
+ const stage=page.locator("#ui-editor-stage");
+ await button("Select tool").click();
+ const frame=await stage.locator('[data-node="1"]').boundingBox(),canvas=await stage.boundingBox();
+ await page.mouse.move(canvas.x+2,canvas.y+2);await page.mouse.down();
+ await page.mouse.move(frame.x+frame.width+4,frame.y+frame.height+4,{steps:10});
+ assert.ok(await stage.locator(".ui-editor-marquee").isVisible());
+ await page.mouse.up();
+ assert.equal(await row(1).getAttribute("aria-pressed"),"true");
+ assert.equal(await row(2).getAttribute("aria-pressed"),"true");
+ await setup();
+ await button("Fullscreen",page.locator(".ui-editor-toolbar")).click();
+ await page.getByRole("button",{name:"Exit fullscreen",exact:true}).waitFor();
+ await page.getByRole("button",{name:"Exit fullscreen",exact:true}).click();
+ for(const [width,height] of [[1920,1080],[1366,768],[1280,720],[768,1024],[390,844],[360,800]]){
+  await page.setViewportSize({width,height});
+  const bounds=await page.locator("#ui-editor-workbench").boundingBox();
+  assert.ok(bounds.x===0&&bounds.width===width&&bounds.height===height);
+  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  if(width!==360)await capture("RoProfile-Workspace-"+width+"x"+height);
+ }
+ await page.evaluate(()=>localStorage.setItem("roprofile.appearance.v1",JSON.stringify({theme:"light"})));
+ await page.setViewportSize({width:1366,height:768});await page.reload();
+ assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
+ await capture("RoProfile-Workspace-Light-1366");
+ for(const [lang,label] of [["ru","Настройки редактора"],["uk","Налаштування редактора"]]){
+  await page.goto(origin+"/"+lang+"/studio/ui-editor/");
+  await page.locator("#ui-editor-workbench .ui-editor-title-actions").getByRole("button",{name:label,exact:true}).click();
+  await dialog(label).waitFor();
+ }
+ assert.deepEqual(errors,[]);
+ console.log("Editor workspace: hierarchy, grouped drops, Undo/Redo, settings persistence, templates, panels, marquee and six viewport sizes passed.");
+}finally{
+ await browser?.close();
+ server.kill();
+}
