@@ -155,3 +155,8 @@ Tests in this batch: 54 static tests, targeted Chromium workbench and feature fl
 - Release: run full browser and static suites, PWA and three locales, do visual comparison on 1920×1080 and 1366×768 and check mobile. Verify actual Studio imports/LocalScript output, document supported/approximate behavior, update changelog and publish verified scope.
 
 Use the original brief for exact expectations. This checklist records remaining work without removing requirements.
+
+## Responsive anchor and conversion review follow-up
+
+- Anchor changes now use the measured local canvas size when available and compensate for the preview transform origin under UIScale and rotation. Conversion review rejects changes to ScreenGui settings made after the preview was created.
+- Committed in 1802a7d. Browser and native regressions are not yet run for this change. Safe inset geometry and clipping remain open, as do the remaining acceptance requirements and Image Assets/Toolbox. No main merge or production deployment.
