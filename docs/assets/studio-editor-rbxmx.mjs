@@ -1,5 +1,5 @@
-import {layoutSchemas,nodeLayout,normalizeLayout} from "./studio-editor-layouts.mjs?v=2";
-import {flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,limit,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp} from "./studio-editor-core.mjs?v=11";
+import {layoutSchemas,nodeLayout,normalizeLayout} from "./studio-editor-layouts.mjs?v=3";
+import {automaticSizes,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,limit,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp} from "./studio-editor-core.mjs?v=12";
 
 const escapeXml=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"})[char]);
 const tag=(name,value)=>`<${name}>${value}</${name}>`;
@@ -20,6 +20,7 @@ const imageFields=[["Content","Image","image"],["float","ImageTransparency","ima
 const textBox=[["string","PlaceholderText","placeholder"],["Color3","PlaceholderColor3","placeholderColor"],["bool","ClearTextOnFocus","clearText"],["bool","MultiLine","multiLine"],["bool","TextEditable","textEditable"]];
 const group=[["Color3","GroupColor3","groupColor"],["float","GroupTransparency","groupTransparency"]];
 const tokens=[
+ ["AutomaticSize","automaticSize",automaticSizes],
  ["TextXAlignment","horizontal",["Left","Right","Center"]],
  ["TextYAlignment","vertical",["Top","Center","Bottom"]],
  ["ScaleType","scaleType",["Stretch","Slice","Tile","Fit","Crop"]],
@@ -30,7 +31,7 @@ function fields(kind){
   ...(kind==="TextBox"?textBox:[]),...(kind==="CanvasGroup"?group:[])];
 }
 function enumFields(kind){
- return tokens.filter(([name])=>name==="BorderMode"||(name==="ScaleType"?isImage(kind):isText(kind)));
+ return tokens.filter(([name])=>name==="BorderMode"||name==="AutomaticSize"||(name==="ScaleType"?isImage(kind):isText(kind)));
 }
 const encode=(type,value)=>type==="Color3"?rgb(value):type==="Content"?tag(value?"url":"null",value?"rbxassetid://"+value:""):escapeXml(value);
 const pair=(name,x,y)=>property("Vector2",name,vector(["X","Y"],[x,y]));
@@ -64,7 +65,7 @@ export function exportRbxmx(nodes,screen){
      spec.type==="UDim"?vector(["S","O"],value):spec.type==="UDim2"?vector(["XS","XO","YS","YO"],value):value);
    }).join(""));
    if(node.radius&&node.kind!=="ScrollingFrame")modifiers+=item("UICorner",property("UDim","CornerRadius",vector(["S","O"],[0,node.radius])));
-   if(node.stroke)modifiers+=item("UIStroke",property("float","Thickness",node.stroke)+property("float","Transparency",node.strokeTransparency)+
+   if(node.stroke)modifiers+=item("UIStroke",property("bool","Enabled",node.strokeEnabled)+property("float","Thickness",node.stroke)+property("float","Transparency",node.strokeTransparency)+
     property("Color3","Color",rgb(node.strokeColor))+property("token","ApplyStrokeMode",1),node.gradient&&node.gradientTarget==="stroke"?gradient:"");
    if(node.gradient&&node.gradientTarget==="object"&&hasObjectGradient(node.kind))modifiers+=gradient;
    if(node.aspectConstraint)modifiers+=item("UIAspectRatioConstraint",property("float","AspectRatio",node.ratio)+property("token","AspectType",0));
@@ -171,6 +172,7 @@ export function importRbxmx(source){
     }
     if(type==="UICorner"){node.radius=number(direct(read(p,"CornerRadius"),"O"));return true;}
     if(type==="UIStroke"){
+     if(read(p,"Enabled"))node.strokeEnabled=decode("bool",read(p,"Enabled"));
      node.stroke=get("Thickness",1);node.strokeTransparency=get("Transparency",0);
      if(read(p,"Color"))node.strokeColor=decode("Color3",read(p,"Color"));
      for(const sub of child.children)if(sub.tagName==="Item"&&!modifier(sub,"stroke"))omitted.add(sub.getAttribute("class"));

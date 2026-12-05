@@ -357,3 +357,5 @@ main.ui-editor{max-width:none;width:min(100%,1840px);margin-inline:auto}
 .ui-editor-comparison-controls[hidden]{display:none}
 .ui-editor-comparison-controls label{display:grid;gap:4px;font-size:.8rem}
 .ui-editor-comparison-controls select{width:100%;min-width:0}
+.ui-editor-menu .button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ui-editor-menu .button{white-space:normal;line-height:1.25}

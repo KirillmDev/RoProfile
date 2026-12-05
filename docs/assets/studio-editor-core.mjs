@@ -1,4 +1,4 @@
-import {layoutSchemas,normalizeLayout,nodeLayout,layoutLuau} from "./studio-editor-layouts.mjs?v=2";
+import {layoutSchemas,normalizeLayout,nodeLayout,layoutLuau} from "./studio-editor-layouts.mjs?v=3";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {colorValue} from "./studio-core.mjs?v=2";
 import {quoteLuau,screenGuiLines} from "./studio-ui-core.mjs?v=3";
@@ -20,6 +20,7 @@ export function paddedSize(node,width,height){
  const [left,right,top,bottom]=paddingInsets(node,width,height);
  return [Math.max(1,width-left-right),Math.max(1,height-top-bottom)];
 }
+export const automaticSizes=["None","X","Y","XY"];
 export const bounds={paddingLeftScale:[0,2,.000001],paddingRightScale:[0,2,.000001],paddingTopScale:[0,2,.000001],paddingBottomScale:[0,2,.000001],flexGrow:[0,100,.01],flexShrink:[0,100,.01],uiScale:[.01,5,.01],paddingLeft:[0,4096],paddingRight:[0,4096],paddingTop:[0,4096],paddingBottom:[0,4096],listGap:[0,512],groupTransparency:[0,1,.01],layoutOrder:[-100000,100000],selectionOrder:[-100000,100000],x:[-4096,4096],y:[-4096,4096],width:[0,4096],height:[0,4096],radius:[0,1000],textSize:[1,100], xScale:[-2,2,.000001],yScale:[-2,2,.000001],widthScale:[0,2,.000001],heightScale:[0,2,.000001],
  anchorX:[0,1,.01],anchorY:[0,1,.01],rotation:[-180,180],transparency:[0,1,.01],textTransparency:[0,1,.01],imageTransparency:[0,1,.01],zIndex:[1,100],stroke:[0,20],strokeTransparency:[0,1,.01],borderSize:[0,20],gradientRotation:[-180,180],gradientOffsetX:[-2,2,.01],gradientOffsetY:[-2,2,.01],gradientTime:[.01,.99,.01],gradientStartTransparency:[0,1,.01],gradientMidTransparency:[0,1,.01],gradientEndTransparency:[0,1,.01],canvasHeight:[1,8192],ratio:[.001,4096,.001],minWidth:[0,8192],minHeight:[0,8192],maxWidth:[1,8192],maxHeight:[1,8192],minText:[1,100],maxText:[1,100]};
 export function clamp(key,value){
@@ -32,7 +33,7 @@ export function makeNode(id,kind,parent){
   radius:kind==="ScrollingFrame"?0:12,color:canContain(kind)?"#233557":"#4569d8",textColor:"#ffffff",text:canContain(kind)?"":kind,textSize:18,xScale:0,yScale:0,widthScale:0,heightScale:0,anchorX:0,anchorY:0,rotation:0,zIndex:Math.min(id,100),
   transparency:0,textTransparency:0,imageTransparency:0,visible:true,clip:false,wrapped:true,
   horizontal:"Center",vertical:"Center",font:"SourceSans",fontFamily:"",fontWeight:"Regular",fontStyle:"Normal",
-  flexEnabled:false,flexMode:"None",flexGrow:1,flexShrink:1,flexAlignment:"Automatic",paddingLeftScale:0,paddingRightScale:0,paddingTopScale:0,paddingBottomScale:0,uiScale:1,paddingLeft:0,paddingRight:0,paddingTop:0,paddingBottom:0,layout:null,listLayout:"None",listGap:0,placeholder:"",placeholderColor:"#b2b2b2",clearText:true,multiLine:false,textEditable:true,groupColor:"#ffffff",groupTransparency:0,
+  automaticSize:"None",strokeEnabled:true,flexEnabled:false,flexMode:"None",flexGrow:1,flexShrink:1,flexAlignment:"Automatic",paddingLeftScale:0,paddingRightScale:0,paddingTopScale:0,paddingBottomScale:0,uiScale:1,paddingLeft:0,paddingRight:0,paddingTop:0,paddingBottom:0,layout:null,listLayout:"None",listGap:0,placeholder:"",placeholderColor:"#b2b2b2",clearText:true,multiLine:false,textEditable:true,groupColor:"#ffffff",groupTransparency:0,
   imageColor:"#ffffff",scaleType:"Stretch",interactable:true,selectable:["TextButton","ImageButton","TextBox","ScrollingFrame"].includes(kind),
   layoutOrder:0,selectionOrder:0,borderMode:"Outline",active:["TextButton","ImageButton","ScrollingFrame"].includes(kind),textScaled:false,stroke:0,strokeColor:"#ffffff",strokeTransparency:0,borderSize:0,borderColor:"#1b2a35",
   gradient:false,gradientStart:"#ffffff",gradientMid:"#aaaaaa",gradientEnd:"#666666",gradientRotation:0,gradientMiddle:false,gradientTime:.5,gradientStartTransparency:0,gradientMidTransparency:0,gradientEndTransparency:0,gradientColors:null,gradientTransparency:null,gradientOffsetX:0,gradientOffsetY:0,gradientTarget:"object",image:"",canvasHeight:500,aspectConstraint:false,ratio:1,sizeConstraint:false,minWidth:0,minHeight:0,maxWidth:8192,maxHeight:8192,textConstraint:false,minText:8,maxText:36};
@@ -60,6 +61,7 @@ export function restoreNodes(raw){
   if(!["None","Vertical","Horizontal"].includes(node.listLayout)||node.listLayout!=="None"&&!canContain(node.kind))return null;
   if(node.layout!==null){node.layout=canContain(node.kind)?normalizeLayout(node.layout):null;if(!node.layout)return null;}
   if(typeof node.flexEnabled!=="boolean"||!flexModes.includes(node.flexMode)||!lineAlignments.includes(node.flexAlignment))return null;
+  if(!automaticSizes.includes(node.automaticSize)||typeof node.strokeEnabled!=="boolean")return null;
   known.set(node.id,node);result.push(node);
  }
  return result;
@@ -140,8 +142,10 @@ export function gradientStops(node){
  return times.map(time=>[time,sequenceValue(colors,time),sequenceValue(alpha,time)]);
 }
 
-export function logicalNodeSize(node,pw,ph){
+export function logicalNodeSize(node,pw,ph,content=[0,0]){
  let width=Math.max(1,node.width+node.widthScale*pw),height=Math.max(1,node.height+node.heightScale*ph);
+ if(node.automaticSize.includes("X"))width=Math.max(width,Math.min(pw,content[0]));
+ if(node.automaticSize.includes("Y"))height=Math.max(height,Math.min(ph,content[1]));
  if(node.sizeConstraint){
   width=Math.max(node.minWidth,Math.min(node.maxWidth,width));
   height=Math.max(node.minHeight,Math.min(node.maxHeight,height));
@@ -202,10 +206,11 @@ export function exportLayout(nodes,screen){
   if(isImage(item.kind))lines.push(`${node}.Image = "${item.image?"rbxassetid://"+item.image:""}"`,`${node}.ImageTransparency = ${item.imageTransparency}`,`${node}.ImageColor3 = ${colorValue(item.imageColor).luau}`,`${node}.ScaleType = Enum.ScaleType.${item.scaleType}`);
   if(item.kind==="CanvasGroup")lines.push(`${node}.GroupColor3 = ${colorValue(item.groupColor).luau}`,`${node}.GroupTransparency = ${item.groupTransparency}`);
   if(item.kind==="ScrollingFrame")lines.push(`${node}.CanvasSize = UDim2.fromOffset(0, ${item.canvasHeight})`,`${node}.ScrollingDirection = Enum.ScrollingDirection.Y`);
+  if(item.automaticSize!=="None")lines.push(`${node}.AutomaticSize = Enum.AutomaticSize.${item.automaticSize}`);
   if(item.stroke){
    const stroke="stroke"+item.id;
    lines.push(`local ${stroke} = Instance.new("UIStroke")`,`${stroke}.ApplyStrokeMode = Enum.ApplyStrokeMode.Border`,
-    `${stroke}.Thickness = ${item.stroke}`,`${stroke}.Transparency = ${item.strokeTransparency}`,`${stroke}.Color = ${colorValue(item.strokeColor).luau}`,`${stroke}.Parent = ${node}`);
+    ...(!item.strokeEnabled?[`${stroke}.Enabled = false`]:[]),`${stroke}.Thickness = ${item.stroke}`,`${stroke}.Transparency = ${item.strokeTransparency}`,`${stroke}.Color = ${colorValue(item.strokeColor).luau}`,`${stroke}.Parent = ${node}`);
   }
   if(item.gradient&&(item.gradientTarget==="stroke"?item.stroke>0:hasObjectGradient(item.kind))){
    const gradient="gradient"+item.id,{colors,alpha}=gradientSequences(item);

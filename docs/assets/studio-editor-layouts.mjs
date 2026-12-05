@@ -71,6 +71,10 @@ function tableBoxes(layout,items,bounds,size,childrenOf){
   let cursor=0;
   cells.forEach((cell,j)=>{
    const origin=[0,0],cellSize=[...dimensions];origin[inner]=cursor;cellSize[inner]=sizes[inner][j];
+   if(cell.sizeConstraint){
+    cellSize[0]=Math.min(cell.maxWidth,Math.max(cell.minWidth,cellSize[0]));
+    cellSize[1]=Math.min(cell.maxHeight,Math.max(cell.minHeight,cellSize[1]));
+   }
    result.set(cell.id,{position:origin,dimensions:cellSize});cursor+=sizes[inner][j]+gaps[inner];
   });
   pos[outer]+=sizes[outer][i]+gaps[outer];

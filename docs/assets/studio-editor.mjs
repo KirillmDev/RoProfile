@@ -1,13 +1,13 @@
-import {layoutSchemas,nodeLayout,normalizeLayout,layoutBoxes} from "./studio-editor-layouts.mjs?v=2";
-import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=5";
-import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment} from "./studio-editor-geometry.mjs?v=6";
-import {createSequenceEditor} from "./studio-editor-sequence.mjs?v=6";
-import {builtinTemplates} from "./studio-editor-templates.mjs?v=8";
+import {layoutSchemas,nodeLayout,normalizeLayout,layoutBoxes} from "./studio-editor-layouts.mjs?v=3";
+import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=6";
+import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment} from "./studio-editor-geometry.mjs?v=7";
+import {createSequenceEditor} from "./studio-editor-sequence.mjs?v=7";
+import {builtinTemplates} from "./studio-editor-templates.mjs?v=9";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
-import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=9";
-import {tr as translate} from "./locales.mjs?v=2.4.42";
-import {paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage} from "./studio-editor-core.mjs?v=11";
+import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=10";
+import {tr as translate} from "./locales.mjs?v=2.4.43";
+import {automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage} from "./studio-editor-core.mjs?v=12";
 
 const $=selector=>document.querySelector(selector);
 const tr=label=>{
@@ -79,7 +79,7 @@ for(const [title,entries] of [["Position",[["xScale","X scale"],["x","X offset"]
 }
 for(const rows of form.querySelectorAll(".ui-editor-fields"))if(!rows.children.length)rows.remove();
 
-section("Layer appearance", [["visible","Visible","checkbox"],["active","Active object","checkbox"],["clip","Clip descendants","checkbox"],["transparency","Background transparency","number"],["stroke","Stroke width","number"],["strokeColor","Stroke color","color"],["strokeTransparency","Stroke transparency","number"],
+section("Layer appearance", [["visible","Visible","checkbox"],["active","Active object","checkbox"],["clip","Clip descendants","checkbox"],["transparency","Background transparency","number"],["stroke","Stroke width","number"],["strokeColor","Stroke color","color"],["strokeTransparency","Stroke transparency","number"],["strokeEnabled","Stroke enabled","checkbox"],
  ["borderSize","Border size","number"],["borderColor","Border color","color"]]);
 const [, [fontFamilyInput]]=section("FontFace", [["fontFamily","Font family","select"],["fontWeight","Font weight","select",fontWeights],["fontStyle","Font style","select",["Normal","Italic"]]]);
 fontFamilyInput.add(new Option(tr("Legacy font"),""));
@@ -159,6 +159,7 @@ componentKind.onchange=()=>{
 section("Spacing and scale",[...paddingSides.map(side=>["padding"+side+"Scale","Padding "+side.toLowerCase()+" scale","number"]),["uiScale","UI scale","number"],["paddingLeft","Padding left","number"],["paddingRight","Padding right","number"],["paddingTop","Padding top","number"],["paddingBottom","Padding bottom","number"]]);
 section("Flex item",[["flexEnabled","Enable flex item","checkbox"],["flexMode","Flex mode","select",flexModes],
  ["flexGrow","Grow ratio","number"],["flexShrink","Shrink ratio","number"],["flexAlignment","Item line alignment","select",lineAlignments]]);
+section("Automatic sizing",[["automaticSize","Automatic size","select",automaticSizes]]);
 const fields=[...form.querySelectorAll("[name]")].filter(field=>field!==parentChoice&&field!==componentKind);
 const toolbar=document.createElement("div");toolbar.className="ui-editor-toolbar";workbench.prepend(toolbar);
 const [gridLabel,grid]=control("grid","Show grid","checkbox");
@@ -582,7 +583,7 @@ function fontPreview(node){
   const key="RoProfilePreview"+loadedFonts.size;
   const face=new FontFace(key,`url("/assets/fonts/${encodeURI(file)}")`,{weight:file.includes("[wght]")?"100 900":String(weight)});
   loadedFonts.set(file,key);
-  face.load().then(loaded=>document.fonts.add(loaded)).catch(()=>{});
+  face.load().then(loaded=>{document.fonts.add(loaded);if(!drag)renderStage();}).catch(()=>{});
  }
  return loadedFonts.get(file)+", system-ui";
 }
@@ -592,7 +593,7 @@ function gradientPaint(node,base,transparency,rotation,offset=0){
   `color-mix(in srgb, ${colorAt(color)} ${(1-transparency)*(1-alpha)*100}%, transparent) ${time*100+offset}%`);
  return `linear-gradient(${rotation+90}deg, ${stops.join(", ")})`;
 }
-function strokeGradient(node){return node.gradient&&node.gradientTarget==="stroke"&&node.stroke>0;}
+function strokeGradient(node){return node.strokeEnabled&&node.gradient&&node.gradientTarget==="stroke"&&node.stroke>0;}
 function objectGradient(node){return node.gradient&&node.gradientTarget==="object"&&hasObjectGradient(node.kind);}
 const renderedGeometry=new WeakMap();
 function placeGizmo(){
@@ -653,6 +654,38 @@ function fittedTextSize(node,text,width,height,family,weight,style){
  }
  return low;
 }
+function measureAutomaticSize(node,pw,ph,children,measure){
+ if(node.automaticSize==="None")return logicalNodeSize(node,pw,ph);
+ const [width,height]=logicalNodeSize(node,pw,ph);
+ const content=[0,0],text=node.text||(node.kind==="TextBox"?node.placeholder:"");
+ if(isText(node.kind)&&!node.textScaled&&text&&textMetrics){
+  const family=fontPreview(node),weight=node.fontFamily?(fontWeights.indexOf(node.fontWeight)+1)*100:node.font.endsWith("Bold")?700:400;
+  textMetrics.font=`${node.fontStyle==="Italic"?"italic":"normal"} ${weight} ${node.textSize}px ${family}`;
+  let lines=0;
+  for(const line of text.split("\n")){
+   if(!node.wrapped){content[0]=Math.max(content[0],textMetrics.measureText(line).width);lines++;continue;}
+   let row="";
+   for(const word of line.split(/\s+/)){
+    const next=row?row+" "+word:word;
+    if(row&&textMetrics.measureText(next).width>width){lines++;row=word;}else row=next;
+   }
+   lines++;
+  }
+  content[1]=lines*node.textSize*1.1;
+ }
+ const inner=paddedSize(node,width,height);
+ const nested=children.get(node.id)??[],component=nodeLayout(node);
+
+ const arranged=layoutBoxes(component,nested,...inner,measure,0,id=>children.get(id)??[]);
+ for(const child of nested){
+  if(!child.visible)continue;
+  const box=arranged.get(child.id),[w,h]=box?.dimensions??measure(child,...inner);
+  const [x,y]=box?.position??[child.x+child.xScale*inner[0]-child.anchorX*w,child.y+child.yScale*inner[1]-child.anchorY*h];
+  if(!box?.hidden){content[0]=Math.max(content[0],x+w);content[1]=Math.max(content[1],y+h);}
+ }
+ const padding=paddingInsets(node,width,height);
+ return logicalNodeSize(node,pw,ph,[content[0]+padding[0]+padding[1],content[1]+padding[2]+padding[3]]);
+}
 function renderLayers(surface,w,h,items,preview,editing=false){
  const scrollPositions=new Map([...surface.querySelectorAll("[data-scroll]")].map(el=>[el.dataset.scroll,el.scrollTop]));
  const insets=new Map(),scales=new Map();
@@ -661,6 +694,12 @@ function renderLayers(surface,w,h,items,preview,editing=false){
   if(!children.has(item.parent))children.set(item.parent,[]);
   children.get(item.parent).push(item);
  }
+ const measurements=new Map();
+ function measure(node,width,height){
+  const key=node.id+":"+width+":"+height;
+  if(!measurements.has(key))measurements.set(key,measureAutomaticSize(node,width,height,children,measure));
+  return measurements.get(key);
+ }
  surface.replaceChildren();
  items.forEach(item=>{
   const node=editing&&item.id===colorDraft?.id?{...item,...colorDraft.values}:item;
@@ -668,7 +707,7 @@ function renderLayers(surface,w,h,items,preview,editing=false){
   const [pw,ph]=sizes.get(node.parent)??[w,h];
   const assigned=positions.get(node.id),padding=insets.get(node.parent)??[0,0,0,0];
   const innerWidth=Math.max(1,pw-padding[0]-padding[1]),innerHeight=Math.max(1,ph-padding[2]-padding[3]);
-  const [nw,nh]=assigned?.dimensions??logicalNodeSize(node,innerWidth,innerHeight);
+  const [nw,nh]=assigned?.dimensions??measure(node,innerWidth,innerHeight);
   const [rawX,rawY]=assigned?.position??[node.x+node.xScale*innerWidth-node.anchorX*nw,node.y+node.yScale*innerHeight-node.anchorY*nh];
   const x=rawX+padding[0],y=rawY+padding[2];
   const ancestorScale=scales.get(node.parent)??1;
@@ -677,13 +716,15 @@ function renderLayers(surface,w,h,items,preview,editing=false){
   const scrolling=node.kind==="ScrollingFrame",canvasHeight=scrolling?Math.max(nh,node.canvasHeight):nh;
   sizes.set(node.id,[nw,canvasHeight]);
   insets.set(node.id,paddingInsets(node,nw,canvasHeight));
-  for(const [id,point] of layoutBoxes(nodeLayout(node),children.get(node.id)??[],...paddedSize(node,nw,canvasHeight),logicalNodeSize,pageIndex.get(node.id),id=>children.get(id)??[]))positions.set(id,point);
+  for(const [id,point] of layoutBoxes(nodeLayout(node),children.get(node.id)??[],...paddedSize(node,nw,canvasHeight),measure,pageIndex.get(node.id),id=>children.get(id)??[]))positions.set(id,point);
   element.className="ui-editor-layer";element.dataset.node=String(node.id);
   element.classList.toggle("is-selected",editing&&!preview&&(node.id===active||selection.has(node.id)));
   element.hidden=Boolean(assigned?.hidden)||!node.visible||hiddenInEditor.has(node.id)||preview&&projects[current].screen?.Enabled===false;
   if(node.kind==="CanvasGroup")element.style.opacity=1-node.groupTransparency;
   const radians=node.gradientRotation*Math.PI/180;
-  const offset=(node.gradientOffsetX*Math.cos(radians)+node.gradientOffsetY*Math.sin(radians))*100;
+  const direction=[Math.cos(radians),Math.sin(radians)];
+  const gradientLength=Math.abs(nw*direction[0])+Math.abs(nh*direction[1]);
+  const offset=gradientLength?(node.gradientOffsetX*nw*direction[0]+node.gradientOffsetY*nh*direction[1])/gradientLength*100:0;
   Object.assign(element.style,{left:x/pw*100+"%",top:y/ph*100+"%",width:nw/pw*100+"%",height:nh/ph*100+"%",
    background:objectGradient(node)?gradientPaint(node,node.color,node.transparency,node.gradientRotation,offset):
     `color-mix(in srgb, ${node.color} ${(1-node.transparency)*100}%, transparent)`,
@@ -691,7 +732,7 @@ function renderLayers(surface,w,h,items,preview,editing=false){
    transform:`rotate(${node.rotation}deg) scale(${node.uiScale})`,transformOrigin:node.uiScale===1?"":`${node.anchorX*100}% ${node.anchorY*100}%`,overflow:node.clip&&node.rotation===0?"hidden":"visible",
    boxShadow:[
     node.borderSize?`inset 0 0 0 ${node.borderSize/w*100}cqw ${node.borderColor}`:null,
-    node.stroke&&!strokeGradient(node)?`0 0 0 ${node.stroke/w*100}cqw color-mix(in srgb, ${node.strokeColor} ${(1-node.strokeTransparency)*100}%, transparent)`:null
+    node.strokeEnabled&&node.stroke&&!strokeGradient(node)?`0 0 0 ${node.stroke/w*100}cqw color-mix(in srgb, ${node.strokeColor} ${(1-node.strokeTransparency)*100}%, transparent)`:null
    ].filter(Boolean).join(", ")||"none"});
   if(isText(node.kind)||isImage(node.kind)||["ViewportFrame","VideoFrame"].includes(node.kind)){
    const content=document.createElement("span"),align={Left:"start",Center:"center",Right:"end",Top:"start",Bottom:"end"};
@@ -969,7 +1010,7 @@ const apiNames={name:"Name",x:"Position.X.Offset",y:"Position.Y.Offset",xScale:"
  anchorX:"AnchorPoint.X",anchorY:"AnchorPoint.Y",rotation:"Rotation",zIndex:"ZIndex",radius:"CornerRadius.Offset",
  color:"BackgroundColor3",transparency:"BackgroundTransparency",visible:"Visible",clip:"ClipsDescendants",
  text:"Text",textColor:"TextColor3",fontFamily:"FontFace.Family",fontWeight:"FontFace.Weight",fontStyle:"FontFace.Style",
- textSize:"TextSize",textScaled:"TextScaled",wrapped:"TextWrapped",image:"Image",placeholder:"PlaceholderText"};
+ automaticSize:"GuiObject.AutomaticSize",strokeEnabled:"UIStroke.Enabled",textSize:"TextSize",textScaled:"TextScaled",wrapped:"TextWrapped",image:"Image",placeholder:"PlaceholderText"};
 const commonProperties=new Set(["visible","active","clip","color","transparency","rotation","zIndex","borderColor","borderSize"]);
 const simpleProperties=new Set(["name","x","y","width","height","color","radius","text","textSize","textColor","visible","image"]);
 const inspectorProperties=fields.map(field=>{
@@ -1806,7 +1847,18 @@ function menu(label,entries){
  details.append(summary,body);menus.append(details);
  details.addEventListener("toggle",()=>{if(details.open)for(const peer of menus.children)if(peer!==details)peer.open=false;});
  body.addEventListener("click",event=>{if(event.target.closest("button"))details.open=false;});
- details.addEventListener("keydown",event=>{if(event.key==="Escape"){event.stopPropagation();details.open=false;summary.focus();}});
+ details.addEventListener("keydown",event=>{
+  if(event.key==="Escape"&&details.open){
+   event.preventDefault();event.stopPropagation();details.open=false;summary.focus();return;
+  }
+  if(!["ArrowDown","ArrowUp","Home","End"].includes(event.key))return;
+  event.preventDefault();event.stopPropagation();details.open=true;
+  const items=[...body.querySelectorAll("button:not(:disabled)")];
+  const current=items.indexOf(document.activeElement);
+  const index=event.key==="Home"?0:event.key==="End"?items.length-1:
+   current<0?(event.key==="ArrowDown"?0:items.length-1):(current+(event.key==="ArrowDown"?1:-1)+items.length)%items.length;
+  items[index]?.focus();
+ });
 }
 const togglePanel=key=>{arrangement[key]=!arrangement[key];placePanels();};
 menu("File",[newButton,["Rename project","Edit",()=>{projectTools.hidden=false;projectName.focus();}],importButton,saveProject,saveBranch,xmlModel,branchLua,["Export Luau","Code",()=>lua.click()],deleteButton]);
@@ -1855,8 +1907,8 @@ gridSettings.append(gridTitle,sizeLabel,action("Close","Close",()=>gridSettings.
 const configureGrid=action("Grid settings","Settings",()=>showPanel(gridSettings,"grid",gridSize));compactAction(configureGrid);
 toolbar.replaceChildren(toolbarGroup(...toolButtons),toolbarGroup(
  toggleToolbar("Show grid","Grid",grid),toggleToolbar("Snap to grid","Maximize",snapping),
- toggleToolbar("Snap to objects","Layers",objectSnap),configureGrid),
- toolbarGroup(zoomOut,zoomBadge,zoomIn,fit),toolbarGroup(undo,redo),toolbarGroup(previewButton,action("Responsive UI Toolkit","Grid",()=>showPanel(toolkitDialog,"responsive"))),toolbarGroup(fullscreen));
+ toggleToolbar("Snap to objects","EditorSnap",objectSnap),configureGrid),
+ toolbarGroup(zoomOut,zoomBadge,zoomIn,fit),toolbarGroup(undo,redo),toolbarGroup(previewButton,action("Responsive UI Toolkit","EditorResponsive",()=>showPanel(toolkitDialog,"responsive"))),toolbarGroup(fullscreen));
 fullscreen.classList.add("ui-editor-icon-action");
 fullscreen.setAttribute("aria-label",fullscreen.textContent.trim());
 const fontDialog=document.createElement("dialog");fontDialog.className="rp-color-dialog ui-editor-font-dialog";

@@ -95,6 +95,14 @@ Tests in this batch: 54 static tests, targeted Chromium workbench and feature fl
 - Device comparison has two selectable real logical presets, alongside the current viewport. It flags root objects outside the viewport using axis-aligned bounds. Nested clipping and safe-area diagnostics are pending.
 - 63 static tests and targeted fullscreen Chromium checks passed, including device selection and RPUI/Luau and browser RBXMX modifier regression coverage. No production release. The full fullscreen interaction matrix, Properties/menu/icon work and remaining floating tools are open.
 
+## Automatic sizing, rendering bounds, and menu navigation
+
+- RPUI v9 adds AutomaticSize and UIStroke.Enabled, retaining import support for earlier versions. Both properties round-trip through browser RBXMX and export to Luau.
+- AutomaticSize preview estimates bounds of direct children and layout boxes, or measures non-TextScaled text. Explicit size, supported constraints and padding contribute to the result. Roblox-specific text metrics, nested scale-dependent sizing and flex/AutomaticSize parity remain open.
+- Table tracks now respect applicable per-cell size limits; the original observed 3×2 vs 2×3 orientation difference remains open. Gradient offset now accounts for the actual rectangle dimensions and angle; exact Roblox compositing and stroke clipping still need comparison against Studio.
+- Menus support keyboard traversal and Escape. Added distinct snap and responsive icons. Full menu/Properties polishing and remaining floating panels are open.
+- 65 static tests, targeted Chromium AutomaticSize, RBXMX, menu and fullscreen checks, and PWA passed. No new screenshot set or production release.
+
 ## Full acceptance work still open
 
 - Workspace: match the approved concept more closely at desktop resolutions, including panel arrangement, compact icon toolbar, contextual menus and bottom status. Add panel dragging/rearrangement if needed by the reference and check overflow, fullscreen exit, mobile touch alternatives and narrow layouts. Check all modes in light/dark and each locale.

@@ -542,7 +542,7 @@ test("UI project files validate their version, shape and hierarchy",()=>{
  assert.equal(decodeProject(encodeProject("branch","Menu",nodes)),null);
  assert.equal(decodeProject(encodeProject("project","Menu",[{id:1,kind:"Frame",parent:null}])),null);
  assert.equal(decodeProject(encodeProject("project","Menu",[{...root,parent:2},child])),null);
- assert.equal(decodeProject(encodeProject("project","Menu",nodes).replace('"version": 8','"version": 9')),null);
+ assert.equal(decodeProject(encodeProject("project","Menu",nodes).replace('"version": 9','"version": 999')),null);
  const inserted=insertBranch(nodes,branchNodes(nodes,1),3);
  assert.deepEqual(inserted.nodes.slice(-2).map(node=>[node.id,node.parent]),[[4,3],[5,4]]);
  assert.equal(dropBranch(nodes,1,2,"inside"),nodes);
@@ -685,4 +685,24 @@ test("mixed UIPadding resolves per axis through nested parent sizes and UIFlexIt
  assert.deepEqual(decodeProject(encodeProject("project","Flex and padding",nodes)).nodes,nodes);
  assert.match(exportLayout(nodes),/PaddingLeft = UDim.new\(0.1, 10\)/);
  assert.match(exportLayout(nodes),/flex3.FlexMode = Enum.UIFlexMode.Custom/);
+});
+
+test("AutomaticSize grows from its Size floor and respects size constraints and selected axes",()=>{
+ const node={...makeNode(1,"TextLabel",null),automaticSize:"Y",width:40,height:20,
+  sizeConstraint:true,minHeight:10,maxHeight:80,stroke:2,strokeEnabled:false};
+ assert.deepEqual(logicalNodeSize(node,240,200,[150,90]),[40,80]);
+ assert.deepEqual(logicalNodeSize(node,240,200,[4,5]),[40,20]);
+ assert.deepEqual(decodeProject(encodeProject("project","Sizing",[node])).nodes,[node]);
+ assert.match(exportLayout([node]),/AutomaticSize = Enum.AutomaticSize.Y/);
+ assert.match(exportLayout([node]),/stroke1.Enabled = false/);
+});
+
+test("UITableLayout fills tracks while individual cells honor UISizeConstraint",async()=>{
+ const {layoutBoxes,normalizeLayout}=await import("../docs/assets/studio-editor-layouts.mjs");
+ const row=makeNode(2,"Frame",1);
+ const cell={...makeNode(3,"Frame",2),width:50,height:20,sizeConstraint:true,maxWidth:80,maxHeight:30};
+ const layout=normalizeLayout({kind:"UITableLayout",FillEmptySpaceColumns:true,FillEmptySpaceRows:true});
+ const boxes=layoutBoxes(layout,[row],240,100,(node,w,h)=>logicalNodeSize(node,w,h),0,()=>[cell]);
+ assert.deepEqual(boxes.get(2).dimensions,[240,100]);
+ assert.deepEqual(boxes.get(3).dimensions,[80,30]);
 });
