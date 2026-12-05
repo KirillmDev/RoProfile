@@ -287,9 +287,9 @@ function convertGeometry(scope="both",unit="scale",wholeBranch=true){
  if(converted.some(item=>!item)){projectStatus.textContent=tr("This geometry is outside the supported conversion range.");return;}
  const byId=new Map(converted.map(item=>[item.id,item]));
  const proposed=nodes.map(item=>byId.has(item.id)?{...byId.get(item.id),parent:item.parent}:item);
- const original=nodes,viewportSize=dimensions().join("x"),snapshot=JSON.stringify(nodes);
+ const original=nodes,viewportSize=dimensions().join("x"),snapshot=JSON.stringify(nodes),screenSnapshot=JSON.stringify(projects[current].screen);
  showDeviceComparison(proposed,()=>{
-  if(nodes!==original||dimensions().join("x")!==viewportSize||JSON.stringify(nodes)!==snapshot){
+  if(nodes!==original||dimensions().join("x")!==viewportSize||JSON.stringify(nodes)!==snapshot||JSON.stringify(projects[current].screen)!==screenSnapshot){
    projectStatus.textContent=tr("The project or viewport changed. Preview the conversion again.");return;
   }
   nodes=proposed;sync();save();
@@ -314,8 +314,13 @@ for(const [row,y] of [[0,0],[1,.5],[2,1]])for(const [column,x] of [[0,0],[1,.5],
  const label=["Top","Middle","Bottom"][row]+" · "+["Left","Center","Right"][column];
  const button=action(label,"Grid",()=>{
   const node=selected();if(!node||layoutManaged(node))return;
-  const [width,height]=logicalNodeSize(node,...parentSize(nodes,node.id,dimensions()));
-  if(keepAnchor.checked){node.x=clamp("x",node.x+(x-node.anchorX)*width);node.y=clamp("y",node.y+(y-node.anchorY)*height);}
+  const layer=stage.querySelector(`[data-node="${node.id}"]`);
+  const [width,height]=renderedGeometry.get(layer)?.size??logicalNodeSize(node,...parentSize(nodes,node.id,dimensions()));
+  if(keepAnchor.checked){
+   const dx=(x-node.anchorX)*width,dy=(y-node.anchorY)*height;
+   const [rx,ry]=node.uiScale===1?[dx,dy]:rotateVector([dx*node.uiScale,dy*node.uiScale],node.rotation);
+   node.x=clamp("x",node.x+rx);node.y=clamp("y",node.y+ry);
+  }
   node.anchorX=x;node.anchorY=y;sync();save();
  });
  button.dataset.anchor=x+","+y;button.setAttribute("aria-label",tr(label));button.title=tr(label);
