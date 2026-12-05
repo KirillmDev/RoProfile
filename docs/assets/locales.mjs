@@ -1855,3 +1855,229 @@ Object.assign(dictionaries.ru,{"Project": "Проект", "Project name": "На�
 
 Object.assign(dictionaries.ru,{"Double-click text on the canvas to edit it. Convert to Scale applies to the selected branch.":"Дважды щёлкните по тексту на холсте, чтобы отредактировать его. Преобразование в Scale применяется к выбранной ветке."});
 Object.assign(dictionaries.uk,{"Double-click text on the canvas to edit it. Convert to Scale applies to the selected branch.":"Двічі клацніть текст на полотні, щоб відредагувати його. Перетворення на Scale застосовується до вибраної гілки."});
+
+Object.assign(dictionaries.uk,{"Editor File": "Файл", "Editor Edit": "Редагування", "Editor Insert": "Вставити", "Editor View": "Вигляд", "Rename project": "Перейменувати проєкт", "Resize Explorer": "Ширина провідника", "Resize Properties": "Ширина властивостей", "Zoom out": "Зменшити масштаб", "Zoom in": "Збільшити масштаб", "Fit view": "Умістити полотно", "Reset layout": "Скинути панелі", "Project saved": "Проєкт збережено", "Project in memory": "Проєкт у пам’яті", "instances": "екз."});
+
+Object.assign(dictionaries.ru,{"Editor File": "Файл", "Editor Edit": "Правка", "Editor Insert": "Вставка", "Editor View": "Вид", "Rename project": "Переименовать проект", "Resize Explorer": "Ширина проводника", "Resize Properties": "Ширина свойств", "Zoom out": "Уменьшить масштаб", "Zoom in": "Увеличить масштаб", "Fit view": "Вписать холст", "Reset layout": "Сбросить панели", "Project saved": "Проект сохранён", "Project in memory": "Проект в памяти", "instances": "экз."});
+
+Object.assign(dictionaries.uk,{"F brings the selected layer into view. Ctrl+S saves to this browser.":"F показує вибраний шар на полотні. Ctrl+S зберігає проєкт у цьому браузері."});
+Object.assign(dictionaries.ru,{"F brings the selected layer into view. Ctrl+S saves to this browser.":"F показывает выбранный слой на холсте. Ctrl+S сохраняет проект в этом браузере."});
+
+Object.assign(dictionaries.ru,{"Active object": "Активный объект", "Stroke transparency": "Прозрачность обводки", "Border size": "Толщина рамки", "Border color": "Цвет рамки", "Font family": "Семейство шрифта", "Font weight": "Насыщенность шрифта", "Font style": "Начертание шрифта", "Legacy font": "Шрифт из списка Font", "Roblox export only": "Только экспорт в Roblox", "UI editor Gradient": "Градиент", "Enable gradient": "Включить градиент", "Gradient rotation": "Поворот градиента", "Gradient start": "Начальный цвет", "Gradient end": "Конечный цвет", "Scale text": "Масштабировать текст", "Color picker": "Выбор цвета", "Preset colors": "Готовые цвета", "Recent colors": "Недавние цвета", "Project colors": "Цвета проекта", "UI editor Hue": "Оттенок", "UI editor Saturation": "Насыщенность", "UI editor Value": "Яркость", "UI editor Red": "Красный", "UI editor Green": "Зелёный", "UI editor Blue": "Синий", "Hue slider": "Ползунок оттенка", "Copy HEX": "Копировать HEX", "Paste color": "Вставить цвет", "Eyedropper": "Пипетка", "Reset color": "Вернуть исходный цвет", "Apply color": "Применить цвет", "UI editor Cancel": "Отмена", "UI editor Normal": "Обычное", "UI editor Italic": "Курсив", "UI editor Thin": "Тонкий", "UI editor ExtraLight": "Сверхлёгкий", "UI editor Light": "Лёгкий", "UI editor Regular": "Обычный", "UI editor Medium": "Средний", "UI editor SemiBold": "Полужирный", "UI editor Bold": "Жирный", "UI editor ExtraBold": "Сверхжирный", "UI editor Heavy": "Чёрный", "Ctrl-click or Shift-click selects multiple rows for deletion. Alt+Up and Alt+Down reorder a branch.": "Ctrl или Shift + щелчок выделяет несколько строк для удаления. Alt + стрелки вверх и вниз меняют порядок ветки."});
+
+Object.assign(dictionaries.uk,{"Active object": "Активний об’єкт", "Stroke transparency": "Прозорість обведення", "Border size": "Товщина рамки", "Border color": "Колір рамки", "Font family": "Сімейство шрифту", "Font weight": "Насиченість шрифту", "Font style": "Накреслення шрифту", "Legacy font": "Шрифт зі списку Font", "Roblox export only": "Лише експорт у Roblox", "UI editor Gradient": "Градієнт", "Enable gradient": "Увімкнути градієнт", "Gradient rotation": "Поворот градієнта", "Gradient start": "Початковий колір", "Gradient end": "Кінцевий колір", "Scale text": "Масштабувати текст", "Color picker": "Вибір кольору", "Preset colors": "Готові кольори", "Recent colors": "Нещодавні кольори", "Project colors": "Кольори проєкту", "UI editor Hue": "Відтінок", "UI editor Saturation": "Насиченість", "UI editor Value": "Яскравість", "UI editor Red": "Червоний", "UI editor Green": "Зелений", "UI editor Blue": "Синій", "Hue slider": "Повзунок відтінку", "Copy HEX": "Копіювати HEX", "Paste color": "Вставити колір", "Eyedropper": "Піпетка", "Reset color": "Повернути початковий колір", "Apply color": "Застосувати колір", "UI editor Cancel": "Скасувати", "UI editor Normal": "Звичайне", "UI editor Italic": "Курсив", "UI editor Thin": "Тонкий", "UI editor ExtraLight": "Надлегкий", "UI editor Light": "Легкий", "UI editor Regular": "Звичайний", "UI editor Medium": "Середній", "UI editor SemiBold": "Напівжирний", "UI editor Bold": "Жирний", "UI editor ExtraBold": "Наджирний", "UI editor Heavy": "Чорний", "Ctrl-click or Shift-click selects multiple rows for deletion. Alt+Up and Alt+Down reorder a branch.": "Ctrl або Shift + клік вибирає кілька рядків для видалення. Alt + стрілки вгору й униз змінюють порядок гілки."});
+
+Object.assign(dictionaries.ru,{"Start transparency":"Прозрачность начала","Middle stop":"Средняя точка","Middle position":"Позиция средней точки","Gradient middle":"Цвет средней точки","Middle transparency":"Прозрачность средней точки","End transparency":"Прозрачность конца","Reverse gradient":"Развернуть градиент","Reset gradient":"Сбросить градиент"});
+Object.assign(dictionaries.uk,{"Start transparency":"Прозорість початку","Middle stop":"Середня точка","Middle position":"Позиція середньої точки","Gradient middle":"Колір середньої точки","Middle transparency":"Прозорість середньої точки","End transparency":"Прозорість кінця","Reverse gradient":"Розвернути градієнт","Reset gradient":"Скинути градієнт"});
+
+Object.assign(dictionaries.ru,{"Copy branch":"Копировать ветку","Paste branch":"Вставить ветку","Show in editor":"Показать в редакторе","Hide in editor":"Скрыть в редакторе","Unlock in editor":"Разблокировать в редакторе","Lock in editor":"Заблокировать в редакторе","Ctrl+C and Ctrl+V copy and paste branches. Right-click a row for editor visibility and locking.":"Ctrl+C и Ctrl+V копируют и вставляют ветки. Правый щелчок по строке открывает настройки видимости и блокировки в редакторе."});
+Object.assign(dictionaries.uk,{"Copy branch":"Копіювати гілку","Paste branch":"Вставити гілку","Show in editor":"Показати в редакторі","Hide in editor":"Приховати в редакторі","Unlock in editor":"Розблокувати в редакторі","Lock in editor":"Заблокувати в редакторі","Ctrl+C and Ctrl+V copy and paste branches. Right-click a row for editor visibility and locking.":"Ctrl+C і Ctrl+V копіюють і вставляють гілки. Правий клік по рядку відкриває налаштування видимості та блокування в редакторі."});
+
+Object.assign(dictionaries.ru,{"UI Scale Toolkit":"Настройка масштаба UI","Include descendants":"Включить вложенные объекты","To Scale":"В Scale","To Offset":"В Offset","Scale text in selection":"Масштабировать текст в выделении","This geometry is outside the supported conversion range.":"Размер или позиция вне допустимого диапазона преобразования."});
+Object.assign(dictionaries.uk,{"UI Scale Toolkit":"Налаштування масштабу UI","Include descendants":"Включити вкладені об’єкти","To Scale":"У Scale","To Offset":"В Offset","Scale text in selection":"Масштабувати текст у вибраному","This geometry is outside the supported conversion range.":"Розмір або позиція поза допустимим діапазоном перетворення."});
+
+Object.assign(dictionaries.ru,{"Text input":"Текстовое поле","Placeholder text":"Текст подсказки","Object templates":"Шаблоны объектов","Search templates":"Поиск шаблонов","Template":"Шаблон","No matching templates.":"Шаблоны не найдены.","Insert template":"Вставить шаблон","Save branch as template":"Сохранить ветку как шаблон","The local template limit is 12.":"Можно сохранить до 12 локальных шаблонов.","Basic button":"Кнопка","Notification":"Уведомление","Modal dialog":"Диалоговое окно","Progress bar":"Полоса прогресса","Search field":"Поле поиска","Admin panel":"Панель администратора"});
+Object.assign(dictionaries.uk,{"Text input":"Текстове поле","Placeholder text":"Текст підказки","Object templates":"Шаблони об’єктів","Search templates":"Пошук шаблонів","Template":"Шаблон","No matching templates.":"Шаблонів не знайдено.","Insert template":"Вставити шаблон","Save branch as template":"Зберегти гілку як шаблон","The local template limit is 12.":"Можна зберегти до 12 локальних шаблонів.","Basic button":"Кнопка","Notification":"Сповіщення","Modal dialog":"Діалогове вікно","Progress bar":"Смуга прогресу","Search field":"Поле пошуку","Admin panel":"Панель адміністратора"});
+
+Object.assign(dictionaries.ru,{"Delete local template":"Удалить локальный шаблон"});
+Object.assign(dictionaries.uk,{"Delete local template":"Видалити локальний шаблон"});
+
+Object.assign(dictionaries.ru,{"Phone landscape":"Телефон горизонтально","Custom viewport":"Свой размер холста","Viewport width":"Ширина холста","Viewport height":"Высота холста","Ctrl + wheel zooms the canvas. Hold the middle mouse button to pan.":"Ctrl + колёсико меняет масштаб холста. Зажмите колёсико, чтобы сдвинуть вид."});
+Object.assign(dictionaries.uk,{"Phone landscape":"Телефон горизонтально","Custom viewport":"Власний розмір полотна","Viewport width":"Ширина полотна","Viewport height":"Висота полотна","Ctrl + wheel zooms the canvas. Hold the middle mouse button to pan.":"Ctrl + коліщатко змінює масштаб полотна. Затисніть коліщатко, щоб пересунути вид."});
+
+Object.assign(dictionaries.ru,{"Gradient target":"К чему применить градиент","UI editor object":"Объект","UI editor stroke":"Обводка","Gradient X offset":"Смещение градиента X","Gradient Y offset":"Смещение градиента Y","Gradient keypoints":"Точки градиента","Color sequence":"Последовательность цветов","Transparency sequence":"Последовательность прозрачности","Stop position":"Позиция точки","Stop color":"Цвет точки","Stop transparency":"Прозрачность точки","Add stop":"Добавить точку","Remove stop":"Удалить точку","Set a stroke width to use a stroke gradient.":"Задайте толщину обводки, чтобы применить к ней градиент.","This Roblox class does not support object gradients.":"Этот класс Roblox не поддерживает градиент объекта."});
+Object.assign(dictionaries.uk,{"Gradient target":"До чого застосувати градієнт","UI editor object":"Об’єкт","UI editor stroke":"Обведення","Gradient X offset":"Зміщення градієнта X","Gradient Y offset":"Зміщення градієнта Y","Gradient keypoints":"Точки градієнта","Color sequence":"Послідовність кольорів","Transparency sequence":"Послідовність прозорості","Stop position":"Позиція точки","Stop color":"Колір точки","Stop transparency":"Прозорість точки","Add stop":"Додати точку","Remove stop":"Видалити точку","Set a stroke width to use a stroke gradient.":"Задайте товщину обведення, щоб застосувати до нього градієнт.","This Roblox class does not support object gradients.":"Цей клас Roblox не підтримує градієнт об’єкта."});
+
+Object.assign(dictionaries.ru,{"Favorite colors":"Избранные цвета","Saved project palette":"Палитра проекта","Add favorite":"В избранное","Remove favorite":"Убрать из избранного","Add to project palette":"Добавить в палитру проекта","Remove from project palette":"Убрать из палитры проекта","The palette can contain up to 24 colors.":"В палитре может быть до 24 цветов."});
+Object.assign(dictionaries.uk,{"Favorite colors":"Улюблені кольори","Saved project palette":"Палітра проєкту","Add favorite":"До улюблених","Remove favorite":"Вилучити з улюблених","Add to project palette":"Додати до палітри проєкту","Remove from project palette":"Вилучити з палітри проєкту","The palette can contain up to 24 colors.":"У палітрі може бути до 24 кольорів."});
+
+Object.assign(dictionaries.ru,{"Size constraints":"Ограничения размера","Keep aspect ratio":"Сохранять пропорции","Aspect ratio":"Соотношение сторон","Limit object size":"Ограничить размер объекта","Minimum width":"Минимальная ширина","Minimum height":"Минимальная высота","Maximum width":"Максимальная ширина","Maximum height":"Максимальная высота","Text size constraints":"Ограничения размера текста","Limit text size":"Ограничить размер текста","Minimum text size":"Минимальный размер текста","Maximum text size":"Максимальный размер текста","Conversion scope":"Область преобразования","Selected object":"Выбранный объект","Selected branch":"Выбранная ветка","Entire project":"Весь проект","Add aspect ratio constraint":"Добавить ограничение пропорций","Add size constraint":"Добавить ограничение размера","Add text size constraint":"Добавить ограничение размера текста","Responsive UI check":"Проверить на разных экранах","Outside the viewport":"Выходит за границы экрана","Small fixed text":"Мелкий текст с фиксированным размером","Text may be clipped":"Текст может обрезаться","No issues in the basic checks.":"Базовая проверка не нашла проблем.","Estimates use logical bounds without rotation. Review overlaps and layout in Roblox Studio.":"Проверка использует логические границы без учёта поворота. Проверьте перекрытие и раскладку в Roblox Studio."});
+Object.assign(dictionaries.uk,{"Size constraints":"Обмеження розміру","Keep aspect ratio":"Зберігати пропорції","Aspect ratio":"Співвідношення сторін","Limit object size":"Обмежити розмір об’єкта","Minimum width":"Мінімальна ширина","Minimum height":"Мінімальна висота","Maximum width":"Максимальна ширина","Maximum height":"Максимальна висота","Text size constraints":"Обмеження розміру тексту","Limit text size":"Обмежити розмір тексту","Minimum text size":"Мінімальний розмір тексту","Maximum text size":"Максимальний розмір тексту","Conversion scope":"Область перетворення","Selected object":"Вибраний об’єкт","Selected branch":"Вибрана гілка","Entire project":"Увесь проєкт","Add aspect ratio constraint":"Додати обмеження пропорцій","Add size constraint":"Додати обмеження розміру","Add text size constraint":"Додати обмеження розміру тексту","Responsive UI check":"Перевірити на різних екранах","Outside the viewport":"Виходить за межі екрана","Small fixed text":"Дрібний текст із фіксованим розміром","Text may be clipped":"Текст може обрізатися","No issues in the basic checks.":"Базова перевірка не виявила проблем.","Estimates use logical bounds without rotation. Review overlaps and layout in Roblox Studio.":"Перевірка використовує логічні межі без урахування повороту. Перевірте перекриття й розташування в Roblox Studio."});
+
+Object.assign(dictionaries.ru,{"Template category":"Категория шаблона","All categories":"Все категории","Controls":"Элементы управления","Feedback":"Обратная связь","Panels":"Панели","Commerce":"Магазин","Navigation":"Навигация","Local templates":"Локальные шаблоны","Icon button":"Кнопка с иконкой","Main menu":"Главное меню","Settings panel":"Панель настроек","Shop item":"Товар магазина","Inventory slot":"Ячейка инвентаря","Health bar":"Полоса здоровья","Sidebar":"Боковая панель","Tab bar":"Панель вкладок","Dropdown":"Выпадающий список","Toggle":"Переключатель"});
+Object.assign(dictionaries.uk,{"Template category":"Категорія шаблону","All categories":"Усі категорії","Controls":"Елементи керування","Feedback":"Зворотний зв’язок","Panels":"Панелі","Commerce":"Магазин","Navigation":"Навігація","Local templates":"Локальні шаблони","Icon button":"Кнопка зі значком","Main menu":"Головне меню","Settings panel":"Панель налаштувань","Shop item":"Товар магазину","Inventory slot":"Комірка інвентаря","Health bar":"Смуга здоров’я","Sidebar":"Бічна панель","Tab bar":"Панель вкладок","Dropdown":"Випадний список","Toggle":"Перемикач"});
+
+Object.assign(dictionaries.ru,{"Download template file":"Скачать файл шаблона","Import template file":"Импортировать файл шаблона","Choose a valid RoProfile branch file.":"Выберите подходящий файл ветки RoProfile."});
+Object.assign(dictionaries.uk,{"Download template file":"Завантажити файл шаблону","Import template file":"Імпортувати файл шаблону","Choose a valid RoProfile branch file.":"Виберіть коректний файл гілки RoProfile."});
+
+Object.assign(dictionaries.ru,{"Preview mode":"Режим предпросмотра"});
+Object.assign(dictionaries.uk,{"Preview mode":"Режим попереднього перегляду"});
+
+Object.assign(dictionaries.ru,{"Search properties":"Поиск свойств","Properties view":"Набор свойств","All properties":"Все свойства","Basic properties":"Основные свойства","No matching properties.":"Свойства не найдены.","Reset property":"Восстановить значение","Copy property value":"Копировать значение","Paste property value":"Вставить значение","Selected objects":"Выбранные объекты","Mixed values":"Разные значения"});
+Object.assign(dictionaries.uk,{"Search properties":"Пошук властивостей","Properties view":"Набір властивостей","All properties":"Усі властивості","Basic properties":"Основні властивості","No matching properties.":"Властивості не знайдено.","Reset property":"Відновити значення","Copy property value":"Копіювати значення","Paste property value":"Вставити значення","Selected objects":"Вибрані об’єкти","Mixed values":"Різні значення"});
+
+Object.assign(dictionaries.ru,{"Download Roblox model":"Скачать модель Roblox","Download branch Luau":"Скачать Luau выбранной ветки","Roblox model imported.":"Модель Roblox импортирована.","Skipped unsupported Roblox classes:":"Пропущены неподдерживаемые классы Roblox:","Placeholder color":"Цвет подсказки","Clear on focus":"Очищать при фокусе","Multiline":"Несколько строк","Text editable":"Разрешить редактирование текста","Image tint":"Оттенок изображения","Scale type":"Способ масштабирования","Canvas group":"Группа холста","Group tint":"Оттенок группы","Group transparency":"Прозрачность группы","Behavior":"Поведение","Interactable":"Интерактивный","Selectable":"Можно выделить","Selection order":"Порядок выделения","Layout order":"Порядок в раскладке","Border mode":"Режим рамки","Preview unavailable":"Предпросмотр недоступен","Snap to objects":"Привязка к объектам"});
+Object.assign(dictionaries.uk,{"Download Roblox model":"Завантажити модель Roblox","Download branch Luau":"Завантажити Luau вибраної гілки","Roblox model imported.":"Модель Roblox імпортовано.","Skipped unsupported Roblox classes:":"Пропущено непідтримувані класи Roblox:","Placeholder color":"Колір підказки","Clear on focus":"Очищувати при фокусі","Multiline":"Кілька рядків","Text editable":"Дозволити редагування тексту","Image tint":"Відтінок зображення","Scale type":"Спосіб масштабування","Canvas group":"Група полотна","Group tint":"Відтінок групи","Group transparency":"Прозорість групи","Behavior":"Поведінка","Interactable":"Інтерактивний","Selectable":"Можна вибрати","Selection order":"Порядок вибору","Layout order":"Порядок у розкладці","Border mode":"Режим рамки","Preview unavailable":"Попередній перегляд недоступний","Snap to objects":"Прив’язка до об’єктів"});
+
+Object.assign(dictionaries.ru,{"Toggle rulers":"Показать или скрыть линейки","Align left":"Выровнять слева","Align right":"Выровнять справа","Align top":"Выровнять сверху","Align bottom":"Выровнять снизу","Center horizontally":"Центрировать по горизонтали","Center vertically":"Центрировать по вертикали","Select two or more unrotated siblings to align.":"Выберите два или более неповёрнутых объекта в одном контейнере."});
+Object.assign(dictionaries.uk,{"Toggle rulers":"Показати або приховати лінійки","Align left":"Вирівняти ліворуч","Align right":"Вирівняти праворуч","Align top":"Вирівняти зверху","Align bottom":"Вирівняти знизу","Center horizontally":"Центрувати по горизонталі","Center vertically":"Центрувати по вертикалі","Select two or more unrotated siblings to align.":"Виберіть два або більше неповернутих об’єктів в одному контейнері."});
+
+Object.assign(dictionaries.ru,{"Editor Help":"Справка","Font picker":"Выбор шрифта","Search fonts":"Поиск шрифтов"});
+Object.assign(dictionaries.uk,{"Editor Help":"Довідка","Font picker":"Вибір шрифту","Search fonts":"Пошук шрифтів"});
+Object.assign(dictionaries.ru,{"Select three or more unrotated siblings to distribute.":"Выберите три или более неповёрнутых объекта в одном контейнере.","Distribute horizontally":"Распределить по горизонтали","Distribute vertically":"Распределить по вертикали"});
+Object.assign(dictionaries.uk,{"Select three or more unrotated siblings to distribute.":"Виберіть три або більше неповернутих об’єктів в одному контейнері.","Distribute horizontally":"Розподілити по горизонталі","Distribute vertically":"Розподілити по вертикалі"});
+
+Object.assign(dictionaries.ru,{"Font category":"Категория шрифтов","All fonts":"Все шрифты","Browser preview":"Есть предпросмотр","Favorite fonts":"Избранные шрифты","Recent fonts":"Недавние шрифты","Empty palette":"Пока пусто","Select tool":"Выделение","Move tool":"Перемещение","Resize tool":"Изменение размера","Rotate tool":"Поворот","Gradient presets":"Пресеты градиента","Gradient preset Ocean":"Океан","Gradient preset Sunset":"Закат","Gradient preset Aurora":"Сияние","Gradient preset Fade":"Затухание","Apply settings":"Применить настройки"});
+Object.assign(dictionaries.uk,{"Font category":"Категорія шрифтів","All fonts":"Усі шрифти","Browser preview":"Є попередній перегляд","Favorite fonts":"Улюблені шрифти","Recent fonts":"Нещодавні шрифти","Empty palette":"Поки порожньо","Select tool":"Вибір","Move tool":"Переміщення","Resize tool":"Зміна розміру","Rotate tool":"Обертання","Gradient presets":"Пресети градієнта","Gradient preset Ocean":"Океан","Gradient preset Sunset":"Захід сонця","Gradient preset Aurora":"Сяйво","Gradient preset Fade":"Згасання","Apply settings":"Застосувати налаштування"});
+Object.assign(dictionaries.ru,{"List layout":"Список","Fill direction":"Направление заполнения","List gap":"Промежуток списка","Position is controlled by UIListLayout.":"Положение задаётся компонентом UIListLayout."});
+Object.assign(dictionaries.uk,{"List layout":"Список","Fill direction":"Напрямок заповнення","List gap":"Проміжок списку","Position is controlled by UIListLayout.":"Положення задає компонент UIListLayout."});
+Object.assign(dictionaries.ru,{"Layout component":"Компонент раскладки","Roblox class":"Класс Roblox","Preview page":"Страница предпросмотра","Position is controlled by the parent layout.":"Положение задаёт родительская раскладка.","Table preview estimates track sizes from visible cells.":"Предпросмотр таблицы рассчитывает размеры по видимым ячейкам.","Page preview shows one child at a time. Studio handles transitions and input.":"В предпросмотре видна одна страница. Переходы и ввод работают в Studio."});
+Object.assign(dictionaries.uk,{"Layout component":"Компонент розкладки","Roblox class":"Клас Roblox","Preview page":"Сторінка попереднього перегляду","Position is controlled by the parent layout.":"Положення визначає батьківська розкладка.","Table preview estimates track sizes from visible cells.":"Попередній перегляд таблиці обчислює розміри за видимими клітинками.","Page preview shows one child at a time. Studio handles transitions and input.":"У попередньому перегляді видно одну сторінку. Переходи та введення працюють у Studio."});
+Object.assign(dictionaries.ru,{"Spacing and scale":"Отступы и масштаб","UI scale":"Масштаб UI","Padding left":"Отступ слева","Padding right":"Отступ справа","Padding top":"Отступ сверху","Padding bottom":"Отступ снизу"});
+Object.assign(dictionaries.uk,{"Spacing and scale":"Відступи й масштаб","UI scale":"Масштаб UI","Padding left":"Відступ ліворуч","Padding right":"Відступ праворуч","Padding top":"Відступ згори","Padding bottom":"Відступ знизу"});
+Object.assign(dictionaries.ru,{"Anchor presets":"Пресеты точки привязки","Keep visual position":"Сохранять положение","Center in parent":"По центру контейнера","Expand all":"Раскрыть все","Collapse all":"Свернуть все","Expand selected branch":"Раскрыть выбранную ветку","Responsive UI Toolkit":"Адаптивный интерфейс"});
+Object.assign(dictionaries.uk,{"Anchor presets":"Пресети точки прив’язки","Keep visual position":"Зберігати положення","Center in parent":"По центру контейнера","Expand all":"Розгорнути всі","Collapse all":"Згорнути всі","Expand selected branch":"Розгорнути вибрану гілку","Responsive UI Toolkit":"Адаптивний інтерфейс"});
+Object.assign(dictionaries.ru,{"Reset panel position":"Сбросить положение панели","Fit width":"По ширине контейнера","Fit height":"По высоте контейнера","Fit parent":"Заполнить контейнер","Apply geometry conversion to eligible objects?":"Применить преобразование к подходящим объектам?","Laptop":"Ноутбук","Console":"Консоль"});
+Object.assign(dictionaries.uk,{"Reset panel position":"Скинути положення панелі","Fit width":"За шириною контейнера","Fit height":"За висотою контейнера","Fit parent":"Заповнити контейнер","Apply geometry conversion to eligible objects?":"Застосувати перетворення до відповідних об’єктів?","Laptop":"Ноутбук","Console":"Консоль"});
+Object.assign(dictionaries.ru,{"Modified properties":"Изменённые свойства","Favorite properties":"Закреплённые свойства","Pin property":"Закрепить свойство","Unpin property":"Открепить свойство"});
+Object.assign(dictionaries.uk,{"Modified properties":"Змінені властивості","Favorite properties":"Закріплені властивості","Pin property":"Закріпити властивість","Unpin property":"Відкріпити властивість"});
+Object.assign(dictionaries.ru,{"Review geometry conversion":"Проверка преобразования","Compare the current project with the proposed conversion.":"Сравните текущее состояние с предложенным преобразованием.","Layout-managed objects skipped:":"Пропущено объектов под управлением раскладки:","The same project is rendered at each logical resolution.":"Один проект показан в нескольких логических разрешениях.","Compare device previews":"Сравнить устройства","Apply conversion":"Применить преобразование","The project or viewport changed. Preview the conversion again.":"Проект или размер холста изменился. Повторите предпросмотр.","Grid settings":"Настройки сетки","Before":"До","After":"После","Current":"Текущее"});
+Object.assign(dictionaries.uk,{"Review geometry conversion":"Перевірка перетворення","Compare the current project with the proposed conversion.":"Порівняйте поточний стан із запропонованим перетворенням.","Layout-managed objects skipped:":"Пропущено об’єктів під керуванням розкладки:","The same project is rendered at each logical resolution.":"Один проєкт показано в кількох логічних роздільностях.","Compare device previews":"Порівняти пристрої","Apply conversion":"Застосувати перетворення","The project or viewport changed. Preview the conversion again.":"Проєкт або розмір полотна змінився. Повторіть перегляд.","Grid settings":"Налаштування сітки","Before":"До","After":"Після","Current":"Поточне"});
+Object.assign(dictionaries.ru,{"Pan canvas":"Панорамирование холста"});
+Object.assign(dictionaries.uk,{"Pan canvas":"Панорамування полотна"});
+Object.assign(dictionaries.ru,{"Gradient editor":"Редактор градиента"});
+Object.assign(dictionaries.uk,{"Gradient editor":"Редактор градієнта"});
+Object.assign(dictionaries.ru,{"Padding left scale":"Доля отступа слева","Padding right scale":"Доля отступа справа","Padding top scale":"Доля отступа сверху","Padding bottom scale":"Доля отступа снизу","Flex item":"Гибкий элемент","Enable flex item":"Включить UIFlexItem","Flex mode":"Режим Flex","Grow ratio":"Коэффициент роста","Shrink ratio":"Коэффициент сжатия","Item line alignment":"Выравнивание в строке"});
+Object.assign(dictionaries.uk,{"Padding left scale":"Частка відступу ліворуч","Padding right scale":"Частка відступу праворуч","Padding top scale":"Частка відступу згори","Padding bottom scale":"Частка відступу знизу","Flex item":"Гнучкий елемент","Enable flex item":"Увімкнути UIFlexItem","Flex mode":"Режим Flex","Grow ratio":"Коефіцієнт зростання","Shrink ratio":"Коефіцієнт стискання","Item line alignment":"Вирівнювання в рядку"});
+Object.assign(dictionaries.ru,{"First comparison device":"Первое устройство","Second comparison device":"Второе устройство","Root objects outside the viewport:":"Корневых объектов за пределами экрана:"});
+Object.assign(dictionaries.uk,{"First comparison device":"Перший пристрій","Second comparison device":"Другий пристрій","Root objects outside the viewport:":"Кореневих об’єктів за межами екрана:"});
+Object.assign(dictionaries.ru,{"Automatic sizing":"Автоматический размер","Automatic size":"Оси авторазмера","Stroke enabled":"Обводка включена"});
+Object.assign(dictionaries.uk,{"Automatic sizing":"Автоматичний розмір","Automatic size":"Осі авторозміру","Stroke enabled":"Обведення ввімкнено"});
+Object.assign(dictionaries.ru,{"Property name column width":"Ширина колонки свойств"});
+Object.assign(dictionaries.uk,{"Property name column width":"Ширина колонки властивостей"});
+
+Object.assign(dictionaries.ru,{"Touch target below 44 px":"Область нажатия меньше 44 px","Text below 12 px":"Текст меньше 12 px","Preview uses the full logical viewport. Verify safe areas and overlaps in Roblox Studio.":"Предпросмотр использует всю логическую область. Проверьте безопасные зоны и перекрытия в Roblox Studio."});
+Object.assign(dictionaries.uk,{"Touch target below 44 px":"Область натискання менша за 44 px","Text below 12 px":"Текст менший за 12 px","Preview uses the full logical viewport. Verify safe areas and overlaps in Roblox Studio.":"Попередній перегляд використовує всю логічну область. Перевірте безпечні зони та перекриття в Roblox Studio."});
+
+Object.assign(dictionaries.ru,{"Safe-area boundaries are estimates. Verify them in Roblox Studio.":"Границы безопасной зоны приблизительные. Проверьте их в Roblox Studio."});
+Object.assign(dictionaries.uk,{"Safe-area boundaries are estimates. Verify them in Roblox Studio.":"Межі безпечної зони приблизні. Перевірте їх у Roblox Studio."});
+
+Object.assign(dictionaries.ru,{"Outside the estimated safe area":"За пределами расчётной безопасной зоны"});
+Object.assign(dictionaries.uk,{"Outside the estimated safe area":"Поза межами розрахункової безпечної зони"});
+
+Object.assign(dictionaries.ru,{"Loading thumbnail…": "Загрузка миниатюры…", "Thumbnail unavailable": "Миниатюра недоступна", "Approximate thumbnail": "Приблизительная миниатюра", "Use the verified Image ID for export.": "Для экспорта укажите подтверждённый Image ID.", "Enter a Roblox Image ID or asset URI.": "Введите Roblox Image ID или rbxassetid://.", "Roblox Toolbox": "Панель ресурсов Roblox", "Open in Creator Store": "Открыть в Creator Store", "Select an ImageLabel or ImageButton.": "Выберите ImageLabel или ImageButton.", "Preview thumbnail": "Показать миниатюру", "Apply to selected object": "Применить к выбранному объекту", "Insert ImageLabel": "Вставить ImageLabel", "Insert ImageButton": "Вставить ImageButton"});
+
+Object.assign(dictionaries.uk,{"Loading thumbnail…": "Завантаження мініатюри…", "Thumbnail unavailable": "Мініатюра недоступна", "Approximate thumbnail": "Приблизна мініатюра", "Use the verified Image ID for export.": "Для експорту вкажіть підтверджений Image ID.", "Enter a Roblox Image ID or asset URI.": "Введіть Roblox Image ID або rbxassetid://.", "Roblox Toolbox": "Панель ресурсів Roblox", "Open in Creator Store": "Відкрити в Creator Store", "Select an ImageLabel or ImageButton.": "Виберіть ImageLabel або ImageButton.", "Preview thumbnail": "Показати мініатюру", "Apply to selected object": "Застосувати до вибраного об’єкта", "Insert ImageLabel": "Вставити ImageLabel", "Insert ImageButton": "Вставити ImageButton"});
+
+Object.assign(dictionaries.ru,{"Resources":"Ресурсы","Insert by ID":"Вставка по ID","RoProfile Assets":"Ресурсы RoProfile","Favorites":"Избранное","Recent":"Недавние","Search assets":"Поиск ресурсов","No matching assets.":"Ресурсы не найдены.","Toggle favorite":"В избранное / убрать","Copy Asset ID":"Копировать ID ресурса"});
+Object.assign(dictionaries.uk,{"Resources":"Ресурси","Insert by ID":"Вставлення за ID","RoProfile Assets":"Ресурси RoProfile","Favorites":"Обране","Recent":"Нещодавні","Search assets":"Пошук ресурсів","No matching assets.":"Ресурси не знайдено.","Toggle favorite":"До обраного / видалити","Copy Asset ID":"Копіювати ID ресурсу"});
+
+Object.assign(dictionaries.ru,{"Verified creators only":"Только проверенные авторы","Searching Creator Store…":"Поиск в Creator Store…","Creator Store rate limit reached.":"Достигнут лимит запросов Creator Store.","Creator Store search unavailable.":"Поиск Creator Store недоступен.","Trending":"Популярное сейчас","UpdatedTime":"По дате обновления","Pixelated":"Пиксельный"});
+Object.assign(dictionaries.uk,{"Verified creators only":"Лише перевірені автори","Searching Creator Store…":"Пошук у Creator Store…","Creator Store rate limit reached.":"Досягнуто ліміт запитів Creator Store.","Creator Store search unavailable.":"Пошук Creator Store недоступний.","Trending":"Популярне зараз","UpdatedTime":"За датою оновлення","Pixelated":"Піксельний"});
+Object.assign(dictionaries.ru,{"Enter at least 2 characters.":"Введите хотя бы 2 символа."});
+Object.assign(dictionaries.uk,{"Enter at least 2 characters.":"Введіть щонайменше 2 символи."});
+Object.assign(dictionaries.ru,{"In Explorer, Ctrl+Up and Ctrl+Down move focus. Home and End jump to the first and last layer.":"В Explorer Ctrl+↑ и Ctrl+↓ перемещают фокус. Home и End переходят к первому и последнему слою."});
+Object.assign(dictionaries.uk,{"In Explorer, Ctrl+Up and Ctrl+Down move focus. Home and End jump to the first and last layer.":"В Explorer Ctrl+↑ і Ctrl+↓ переміщують фокус. Home і End переходять до першого й останнього шару."});
+Object.assign(dictionaries.ru, {
+ "Launch workspace": "Открыть редактор",
+ "Exit workspace": "Выйти из редактора",
+ "A desktop display offers more room for editing.": "На ПК больше места для редактирования.",
+ "Editor settings": "Настройки редактора",
+ "Interface scale (%)": "Масштаб интерфейса (%)",
+ "Interface text size": "Размер текста интерфейса",
+ "Icon size": "Размер иконок",
+ "Interface animations": "Анимации интерфейса",
+ "Workspace": "Рабочее пространство",
+ "Explorer width": "Ширина дерева",
+ "Properties width": "Ширина свойств",
+ "Restore workspace on launch": "Восстанавливать рабочее пространство",
+ "Floating panels": "Плавающие окна",
+ "Remember panel positions": "Запоминать положение окон",
+ "Toolbar": "Панель инструментов",
+ "Toolbar button size": "Размер кнопок инструментов",
+ "Toolbar labels": "Подписи инструментов",
+ "Icons": "Иконки",
+ "Icons and text": "Иконки и текст",
+ "Text": "Текст",
+ "Show tooltips": "Показывать подсказки",
+ "Hierarchy guides": "Линии вложенности",
+ "Remember expanded branches": "Запоминать раскрытые ветки",
+ "Reset property column": "Сбросить ширину колонки",
+ "Zoom step (%)": "Шаг увеличения (%)",
+ "Interaction": "Управление",
+ "Editor context menus": "Контекстные меню редактора",
+ "Performance": "Производительность",
+ "Load canvas thumbnails": "Загружать миниатюры на холсте",
+ "Reset to defaults": "Восстановить настройки по умолчанию",
+ "Reset workspace layout": "Сбросить расположение панелей",
+ "Panel options": "Управление окном",
+ "Search classes": "Поиск классов",
+ "Containers": "Контейнеры",
+ "Text and controls": "Текст и элементы управления",
+ "Images and media": "Изображения и медиа"
+});
+Object.assign(dictionaries.uk, {
+ "Launch workspace": "Відкрити редактор",
+ "Exit workspace": "Вийти з редактора",
+ "A desktop display offers more room for editing.": "На ПК більше місця для редагування.",
+ "Editor settings": "Налаштування редактора",
+ "Interface scale (%)": "Масштаб інтерфейсу (%)",
+ "Interface text size": "Розмір тексту інтерфейсу",
+ "Icon size": "Розмір іконок",
+ "Interface animations": "Анімації інтерфейсу",
+ "Workspace": "Робочий простір",
+ "Explorer width": "Ширина дерева",
+ "Properties width": "Ширина властивостей",
+ "Restore workspace on launch": "Відновлювати робочий простір",
+ "Floating panels": "Плаваючі вікна",
+ "Remember panel positions": "Запам’ятовувати розташування вікон",
+ "Toolbar": "Панель інструментів",
+ "Toolbar button size": "Розмір кнопок інструментів",
+ "Toolbar labels": "Підписи інструментів",
+ "Icons": "Іконки",
+ "Icons and text": "Іконки й текст",
+ "Text": "Текст",
+ "Show tooltips": "Показувати підказки",
+ "Hierarchy guides": "Лінії вкладеності",
+ "Remember expanded branches": "Запам’ятовувати розгорнуті гілки",
+ "Reset property column": "Скинути ширину стовпця",
+ "Zoom step (%)": "Крок масштабування (%)",
+ "Interaction": "Керування",
+ "Editor context menus": "Контекстні меню редактора",
+ "Performance": "Продуктивність",
+ "Load canvas thumbnails": "Завантажувати мініатюри на полотні",
+ "Reset to defaults": "Відновити типові налаштування",
+ "Reset workspace layout": "Скинути розташування панелей",
+ "Panel options": "Керування вікном",
+ "Search classes": "Пошук класів",
+ "Containers": "Контейнери",
+ "Text and controls": "Текст і елементи керування",
+ "Images and media": "Зображення та медіа"
+});
+Object.assign(dictionaries.ru, {
+ "Group interface elements": "Группировать элементы интерфейса",
+ "Scroll through content": "Прокручивать содержимое",
+ "Compose a group with shared opacity": "Задать общую прозрачность группе",
+ "Display text": "Отображать текст",
+ "Trigger an action with text": "Запускать действие текстовой кнопкой",
+ "Accept text input": "Принимать ввод текста",
+ "Display an image": "Отображать изображение",
+ "Trigger an action with an image": "Запускать действие кнопкой с изображением",
+ "Preview 3D content in Roblox": "Показывать 3D-объекты в Roblox",
+ "Play video in Roblox": "Воспроизводить видео в Roblox"
+});
+Object.assign(dictionaries.uk, {
+ "Group interface elements": "Групувати елементи інтерфейсу",
+ "Scroll through content": "Прокручувати вміст",
+ "Compose a group with shared opacity": "Задати спільну прозорість групі",
+ "Display text": "Показувати текст",
+ "Trigger an action with text": "Запускати дію текстовою кнопкою",
+ "Accept text input": "Приймати введення тексту",
+ "Display an image": "Показувати зображення",
+ "Trigger an action with an image": "Запускати дію кнопкою із зображенням",
+ "Preview 3D content in Roblox": "Показувати 3D-об’єкти в Roblox",
+ "Play video in Roblox": "Відтворювати відео в Roblox"
+});
+
+Object.assign(dictionaries.ru, {"Align and distribute":"Выровнять и распределить"});
+Object.assign(dictionaries.uk, {"Align and distribute":"Вирівняти й розподілити"});
+
+Object.assign(dictionaries.ru,{"Insert child object":"Добавить дочерний объект","Appearance modifiers":"Модификаторы оформления","Sizing and spacing":"Размеры и отступы","Layouts":"Раскладки","Constraints":"Ограничения"});
+Object.assign(dictionaries.uk,{"Insert child object":"Додати дочірній об’єкт","Appearance modifiers":"Модифікатори оформлення","Sizing and spacing":"Розміри й відступи","Layouts":"Компонування","Constraints":"Обмеження"});
+
+Object.assign(dictionaries.ru,{"V selects, G moves, S resizes, R rotates, and Space + drag pans. Shift adds to a marquee selection and Alt removes. Shift + right-click opens the browser menu.":"V — выделение, G — перемещение, S — размер, R — поворот, пробел с перетаскиванием — прокрутка холста. Shift добавляет объекты к выделению прямоугольником, Alt убирает. Shift с правой кнопкой открывает меню браузера."});
+Object.assign(dictionaries.uk,{"V selects, G moves, S resizes, R rotates, and Space + drag pans. Shift adds to a marquee selection and Alt removes. Shift + right-click opens the browser menu.":"V — виділення, G — переміщення, S — розмір, R — обертання, пробіл із перетягуванням — прокручування полотна. Shift додає об’єкти до виділення прямокутником, Alt прибирає. Shift із правою кнопкою відкриває меню браузера."});
+Object.assign(dictionaries.ru,{"Beta": "Бета", "New": "Новинка", "Launch UI Editor": "Открыть UI Editor", "Report a bug": "Сообщить об ошибке", "Build Roblox interfaces in a free browser workspace. Use Explorer, responsive previews and Creator Store assets, then export RBXMX or Luau.": "Создавайте интерфейсы Roblox в бесплатном редакторе в браузере. Используйте Explorer, предпросмотр и ассеты Creator Store, затем экспортируйте RBXMX или Luau."});
+Object.assign(dictionaries.uk,{"Beta": "Бета", "New": "Новинка", "Launch UI Editor": "Відкрити UI Editor", "Report a bug": "Повідомити про помилку", "Build Roblox interfaces in a free browser workspace. Use Explorer, responsive previews and Creator Store assets, then export RBXMX or Luau.": "Створюйте інтерфейси Roblox у безплатному редакторі в браузері. Використовуйте Explorer, попередній перегляд і ресурси Creator Store, а потім експортуйте RBXMX або Luau."});
+Object.assign(dictionaries.ru,{"Choose a tool from the library.": "Выберите инструмент из библиотеки."});
+Object.assign(dictionaries.uk,{"Choose a tool from the library.": "Виберіть інструмент із бібліотеки."});

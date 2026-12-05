@@ -1,0 +1,2617 @@
+<?xml version='1.0' encoding='utf-8'?>
+<roblox version="4">
+  <Item class="ScreenGui" referent="RBX1">
+    <Properties>
+      <string name="Name">RoProfileUIEditor</string>
+      <bool name="Enabled">true</bool>
+      <bool name="ResetOnSpawn">false</bool>
+      <bool name="IgnoreGuiInset">false</bool>
+      <bool name="ClipToDeviceSafeArea">true</bool>
+      <int name="DisplayOrder">5</int>
+      <token name="ScreenInsets">2</token>
+      <token name="ZIndexBehavior">1</token>
+    </Properties>
+    <Item class="TextLabel" referent="RBX2">
+      <Properties>
+        <string name="Name">UIListLayout title</string>
+        <UDim2 name="Position">
+          <XS>0</XS>
+          <XO>12</XO>
+          <YS>0</YS>
+          <YO>12</YO>
+        </UDim2>
+        <UDim2 name="Size">
+          <XS>0</XS>
+          <XO>350</XO>
+          <YS>0</YS>
+          <YO>34</YO>
+        </UDim2>
+        <Vector2 name="AnchorPoint">
+          <X>0</X>
+          <Y>0</Y>
+        </Vector2>
+        <bool name="Visible">true</bool>
+        <bool name="Active">false</bool>
+        <bool name="Interactable">true</bool>
+        <bool name="Selectable">false</bool>
+        <bool name="ClipsDescendants">false</bool>
+        <int name="LayoutOrder">0</int>
+        <int name="SelectionOrder">0</int>
+        <int name="ZIndex">1</int>
+        <float name="Rotation">0</float>
+        <float name="BackgroundTransparency">0</float>
+        <Color3 name="BackgroundColor3">
+          <R>0.2</R>
+          <G>0.35294117647058826</G>
+          <B>0.7529411764705882</B>
+        </Color3>
+        <int name="BorderSizePixel">0</int>
+        <Color3 name="BorderColor3">
+          <R>0.10588235294117647</R>
+          <G>0.16470588235294117</G>
+          <B>0.20784313725490197</B>
+        </Color3>
+        <string name="Text">UIListLayout</string>
+        <float name="TextSize">18</float>
+        <bool name="TextScaled">false</bool>
+        <bool name="TextWrapped">true</bool>
+        <float name="TextTransparency">0</float>
+        <Color3 name="TextColor3">
+          <R>1</R>
+          <G>1</G>
+          <B>1</B>
+        </Color3>
+        <token name="TextXAlignment">2</token>
+        <token name="TextYAlignment">1</token>
+        <token name="BorderMode">0</token>
+        <Font name="FontFace">
+          <Family>
+            <url>rbxasset://fonts/families/AmaticSC.json</url>
+          </Family>
+          <Weight>700</Weight>
+          <Style>Normal</Style>
+        </Font>
+      </Properties>
+      <Item class="UICorner" referent="RBX3">
+        <Properties>
+          <UDim name="CornerRadius">
+            <S>0</S>
+            <O>12</O>
+          </UDim>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Frame" referent="RBX4">
+      <Properties>
+        <string name="Name">UIListLayout sample</string>
+        <UDim2 name="Position">
+          <XS>0</XS>
+          <XO>12</XO>
+          <YS>0</YS>
+          <YO>54</YO>
+        </UDim2>
+        <UDim2 name="Size">
+          <XS>0</XS>
+          <XO>350</XO>
+          <YS>0</YS>
+          <YO>140</YO>
+        </UDim2>
+        <Vector2 name="AnchorPoint">
+          <X>0</X>
+          <Y>0</Y>
+        </Vector2>
+        <bool name="Visible">true</bool>
+        <bool name="Active">false</bool>
+        <bool name="Interactable">true</bool>
+        <bool name="Selectable">false</bool>
+        <bool name="ClipsDescendants">true</bool>
+        <int name="LayoutOrder">0</int>
+        <int name="SelectionOrder">0</int>
+        <int name="ZIndex">2</int>
+        <float name="Rotation">0</float>
+        <float name="BackgroundTransparency">0</float>
+        <Color3 name="BackgroundColor3">
+          <R>0.13725490196078433</R>
+          <G>0.20784313725490197</G>
+          <B>0.3411764705882353</B>
+        </Color3>
+        <int name="BorderSizePixel">0</int>
+        <Color3 name="BorderColor3">
+          <R>0.10588235294117647</R>
+          <G>0.16470588235294117</G>
+          <B>0.20784313725490197</B>
+        </Color3>
+        <token name="BorderMode">0</token>
+      </Properties>
+      <Item class="UIListLayout" referent="RBX5">
+        <Properties>
+          <token name="FillDirection">0</token>
+          <token name="SortOrder">2</token>
+          <token name="HorizontalAlignment">1</token>
+          <token name="VerticalAlignment">1</token>
+          <UDim name="Padding">
+            <S>0</S>
+            <O>8</O>
+          </UDim>
+          <bool name="Wraps">true</bool>
+          <token name="HorizontalFlex">3</token>
+          <token name="VerticalFlex">0</token>
+          <token name="ItemLineAlignment">0</token>
+        </Properties>
+      </Item>
+      <Item class="UICorner" referent="RBX6">
+        <Properties>
+          <UDim name="CornerRadius">
+            <S>0</S>
+            <O>12</O>
+          </UDim>
+        </Properties>
+      </Item>
+      <Item class="TextLabel" referent="RBX7">
+        <Properties>
+          <string name="Name">Item 1</string>
+          <UDim2 name="Position">
+            <XS>0</XS>
+            <XO>24</XO>
+            <YS>0</YS>
+            <YO>24</YO>
+          </UDim2>
+          <UDim2 name="Size">
+            <XS>0</XS>
+            <XO>100</XO>
+            <YS>0</YS>
+            <YO>34</YO>
+          </UDim2>
+          <Vector2 name="AnchorPoint">
+            <X>0</X>
+            <Y>0</Y>
+          </Vector2>
+          <bool name="Visible">true</bool>
+          <bool name="Active">false</bool>
+          <bool name="Interactable">true</bool>
+          <bool name="Selectable">false</bool>
+          <bool name="ClipsDescendants">false</bool>
+          <int name="LayoutOrder">1</int>
+          <int name="SelectionOrder">0</int>
+          <int name="ZIndex">3</int>
+          <float name="Rotation">0</float>
+          <float name="BackgroundTransparency">0</float>
+          <Color3 name="BackgroundColor3">
+            <R>0.25882352941176473</R>
+            <G>0.396078431372549</G>
+            <B>0.7843137254901961</B>
+          </Color3>
+          <int name="BorderSizePixel">0</int>
+          <Color3 name="BorderColor3">
+            <R>0.10588235294117647</R>
+            <G>0.16470588235294117</G>
+            <B>0.20784313725490197</B>
+          </Color3>
+          <string name="Text">Item 1</string>
+          <float name="TextSize">18</float>
+          <bool name="TextScaled">true</bool>
+          <bool name="TextWrapped">true</bool>
+          <float name="TextTransparency">0</float>
+          <Color3 name="TextColor3">
+            <R>1</R>
+            <G>1</G>
+            <B>1</B>
+          </Color3>
+          <token name="TextXAlignment">2</token>
+          <token name="TextYAlignment">1</token>
+          <token name="BorderMode">0</token>
+          <token name="Font">3</token>
+        </Properties>
+        <Item class="UICorner" referent="RBX8">
+          <Properties>
+            <UDim name="CornerRadius">
+              <S>0</S>
+              <O>12</O>
+            </UDim>
+          </Properties>
+        </Item>
+        <Item class="UIStroke" referent="RBX9">
+          <Properties>
+            <float name="Thickness">2</float>
+            <float name="Transparency">0</float>
+            <Color3 name="Color">
+              <R>0.7058823529411765</R>
+              <G>0.796078431372549</G>
+              <B>1</B>
+            </Color3>
+            <token name="ApplyStrokeMode">1</token>
+          </Properties>
+        </Item>
+        <Item class="UIGradient" referent="RBX10">
+          <Properties>
+            <ColorSequence name="Color">0 1 1 1 0 0.5 0.47058823529411764 0.8509803921568627 1 0 1 0.3176470588235294 0.42745098039215684 0.6588235294117647 0 </ColorSequence>
+            <NumberSequence name="Transparency">0 0 0 1 0.16 0 </NumberSequence>
+            <float name="Rotation">0</float>
+            <Vector2 name="Offset">
+              <X>0</X>
+              <Y>0</Y>
+            </Vector2>
+          </Properties>
+        </Item>
+        <Item class="UISizeConstraint" referent="RBX11">
+          <Properties>
+            <Vector2 name="MinSize">
+              <X>80</X>
+              <Y>28</Y>
+            </Vector2>
+            <Vector2 name="MaxSize">
+              <X>160</X>
+              <Y>60</Y>
+            </Vector2>
+          </Properties>
+        </Item>
+        <Item class="UITextSizeConstraint" referent="RBX12">
+          <Properties>
+            <int name="MinTextSize">10</int>
+            <int name="MaxTextSize">18</int>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="TextButton" referent="RBX13">
+        <Properties>
+          <string name="Name">Item 2</string>
+          <UDim2 name="Position">
+            <XS>0</XS>
+            <XO>24</XO>
+            <YS>0</YS>
+            <YO>24</YO>
+          </UDim2>
+          <UDim2 name="Size">
+            <XS>0</XS>
+            <XO>100</XO>
+            <YS>0</YS>
+            <YO>34</YO>
+          </UDim2>
+          <Vector2 name="AnchorPoint">
+            <X>0</X>
+            <Y>0</Y>
+          </Vector2>
+          <bool name="Visible">true</bool>
+          <bool name="Active">true</bool>
+          <bool name="Interactable">true</bool>
+          <bool name="Selectable">true</bool>
+          <bool name="ClipsDescendants">false</bool>
+          <int name="LayoutOrder">2</int>
+          <int name="SelectionOrder">0</int>
+          <int name="ZIndex">4</int>
+          <float name="Rotation">0</float>
+          <float name="BackgroundTransparency">0</float>
+          <Color3 name="BackgroundColor3">
+            <R>0.25882352941176473</R>
+            <G>0.396078431372549</G>
+            <B>0.7843137254901961</B>
+          </Color3>
+          <int name="BorderSizePixel">0</int>
+          <Color3 name="BorderColor3">
+            <R>0.10588235294117647</R>
+            <G>0.16470588235294117</G>
+            <B>0.20784313725490197</B>
+          </Color3>
+          <string name="Text">Item 2</string>
+          <float name="TextSize">18</float>
+          <bool name="TextScaled">true</bool>
+          <bool name="TextWrapped">true</bool>
+          <float name="TextTransparency">0</float>
+          <Color3 name="TextColor3">
+            <R>1</R>
+            <G>1</G>
+            <B>1</B>
+          </Color3>
+          <token name="TextXAlignment">2</token>
+          <token name="TextYAlignment">1</token>
+          <token name="BorderMode">0</token>
+          <token name="Font">3</token>
+        </Properties>
+        <Item class="UICorner" referent="RBX14">
+          <Properties>
+            <UDim name="CornerRadius">
+              <S>0</S>
+              <O>12</O>
+            </UDim>
+          </Properties>
+        </Item>
+        <Item class="UISizeConstraint" referent="RBX15">
+          <Properties>
+            <Vector2 name="MinSize">
+              <X>80</X>
+              <Y>28</Y>
+            </Vector2>
+            <Vector2 name="MaxSize">
+              <X>160</X>
+              <Y>60</Y>
+            </Vector2>
+          </Properties>
+        </Item>
+        <Item class="UITextSizeConstraint" referent="RBX16">
+          <Properties>
+            <int name="MinTextSize">10</int>
+            <int name="MaxTextSize">18</int>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="TextLabel" referent="RBX17">
+        <Properties>
+          <string name="Name">Item 3</string>
+          <UDim2 name="Position">
+            <XS>0</XS>
+            <XO>24</XO>
+            <YS>0</YS>
+            <YO>24</YO>
+          </UDim2>
+          <UDim2 name="Size">
+            <XS>0</XS>
+            <XO>100</XO>
+            <YS>0</YS>
+            <YO>34</YO>
+          </UDim2>
+          <Vector2 name="AnchorPoint">
+            <X>0</X>
+            <Y>0</Y>
+          </Vector2>
+          <bool name="Visible">true</bool>
+          <bool name="Active">false</bool>
+          <bool name="Interactable">true</bool>
+          <bool name="Selectable">false</bool>
+          <bool name="ClipsDescendants">false</bool>
+          <int name="LayoutOrder">3</int>
+          <int name="SelectionOrder">0</int>
+          <int name="ZIndex">5</int>
+          <float name="Rotation">0</float>
+          <float name="BackgroundTransparency">0</float>
+          <Color3 name="BackgroundColor3">
+            <R>0.25882352941176473</R>
+            <G>0.396078431372549</G>
+            <B>0.7843137254901961</B>
+          </Color3>
+          <int name="BorderSizePixel">0</int>
+          <Color3 name="BorderColor3">
+            <R>0.10588235294117647</R>
+            <G>0.16470588235294117</G>
+            <B>0.20784313725490197</B>
+          </Color3>
+          <string name="Text">Item 3</string>
+          <float name="TextSize">18</float>
+          <bool name="TextScaled">true</bool>
+          <bool name="TextWrapped">true</bool>
+          <float name="TextTransparency">0</float>
+          <Color3 name="TextColor3">
+            <R>1</R>
+            <G>1</G>
+            <B>1</B>
+          </Color3>
+          <token name="TextXAlignment">2</token>
+          <token name="TextYAlignment">1</token>
+          <token name="BorderMode">0</token>
+          <token name="Font">3</token>
+        </Properties>
+        <Item class="UICorner" referent="RBX18">
+          <Properties>
+            <UDim name="CornerRadius">
+              <S>0</S>
+              <O>12</O>
+            </UDim>
+          </Properties>
+        </Item>
+        <Item class="UISizeConstraint" referent="RBX19">
+          <Properties>
+            <Vector2 name="MinSize">
+              <X>80</X>
+              <Y>28</Y>
+            </Vector2>
+            <Vector2 name="MaxSize">
+              <X>160</X>
+              <Y>60</Y>
+            </Vector2>
+          </Properties>
+        </Item>
+        <Item class="UITextSizeConstraint" referent="RBX20">
+          <Properties>
+            <int name="MinTextSize">10</int>
+            <int name="MaxTextSize">18</int>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+    <Item class="TextLabel" referent="RBX21">
+      <Properties>
+        <string name="Name">UIGridLayout title</string>
+        <UDim2 name="Position">
+          <XS>0</XS>
+          <XO>390</XO>
+          <YS>0</YS>
+          <YO>12</YO>
+        </UDim2>
+        <UDim2 name="Size">
+          <XS>0</XS>
+          <XO>350</XO>
+          <YS>0</YS>
+          <YO>34</YO>
+        </UDim2>
+        <Vector2 name="AnchorPoint">
+          <X>0</X>
+          <Y>0</Y>
+        </Vector2>
+        <bool name="Visible">true</bool>
+        <bool name="Active">false</bool>
+        <bool name="Interactable">true</bool>
+        <bool name="Selectable">false</bool>
+        <bool name="ClipsDescendants">false</bool>
+        <int name="LayoutOrder">0</int>
+        <int name="SelectionOrder">0</int>
+        <int name="ZIndex">6</int>
+        <float name="Rotation">0</float>
+        <float name="BackgroundTransparency">0</float>
+        <Color3 name="BackgroundColor3">
+          <R>0.2</R>
+          <G>0.35294117647058826</G>
+          <B>0.7529411764705882</B>
+        </Color3>
+        <int name="BorderSizePixel">0</int>
+        <Color3 name="BorderColor3">
+          <R>0.10588235294117647</R>
+          <G>0.16470588235294117</G>
+          <B>0.20784313725490197</B>
+        </Color3>
+        <string name="Text">UIGridLayout</string>
+        <float name="TextSize">18</float>
+        <bool name="TextScaled">false</bool>
+        <bool name="TextWrapped">true</bool>
+        <float name="TextTransparency">0</float>
+        <Color3 name="TextColor3">
+          <R>1</R>
+          <G>1</G>
+          <B>1</B>
+        </Color3>
+        <token name="TextXAlignment">2</token>
+        <token name="TextYAlignment">1</token>
+        <token name="BorderMode">0</token>
+        <Font name="FontFace">
+          <Family>
+            <url>rbxasset://fonts/families/AmaticSC.json</url>
+          </Family>
+          <Weight>700</Weight>
+          <Style>Normal</Style>
+        </Font>
+      </Properties>
+      <Item class="UICorner" referent="RBX22">
+        <Properties>
+          <UDim name="CornerRadius">
+            <S>0</S>
+            <O>12</O>
+          </UDim>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Frame" referent="RBX23">
+      <Properties>
+        <string name="Name">UIGridLayout sample</string>
+        <UDim2 name="Position">
+          <XS>0</XS>
+          <XO>390</XO>
+          <YS>0</YS>
+          <YO>54</YO>
+        </UDim2>
+        <UDim2 name="Size">
+          <XS>0</XS>
+          <XO>350</XO>
+          <YS>0</YS>
+          <YO>140</YO>
+        </UDim2>
+        <Vector2 name="AnchorPoint">
+          <X>0</X>
+          <Y>0</Y>
+        </Vector2>
+        <bool name="Visible">true</bool>
+        <bool name="Active">false</bool>
+        <bool name="Interactable">true</bool>
+        <bool name="Selectable">false</bool>
+        <bool name="ClipsDescendants">true</bool>
+        <int name="LayoutOrder">0</int>
+        <int name="SelectionOrder">0</int>
+        <int name="ZIndex">7</int>
+        <float name="Rotation">0</float>
+        <float name="BackgroundTransparency">0</float>
+        <Color3 name="BackgroundColor3">
+          <R>0.13725490196078433</R>
+          <G>0.20784313725490197</G>
+          <B>0.3411764705882353</B>
+        </Color3>
+        <int name="BorderSizePixel">0</int>
+        <Color3 name="BorderColor3">
+          <R>0.10588235294117647</R>
+          <G>0.16470588235294117</G>
+          <B>0.20784313725490197</B>
+        </Color3>
+        <token name="BorderMode">0</token>
+      </Properties>
+      <Item class="UIGridLayout" referent="RBX24">
+        <Properties>
+          <token name="FillDirection">0</token>
+          <token name="SortOrder">2</token>
+          <token name="HorizontalAlignment">1</token>
+          <token name="VerticalAlignment">1</token>
+          <UDim2 name="CellSize">
+            <XS>0</XS>
+            <XO>104</XO>
+            <YS>0</YS>
+            <YO>50</YO>
+          </UDim2>
+          <UDim2 name="CellPadding">
+            <XS>0</XS>
+            <XO>8</XO>
+            <YS>0</YS>
+            <YO>8</YO>
+          </UDim2>
+          <int name="FillDirectionMaxCells">3</int>
+          <token name="StartCorner">1</token>
+        </Properties>
+      </Item>
+      <Item class="UICorner" referent="RBX25">
+        <Properties>
+          <UDim name="CornerRadius">
+            <S>0</S>
+            <O>12</O>
+          </UDim>
+        </Properties>
+      </Item>
+      <Item class="TextLabel" referent="RBX26">
+        <Properties>
+          <string name="Name">Item 1</string>
+          <UDim2 name="Position">
+            <XS>0</XS>
+            <XO>24</XO>
+            <YS>0</YS>
+            <YO>24</YO>
+          </UDim2>
+          <UDim2 name="Size">
+            <XS>0</XS>
+            <XO>100</XO>
+            <YS>0</YS>
+            <YO>34</YO>
+          </UDim2>
+          <Vector2 name="AnchorPoint">
+            <X>0</X>
+            <Y>0</Y>
+          </Vector2>
+          <bool name="Visible">true</bool>
+          <bool name="Active">false</bool>
+          <bool name="Interactable">true</bool>
+          <bool name="Selectable">false</bool>
+          <bool name="ClipsDescendants">false</bool>
+          <int name="LayoutOrder">1</int>
+          <int name="SelectionOrder">0</int>
+          <int name="ZIndex">8</int>
+          <float name="Rotation">0</float>
+          <float name="BackgroundTransparency">0</float>
+          <Color3 name="BackgroundColor3">
+            <R>0.25882352941176473</R>
+            <G>0.396078431372549</G>
+            <B>0.7843137254901961</B>
+          </Color3>
+          <int name="BorderSizePixel">0</int>
+          <Color3 name="BorderColor3">
+            <R>0.10588235294117647</R>
+            <G>0.16470588235294117</G>
+            <B>0.20784313725490197</B>
+          </Color3>
+          <string name="Text">Item 1</string>
+          <float name="TextSize">18</float>
+          <bool name="TextScaled">true</bool>
+          <bool name="TextWrapped">true</bool>
+          <float name="TextTransparency">0</float>
+          <Color3 name="TextColor3">
+            <R>1</R>
+            <G>1</G>
+            <B>1</B>
+          </Color3>
+          <token name="TextXAlignment">2</token>
+          <token name="TextYAlignment">1</token>
+          <token name="BorderMode">0</token>
+          <token name="Font">3</token>
+        </Properties>
+        <Item class="UICorner" referent="RBX27">
+          <Properties>
+            <UDim name="CornerRadius">
+              <S>0</S>
+              <O>12</O>
+            </UDim>
+          </Properties>
+        </Item>
+        <Item class="UIStroke" referent="RBX28">
+          <Properties>
+            <float name="Thickness">2</float>
+            <float name="Transparency">0</float>
+            <Color3 name="Color">
+              <R>0.7058823529411765</R>
+              <G>0.796078431372549</G>
+              <B>1</B>
+            </Color3>
+            <token name="ApplyStrokeMode">1</token>
+          </Properties>
+        </Item>
+        <Item class="UIGradient" referent="RBX29">
+          <Properties>
+            <ColorSequence name="Color">0 1 1 1 0 0.5 0.47058823529411764 0.8509803921568627 1 0 1 0.3176470588235294 0.42745098039215684 0.6588235294117647 0 </ColorSequence>
+            <NumberSequence name="Transparency">0 0 0 1 0.16 0 </NumberSequence>
+            <float name="Rotation">0</float>
+            <Vector2 name="Offset">
+              <X>0</X>
+              <Y>0</Y>
+            </Vector2>
+          </Properties>
+        </Item>
+        <Item class="UISizeConstraint" referent="RBX30">
+          <Properties>
+            <Vector2 name="MinSize">
+              <X>80</X>
+              <Y>28</Y>
+            </Vector2>
+            <Vector2 name="MaxSize">
+              <X>160</X>
+              <Y>60</Y>
+            </Vector2>
+          </Properties>
+        </Item>
+        <Item class="UITextSizeConstraint" referent="RBX31">
+          <Properties>
+            <int name="MinTextSize">10</int>
+            <int name="MaxTextSize">18</int>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="TextButton" referent="RBX32">
+        <Properties>
+          <string name="Name">Item 2</string>
+          <UDim2 name="Position">
+            <XS>0</XS>
+            <XO>24</XO>
+            <YS>0</YS>
+            <YO>24</YO>
+          </UDim2>
+          <UDim2 name="Size">
+            <XS>0</XS>
+            <XO>100</XO>
+            <YS>0</YS>
+            <YO>34</YO>
+          </UDim2>
+          <Vector2 name="AnchorPoint">
+            <X>0</X>
+            <Y>0</Y>
+          </Vector2>
+          <bool name="Visible">true</bool>
+          <bool name="Active">true</bool>
+          <bool name="Interactable">true</bool>
+          <bool name="Selectable">true</bool>
+          <bool name="ClipsDescendants">false</bool>
+          <int name="LayoutOrder">2</int>
+          <int name="SelectionOrder">0</int>
+          <int name="ZIndex">9</int>
+          <float name="Rotation">0</float>
+          <float name="BackgroundTransparency">0</float>
+          <Color3 name="BackgroundColor3">
+            <R>0.25882352941176473</R>
+            <G>0.396078431372549</G>
+            <B>0.7843137254901961</B>
+          </Color3>
+          <int name="BorderSizePixel">0</int>
+          <Color3 name="BorderColor3">
+            <R>0.10588235294117647</R>
+            <G>0.16470588235294117</G>
+            <B>0.20784313725490197</B>
+          </Color3>
+          <string name="Text">Item 2</string>
+          <float name="TextSize">18</float>
+          <bool name="TextScaled">true</bool>
+          <bool name="TextWrapped">true</bool>
+          <float name="TextTransparency">0</float>
+          <Color3 name="TextColor3">
+            <R>1</R>
+            <G>1</G>
+            <B>1</B>
+          </Color3>
+          <token name="TextXAlignment">2</token>
+          <token name="TextYAlignment">1</token>
+          <token name="BorderMode">0</token>
+          <token name="Font">3</token>
+        </Properties>
+        <Item class="UICorner" referent="RBX33">
+          <Properties>
+            <UDim name="CornerRadius">
+              <S>0</S>
+              <O>12</O>
+            </UDim>
+          </Properties>
+        </Item>
+        <Item class="UISizeConstraint" referent="RBX34">
+          <Properties>
+            <Vector2 name="MinSize">
+              <X>80</X>
+              <Y>28</Y>
+            </Vector2>
+            <Vector2 name="MaxSize">
+              <X>160</X>
+              <Y>60</Y>
+            </Vector2>
+          </Properties>
+        </Item>
+        <Item class="UITextSizeConstraint" referent="RBX35">
+          <Properties>
+            <int name="MinTextSize">10</int>
+            <int name="MaxTextSize">18</int>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="TextLabel" referent="RBX36">
+        <Properties>
+          <string name="Name">Item 3</string>
+          <UDim2 name="Position">
+            <XS>0</XS>
+            <XO>24</XO>
+            <YS>0</YS>
+            <YO>24</YO>
+          </UDim2>
+          <UDim2 name="Size">
+            <XS>0</XS>
+            <XO>100</XO>
+            <YS>0</YS>
+            <YO>34</YO>
+          </UDim2>
+          <Vector2 name="AnchorPoint">
+            <X>0</X>
+            <Y>0</Y>
+          </Vector2>
+          <bool name="Visible">true</bool>
+          <bool name="Active">false</bool>
+          <bool name="Interactable">true</bool>
+          <bool name="Selectable">false</bool>
+          <bool name="ClipsDescendants">false</bool>
+          <int name="LayoutOrder">3</int>
+          <int name="SelectionOrder">0</int>
+          <int name="ZIndex">10</int>
+          <float name="Rotation">0</float>
+          <float name="BackgroundTransparency">0</float>
+          <Color3 name="BackgroundColor3">
+            <R>0.25882352941176473</R>
+            <G>0.396078431372549</G>
+            <B>0.7843137254901961</B>
+          </Color3>
+          <int name="BorderSizePixel">0</int>
+          <Color3 name="BorderColor3">
+            <R>0.10588235294117647</R>
+            <G>0.16470588235294117</G>
+            <B>0.20784313725490197</B>
+          </Color3>
+          <string name="Text">Item 3</string>
+          <float name="TextSize">18</float>
+          <bool name="TextScaled">true</bool>
+          <bool name="TextWrapped">true</bool>
+          <float name="TextTransparency">0</float>
+          <Color3 name="TextColor3">
+            <R>1</R>
+            <G>1</G>
+            <B>1</B>
+          </Color3>
+          <token name="TextXAlignment">2</token>
+          <token name="TextYAlignment">1</token>
+          <token name="BorderMode">0</token>
+          <token name="Font">3</token>
+        </Properties>
+        <Item class="UICorner" referent="RBX37">
+          <Properties>
+            <UDim name="CornerRadius">
+              <S>0</S>
+              <O>12</O>
+            </UDim>
+          </Properties>
+        </Item>
+        <Item class="UISizeConstraint" referent="RBX38">
+          <Properties>
+            <Vector2 name="MinSize">
+              <X>80</X>
+              <Y>28</Y>
+            </Vector2>
+            <Vector2 name="MaxSize">
+              <X>160</X>
+              <Y>60</Y>
+            </Vector2>
+          </Properties>
+        </Item>
+        <Item class="UITextSizeConstraint" referent="RBX39">
+          <Properties>
+            <int name="MinTextSize">10</int>
+            <int name="MaxTextSize">18</int>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+    <Item class="TextLabel" referent="RBX40">
+      <Properties>
+        <string name="Name">UITableLayout title</string>
+        <UDim2 name="Position">
+          <XS>0</XS>
+          <XO>12</XO>
+          <YS>0</YS>
+          <YO>210</YO>
+        </UDim2>
+        <UDim2 name="Size">
+          <XS>0</XS>
+          <XO>350</XO>
+          <YS>0</YS>
+          <YO>34</YO>
+        </UDim2>
+        <Vector2 name="AnchorPoint">
+          <X>0</X>
+          <Y>0</Y>
+        </Vector2>
+        <bool name="Visible">true</bool>
+        <bool name="Active">false</bool>
+        <bool name="Interactable">true</bool>
+        <bool name="Selectable">false</bool>
+        <bool name="ClipsDescendants">false</bool>
+        <int name="LayoutOrder">0</int>
+        <int name="SelectionOrder">0</int>
+        <int name="ZIndex">11</int>
+        <float name="Rotation">0</float>
+        <float name="BackgroundTransparency">0</float>
+        <Color3 name="BackgroundColor3">
+          <R>0.2</R>
+          <G>0.35294117647058826</G>
+          <B>0.7529411764705882</B>
+        </Color3>
+        <int name="BorderSizePixel">0</int>
+        <Color3 name="BorderColor3">
+          <R>0.10588235294117647</R>
+          <G>0.16470588235294117</G>
+          <B>0.20784313725490197</B>
+        </Color3>
+        <string name="Text">UITableLayout</string>
+        <float name="TextSize">18</float>
+        <bool name="TextScaled">false</bool>
+        <bool name="TextWrapped">true</bool>
+        <float name="TextTransparency">0</float>
+        <Color3 name="TextColor3">
+          <R>1</R>
+          <G>1</G>
+          <B>1</B>
+        </Color3>
+        <token name="TextXAlignment">2</token>
+        <token name="TextYAlignment">1</token>
+        <token name="BorderMode">0</token>
+        <Font name="FontFace">
+          <Family>
+            <url>rbxasset://fonts/families/AmaticSC.json</url>
+          </Family>
+          <Weight>700</Weight>
+          <Style>Normal</Style>
+        </Font>
+      </Properties>
+      <Item class="UICorner" referent="RBX41">
+        <Properties>
+          <UDim name="CornerRadius">
+            <S>0</S>
+            <O>12</O>
+          </UDim>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Frame" referent="RBX42">
+      <Properties>
+        <string name="Name">UITableLayout sample</string>
+        <UDim2 name="Position">
+          <XS>0</XS>
+          <XO>12</XO>
+          <YS>0</YS>
+          <YO>252</YO>
+        </UDim2>
+        <UDim2 name="Size">
+          <XS>0</XS>
+          <XO>350</XO>
+          <YS>0</YS>
+          <YO>140</YO>
+        </UDim2>
+        <Vector2 name="AnchorPoint">
+          <X>0</X>
+          <Y>0</Y>
+        </Vector2>
+        <bool name="Visible">true</bool>
+        <bool name="Active">false</bool>
+        <bool name="Interactable">true</bool>
+        <bool name="Selectable">false</bool>
+        <bool name="ClipsDescendants">true</bool>
+        <int name="LayoutOrder">0</int>
+        <int name="SelectionOrder">0</int>
+        <int name="ZIndex">12</int>
+        <float name="Rotation">0</float>
+        <float name="BackgroundTransparency">0</float>
+        <Color3 name="BackgroundColor3">
+          <R>0.13725490196078433</R>
+          <G>0.20784313725490197</G>
+          <B>0.3411764705882353</B>
+        </Color3>
+        <int name="BorderSizePixel">0</int>
+        <Color3 name="BorderColor3">
+          <R>0.10588235294117647</R>
+          <G>0.16470588235294117</G>
+          <B>0.20784313725490197</B>
+        </Color3>
+        <token name="BorderMode">0</token>
+      </Properties>
+      <Item class="UITableLayout" referent="RBX43">
+        <Properties>
+          <token name="FillDirection">0</token>
+          <token name="SortOrder">2</token>
+          <token name="HorizontalAlignment">1</token>
+          <token name="VerticalAlignment">1</token>
+          <UDim2 name="Padding">
+            <XS>0</XS>
+            <XO>7</XO>
+            <YS>0</YS>
+            <YO>6</YO>
+          </UDim2>
+          <token name="MajorAxis">0</token>
+          <bool name="FillEmptySpaceColumns">true</bool>
+          <bool name="FillEmptySpaceRows">false</bool>
+        </Properties>
+      </Item>
+      <Item class="UICorner" referent="RBX44">
+        <Properties>
+          <UDim name="CornerRadius">
+            <S>0</S>
+            <O>12</O>
+          </UDim>
+        </Properties>
+      </Item>
+      <Item class="Frame" referent="RBX45">
+        <Properties>
+          <string name="Name">Row 1</string>
+          <UDim2 name="Position">
+            <XS>0</XS>
+            <XO>24</XO>
+            <YS>0</YS>
+            <YO>24</YO>
+          </UDim2>
+          <UDim2 name="Size">
+            <XS>0</XS>
+            <XO>320</XO>
+            <YS>0</YS>
+            <YO>30</YO>
+          </UDim2>
+          <Vector2 name="AnchorPoint">
+            <X>0</X>
+            <Y>0</Y>
+          </Vector2>
+          <bool name="Visible">true</bool>
+          <bool name="Active">false</bool>
+          <bool name="Interactable">true</bool>
+          <bool name="Selectable">false</bool>
+          <bool name="ClipsDescendants">false</bool>
+          <int name="LayoutOrder">1</int>
+          <int name="SelectionOrder">0</int>
+          <int name="ZIndex">13</int>
+          <float name="Rotation">0</float>
+          <float name="BackgroundTransparency">1</float>
+          <Color3 name="BackgroundColor3">
+            <R>0.13725490196078433</R>
+            <G>0.20784313725490197</G>
+            <B>0.3411764705882353</B>
+          </Color3>
+          <int name="BorderSizePixel">0</int>
+          <Color3 name="BorderColor3">
+            <R>0.10588235294117647</R>
+            <G>0.16470588235294117</G>
+            <B>0.20784313725490197</B>
+          </Color3>
+          <token name="BorderMode">0</token>
+        </Properties>
+        <Item class="UICorner" referent="RBX46">
+          <Properties>
+            <UDim name="CornerRadius">
+              <S>0</S>
+              <O>12</O>
+            </UDim>
+          </Properties>
+        </Item>
+        <Item class="TextLabel" referent="RBX47">
+          <Properties>
+            <string name="Name">Item 1</string>
+            <UDim2 name="Position">
+              <XS>0</XS>
+              <XO>24</XO>
+              <YS>0</YS>
+              <YO>24</YO>
+            </UDim2>
+            <UDim2 name="Size">
+              <XS>0</XS>
+              <XO>100</XO>
+              <YS>0</YS>
+              <YO>34</YO>
+            </UDim2>
+            <Vector2 name="AnchorPoint">
+              <X>0</X>
+              <Y>0</Y>
+            </Vector2>
+            <bool name="Visible">true</bool>
+            <bool name="Active">false</bool>
+            <bool name="Interactable">true</bool>
+            <bool name="Selectable">false</bool>
+            <bool name="ClipsDescendants">false</bool>
+            <int name="LayoutOrder">1</int>
+            <int name="SelectionOrder">0</int>
+            <int name="ZIndex">14</int>
+            <float name="Rotation">0</float>
+            <float name="BackgroundTransparency">0</float>
+            <Color3 name="BackgroundColor3">
+              <R>0.25882352941176473</R>
+              <G>0.396078431372549</G>
+              <B>0.7843137254901961</B>
+            </Color3>
+            <int name="BorderSizePixel">0</int>
+            <Color3 name="BorderColor3">
+              <R>0.10588235294117647</R>
+              <G>0.16470588235294117</G>
+              <B>0.20784313725490197</B>
+            </Color3>
+            <string name="Text">Item 1</string>
+            <float name="TextSize">18</float>
+            <bool name="TextScaled">true</bool>
+            <bool name="TextWrapped">true</bool>
+            <float name="TextTransparency">0</float>
+            <Color3 name="TextColor3">
+              <R>1</R>
+              <G>1</G>
+              <B>1</B>
+            </Color3>
+            <token name="TextXAlignment">2</token>
+            <token name="TextYAlignment">1</token>
+            <token name="BorderMode">0</token>
+            <token name="Font">3</token>
+          </Properties>
+          <Item class="UICorner" referent="RBX48">
+            <Properties>
+              <UDim name="CornerRadius">
+                <S>0</S>
+                <O>12</O>
+              </UDim>
+            </Properties>
+          </Item>
+          <Item class="UIStroke" referent="RBX49">
+            <Properties>
+              <float name="Thickness">2</float>
+              <float name="Transparency">0</float>
+              <Color3 name="Color">
+                <R>0.7058823529411765</R>
+                <G>0.796078431372549</G>
+                <B>1</B>
+              </Color3>
+              <token name="ApplyStrokeMode">1</token>
+            </Properties>
+          </Item>
+          <Item class="UIGradient" referent="RBX50">
+            <Properties>
+              <ColorSequence name="Color">0 1 1 1 0 0.5 0.47058823529411764 0.8509803921568627 1 0 1 0.3176470588235294 0.42745098039215684 0.6588235294117647 0 </ColorSequence>
+              <NumberSequence name="Transparency">0 0 0 1 0.16 0 </NumberSequence>
+              <float name="Rotation">0</float>
+              <Vector2 name="Offset">
+                <X>0</X>
+                <Y>0</Y>
+              </Vector2>
+            </Properties>
+          </Item>
+          <Item class="UISizeConstraint" referent="RBX51">
+            <Properties>
+              <Vector2 name="MinSize">
+                <X>80</X>
+                <Y>28</Y>
+              </Vector2>
+              <Vector2 name="MaxSize">
+                <X>160</X>
+                <Y>60</Y>
+              </Vector2>
+            </Properties>
+          </Item>
+          <Item class="UITextSizeConstraint" referent="RBX52">
+            <Properties>
+              <int name="MinTextSize">10</int>
+              <int name="MaxTextSize">18</int>
+            </Properties>
+          </Item>
+        </Item>
+        <Item class="TextLabel" referent="RBX53">
+          <Properties>
+            <string name="Name">Value 1</string>
+            <UDim2 name="Position">
+              <XS>0</XS>
+              <XO>24</XO>
+              <YS>0</YS>
+              <YO>24</YO>
+            </UDim2>
+            <UDim2 name="Size">
+              <XS>0</XS>
+              <XO>65</XO>
+              <YS>0</YS>
+              <YO>30</YO>
+            </UDim2>
+            <Vector2 name="AnchorPoint">
+              <X>0</X>
+              <Y>0</Y>
+            </Vector2>
+            <bool name="Visible">true</bool>
+            <bool name="Active">false</bool>
+            <bool name="Interactable">true</bool>
+            <bool name="Selectable">false</bool>
+            <bool name="ClipsDescendants">false</bool>
+            <int name="LayoutOrder">2</int>
+            <int name="SelectionOrder">0</int>
+            <int name="ZIndex">15</int>
+            <float name="Rotation">0</float>
+            <float name="BackgroundTransparency">0</float>
+            <Color3 name="BackgroundColor3">
+              <R>0.27450980392156865</R>
+              <G>0.3764705882352941</G>
+              <B>0.5137254901960784</B>
+            </Color3>
+            <int name="BorderSizePixel">0</int>
+            <Color3 name="BorderColor3">
+              <R>0.10588235294117647</R>
+              <G>0.16470588235294117</G>
+              <B>0.20784313725490197</B>
+            </Color3>
+            <string name="Text">25</string>
+            <float name="TextSize">18</float>
+            <bool name="TextScaled">false</bool>
+            <bool name="TextWrapped">true</bool>
+            <float name="TextTransparency">0</float>
+            <Color3 name="TextColor3">
+              <R>1</R>
+              <G>1</G>
+              <B>1</B>
+            </Color3>
+            <token name="TextXAlignment">2</token>
+            <token name="TextYAlignment">1</token>
+            <token name="BorderMode">0</token>
+            <token name="Font">3</token>
+          </Properties>
+          <Item class="UICorner" referent="RBX54">
+            <Properties>
+              <UDim name="CornerRadius">
+                <S>0</S>
+                <O>12</O>
+              </UDim>
+            </Properties>
+          </Item>
+        </Item>
+      </Item>
+      <Item class="Frame" referent="RBX55">
+        <Properties>
+          <string name="Name">Row 2</string>
+          <UDim2 name="Position">
+            <XS>0</XS>
+            <XO>24</XO>
+            <YS>0</YS>
+            <YO>24</YO>
+          </UDim2>
+          <UDim2 name="Size">
+            <XS>0</XS>
+            <XO>320</XO>
+            <YS>0</YS>
+            <YO>30</YO>
+          </UDim2>
+          <Vector2 name="AnchorPoint">
+            <X>0</X>
+            <Y>0</Y>
+          </Vector2>
+          <bool name="Visible">true</bool>
+          <bool name="Active">false</bool>
+          <bool name="Interactable">true</bool>
+          <bool name="Selectable">false</bool>
+          <bool name="ClipsDescendants">false</bool>
+          <int name="LayoutOrder">2</int>
+          <int name="SelectionOrder">0</int>
+          <int name="ZIndex">16</int>
+          <float name="Rotation">0</float>
+          <float name="BackgroundTransparency">1</float>
+          <Color3 name="BackgroundColor3">
+            <R>0.13725490196078433</R>
+            <G>0.20784313725490197</G>
+            <B>0.3411764705882353</B>
+          </Color3>
+          <int name="BorderSizePixel">0</int>
+          <Color3 name="BorderColor3">
+            <R>0.10588235294117647</R>
+            <G>0.16470588235294117</G>
+            <B>0.20784313725490197</B>
+          </Color3>
+          <token name="BorderMode">0</token>
+        </Properties>
+        <Item class="UICorner" referent="RBX56">
+          <Properties>
+            <UDim name="CornerRadius">
+              <S>0</S>
+              <O>12</O>
+            </UDim>
+          </Properties>
+        </Item>
+        <Item class="TextButton" referent="RBX57">
+          <Properties>
+            <string name="Name">Item 2</string>
+            <UDim2 name="Position">
+              <XS>0</XS>
+              <XO>24</XO>
+              <YS>0</YS>
+              <YO>24</YO>
+            </UDim2>
+            <UDim2 name="Size">
+              <XS>0</XS>
+              <XO>100</XO>
+              <YS>0</YS>
+              <YO>34</YO>
+            </UDim2>
+            <Vector2 name="AnchorPoint">
+              <X>0</X>
+              <Y>0</Y>
+            </Vector2>
+            <bool name="Visible">true</bool>
+            <bool name="Active">true</bool>
+            <bool name="Interactable">true</bool>
+            <bool name="Selectable">true</bool>
+            <bool name="ClipsDescendants">false</bool>
+            <int name="LayoutOrder">2</int>
+            <int name="SelectionOrder">0</int>
+            <int name="ZIndex">17</int>
+            <float name="Rotation">0</float>
+            <float name="BackgroundTransparency">0</float>
+            <Color3 name="BackgroundColor3">
+              <R>0.25882352941176473</R>
+              <G>0.396078431372549</G>
+              <B>0.7843137254901961</B>
+            </Color3>
+            <int name="BorderSizePixel">0</int>
+            <Color3 name="BorderColor3">
+              <R>0.10588235294117647</R>
+              <G>0.16470588235294117</G>
+              <B>0.20784313725490197</B>
+            </Color3>
+            <string name="Text">Item 2</string>
+            <float name="TextSize">18</float>
+            <bool name="TextScaled">true</bool>
+            <bool name="TextWrapped">true</bool>
+            <float name="TextTransparency">0</float>
+            <Color3 name="TextColor3">
+              <R>1</R>
+              <G>1</G>
+              <B>1</B>
+            </Color3>
+            <token name="TextXAlignment">2</token>
+            <token name="TextYAlignment">1</token>
+            <token name="BorderMode">0</token>
+            <token name="Font">3</token>
+          </Properties>
+          <Item class="UICorner" referent="RBX58">
+            <Properties>
+              <UDim name="CornerRadius">
+                <S>0</S>
+                <O>12</O>
+              </UDim>
+            </Properties>
+          </Item>
+          <Item class="UISizeConstraint" referent="RBX59">
+            <Properties>
+              <Vector2 name="MinSize">
+                <X>80</X>
+                <Y>28</Y>
+              </Vector2>
+              <Vector2 name="MaxSize">
+                <X>160</X>
+                <Y>60</Y>
+              </Vector2>
+            </Properties>
+          </Item>
+          <Item class="UITextSizeConstraint" referent="RBX60">
+            <Properties>
+              <int name="MinTextSize">10</int>
+              <int name="MaxTextSize">18</int>
+            </Properties>
+          </Item>
+        </Item>
+        <Item class="TextLabel" referent="RBX61">
+          <Properties>
+            <string name="Name">Value 2</string>
+            <UDim2 name="Position">
+              <XS>0</XS>
+              <XO>24</XO>
+              <YS>0</YS>
+              <YO>24</YO>
+            </UDim2>
+            <UDim2 name="Size">
+              <XS>0</XS>
+              <XO>65</XO>
+              <YS>0</YS>
+              <YO>30</YO>
+            </UDim2>
+            <Vector2 name="AnchorPoint">
+              <X>0</X>
+              <Y>0</Y>
+            </Vector2>
+            <bool name="Visible">true</bool>
+            <bool name="Active">false</bool>
+            <bool name="Interactable">true</bool>
+            <bool name="Selectable">false</bool>
+            <bool name="ClipsDescendants">false</bool>
+            <int name="LayoutOrder">2</int>
+            <int name="SelectionOrder">0</int>
+            <int name="ZIndex">18</int>
+            <float name="Rotation">0</float>
+            <float name="BackgroundTransparency">0</float>
+            <Color3 name="BackgroundColor3">
+              <R>0.27450980392156865</R>
+              <G>0.3764705882352941</G>
+              <B>0.5137254901960784</B>
+            </Color3>
+            <int name="BorderSizePixel">0</int>
+            <Color3 name="BorderColor3">
+              <R>0.10588235294117647</R>
+              <G>0.16470588235294117</G>
+              <B>0.20784313725490197</B>
+            </Color3>
+            <string name="Text">50</string>
+            <float name="TextSize">18</float>
+            <bool name="TextScaled">false</bool>
+            <bool name="TextWrapped">true</bool>
+            <float name="TextTransparency">0</float>
+            <Color3 name="TextColor3">
+              <R>1</R>
+              <G>1</G>
+              <B>1</B>
+            </Color3>
+            <token name="TextXAlignment">2</token>
+            <token name="TextYAlignment">1</token>
+            <token name="BorderMode">0</token>
+            <token name="Font">3</token>
+          </Properties>
+          <Item class="UICorner" referent="RBX62">
+            <Properties>
+              <UDim name="CornerRadius">
+                <S>0</S>
+                <O>12</O>
+              </UDim>
+            </Properties>
+          </Item>
+        </Item>
+      </Item>
+      <Item class="Frame" referent="RBX63">
+        <Properties>
+          <string name="Name">Row 3</string>
+          <UDim2 name="Position">
+            <XS>0</XS>
+            <XO>24</XO>
+            <YS>0</YS>
+            <YO>24</YO>
+          </UDim2>
+          <UDim2 name="Size">
+            <XS>0</XS>
+            <XO>320</XO>
+            <YS>0</YS>
+            <YO>30</YO>
+          </UDim2>
+          <Vector2 name="AnchorPoint">
+            <X>0</X>
+            <Y>0</Y>
+          </Vector2>
+          <bool name="Visible">true</bool>
+          <bool name="Active">false</bool>
+          <bool name="Interactable">true</bool>
+          <bool name="Selectable">false</bool>
+          <bool name="ClipsDescendants">false</bool>
+          <int name="LayoutOrder">3</int>
+          <int name="SelectionOrder">0</int>
+          <int name="ZIndex">19</int>
+          <float name="Rotation">0</float>
+          <float name="BackgroundTransparency">1</float>
+          <Color3 name="BackgroundColor3">
+            <R>0.13725490196078433</R>
+            <G>0.20784313725490197</G>
+            <B>0.3411764705882353</B>
+          </Color3>
+          <int name="BorderSizePixel">0</int>
+          <Color3 name="BorderColor3">
+            <R>0.10588235294117647</R>
+            <G>0.16470588235294117</G>
+            <B>0.20784313725490197</B>
+          </Color3>
+          <token name="BorderMode">0</token>
+        </Properties>
+        <Item class="UICorner" referent="RBX64">
+          <Properties>
+            <UDim name="CornerRadius">
+              <S>0</S>
+              <O>12</O>
+            </UDim>
+          </Properties>
+        </Item>
+        <Item class="TextLabel" referent="RBX65">
+          <Properties>
+            <string name="Name">Item 3</string>
+            <UDim2 name="Position">
+              <XS>0</XS>
+              <XO>24</XO>
+              <YS>0</YS>
+              <YO>24</YO>
+            </UDim2>
+            <UDim2 name="Size">
+              <XS>0</XS>
+              <XO>100</XO>
+              <YS>0</YS>
+              <YO>34</YO>
+            </UDim2>
+            <Vector2 name="AnchorPoint">
+              <X>0</X>
+              <Y>0</Y>
+            </Vector2>
+            <bool name="Visible">true</bool>
+            <bool name="Active">false</bool>
+            <bool name="Interactable">true</bool>
+            <bool name="Selectable">false</bool>
+            <bool name="ClipsDescendants">false</bool>
+            <int name="LayoutOrder">3</int>
+            <int name="SelectionOrder">0</int>
+            <int name="ZIndex">20</int>
+            <float name="Rotation">0</float>
+            <float name="BackgroundTransparency">0</float>
+            <Color3 name="BackgroundColor3">
+              <R>0.25882352941176473</R>
+              <G>0.396078431372549</G>
+              <B>0.7843137254901961</B>
+            </Color3>
+            <int name="BorderSizePixel">0</int>
+            <Color3 name="BorderColor3">
+              <R>0.10588235294117647</R>
+              <G>0.16470588235294117</G>
+              <B>0.20784313725490197</B>
+            </Color3>
+            <string name="Text">Item 3</string>
+            <float name="TextSize">18</float>
+            <bool name="TextScaled">true</bool>
+            <bool name="TextWrapped">true</bool>
+            <float name="TextTransparency">0</float>
+            <Color3 name="TextColor3">
+              <R>1</R>
+              <G>1</G>
+              <B>1</B>
+            </Color3>
+            <token name="TextXAlignment">2</token>
+            <token name="TextYAlignment">1</token>
+            <token name="BorderMode">0</token>
+            <token name="Font">3</token>
+          </Properties>
+          <Item class="UICorner" referent="RBX66">
+            <Properties>
+              <UDim name="CornerRadius">
+                <S>0</S>
+                <O>12</O>
+              </UDim>
+            </Properties>
+          </Item>
+          <Item class="UISizeConstraint" referent="RBX67">
+            <Properties>
+              <Vector2 name="MinSize">
+                <X>80</X>
+                <Y>28</Y>
+              </Vector2>
+              <Vector2 name="MaxSize">
+                <X>160</X>
+                <Y>60</Y>
+              </Vector2>
+            </Properties>
+          </Item>
+          <Item class="UITextSizeConstraint" referent="RBX68">
+            <Properties>
+              <int name="MinTextSize">10</int>
+              <int name="MaxTextSize">18</int>
+            </Properties>
+          </Item>
+        </Item>
+        <Item class="TextLabel" referent="RBX69">
+          <Properties>
+            <string name="Name">Value 3</string>
+            <UDim2 name="Position">
+              <XS>0</XS>
+              <XO>24</XO>
+              <YS>0</YS>
+              <YO>24</YO>
+            </UDim2>
+            <UDim2 name="Size">
+              <XS>0</XS>
+              <XO>65</XO>
+              <YS>0</YS>
+              <YO>30</YO>
+            </UDim2>
+            <Vector2 name="AnchorPoint">
+              <X>0</X>
+              <Y>0</Y>
+            </Vector2>
+            <bool name="Visible">true</bool>
+            <bool name="Active">false</bool>
+            <bool name="Interactable">true</bool>
+            <bool name="Selectable">false</bool>
+            <bool name="ClipsDescendants">false</bool>
+            <int name="LayoutOrder">2</int>
+            <int name="SelectionOrder">0</int>
+            <int name="ZIndex">21</int>
+            <float name="Rotation">0</float>
+            <float name="BackgroundTransparency">0</float>
+            <Color3 name="BackgroundColor3">
+              <R>0.27450980392156865</R>
+              <G>0.3764705882352941</G>
+              <B>0.5137254901960784</B>
+            </Color3>
+            <int name="BorderSizePixel">0</int>
+            <Color3 name="BorderColor3">
+              <R>0.10588235294117647</R>
+              <G>0.16470588235294117</G>
+              <B>0.20784313725490197</B>
+            </Color3>
+            <string name="Text">75</string>
+            <float name="TextSize">18</float>
+            <bool name="TextScaled">false</bool>
+            <bool name="TextWrapped">true</bool>
+            <float name="TextTransparency">0</float>
+            <Color3 name="TextColor3">
+              <R>1</R>
+              <G>1</G>
+              <B>1</B>
+            </Color3>
+            <token name="TextXAlignment">2</token>
+            <token name="TextYAlignment">1</token>
+            <token name="BorderMode">0</token>
+            <token name="Font">3</token>
+          </Properties>
+          <Item class="UICorner" referent="RBX70">
+            <Properties>
+              <UDim name="CornerRadius">
+                <S>0</S>
+                <O>12</O>
+              </UDim>
+            </Properties>
+          </Item>
+        </Item>
+      </Item>
+    </Item>
+    <Item class="TextLabel" referent="RBX71">
+      <Properties>
+        <string name="Name">UIPageLayout title</string>
+        <UDim2 name="Position">
+          <XS>0</XS>
+          <XO>390</XO>
+          <YS>0</YS>
+          <YO>210</YO>
+        </UDim2>
+        <UDim2 name="Size">
+          <XS>0</XS>
+          <XO>350</XO>
+          <YS>0</YS>
+          <YO>34</YO>
+        </UDim2>
+        <Vector2 name="AnchorPoint">
+          <X>0</X>
+          <Y>0</Y>
+        </Vector2>
+        <bool name="Visible">true</bool>
+        <bool name="Active">false</bool>
+        <bool name="Interactable">true</bool>
+        <bool name="Selectable">false</bool>
+        <bool name="ClipsDescendants">false</bool>
+        <int name="LayoutOrder">0</int>
+        <int name="SelectionOrder">0</int>
+        <int name="ZIndex">22</int>
+        <float name="Rotation">0</float>
+        <float name="BackgroundTransparency">0</float>
+        <Color3 name="BackgroundColor3">
+          <R>0.2</R>
+          <G>0.35294117647058826</G>
+          <B>0.7529411764705882</B>
+        </Color3>
+        <int name="BorderSizePixel">0</int>
+        <Color3 name="BorderColor3">
+          <R>0.10588235294117647</R>
+          <G>0.16470588235294117</G>
+          <B>0.20784313725490197</B>
+        </Color3>
+        <string name="Text">UIPageLayout</string>
+        <float name="TextSize">18</float>
+        <bool name="TextScaled">false</bool>
+        <bool name="TextWrapped">true</bool>
+        <float name="TextTransparency">0</float>
+        <Color3 name="TextColor3">
+          <R>1</R>
+          <G>1</G>
+          <B>1</B>
+        </Color3>
+        <token name="TextXAlignment">2</token>
+        <token name="TextYAlignment">1</token>
+        <token name="BorderMode">0</token>
+        <Font name="FontFace">
+          <Family>
+            <url>rbxasset://fonts/families/AmaticSC.json</url>
+          </Family>
+          <Weight>700</Weight>
+          <Style>Normal</Style>
+        </Font>
+      </Properties>
+      <Item class="UICorner" referent="RBX72">
+        <Properties>
+          <UDim name="CornerRadius">
+            <S>0</S>
+            <O>12</O>
+          </UDim>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Frame" referent="RBX73">
+      <Properties>
+        <string name="Name">UIPageLayout sample</string>
+        <UDim2 name="Position">
+          <XS>0</XS>
+          <XO>390</XO>
+          <YS>0</YS>
+          <YO>252</YO>
+        </UDim2>
+        <UDim2 name="Size">
+          <XS>0</XS>
+          <XO>350</XO>
+          <YS>0</YS>
+          <YO>140</YO>
+        </UDim2>
+        <Vector2 name="AnchorPoint">
+          <X>0</X>
+          <Y>0</Y>
+        </Vector2>
+        <bool name="Visible">true</bool>
+        <bool name="Active">false</bool>
+        <bool name="Interactable">true</bool>
+        <bool name="Selectable">false</bool>
+        <bool name="ClipsDescendants">true</bool>
+        <int name="LayoutOrder">0</int>
+        <int name="SelectionOrder">0</int>
+        <int name="ZIndex">23</int>
+        <float name="Rotation">0</float>
+        <float name="BackgroundTransparency">0</float>
+        <Color3 name="BackgroundColor3">
+          <R>0.13725490196078433</R>
+          <G>0.20784313725490197</G>
+          <B>0.3411764705882353</B>
+        </Color3>
+        <int name="BorderSizePixel">0</int>
+        <Color3 name="BorderColor3">
+          <R>0.10588235294117647</R>
+          <G>0.16470588235294117</G>
+          <B>0.20784313725490197</B>
+        </Color3>
+        <token name="BorderMode">0</token>
+      </Properties>
+      <Item class="UIPageLayout" referent="RBX74">
+        <Properties>
+          <token name="FillDirection">0</token>
+          <token name="SortOrder">2</token>
+          <token name="HorizontalAlignment">1</token>
+          <token name="VerticalAlignment">1</token>
+          <UDim name="Padding">
+            <S>0</S>
+            <O>10</O>
+          </UDim>
+          <bool name="Animated">true</bool>
+          <bool name="Circular">true</bool>
+          <float name="TweenTime">0.25</float>
+          <bool name="GamepadInputEnabled">true</bool>
+          <bool name="ScrollWheelInputEnabled">true</bool>
+          <bool name="TouchInputEnabled">true</bool>
+        </Properties>
+      </Item>
+      <Item class="UICorner" referent="RBX75">
+        <Properties>
+          <UDim name="CornerRadius">
+            <S>0</S>
+            <O>12</O>
+          </UDim>
+        </Properties>
+      </Item>
+      <Item class="TextLabel" referent="RBX76">
+        <Properties>
+          <string name="Name">Item 1</string>
+          <UDim2 name="Position">
+            <XS>0</XS>
+            <XO>24</XO>
+            <YS>0</YS>
+            <YO>24</YO>
+          </UDim2>
+          <UDim2 name="Size">
+            <XS>0</XS>
+            <XO>100</XO>
+            <YS>0</YS>
+            <YO>34</YO>
+          </UDim2>
+          <Vector2 name="AnchorPoint">
+            <X>0</X>
+            <Y>0</Y>
+          </Vector2>
+          <bool name="Visible">true</bool>
+          <bool name="Active">false</bool>
+          <bool name="Interactable">true</bool>
+          <bool name="Selectable">false</bool>
+          <bool name="ClipsDescendants">false</bool>
+          <int name="LayoutOrder">1</int>
+          <int name="SelectionOrder">0</int>
+          <int name="ZIndex">24</int>
+          <float name="Rotation">0</float>
+          <float name="BackgroundTransparency">0</float>
+          <Color3 name="BackgroundColor3">
+            <R>0.25882352941176473</R>
+            <G>0.396078431372549</G>
+            <B>0.7843137254901961</B>
+          </Color3>
+          <int name="BorderSizePixel">0</int>
+          <Color3 name="BorderColor3">
+            <R>0.10588235294117647</R>
+            <G>0.16470588235294117</G>
+            <B>0.20784313725490197</B>
+          </Color3>
+          <string name="Text">Page 1</string>
+          <float name="TextSize">18</float>
+          <bool name="TextScaled">true</bool>
+          <bool name="TextWrapped">true</bool>
+          <float name="TextTransparency">0</float>
+          <Color3 name="TextColor3">
+            <R>1</R>
+            <G>1</G>
+            <B>1</B>
+          </Color3>
+          <token name="TextXAlignment">2</token>
+          <token name="TextYAlignment">1</token>
+          <token name="BorderMode">0</token>
+          <token name="Font">3</token>
+        </Properties>
+        <Item class="UICorner" referent="RBX77">
+          <Properties>
+            <UDim name="CornerRadius">
+              <S>0</S>
+              <O>12</O>
+            </UDim>
+          </Properties>
+        </Item>
+        <Item class="UIStroke" referent="RBX78">
+          <Properties>
+            <float name="Thickness">2</float>
+            <float name="Transparency">0</float>
+            <Color3 name="Color">
+              <R>0.7058823529411765</R>
+              <G>0.796078431372549</G>
+              <B>1</B>
+            </Color3>
+            <token name="ApplyStrokeMode">1</token>
+          </Properties>
+        </Item>
+        <Item class="UIGradient" referent="RBX79">
+          <Properties>
+            <ColorSequence name="Color">0 1 1 1 0 0.5 0.47058823529411764 0.8509803921568627 1 0 1 0.3176470588235294 0.42745098039215684 0.6588235294117647 0 </ColorSequence>
+            <NumberSequence name="Transparency">0 0 0 1 0.16 0 </NumberSequence>
+            <float name="Rotation">0</float>
+            <Vector2 name="Offset">
+              <X>0</X>
+              <Y>0</Y>
+            </Vector2>
+          </Properties>
+        </Item>
+        <Item class="UISizeConstraint" referent="RBX80">
+          <Properties>
+            <Vector2 name="MinSize">
+              <X>80</X>
+              <Y>28</Y>
+            </Vector2>
+            <Vector2 name="MaxSize">
+              <X>160</X>
+              <Y>60</Y>
+            </Vector2>
+          </Properties>
+        </Item>
+        <Item class="UITextSizeConstraint" referent="RBX81">
+          <Properties>
+            <int name="MinTextSize">10</int>
+            <int name="MaxTextSize">18</int>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="TextButton" referent="RBX82">
+        <Properties>
+          <string name="Name">Item 2</string>
+          <UDim2 name="Position">
+            <XS>0</XS>
+            <XO>24</XO>
+            <YS>0</YS>
+            <YO>24</YO>
+          </UDim2>
+          <UDim2 name="Size">
+            <XS>0</XS>
+            <XO>100</XO>
+            <YS>0</YS>
+            <YO>34</YO>
+          </UDim2>
+          <Vector2 name="AnchorPoint">
+            <X>0</X>
+            <Y>0</Y>
+          </Vector2>
+          <bool name="Visible">true</bool>
+          <bool name="Active">true</bool>
+          <bool name="Interactable">true</bool>
+          <bool name="Selectable">true</bool>
+          <bool name="ClipsDescendants">false</bool>
+          <int name="LayoutOrder">2</int>
+          <int name="SelectionOrder">0</int>
+          <int name="ZIndex">25</int>
+          <float name="Rotation">0</float>
+          <float name="BackgroundTransparency">0</float>
+          <Color3 name="BackgroundColor3">
+            <R>0.25882352941176473</R>
+            <G>0.396078431372549</G>
+            <B>0.7843137254901961</B>
+          </Color3>
+          <int name="BorderSizePixel">0</int>
+          <Color3 name="BorderColor3">
+            <R>0.10588235294117647</R>
+            <G>0.16470588235294117</G>
+            <B>0.20784313725490197</B>
+          </Color3>
+          <string name="Text">Page 2</string>
+          <float name="TextSize">18</float>
+          <bool name="TextScaled">true</bool>
+          <bool name="TextWrapped">true</bool>
+          <float name="TextTransparency">0</float>
+          <Color3 name="TextColor3">
+            <R>1</R>
+            <G>1</G>
+            <B>1</B>
+          </Color3>
+          <token name="TextXAlignment">2</token>
+          <token name="TextYAlignment">1</token>
+          <token name="BorderMode">0</token>
+          <token name="Font">3</token>
+        </Properties>
+        <Item class="UICorner" referent="RBX83">
+          <Properties>
+            <UDim name="CornerRadius">
+              <S>0</S>
+              <O>12</O>
+            </UDim>
+          </Properties>
+        </Item>
+        <Item class="UISizeConstraint" referent="RBX84">
+          <Properties>
+            <Vector2 name="MinSize">
+              <X>80</X>
+              <Y>28</Y>
+            </Vector2>
+            <Vector2 name="MaxSize">
+              <X>160</X>
+              <Y>60</Y>
+            </Vector2>
+          </Properties>
+        </Item>
+        <Item class="UITextSizeConstraint" referent="RBX85">
+          <Properties>
+            <int name="MinTextSize">10</int>
+            <int name="MaxTextSize">18</int>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="TextLabel" referent="RBX86">
+        <Properties>
+          <string name="Name">Item 3</string>
+          <UDim2 name="Position">
+            <XS>0</XS>
+            <XO>24</XO>
+            <YS>0</YS>
+            <YO>24</YO>
+          </UDim2>
+          <UDim2 name="Size">
+            <XS>0</XS>
+            <XO>100</XO>
+            <YS>0</YS>
+            <YO>34</YO>
+          </UDim2>
+          <Vector2 name="AnchorPoint">
+            <X>0</X>
+            <Y>0</Y>
+          </Vector2>
+          <bool name="Visible">true</bool>
+          <bool name="Active">false</bool>
+          <bool name="Interactable">true</bool>
+          <bool name="Selectable">false</bool>
+          <bool name="ClipsDescendants">false</bool>
+          <int name="LayoutOrder">3</int>
+          <int name="SelectionOrder">0</int>
+          <int name="ZIndex">26</int>
+          <float name="Rotation">0</float>
+          <float name="BackgroundTransparency">0</float>
+          <Color3 name="BackgroundColor3">
+            <R>0.25882352941176473</R>
+            <G>0.396078431372549</G>
+            <B>0.7843137254901961</B>
+          </Color3>
+          <int name="BorderSizePixel">0</int>
+          <Color3 name="BorderColor3">
+            <R>0.10588235294117647</R>
+            <G>0.16470588235294117</G>
+            <B>0.20784313725490197</B>
+          </Color3>
+          <string name="Text">Page 3</string>
+          <float name="TextSize">18</float>
+          <bool name="TextScaled">true</bool>
+          <bool name="TextWrapped">true</bool>
+          <float name="TextTransparency">0</float>
+          <Color3 name="TextColor3">
+            <R>1</R>
+            <G>1</G>
+            <B>1</B>
+          </Color3>
+          <token name="TextXAlignment">2</token>
+          <token name="TextYAlignment">1</token>
+          <token name="BorderMode">0</token>
+          <token name="Font">3</token>
+        </Properties>
+        <Item class="UICorner" referent="RBX87">
+          <Properties>
+            <UDim name="CornerRadius">
+              <S>0</S>
+              <O>12</O>
+            </UDim>
+          </Properties>
+        </Item>
+        <Item class="UISizeConstraint" referent="RBX88">
+          <Properties>
+            <Vector2 name="MinSize">
+              <X>80</X>
+              <Y>28</Y>
+            </Vector2>
+            <Vector2 name="MaxSize">
+              <X>160</X>
+              <Y>60</Y>
+            </Vector2>
+          </Properties>
+        </Item>
+        <Item class="UITextSizeConstraint" referent="RBX89">
+          <Properties>
+            <int name="MinTextSize">10</int>
+            <int name="MaxTextSize">18</int>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+    <Item class="TextBox" referent="RBX90">
+      <Properties>
+        <string name="Name">Sample TextBox</string>
+        <UDim2 name="Position">
+          <XS>0</XS>
+          <XO>12</XO>
+          <YS>0</YS>
+          <YO>419</YO>
+        </UDim2>
+        <UDim2 name="Size">
+          <XS>0</XS>
+          <XO>190</XO>
+          <YS>0</YS>
+          <YO>44</YO>
+        </UDim2>
+        <Vector2 name="AnchorPoint">
+          <X>0</X>
+          <Y>0</Y>
+        </Vector2>
+        <bool name="Visible">true</bool>
+        <bool name="Active">false</bool>
+        <bool name="Interactable">true</bool>
+        <bool name="Selectable">true</bool>
+        <bool name="ClipsDescendants">false</bool>
+        <int name="LayoutOrder">0</int>
+        <int name="SelectionOrder">0</int>
+        <int name="ZIndex">27</int>
+        <float name="Rotation">0</float>
+        <float name="BackgroundTransparency">0</float>
+        <Color3 name="BackgroundColor3">
+          <R>0.27058823529411763</R>
+          <G>0.4117647058823529</G>
+          <B>0.8470588235294118</B>
+        </Color3>
+        <int name="BorderSizePixel">0</int>
+        <Color3 name="BorderColor3">
+          <R>0.10588235294117647</R>
+          <G>0.16470588235294117</G>
+          <B>0.20784313725490197</B>
+        </Color3>
+        <string name="Text">
+</string>
+        <float name="TextSize">18</float>
+        <bool name="TextScaled">false</bool>
+        <bool name="TextWrapped">true</bool>
+        <float name="TextTransparency">0</float>
+        <Color3 name="TextColor3">
+          <R>1</R>
+          <G>1</G>
+          <B>1</B>
+        </Color3>
+        <string name="PlaceholderText">Type here</string>
+        <Color3 name="PlaceholderColor3">
+          <R>0.6980392156862745</R>
+          <G>0.6980392156862745</G>
+          <B>0.6980392156862745</B>
+        </Color3>
+        <bool name="ClearTextOnFocus">true</bool>
+        <bool name="MultiLine">false</bool>
+        <bool name="TextEditable">true</bool>
+        <token name="TextXAlignment">2</token>
+        <token name="TextYAlignment">1</token>
+        <token name="BorderMode">0</token>
+        <Font name="FontFace">
+          <Family>
+            <url>rbxasset://fonts/families/AmaticSC.json</url>
+          </Family>
+          <Weight>400</Weight>
+          <Style>Normal</Style>
+        </Font>
+      </Properties>
+      <Item class="UICorner" referent="RBX91">
+        <Properties>
+          <UDim name="CornerRadius">
+            <S>0</S>
+            <O>12</O>
+          </UDim>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="ImageLabel" referent="RBX92">
+      <Properties>
+        <string name="Name">Aspect ratio ImageLabel</string>
+        <UDim2 name="Position">
+          <XS>0</XS>
+          <XO>224</XO>
+          <YS>0</YS>
+          <YO>419</YO>
+        </UDim2>
+        <UDim2 name="Size">
+          <XS>0</XS>
+          <XO>48</XO>
+          <YS>0</YS>
+          <YO>48</YO>
+        </UDim2>
+        <Vector2 name="AnchorPoint">
+          <X>0</X>
+          <Y>0</Y>
+        </Vector2>
+        <bool name="Visible">true</bool>
+        <bool name="Active">false</bool>
+        <bool name="Interactable">true</bool>
+        <bool name="Selectable">false</bool>
+        <bool name="ClipsDescendants">false</bool>
+        <int name="LayoutOrder">0</int>
+        <int name="SelectionOrder">0</int>
+        <int name="ZIndex">28</int>
+        <float name="Rotation">0</float>
+        <float name="BackgroundTransparency">0</float>
+        <Color3 name="BackgroundColor3">
+          <R>0.21176470588235294</R>
+          <G>0.4117647058823529</G>
+          <B>0.6470588235294118</B>
+        </Color3>
+        <int name="BorderSizePixel">0</int>
+        <Color3 name="BorderColor3">
+          <R>0.10588235294117647</R>
+          <G>0.16470588235294117</G>
+          <B>0.20784313725490197</B>
+        </Color3>
+        <Content name="Image">
+          <null>
+</null>
+        </Content>
+        <float name="ImageTransparency">0</float>
+        <Color3 name="ImageColor3">
+          <R>1</R>
+          <G>1</G>
+          <B>1</B>
+        </Color3>
+        <token name="ScaleType">0</token>
+        <token name="BorderMode">0</token>
+      </Properties>
+      <Item class="UICorner" referent="RBX93">
+        <Properties>
+          <UDim name="CornerRadius">
+            <S>0</S>
+            <O>12</O>
+          </UDim>
+        </Properties>
+      </Item>
+      <Item class="UIAspectRatioConstraint" referent="RBX94">
+        <Properties>
+          <float name="AspectRatio">1</float>
+          <token name="AspectType">0</token>
+        </Properties>
+      </Item>
+    </Item>
+    <Item class="Frame" referent="RBX95">
+      <Properties>
+        <string name="Name">Mixed padding, nested scale and flex</string>
+        <UDim2 name="Position">
+          <XS>0</XS>
+          <XO>12</XO>
+          <YS>0</YS>
+          <YO>492</YO>
+        </UDim2>
+        <UDim2 name="Size">
+          <XS>0</XS>
+          <XO>350</XO>
+          <YS>0</YS>
+          <YO>125</YO>
+        </UDim2>
+        <Vector2 name="AnchorPoint">
+          <X>0</X>
+          <Y>0</Y>
+        </Vector2>
+        <bool name="Visible">true</bool>
+        <bool name="Active">false</bool>
+        <bool name="Interactable">true</bool>
+        <bool name="Selectable">false</bool>
+        <bool name="ClipsDescendants">false</bool>
+        <int name="LayoutOrder">0</int>
+        <int name="SelectionOrder">0</int>
+        <int name="ZIndex">1</int>
+        <float name="Rotation">0</float>
+        <float name="BackgroundTransparency">0</float>
+        <Color3 name="BackgroundColor3">
+          <R>0.13725490196078433</R>
+          <G>0.20784313725490197</G>
+          <B>0.3411764705882353</B>
+        </Color3>
+        <int name="BorderSizePixel">0</int>
+        <Color3 name="BorderColor3">
+          <R>0.10588235294117647</R>
+          <G>0.16470588235294117</G>
+          <B>0.20784313725490197</B>
+        </Color3>
+        <token name="AutomaticSize">0</token>
+        <token name="BorderMode">0</token>
+      </Properties>
+      <Item class="UIScale" referent="RBX96">
+        <Properties>
+          <float name="Scale">1.15</float>
+        </Properties>
+      </Item>
+      <Item class="UIPadding" referent="RBX97">
+        <Properties>
+          <UDim name="PaddingLeft">
+            <S>0.1</S>
+            <O>6</O>
+          </UDim>
+          <UDim name="PaddingRight">
+            <S>0.05</S>
+            <O>0</O>
+          </UDim>
+          <UDim name="PaddingTop">
+            <S>0</S>
+            <O>12</O>
+          </UDim>
+          <UDim name="PaddingBottom">
+            <S>0</S>
+            <O>0</O>
+          </UDim>
+        </Properties>
+      </Item>
+      <Item class="UIListLayout" referent="RBX98">
+        <Properties>
+          <token name="FillDirection">0</token>
+          <token name="SortOrder">2</token>
+          <token name="HorizontalAlignment">1</token>
+          <token name="VerticalAlignment">1</token>
+          <UDim name="Padding">
+            <S>0</S>
+            <O>8</O>
+          </UDim>
+          <bool name="Wraps">false</bool>
+          <token name="HorizontalFlex">1</token>
+          <token name="VerticalFlex">0</token>
+          <token name="ItemLineAlignment">0</token>
+        </Properties>
+      </Item>
+      <Item class="UICorner" referent="RBX99">
+        <Properties>
+          <UDim name="CornerRadius">
+            <S>0</S>
+            <O>12</O>
+          </UDim>
+        </Properties>
+      </Item>
+      <Item class="TextLabel" referent="RBX100">
+        <Properties>
+          <string name="Name">Flex 1</string>
+          <UDim2 name="Position">
+            <XS>0</XS>
+            <XO>24</XO>
+            <YS>0</YS>
+            <YO>24</YO>
+          </UDim2>
+          <UDim2 name="Size">
+            <XS>0</XS>
+            <XO>56</XO>
+            <YS>0</YS>
+            <YO>42</YO>
+          </UDim2>
+          <Vector2 name="AnchorPoint">
+            <X>0</X>
+            <Y>0</Y>
+          </Vector2>
+          <bool name="Visible">true</bool>
+          <bool name="Active">false</bool>
+          <bool name="Interactable">true</bool>
+          <bool name="Selectable">false</bool>
+          <bool name="ClipsDescendants">false</bool>
+          <int name="LayoutOrder">0</int>
+          <int name="SelectionOrder">0</int>
+          <int name="ZIndex">2</int>
+          <float name="Rotation">0</float>
+          <float name="BackgroundTransparency">0</float>
+          <Color3 name="BackgroundColor3">
+            <R>0.27058823529411763</R>
+            <G>0.4117647058823529</G>
+            <B>0.8470588235294118</B>
+          </Color3>
+          <int name="BorderSizePixel">0</int>
+          <Color3 name="BorderColor3">
+            <R>0.10588235294117647</R>
+            <G>0.16470588235294117</G>
+            <B>0.20784313725490197</B>
+          </Color3>
+          <string name="Text">1 × grow</string>
+          <float name="TextSize">18</float>
+          <bool name="TextScaled">false</bool>
+          <bool name="TextWrapped">true</bool>
+          <float name="TextTransparency">0</float>
+          <Color3 name="TextColor3">
+            <R>1</R>
+            <G>1</G>
+            <B>1</B>
+          </Color3>
+          <token name="AutomaticSize">0</token>
+          <token name="TextXAlignment">2</token>
+          <token name="TextYAlignment">1</token>
+          <token name="BorderMode">0</token>
+          <token name="Font">3</token>
+        </Properties>
+        <Item class="UIScale" referent="RBX101">
+          <Properties>
+            <float name="Scale">0.8</float>
+          </Properties>
+        </Item>
+        <Item class="UIFlexItem" referent="RBX102">
+          <Properties>
+            <token name="FlexMode">4</token>
+            <float name="GrowRatio">1</float>
+            <float name="ShrinkRatio">1</float>
+            <token name="ItemLineAlignment">0</token>
+          </Properties>
+        </Item>
+        <Item class="UICorner" referent="RBX103">
+          <Properties>
+            <UDim name="CornerRadius">
+              <S>0</S>
+              <O>12</O>
+            </UDim>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="TextLabel" referent="RBX104">
+        <Properties>
+          <string name="Name">Flex 2</string>
+          <UDim2 name="Position">
+            <XS>0</XS>
+            <XO>24</XO>
+            <YS>0</YS>
+            <YO>24</YO>
+          </UDim2>
+          <UDim2 name="Size">
+            <XS>0</XS>
+            <XO>56</XO>
+            <YS>0</YS>
+            <YO>42</YO>
+          </UDim2>
+          <Vector2 name="AnchorPoint">
+            <X>0</X>
+            <Y>0</Y>
+          </Vector2>
+          <bool name="Visible">true</bool>
+          <bool name="Active">false</bool>
+          <bool name="Interactable">true</bool>
+          <bool name="Selectable">false</bool>
+          <bool name="ClipsDescendants">false</bool>
+          <int name="LayoutOrder">0</int>
+          <int name="SelectionOrder">0</int>
+          <int name="ZIndex">3</int>
+          <float name="Rotation">0</float>
+          <float name="BackgroundTransparency">0</float>
+          <Color3 name="BackgroundColor3">
+            <R>0.27058823529411763</R>
+            <G>0.4117647058823529</G>
+            <B>0.8470588235294118</B>
+          </Color3>
+          <int name="BorderSizePixel">0</int>
+          <Color3 name="BorderColor3">
+            <R>0.10588235294117647</R>
+            <G>0.16470588235294117</G>
+            <B>0.20784313725490197</B>
+          </Color3>
+          <string name="Text">2 × grow</string>
+          <float name="TextSize">18</float>
+          <bool name="TextScaled">false</bool>
+          <bool name="TextWrapped">true</bool>
+          <float name="TextTransparency">0</float>
+          <Color3 name="TextColor3">
+            <R>1</R>
+            <G>1</G>
+            <B>1</B>
+          </Color3>
+          <token name="AutomaticSize">0</token>
+          <token name="TextXAlignment">2</token>
+          <token name="TextYAlignment">1</token>
+          <token name="BorderMode">0</token>
+          <token name="Font">3</token>
+        </Properties>
+        <Item class="UIFlexItem" referent="RBX105">
+          <Properties>
+            <token name="FlexMode">4</token>
+            <float name="GrowRatio">2</float>
+            <float name="ShrinkRatio">1</float>
+            <token name="ItemLineAlignment">0</token>
+          </Properties>
+        </Item>
+        <Item class="UICorner" referent="RBX106">
+          <Properties>
+            <UDim name="CornerRadius">
+              <S>0</S>
+              <O>12</O>
+            </UDim>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+    <Item class="Frame" referent="RBX107">
+      <Properties>
+        <string name="Name">Anchor and AutomaticSize</string>
+        <UDim2 name="Position">
+          <XS>1</XS>
+          <XO>-16</XO>
+          <YS>0</YS>
+          <YO>492</YO>
+        </UDim2>
+        <UDim2 name="Size">
+          <XS>0</XS>
+          <XO>32</XO>
+          <YS>0</YS>
+          <YO>28</YO>
+        </UDim2>
+        <Vector2 name="AnchorPoint">
+          <X>1</X>
+          <Y>0</Y>
+        </Vector2>
+        <bool name="Visible">true</bool>
+        <bool name="Active">false</bool>
+        <bool name="Interactable">true</bool>
+        <bool name="Selectable">false</bool>
+        <bool name="ClipsDescendants">false</bool>
+        <int name="LayoutOrder">0</int>
+        <int name="SelectionOrder">0</int>
+        <int name="ZIndex">4</int>
+        <float name="Rotation">0</float>
+        <float name="BackgroundTransparency">0</float>
+        <Color3 name="BackgroundColor3">
+          <R>0.13725490196078433</R>
+          <G>0.20784313725490197</G>
+          <B>0.3411764705882353</B>
+        </Color3>
+        <int name="BorderSizePixel">0</int>
+        <Color3 name="BorderColor3">
+          <R>0.10588235294117647</R>
+          <G>0.16470588235294117</G>
+          <B>0.20784313725490197</B>
+        </Color3>
+        <token name="AutomaticSize">3</token>
+        <token name="BorderMode">0</token>
+      </Properties>
+      <Item class="UIPadding" referent="RBX108">
+        <Properties>
+          <UDim name="PaddingLeft">
+            <S>0</S>
+            <O>0</O>
+          </UDim>
+          <UDim name="PaddingRight">
+            <S>0</S>
+            <O>6</O>
+          </UDim>
+          <UDim name="PaddingTop">
+            <S>0</S>
+            <O>0</O>
+          </UDim>
+          <UDim name="PaddingBottom">
+            <S>0</S>
+            <O>6</O>
+          </UDim>
+        </Properties>
+      </Item>
+      <Item class="UICorner" referent="RBX109">
+        <Properties>
+          <UDim name="CornerRadius">
+            <S>0</S>
+            <O>12</O>
+          </UDim>
+        </Properties>
+      </Item>
+      <Item class="TextLabel" referent="RBX110">
+        <Properties>
+          <string name="Name">Wrapped Text</string>
+          <UDim2 name="Position">
+            <XS>0</XS>
+            <XO>8</XO>
+            <YS>0</YS>
+            <YO>6</YO>
+          </UDim2>
+          <UDim2 name="Size">
+            <XS>0</XS>
+            <XO>184</XO>
+            <YS>0</YS>
+            <YO>20</YO>
+          </UDim2>
+          <Vector2 name="AnchorPoint">
+            <X>0</X>
+            <Y>0</Y>
+          </Vector2>
+          <bool name="Visible">true</bool>
+          <bool name="Active">false</bool>
+          <bool name="Interactable">true</bool>
+          <bool name="Selectable">false</bool>
+          <bool name="ClipsDescendants">false</bool>
+          <int name="LayoutOrder">0</int>
+          <int name="SelectionOrder">0</int>
+          <int name="ZIndex">5</int>
+          <float name="Rotation">0</float>
+          <float name="BackgroundTransparency">0</float>
+          <Color3 name="BackgroundColor3">
+            <R>0.27058823529411763</R>
+            <G>0.4117647058823529</G>
+            <B>0.8470588235294118</B>
+          </Color3>
+          <int name="BorderSizePixel">0</int>
+          <Color3 name="BorderColor3">
+            <R>0.10588235294117647</R>
+            <G>0.16470588235294117</G>
+            <B>0.20784313725490197</B>
+          </Color3>
+          <string name="Text">Текст · Текст · Text wrapped to two or more lines</string>
+          <float name="TextSize">18</float>
+          <bool name="TextScaled">false</bool>
+          <bool name="TextWrapped">true</bool>
+          <float name="TextTransparency">0</float>
+          <Color3 name="TextColor3">
+            <R>1</R>
+            <G>1</G>
+            <B>1</B>
+          </Color3>
+          <token name="AutomaticSize">2</token>
+          <token name="TextXAlignment">2</token>
+          <token name="TextYAlignment">1</token>
+          <token name="BorderMode">0</token>
+          <token name="Font">3</token>
+        </Properties>
+        <Item class="UICorner" referent="RBX111">
+          <Properties>
+            <UDim name="CornerRadius">
+              <S>0</S>
+              <O>12</O>
+            </UDim>
+          </Properties>
+        </Item>
+      </Item>
+      <Item class="TextButton" referent="RBX112">
+        <Properties>
+          <string name="Name">Gradient stroke</string>
+          <UDim2 name="Position">
+            <XS>0</XS>
+            <XO>8</XO>
+            <YS>0</YS>
+            <YO>88</YO>
+          </UDim2>
+          <UDim2 name="Size">
+            <XS>0</XS>
+            <XO>184</XO>
+            <YS>0</YS>
+            <YO>36</YO>
+          </UDim2>
+          <Vector2 name="AnchorPoint">
+            <X>0</X>
+            <Y>0</Y>
+          </Vector2>
+          <bool name="Visible">true</bool>
+          <bool name="Active">true</bool>
+          <bool name="Interactable">true</bool>
+          <bool name="Selectable">true</bool>
+          <bool name="ClipsDescendants">false</bool>
+          <int name="LayoutOrder">0</int>
+          <int name="SelectionOrder">0</int>
+          <int name="ZIndex">6</int>
+          <float name="Rotation">0</float>
+          <float name="BackgroundTransparency">0</float>
+          <Color3 name="BackgroundColor3">
+            <R>0.27058823529411763</R>
+            <G>0.4117647058823529</G>
+            <B>0.8470588235294118</B>
+          </Color3>
+          <int name="BorderSizePixel">0</int>
+          <Color3 name="BorderColor3">
+            <R>0.10588235294117647</R>
+            <G>0.16470588235294117</G>
+            <B>0.20784313725490197</B>
+          </Color3>
+          <string name="Text">Stroke · 32 max</string>
+          <float name="TextSize">18</float>
+          <bool name="TextScaled">true</bool>
+          <bool name="TextWrapped">true</bool>
+          <float name="TextTransparency">0</float>
+          <Color3 name="TextColor3">
+            <R>1</R>
+            <G>1</G>
+            <B>1</B>
+          </Color3>
+          <token name="AutomaticSize">0</token>
+          <token name="TextXAlignment">2</token>
+          <token name="TextYAlignment">1</token>
+          <token name="BorderMode">0</token>
+          <token name="Font">3</token>
+        </Properties>
+        <Item class="UICorner" referent="RBX113">
+          <Properties>
+            <UDim name="CornerRadius">
+              <S>0</S>
+              <O>12</O>
+            </UDim>
+          </Properties>
+        </Item>
+        <Item class="UIStroke" referent="RBX114">
+          <Properties>
+            <bool name="Enabled">true</bool>
+            <float name="Thickness">4</float>
+            <float name="Transparency">0</float>
+            <Color3 name="Color">
+              <R>1</R>
+              <G>1</G>
+              <B>1</B>
+            </Color3>
+            <token name="ApplyStrokeMode">1</token>
+          </Properties>
+          <Item class="UIGradient" referent="RBX115">
+            <Properties>
+              <ColorSequence name="Color">0 1 1 1 0 0.5 0.1803921568627451 0.9647058823529412 0.8901960784313725 0 1 1 0.7058823529411765 0.3568627450980392 0 </ColorSequence>
+              <NumberSequence name="Transparency">0 0 0 0.35 0.65 0 1 0 0 </NumberSequence>
+              <float name="Rotation">30</float>
+              <Vector2 name="Offset">
+                <X>0.15</X>
+                <Y>0</Y>
+              </Vector2>
+            </Properties>
+          </Item>
+        </Item>
+        <Item class="UITextSizeConstraint" referent="RBX116">
+          <Properties>
+            <int name="MinTextSize">12</int>
+            <int name="MaxTextSize">32</int>
+          </Properties>
+        </Item>
+      </Item>
+    </Item>
+  </Item>
+</roblox>

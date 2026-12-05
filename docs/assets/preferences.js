@@ -137,7 +137,9 @@ document.addEventListener("DOMContentLoaded",()=>{
    const options=()=>[...popup.querySelectorAll("button:not(:disabled)")];
    const observer=new MutationObserver(records=>{if(!select.isConnected||!popup.isConnected||!eligible(select)||records.some(r=>r.target===select||select.contains(r.target)))closeGlobal()});
    menu={select,popup,previous,observer};
-   (select.closest("dialog[open]")||document.body).append(popup);popup.showPopover();positionGlobal();if(!menu)return;
+   const fullscreen=document.fullscreenElement;
+   const host=select.closest("dialog[open]")||(fullscreen?.contains(select)?fullscreen:document.body);
+   host.append(popup);popup.showPopover();positionGlobal();if(!menu)return;
    observer.observe(document.body,{childList:true,subtree:true});observer.observe(select,{attributes:true,childList:true,subtree:true});
    const selected=options().find(b=>Number(b.dataset.index)===select.selectedIndex);
    (selected||(preferLast?options().at(-1):options()[0])||popup).focus({preventScroll:true});if(selected)selected.scrollIntoView({block:"nearest",inline:"nearest"});
@@ -150,6 +152,7 @@ document.addEventListener("DOMContentLoaded",()=>{
     if(target){e.preventDefault();target.focus({preventScroll:true});target.scrollIntoView({block:"nearest"})}
    });
   }
+  document.addEventListener("fullscreenchange",()=>closeGlobal());
   // Open on click, suppress the platform picker on pointerdown; this retains
   // native selects in the DOM and works for newly inserted controls too.
   document.addEventListener("pointerdown",e=>{const s=findSelect(e);if(menu&&!menu.popup.contains(e.target)&&menu.select!==s)closeGlobal();if(eligible(s)&&e.button===0){e.preventDefault();openGlobal(s)}},true);

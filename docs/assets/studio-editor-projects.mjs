@@ -1,22 +1,38 @@
-import {canContain,limit,makeNode,restoreNodes,removeNode} from "./studio-editor-core.mjs?v=4";
+import {paddedSize,restoreScreenGui,bounds,clamp,canContain,limit,makeNode,restoreNodes,removeNode,exportLayout,logicalNodeSize,isComponent,canParent,guiCount} from "./studio-editor-core.mjs?v=14";
 
 export const projectLimit=8;
 export const fileLimit=256*1024;
 const format="roprofile.ui-editor";
-const version=1;
-export function encodeProject(kind,name,nodes){
- return JSON.stringify({format,version,kind,name,nodes},null,2);
+const version=10;
+const addedInV8=new Set(["paddingLeftScale","paddingRightScale","paddingTopScale","paddingBottomScale","flexEnabled","flexMode","flexGrow","flexShrink","flexAlignment"]);
+const addedInV5=new Set(["listLayout","listGap"]);
+const addedInV4=new Set(["placeholderColor","clearText","multiLine","textEditable","groupColor","groupTransparency","imageColor","scaleType",
+ "interactable","selectable","layoutOrder","selectionOrder","borderMode"]);
+const addedInV3=new Set(["gradientColors","gradientTransparency","gradientOffsetX","gradientOffsetY","gradientTarget","aspectConstraint","ratio","sizeConstraint","minWidth","minHeight","maxWidth","maxHeight","textConstraint","minText","maxText"]);
+const addedInV2=new Set(["fontFamily","fontWeight","fontStyle","placeholder","active","textScaled","strokeTransparency","borderSize","borderColor",
+ "gradient","gradientStart","gradientMid","gradientEnd","gradientRotation","gradientMiddle","gradientTime",
+ "gradientStartTransparency","gradientMidTransparency","gradientEndTransparency"]);
+export const paletteLimit=24;
+export function normalizePalette(raw){
+ if(!Array.isArray(raw)||raw.length>paletteLimit||raw.some(value=>typeof value!=="string"||!/^#[0-9a-f]{6}$/i.test(value)))return null;
+ return [...new Set(raw.map(value=>value.toLowerCase()))];
+}
+export function encodeProject(kind,name,nodes,palette,screen){
+ return JSON.stringify({format,version:nodes.some(node=>isComponent(node.kind))?version:9,kind,name,nodes,...(kind==="project"&&palette?.length?{palette}:{}),...(kind==="project"&&screen?{screen}:{})},null,2);
 }
 export function decodeProject(text){
  if(typeof text!=="string"||text.length>fileLimit)return null;
  try{
-  const {format:tag,version:v,kind,name,nodes:data}=JSON.parse(text);
-  if(tag!==format||v!==version||!["project","branch"].includes(kind)||typeof name!=="string"||!name.trim()||name.length>80)return null;
-  const fields=Object.keys(makeNode(1,"Frame",null));
-  if(!Array.isArray(data)||data.some(node=>!node||fields.some(key=>!Object.hasOwn(node,key))))return null;
-  const nodes=restoreNodes(data);
+  const {format:tag,version:v,kind,name,nodes:data,palette:rawPalette,screen:rawScreen}=JSON.parse(text);
+  if(tag!==format||![1,2,3,4,5,6,7,8,9,version].includes(v)||!["project","branch"].includes(kind)||typeof name!=="string"||!name.trim()||name.length>80)return null;
+  const fields=Object.keys(makeNode(1,"Frame",null)).filter(key=>(v!==1||!addedInV2.has(key))&&(v>=3||!addedInV3.has(key))&&(v>=4||!addedInV4.has(key))&&(v>=5||!addedInV5.has(key))&&(v>=6||key!=="layout")&&(v>=9||!["automaticSize","strokeEnabled"].includes(key))&&(v>=8||!addedInV8.has(key))&&(v>=7||!["uiScale","paddingLeft","paddingRight","paddingTop","paddingBottom"].includes(key)));
+  if(!Array.isArray(data)||data.some(node=>!node||(isComponent(node.kind)?v<10:fields.some(key=>!Object.hasOwn(node,key)))))return null;
+  const nodes=restoreNodes(data,{detached:kind==="branch"});
   if(!nodes||(kind==="branch"&&nodes.filter(node=>node.parent===null).length!==1))return null;
-  return {kind,name,nodes};
+  const result={kind,name,nodes};
+  if(rawPalette!==undefined){const palette=normalizePalette(rawPalette);if(!palette||kind!=="project")return null;result.palette=palette;}
+  if(rawScreen!==undefined){const screen=restoreScreenGui(rawScreen);if(!screen||kind!=="project")return null;result.screen=screen;}
+  return result;
  }catch{return null;}
 }
 export function branchNodes(nodes,id){
@@ -24,8 +40,9 @@ export function branchNodes(nodes,id){
  return nodes.filter(node=>!rest.has(node.id)).map(node=>node.id===id?{...node,parent:null}:node);
 }
 export function insertBranch(nodes,branch,parent){
- if(!branch.length||nodes.length+branch.length>limit)return null;
- if(parent!==null&&!canContain(nodes.find(node=>node.id===parent)?.kind))return null;
+ if(!branch.length||guiCount(nodes)+guiCount(branch)>limit||nodes.length+branch.length>512)return null;
+ const destination=nodes.find(node=>node.id===parent);
+ if((parent!==null&&!destination)||!branch.filter(node=>node.parent===null).every(node=>canParent(node.kind,destination?.kind??null)))return null;
  const used=new Set(nodes.map(node=>node.id)),ids=new Map();
  let next=1;
  const copies=branch.map(node=>{
@@ -35,34 +52,36 @@ export function insertBranch(nodes,branch,parent){
  });
  return {nodes:[...nodes,...copies],id:copies[0].id};
 }
-export function dropBranch(nodes,id,target,placement){
- const source=nodes.find(node=>node.id===id),destination=nodes.find(node=>node.id===target);
- if(!source||(!destination&&target!==null)||!["before","after","inside"].includes(placement))return nodes;
+export function dropBranch(nodes,id,target,placement,reposition){
+ const selected=new Set(Array.isArray(id)?id:[id]),byId=new Map(nodes.map(node=>[node.id,node]));
+ const roots=nodes.filter(node=>{
+  if(!selected.has(node.id))return false;
+  for(let parent=node.parent;parent!==null;parent=byId.get(parent).parent)if(selected.has(parent))return false;
+  return true;
+ });
+ const destination=byId.get(target);
+ if(!roots.length||(!destination&&target!==null)||!["before","after","inside"].includes(placement))return nodes;
  if(placement!=="inside"&&!destination)return nodes;
- const rest=removeNode(nodes,id),ids=new Set(rest.map(node=>node.id));
- if(target!==null&&!ids.has(target))return nodes;
  const parent=placement==="inside"?target:destination.parent;
- if(parent!==null&&!canContain(rest.find(node=>node.id===parent)?.kind))return nodes;
- const moved=nodes.filter(node=>!ids.has(node.id));
+ const moving=new Set(roots.map(node=>node.id));
+ for(let ancestor=target;ancestor!==null;ancestor=byId.get(ancestor).parent)if(moving.has(ancestor))return nodes;
+ if(roots.some(node=>!canParent(node.kind,parent===null?null:byId.get(parent)?.kind)))return nodes;
  const children=new Map();
- for(const node of rest){
+ for(const node of nodes){
+  if(moving.has(node.id))continue;
   if(!children.has(node.parent))children.set(node.parent,[]);
   children.get(node.parent).push(node);
  }
  const siblings=children.get(parent)??[];
  const index=placement==="inside"?siblings.length:siblings.findIndex(node=>node.id===target)+(placement==="after"?1:0);
- siblings.splice(index,0,{...source,parent});
- children.set(parent,placement==="inside"?siblings:siblings.map((node,i)=>({...node,zIndex:i+1})));
+ siblings.splice(index,0,...roots.map(node=>node.parent===parent?node:{...(reposition?.(node,parent)??node),parent}));
+ children.set(parent,siblings);
  const result=[];
  function visit(key){
-  for(const node of children.get(key)??[]){
-   result.push(node);
-   if(node.id===id)result.push(...moved.slice(1));
-   else visit(node.id);
-  }
+  for(const node of children.get(key)??[]){result.push(node);visit(node.id);}
  }
  visit(null);
- return result;
+ return result.every((node,i)=>node===nodes[i])?nodes:result;
 }
 export function parentSize(nodes,id,viewport){
  const byId=new Map(nodes.map(node=>[node.id,node]));
@@ -70,16 +89,42 @@ export function parentSize(nodes,id,viewport){
  let node=byId.get(id);
  while(node?.parent!=null){node=byId.get(node.parent);if(!node)break;chain.push(node);}
  return chain.reverse().reduce(([pw,ph],item)=>{
-  const width=Math.max(1,item.width+item.widthScale*pw),height=Math.max(1,item.height+item.heightScale*ph);
-  return [width,item.kind==="ScrollingFrame"?Math.max(height,item.canvasHeight):height];
+  const [width,height]=logicalNodeSize(item,pw,ph);
+  return paddedSize(item,width,item.kind==="ScrollingFrame"?Math.max(height,item.canvasHeight):height);
  },viewport);
 }
-export function scaleNode(node,[width,height]){
+export function scaleNode(node,[width,height],scope="both",unit="scale"){
  const converted={...node};
- for(const [offset,scale,base,min] of [["x","xScale",width,-2],["y","yScale",height,-2],["width","widthScale",width,0],["height","heightScale",height,0]]){
-  const next=Number((node[scale]+node[offset]/base).toFixed(6));
-  if(!Number.isFinite(next)||next<min||next>2)return null;
-  converted[scale]=next;converted[offset]=0;
+ const position=[["x","xScale",width],["y","yScale",height]];
+ const size=[["width","widthScale",width],["height","heightScale",height]];
+ for(const [offset,scale,base] of scope==="position"?position:scope==="size"?size:[...position,...size]){
+  const value=unit==="offset"?node[offset]+node[scale]*base:node[scale]+node[offset]/base;
+  const field=unit==="offset"?offset:scale;
+  const [min,max]=bounds[field];
+  if(!Number.isFinite(value)||value<min||value>max)return null;
+  converted[field]=clamp(field,value);
+  converted[unit==="offset"?scale:offset]=0;
  }
  return converted;
+}
+
+
+const luauMarker="-- RoProfile UI project: ";
+export function encodeLuauProject(name,nodes,palette,screen){
+ const data=new TextEncoder().encode(JSON.stringify(JSON.parse(encodeProject("project",name,nodes,palette,screen))));
+ let binary="";
+ for(const byte of data)binary+=String.fromCharCode(byte);
+ return luauMarker+btoa(binary)+"\n"+exportLayout(nodes,screen);
+}
+export function decodeLuauProject(text){
+ if(typeof text!=="string"||text.length>fileLimit||!text.startsWith(luauMarker))return null;
+ const lineBreak=text.indexOf("\n");
+ if(lineBreak<0)return null;
+ const code=text.slice(lineBreak+1).replace(/\r\n/g,"\n").trimEnd();
+ try{
+  const binary=atob(text.slice(luauMarker.length,lineBreak).trim());
+  const data=decodeProject(new TextDecoder("utf-8",{fatal:true}).decode(Uint8Array.from(binary,c=>c.charCodeAt(0))));
+  const version=JSON.parse(new TextDecoder().decode(Uint8Array.from(binary,c=>c.charCodeAt(0)))).version;
+  return data?.kind==="project"&&(version<9||exportLayout(data.nodes,data.screen)===code)?data:null;
+ }catch{return null;}
 }

@@ -36,6 +36,7 @@ jobs:
           node-version: '22'
       - run: npm install --no-save --no-package-lock playwright@1.51.1
       - run: npx playwright install --with-deps chromium
+      - run: node scripts/audit-editor-workspace.mjs && node scripts/audit-editor-components.mjs
       - run: node scripts/audit-browser.mjs
       - run: node scripts/audit-pwa.mjs
       - uses: actions/upload-artifact@v4

@@ -1,5 +1,12 @@
 # Changelog
 
+## RoProfile UI Editor 2.0 — Public Beta — 2026-12-06
+- Published the UI Editor 2.0 workspace with independent Roblox GUI components, Explorer and Properties, responsive previews, Creator Store Toolbox, templates, local projects, and RBXMX and Luau export.
+- Fixed Explorer drag selection and added direct access from Developer Studio, the tool catalog, site search, and the homepage.
+
+## RoProfile — UI Editor workbench and reusable projects — 2026-12-05
+- Added multi-selection in Explorer, FontFace, gradient and color controls, UI Scale Toolkit, local templates and reopenable Luau files.
+
 ## RoProfile — UI editor projects and shortcuts — 2026-12-04
 - Added browser projects, portable project and branch files, drag-and-drop hierarchy, desktop shortcuts, a color palette and Scale conversion.
 

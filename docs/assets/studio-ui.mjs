@@ -27,9 +27,9 @@ export function mountUI(tool,{host,el,field,button,pair,actions,output,copy,down
  }
  if(tool==="uipreview"){
  const i=grid([["width","Parent width",800,1,4096,1],["height","Parent height",450,1,4096,1],["x","X scale",.5,-10,10],["ox","X offset",0,-10000,10000,1],["y","Y scale",.5,-10,10],["oy","Y offset",0,-10000,10000,1],["sx","Width scale",.4,-10,10],["sw","Width offset",0,-10000,10000,1],["sy","Height scale",.25,-10,10],["sh","Height offset",0,-10000,10000,1],["ax","Anchor X",.5,0,1],["ay","Anchor Y",.5,0,1],["radius","Corner radius",12,0,1000,1],["textSize","Text size",18,1,100,1]]);
- const editorLink=el("a",tr("Roblox Visual UI Editor"),"button button-outline");
+ const editorLink=el("a",tr("Launch UI Editor"),"button button-outline");
  const language=document.documentElement.lang;
- editorLink.href=(language==="en"?"":"/"+language)+"/studio/ui-editor/";
+ editorLink.href=(language==="en"?"":"/"+language)+"/studio/ui-editor/?workspace=1";
  host.append(actions(editorLink));
  const [cl,color]=field("Background color","input","#597fdf"),[tl,text]=field("Label text","input","Hello Roblox");color.type="color";text.maxLength=120;color.oninput=text.oninput=update;host.append(pair(cl,tl));run=()=>{
   const r=uiFrame({...vals(i),color:color.value,text:text.value}),c=canvas(r.w,r.h),frame=el("div",r.text,"st-ui-frame");

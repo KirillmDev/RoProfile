@@ -1,0 +1,35 @@
+import {cache} from "./roblox.js";
+import {UpstreamError} from "./cache.js";
+
+const assetId=value=>{
+ if(typeof value!=="string"&&!Number.isSafeInteger(value))return "";
+ return /^[1-9]\d{0,17}$/.test(String(value))?String(value):"";
+};
+
+export async function creatorStoreImages(params,store=cache){
+ const query=(params.get("query")??"").trim(),sort=params.get("sort")??"Relevance";
+ const verified=params.get("verified")??"false",pageToken=params.get("pageToken")??"";
+ if(query.length<2||query.length>80||pageToken.length>2048||
+  !["Relevance","Trending","UpdatedTime"].includes(sort)||!["true","false"].includes(verified))throw new UpstreamError(400);
+ const search=new URLSearchParams({searchCategoryType:"Decal",query,maxPageSize:"16",maxPriceCents:"0",
+  sortCategory:sort,includeOnlyVerifiedCreators:verified});
+ if(pageToken)search.set("pageToken",pageToken);
+ const result=await store.read("creator-store-images:v2:"+search,async()=>{
+  const data=await store.request("https://apis.roblox.com/toolbox-service/v2/assets:search?"+search,{
+   method:"GET",credentials:"omit",redirect:"error"
+  });
+  if(!Array.isArray(data?.creatorStoreAssets))throw new UpstreamError(503);
+  const items=data.creatorStoreAssets.slice(0,16).flatMap(item=>{
+   const {asset,creator,creatorStoreProduct}=item??{};
+   const id=assetId(asset?.id);
+   if(!id||asset.assetTypeId!==13||creatorStoreProduct?.purchasePrice?.quantity?.significand!==0||
+    (verified==="true"&&creator?.verified!==true))return [];
+   return [{value:"https://create.roblox.com/store/asset/"+id,imageId:assetId(asset.textureId),
+    name:typeof asset.name==="string"?asset.name.slice(0,120):"",
+    author:typeof creator?.name==="string"?creator.name.slice(0,120):""}];
+  });
+  const next=typeof data.nextPageToken==="string"&&data.nextPageToken.length<=2048?data.nextPageToken:"";
+  return {items,next};
+ },{ttl:90,stale:0});
+ return result.value;
+}

@@ -1,5 +1,7 @@
-import {branchNodes,decodeProject,dropBranch,encodeProject,insertBranch,parentSize,scaleNode} from "../docs/assets/studio-editor-projects.mjs";
-import {exportLayout,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch} from "../docs/assets/studio-editor-core.mjs";
+import {nearestAlignment,resizeGeometry,rotateVector,wrappedRotation} from "../docs/assets/studio-editor-geometry.mjs";
+import {branchNodes,decodeProject,dropBranch,encodeProject,encodeLuauProject,decodeLuauProject,insertBranch,parentSize,scaleNode} from "../docs/assets/studio-editor-projects.mjs";
+import {exportLayout,logicalNodeSize,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch} from "../docs/assets/studio-editor-core.mjs";
+import {builtinTemplates} from "../docs/assets/studio-editor-templates.mjs";
 import {studioRoutes,studioPath,canonicalToolHref,legacyToolHref} from "../docs/assets/studio-routes.mjs";
 import {renderStudioPage,renderStudioGuide} from "./render-studio-pages.mjs";
 import {tr as translateStudio} from "../docs/assets/locales.mjs";
@@ -31,7 +33,7 @@ test("sitemap pages have matching canonical, one heading, unique IDs and aligned
   assert.equal((html.match(/<h1\b/g)||[]).length,1,path);
   const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(new Set(ids).size,ids.length,path);
-  for(const [asset,version] of versions)assert.ok(html.includes("/assets/"+asset+"?v="+version),path+" "+asset);
+  for(const [asset,version] of versions)assert.ok(html.includes("/assets/"+asset+"?v="+(asset==="preferences.js"&&path.endsWith("studio/ui-editor/index.html")?"2.4.4":version)),path+" "+asset);
  }
 });
 test("saved request storage drops malformed and duplicate records and canonicalizes IDs",()=>{
@@ -112,7 +114,7 @@ test("offline pack contains only static public local-tool files",()=>{
  assert.equal(manifest.start_url,"/tools/");assert.equal(manifest.scope,"/");assert.equal(manifest.display,"standalone");assert.equal(pages.length,25);
  if(international)for(const a of ["/assets/locale-navigation.js?v=2","/assets/preferences.js?v=2.4.3","/assets/i18n.js?v=2.4.11"])assets.push(a);
  for(const p of pages){assert.ok(/^\/(?:tools\/(?:devex\/|tax\/|reversetax\/|revenue\/|split\/|ugcprofit\/)?|studio\/)$/ .test(p)||p==="/studio/ui-editor/"||studioRoutes.some(t=>studioPath(t.id)===p),p);const html=read(p.slice(1)+"index.html");for(const m of html.matchAll(/(?:src|href)="([^"]+)"/g)){const u=new URL(m[1],"https://roprofile.fun"+p);if(u.origin==="https://roprofile.fun"&&/\.(?:css|m?js|svg|png|webp|ico|webmanifest)$/.test(u.pathname))assert.ok(assets.includes(u.pathname+u.search),p+" "+u.pathname+u.search)}}
- for(const p of assets){assert.match(p,/^\/(?:assets\/[A-Za-z0-9_.\/-]+\.(?:css|m?js|svg|png|webp)(?:\?v=[\d.]+)?|favicon\.png|manifest\.webmanifest)$/);assert.ok(readFileSync(new URL(p.slice(1).split("?")[0],docs)).length>0,p)}
+ for(const p of assets){assert.match(p,/^\/(?:assets\/[A-Za-z0-9_.\/-]+\.(?:css|m?js|svg|png|webp)(?:\?v=[\d.]+)?|assets\/roprofile-assets\.json|favicon\.png|manifest\.webmanifest)$/);assert.ok(readFileSync(new URL(p.slice(1).split("?")[0],docs)).length>0,p)}
  assert.equal(new Set(assets).size,assets.length);
  for(const icon of manifest.icons){const png=readFileSync(new URL(icon.src.slice(1),docs));assert.equal(icon.sizes,png.readUInt32BE(16)+"x"+png.readUInt32BE(20))}
  assert.match(worker,/request\.method!=="GET"\|\|url\.origin!==self\.location\.origin/);
@@ -486,7 +488,7 @@ test("home and catalog expose task-focused crawlable links in every locale",()=>
    const block=h.slice(h.indexOf('id="'+id+'"')).split("</section>")[0];
    assert.equal((block.match(/class="rp-workflow-card"/g)||[]).length,3);
    const hrefs=[...block.matchAll(/<a href="([^"]+)"/g)].map(m=>m[1]);
-   assert.equal(hrefs.length,7);for(const href of hrefs){assert.ok(href.startsWith("/"+prefix));assert.ok(read(href.slice(1)+"index.html").length)}
+   assert.equal(hrefs.length,path==="catalog/index.html"?8:7);for(const href of hrefs){assert.ok(href.startsWith("/"+prefix));assert.ok(read(href.slice(1)+"index.html").length)}
   }
   assert.equal((read(prefix+"catalog/index.html").match(/class="catalog-card"/g)||[]).length,51);
  }
@@ -540,16 +542,291 @@ test("UI project files validate their version, shape and hierarchy",()=>{
  assert.equal(decodeProject(encodeProject("branch","Menu",nodes)),null);
  assert.equal(decodeProject(encodeProject("project","Menu",[{id:1,kind:"Frame",parent:null}])),null);
  assert.equal(decodeProject(encodeProject("project","Menu",[{...root,parent:2},child])),null);
- assert.equal(decodeProject(encodeProject("project","Menu",nodes).replace('"version": 1','"version": 9')),null);
+ assert.equal(decodeProject(encodeProject("project","Menu",nodes).replace('"version": 9','"version": 999')),null);
  const inserted=insertBranch(nodes,branchNodes(nodes,1),3);
  assert.deepEqual(inserted.nodes.slice(-2).map(node=>[node.id,node.parent]),[[4,3],[5,4]]);
  assert.equal(dropBranch(nodes,1,2,"inside"),nodes);
  const moved=dropBranch(nodes,1,3,"after");
  assert.deepEqual(moved.map(node=>node.id),[3,1,2]);
- assert.ok(moved[1].zIndex>moved[0].zIndex);
+ assert.equal(moved[1].zIndex,nodes[0].zIndex);
  assert.equal(dropBranch(nodes,2,3,"inside").find(node=>node.id===2).parent,3);
  const relative=scaleNode(child,parentSize(nodes,2,[800,600]));
  assert.equal(relative.width,0);
  assert.equal(relative.widthScale,0.5625);
  assert.ok(restoreNodes([root,relative]));
+});
+
+
+test("UI projects preserve FontFace and gradient stops while upgrading version 1",()=>{
+ const node={...makeNode(1,"TextLabel",null),fontFamily:"rbxasset://fonts/families/AmaticSC.json",fontWeight:"Bold",
+  gradient:true,gradientMiddle:true,gradientTime:.3,gradientMidTransparency:.6};
+ const file=encodeProject("project","Styles",[node]);
+ const restored=decodeProject(file).nodes;
+ assert.deepEqual(restored,[node]);
+ const code=exportLayout(restored);
+ assert.match(code,/Font.new\("rbxasset:\/\/fonts\/families\/AmaticSC.json", Enum.FontWeight.Bold/);
+ assert.match(code,/NumberSequenceKeypoint.new\(0.3, 0.6\)/);
+ assert.equal(decodeProject(file.replace("AmaticSC.json","unknown.json")),null);
+ const legacy=JSON.parse(file);legacy.version=1;
+ for(const key of ["fontFamily","fontWeight","fontStyle","gradient","gradientMid","gradientTime"])delete legacy.nodes[0][key];
+ const migrated=decodeProject(JSON.stringify(legacy));
+ assert.equal(migrated.nodes[0].fontFamily,"");
+ assert.equal(migrated.nodes[0].gradient,false);
+});
+
+
+test("generated Luau files restore Unicode projects and reject modified scripts",()=>{
+ const nodes=[{...makeNode(1,"TextLabel",null),text:"Привіт!"}];
+ const source=encodeLuauProject("Проєкт",nodes);
+ assert.deepEqual(decodeLuauProject(source.replaceAll("\n","\r\n")),{kind:"project",name:"Проєкт",nodes});
+ assert.equal(decodeLuauProject(source+"\nprint('extra')"),null);
+ assert.equal(decodeLuauProject("print('external')"),null);
+});
+
+test("gradient sequences validate ordering, support a stroke target and preserve project palettes",()=>{
+ const node={...makeNode(1,"Frame",null),gradient:true,stroke:3,gradientTarget:"stroke",gradientOffsetX:.25,
+  gradientColors:[[0,"#ffffff"],[.32,"#224466"],[.78,"#4455ee"],[1,"#000000"]],
+  gradientTransparency:[[0,0],[.6,.9],[1,0]]};
+ const json=encodeProject("project","Palette",[node],["#a12bcd"]);
+ assert.deepEqual(decodeProject(json).palette,["#a12bcd"]);
+ assert.deepEqual(decodeLuauProject(encodeLuauProject("Palette",[node],["#a12bcd"])).nodes,[node]);
+ assert.match(exportLayout([node]),/gradient1.Parent = stroke1/);
+ assert.match(exportLayout([node]),/gradient1.Offset = Vector2.new\(0.25, 0\)/);
+ for(const invalid of [[[0,"#ffffff"],[.9,"#000000"],[.5,"#aabbcc"],[1,"#000000"]],[[0,"#ffffff"],[.8,"#000000"]]]){
+  assert.equal(decodeProject(encodeProject("project","Broken",[{...node,gradientColors:invalid}])),null);
+ }
+ assert.equal(decodeProject(json.replace("#a12bcd","invalid")),null);
+});
+
+
+test("responsive modifiers affect nested logical size and survive file exchange",()=>{
+ const parent={...makeNode(1,"Frame",null),width:300,height:400,aspectConstraint:true,ratio:2};
+ const text={...makeNode(2,"TextLabel",1),textScaled:true,textConstraint:true,minText:9,maxText:26,sizeConstraint:true,maxWidth:150, widthScale:1};
+ assert.deepEqual(parentSize([parent,text],2,[800,450]),[300,150]);
+ assert.deepEqual(logicalNodeSize(text,300,150),[150,48]);
+ const nodes=decodeProject(encodeProject("project","Responsive",[parent,text])).nodes;
+ assert.match(exportLayout(nodes),/Instance.new\("UIAspectRatioConstraint"\)/);
+ assert.match(exportLayout(nodes),/Instance.new\("UITextSizeConstraint"\)/);
+ assert.match(exportLayout(nodes),/Instance.new\("UISizeConstraint"\)/);
+ assert.equal(decodeProject(encodeProject("project","Invalid",[parent,{...text,minWidth:180}])),null);
+});
+test("all sixteen built-in templates are valid portable branches",()=>{
+ assert.equal(builtinTemplates.length,16);
+ for(const template of builtinTemplates)assert.deepEqual(decodeProject(encodeProject("branch",template.name,template.nodes))?.nodes,template.nodes,template.name);
+});
+
+
+test("directional resizing preserves the opposite edge with anchors and rotation",()=>{
+ const node={...makeNode(1,"Frame",null),width:100,height:80,x:150,y:90,anchorX:.5,anchorY:.5};
+ assert.deepEqual(resizeGeometry(node,[800,450],[-1,0],[-20,0],n=>n),{width:120,height:80,x:140,y:90});
+ assert.deepEqual(resizeGeometry({...node,rotation:90},[800,450],[1,0],[0,20],n=>n),{width:120,height:80,x:150,y:100});
+ const gridExceptX=(value,axis)=>axis===0?value:Math.round(value/16)*16;
+ const corner=resizeGeometry(node,[800,450],[1,1],[7,7],gridExceptX);
+ assert.equal(corner.width,107);
+ assert.equal(corner.height,80);
+ assert.equal(wrappedRotation(195),-165);
+ assert.deepEqual(rotateVector([4,3],0),[4,3]);
+});
+
+
+test("object snapping uses the closest edge or center within the screen tolerance",()=>{
+ assert.deepEqual(nearestAlignment(10,20,37,[48,60,100],6),{target:48,correction:1});
+ assert.deepEqual(nearestAlignment(10,20,19,[53],5),{target:53,correction:4});
+ assert.equal(nearestAlignment(10,20,19,[100],6),null);
+});
+
+test("ScreenGui settings and list layout survive project and Luau exchange",()=>{
+ const nodes=[{...makeNode(1,"Frame",null),listLayout:"Horizontal",listGap:12},makeNode(2,"TextLabel",1)];
+ const settings={Enabled:false,ResetOnSpawn:false,IgnoreGuiInset:true,ClipToDeviceSafeArea:true,DisplayOrder:17,ScreenInsets:"DeviceSafeInsets",ZIndexBehavior:"Global"};
+ const saved=decodeProject(encodeProject("project","Lists",nodes,[],settings));
+ assert.deepEqual(saved.screen,settings);
+ assert.deepEqual(decodeLuauProject(encodeLuauProject("Lists",nodes,[],settings)).nodes,nodes);
+ assert.match(exportLayout(nodes,settings),/screenGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets/);
+ assert.match(exportLayout(nodes,settings),/Enum.FillDirection.Horizontal/);
+ assert.equal(decodeProject(encodeProject("project","Invalid",nodes,[],{DisplayOrder:.1})),null);
+});
+
+test("layout schemas preserve typed list, grid, table and page settings",async()=>{
+ const {normalizeLayout,layoutBoxes}=await import("../docs/assets/studio-editor-layouts.mjs");
+ const children=[{...makeNode(2,"Frame",1),width:80,height:30,layoutOrder:2},{...makeNode(3,"Frame",1),width:80,height:30,layoutOrder:1}];
+ const size=node=>[node.width,node.height];
+ const grid=normalizeLayout({kind:"UIGridLayout",FillDirectionMaxCells:2,StartCorner:"TopRight"});
+ assert.deepEqual(layoutBoxes(grid,children,250,200,size).get(3),{position:[105,0],dimensions:[100,100]});
+ const list=normalizeLayout({kind:"UIListLayout",Wraps:true,Padding:[0,5]});
+ assert.deepEqual(layoutBoxes(list,children,100,200,size).get(2).position,[0,35]);
+ const page=normalizeLayout({kind:"UIPageLayout",Circular:true});
+ assert.equal(layoutBoxes(page,children,200,200,size,1).get(2).hidden,false);
+ const table=normalizeLayout({kind:"UITableLayout",FillEmptySpaceColumns:true});
+ const cell={...makeNode(4,"TextLabel",2),width:50,height:25};
+ assert.deepEqual(layoutBoxes(table,children,200,150,size,0,id=>id===2?[cell]:[]).get(4).dimensions,[200,25]);
+ assert.equal(normalizeLayout({...grid,CellSize:[0,2.5,0,10]}),null);
+ for(const layout of [grid,list,page,table]){
+  const nodes=[{...makeNode(1,"Frame",null),layout},...children];
+  assert.deepEqual(decodeProject(encodeProject("project","Layout",nodes)).nodes,nodes);
+  assert.ok(exportLayout(nodes).includes('Instance.new("'+layout.kind+'")'));
+ }
+});
+
+test("offset padding and UI scale survive project exchange",()=>{
+ const nodes=[{...makeNode(1,"Frame",null),paddingLeft:18,paddingBottom:9,uiScale:1.25}];
+ assert.deepEqual(decodeProject(encodeProject("project","Modifiers",nodes)).nodes,nodes);
+ assert.match(exportLayout(nodes),/PaddingLeft = UDim.new\(0, 18\)/);
+ assert.match(exportLayout(nodes),/scale1.Scale = 1.25/);
+});
+
+test("mixed UIPadding resolves per axis through nested parent sizes and UIFlexItem distributes space",async()=>{
+ const {layoutBoxes,normalizeLayout}=await import("../docs/assets/studio-editor-layouts.mjs");
+ const outer={...makeNode(1,"Frame",null),width:300,height:200,paddingLeft:10,paddingLeftScale:.1,paddingTopScale:.25};
+ const inner={...makeNode(2,"Frame",1),width:0,height:0,widthScale:.5,heightScale:1,paddingRightScale:.1};
+ const one={...makeNode(3,"TextLabel",2),width:40,height:30,flexEnabled:true,flexMode:"Custom",flexGrow:2};
+ const two={...makeNode(4,"TextLabel",2),width:40,height:30,flexEnabled:true,flexMode:"Grow"};
+ assert.deepEqual(parentSize([outer,inner,one,two],3,[800,600]),[117,150]);
+ const layout=normalizeLayout({kind:"UIListLayout"});
+ const boxes=layoutBoxes(layout,[one,two],200,100,node=>[node.width,node.height]);
+ assert.equal(boxes.get(3).dimensions[0],120);
+ assert.deepEqual(boxes.get(4).position,[120,0]);
+ const nodes=[outer,inner,one,two];
+ assert.deepEqual(decodeProject(encodeProject("project","Flex and padding",nodes)).nodes,nodes);
+ assert.match(exportLayout(nodes),/PaddingLeft = UDim.new\(0.1, 10\)/);
+ assert.match(exportLayout(nodes),/flex3.FlexMode = Enum.UIFlexMode.Custom/);
+});
+
+test("AutomaticSize grows from its Size floor and respects size constraints and selected axes",()=>{
+ const node={...makeNode(1,"TextLabel",null),automaticSize:"Y",width:40,height:20,
+  sizeConstraint:true,minHeight:10,maxHeight:80,stroke:2,strokeEnabled:false};
+ assert.deepEqual(logicalNodeSize(node,240,200,[150,90]),[40,80]);
+ assert.deepEqual(logicalNodeSize(node,240,200,[4,5]),[40,20]);
+ assert.deepEqual(decodeProject(encodeProject("project","Sizing",[node])).nodes,[node]);
+ assert.match(exportLayout([node]),/AutomaticSize = Enum.AutomaticSize.Y/);
+ assert.match(exportLayout([node]),/stroke1.Enabled = false/);
+});
+
+test("UITableLayout fills tracks while individual cells honor UISizeConstraint",async()=>{
+ const {layoutBoxes,normalizeLayout}=await import("../docs/assets/studio-editor-layouts.mjs");
+ const row=makeNode(2,"Frame",1);
+ const cell={...makeNode(3,"Frame",2),width:50,height:20,sizeConstraint:true,maxWidth:80,maxHeight:30};
+ const layout=normalizeLayout({kind:"UITableLayout",FillEmptySpaceColumns:true,FillEmptySpaceRows:true});
+ const boxes=layoutBoxes(layout,[row],240,100,(node,w,h)=>logicalNodeSize(node,w,h),0,()=>[cell]);
+ assert.deepEqual(boxes.get(2).dimensions,[240,100]);
+ assert.deepEqual(boxes.get(3).dimensions,[80,30]);
+});
+
+test("UITableLayout handles horizontal fixture orientation, vertical rows and equal fill tracks",async()=>{
+ const {layoutBoxes,normalizeLayout}=await import("../docs/assets/studio-editor-layouts.mjs");
+ const groups=[2,3,4].map(id=>makeNode(id,"Frame",1));
+ const cells=groups.map(({id})=>[0,1].map(index=>({
+  ...makeNode(id*10+index,"TextLabel",id),width:index===0?100:65,height:index===0?34:30,layoutOrder:index
+ })));
+ const preview=options=>layoutBoxes(
+  normalizeLayout({kind:"UITableLayout",Padding:[0,7,0,6],FillEmptySpaceColumns:true,...options}),
+  groups,350,140,(node,w,h)=>logicalNodeSize(node,w,h),0,id=>cells[id-2]??[]
+ );
+ const horizontal=preview({FillDirection:"Horizontal",MajorAxis:"RowMajor"});
+ assert.deepEqual(groups.map(({id})=>horizontal.get(id).position),[[0,0],[107,0],[214,0]]);
+ assert.deepEqual(horizontal.get(21),{position:[0,73],dimensions:[100,67]});
+ const vertical=preview({FillDirection:"Vertical",MajorAxis:"RowMajor"});
+ assert.deepEqual(groups.map(({id})=>vertical.get(id).position),[[0,0],[0,40],[0,80]]);
+ assert.deepEqual(vertical.get(21),{position:[178.5,0],dimensions:[171.5,34]});
+ assert.deepEqual(preview({FillDirection:"Vertical",MajorAxis:"ColumnMajor"}),horizontal);
+});
+
+test("list flex distributes rendered sizes across nested UIScale",async()=>{
+ const {normalizeLayout,layoutBoxes}=await import("../docs/assets/studio-editor-layouts.mjs");
+ const parent={...makeNode(1,"Frame",null),width:350,height:125,uiScale:1.15,paddingLeft:6,paddingLeftScale:.1,paddingRightScale:.05};
+ const a={...makeNode(2,"TextLabel",1),width:56,height:42,uiScale:.8,flexEnabled:true,flexMode:"Custom",flexGrow:1};
+ const b={...a,id:3,uiScale:1,flexGrow:2};
+ const layout=normalizeLayout({kind:"UIListLayout",Padding:[0,8],HorizontalFlex:"Fill"});
+ const inner=parentSize([parent,a,b],2,[1270,830]);
+ const boxes=layoutBoxes(layout,[a,b],...inner,logicalNodeSize);
+ const first=boxes.get(2).dimensions[0]*a.uiScale;
+ const second=boxes.get(3).dimensions[0];
+ assert.ok(Math.abs(first*parent.uiScale-122)<1);
+ assert.ok(Math.abs(second*parent.uiScale-205)<1);
+ assert.ok(Math.abs(first+8+second-inner[0])<.0001);
+ assert.equal(boxes.get(3).position[0],first+8);
+});
+
+test("ScreenGui preview separates the full viewport, device and core UI bounds",async()=>{
+ const {screenPreviewRegions}=await import("../docs/assets/studio-editor-geometry.mjs");
+ assert.deepEqual(screenPreviewRegions(874,401,"None").layout,[0,0,874,401]);
+ assert.deepEqual(screenPreviewRegions(874,401,"DeviceSafeInsets").layout,[62,0,750,381]);
+ assert.deepEqual(screenPreviewRegions(874,401,"CoreUISafeInsets").layout,[62,36,750,345]);
+ assert.deepEqual(screenPreviewRegions(1270,830,"TopbarSafeInsets").layout,[0,0,1270,36]);
+});
+
+test("image toolbox distinguishes storefront IDs and filters thumbnail responses",async()=>{
+ const {parseImageAsset,thumbnailLoader}=await import("../docs/assets/studio-editor-images.mjs");
+ assert.deepEqual(parseImageAsset("rbxassetid://6319951708"),{id:"6319951708",store:false});
+ assert.deepEqual(parseImageAsset("https://create.roblox.com/store/asset/6319951718/example"),{id:"6319951718",store:true});
+ assert.equal(parseImageAsset("https://create.roblox.com.example/store/asset/1"),null);
+ const calls=[];
+ const load=thumbnailLoader(async(url,options)=>{
+  calls.push(url);assert.equal(options.credentials,"omit");
+  return {ok:true,json:async()=>({images:{"1":"https://t0.rbxcdn.com/test","2":"https://external.example/test"}})};
+ });
+ const first=load("1");
+ assert.equal(first,load("1"));
+ assert.deepEqual(await Promise.all([first,load("2")]),["https://t0.rbxcdn.com/test",null]);
+ assert.equal(calls.length,1);
+});
+
+test("image texture settings persist and preserve legacy Luau defaults",async()=>{
+ const {exportRbxmx}=await import("../docs/assets/studio-editor-rbxmx.mjs");
+ const legacy=makeNode(1,"ImageButton",null);
+ assert.doesNotMatch(exportLayout([legacy]),/SliceCenter/);
+ const node={...legacy,image:"6319951708",rectOffsetX:32,rectSizeX:128,sliceRight:24,sliceBottom:16,
+  sliceScale:1.5,tileScaleX:.5,tileOffsetY:40,resampleMode:"Pixelated"};
+ assert.deepEqual(decodeProject(encodeProject("project","Sprites",[node])).nodes,[node]);
+ assert.deepEqual(decodeLuauProject(encodeLuauProject("Sprites",[node])).nodes,[node]);
+ assert.match(exportLayout([node]),/ImageRectOffset = Vector2.new\(32, 0\)/);
+ assert.match(exportRbxmx([node]),/<Rect2D name="SliceCenter"><min>/);
+ assert.match(exportRbxmx([node]),/<token name="ResampleMode">1<\/token>/);
+ assert.equal(restoreNodes([{...node,sliceLeft:30}]),null);
+});
+
+test("RoProfile asset catalog keeps store and image IDs separate",async()=>{
+ const {catalogFromLinks,readAssetCatalog}=await import("../docs/assets/studio-editor-images.mjs");
+ const link="https://create.roblox.com/store/asset/6319951718/example";
+ const catalog=catalogFromLinks(link+"\n"+link+"\nhttps://example.com/store/asset/2");
+ assert.equal(catalog.assets.length,1);
+ assert.equal(readAssetCatalog(catalog)[0].imageId,"");
+ catalog.assets[0].imageId="6319951708";
+ assert.equal(readAssetCatalog(catalog)[0].imageId,"6319951708");
+});
+
+test("explicit GUI components preserve identities, legacy effects and detached branches",async()=>{
+ const {componentSchemas,isComponent,makeComponent,migrateComponents,projectGui}=await import("../docs/assets/studio-editor-core.mjs");
+ const frame={...makeNode(1,"Frame",null),stroke:4,gradient:true,gradientTarget:"stroke",gradientStart:"#102030",
+  uiScale:1.4,layout:{kind:"UIListLayout",Padding:[0,8]},paddingTop:14,aspectConstraint:true,sizeConstraint:true};
+ const text={...makeNode(2,"TextLabel",1),textScaled:true,textConstraint:true,flexEnabled:true};
+ const nodes=migrateComponents([frame,text]);
+ assert.deepEqual(migrateComponents(nodes),nodes);
+ assert.equal(Object.keys(componentSchemas).length,13);
+ const stroke=nodes.find(node=>node.kind==="UIStroke");
+ const gradient=nodes.find(node=>node.kind==="UIGradient");
+ assert.equal(gradient.parent,stroke.id);
+ assert.deepEqual(projectGui(nodes)[0].strokePaint.gradientColors,[[0,"#102030"],[1,"#666666"]]);
+ assert.equal(projectGui(nodes)[0].paddingTop,14);
+ assert.equal(projectGui(nodes)[1].textConstraint,true);
+ const saved=encodeProject("project","Shop",nodes);
+ assert.equal(JSON.parse(saved).version,10);
+ assert.deepEqual(decodeProject(saved).nodes,restoreNodes(nodes));
+ assert.deepEqual(decodeLuauProject(encodeLuauProject("Shop",nodes)).nodes,restoreNodes(nodes));
+ assert.match(exportLayout(nodes),new RegExp(`element${gradient.id}\\.Parent = element${stroke.id}`));
+ assert.equal(dropBranch(nodes,stroke.id,gradient.id,"inside"),nodes);
+ const moved=dropBranch(nodes,stroke.id,2,"inside");
+ assert.equal(moved.find(node=>node.id===stroke.id).parent,2);
+ assert.equal(projectGui(moved)[0].stroke,0);
+ assert.equal(projectGui(moved)[1].stroke,4);
+ const branch=decodeProject(encodeProject("branch","Border",branchNodes(nodes,stroke.id))).nodes;
+ assert.ok(insertBranch(nodes,branch,1).nodes.filter(node=>node.kind==="UIStroke").length>1);
+ assert.equal(insertBranch(nodes,branch,gradient.id),null);
+ const frameOnly={...makeNode(1,"Frame",null),radius:0};
+ for(const kind of Object.keys(componentSchemas)){
+  const parent=kind==="UITextSizeConstraint"?{...makeNode(1,"TextLabel",null),radius:0}:frameOnly;
+  const component=makeComponent(2,kind,1);
+  const valid=restoreNodes([parent,component]);
+  assert.ok(isComponent(valid?.[1]?.kind),kind);
+  assert.deepEqual(decodeProject(encodeProject("project","Shop",valid)).nodes,valid,kind);
+ }
 });

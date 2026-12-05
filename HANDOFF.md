@@ -1,6 +1,33 @@
 # RoProfile — continuation handoff
 
-Updated 2026-12-04. Read AGENTS.md, ROADMAP.md, AUDIT.md and this file before editing. GitHub is the source of truth; recheck current main, open PRs and latest workflow results rather than assuming this snapshot is current.
+Updated 2026-12-05. Read AGENTS.md, ROADMAP.md, AUDIT.md and this file before editing. GitHub is the source of truth; recheck current main, open PRs and latest workflow results rather than assuming this snapshot is current.
+
+Latest UI Editor work and pending acceptance are documented in [UI_EDITOR_2_PROGRESS.md](UI_EDITOR_2_PROGRESS.md). Continue the development branch; the release remains unpublished. The current Studio model and checklist are in `scripts/fixtures/`.
+
+The Public Beta release integrates UI Editor 2.0 at /studio/ui-editor/. Review UI_EDITOR_2_PROGRESS.md and the two targeted Chromium suites for remaining native behavior and editor regression coverage. Verify Pages, Worker and IndexNow from their corresponding Actions runs.
+
+## UI Editor 2.0 development batch — 2026-12-05
+
+The tested development batch is on `feat/ui-editor-2-workspace`. The production site still runs the existing editor. This batch extends the workbench already on the branch.
+
+- Explorer: ScreenGui root, Ctrl/Shift multi-selection for copying and deletion, keyboard reorder, context menu, preview-only hiding and drag lock, branch clipboard. Existing parent/child drag and drop remains.
+- Canvas: custom viewport and Full HD/landscape presets, Ctrl+wheel zoom and middle-button panning. Scale Toolkit converts position and size independently in both directions, on an object or its branch, and sets TextScaled on text objects.
+- Inspector: CanvasGroup, TextBox placeholder, activity, border/stroke settings, FontFace family/weight/style and three-stop UIGradient with per-stop transparency. The manifest includes 40 families with 29 local browser previews loaded on demand. A fallback is used when a font file is unavailable, including offline. Browser gradient, font and text-size rendering approximate the Roblox engine.
+- Color controls: reusable SVG-free dialog with Saturation/Value plane, keyboard HSV/RGB inputs, HEX, current/original swatches, clipboard, recent and derived project colors, optional eyedropper, cancel/live preview and one undo step per apply.
+- Reuse: six built-in templates and up to twelve manageable local templates, version-2 .rpui with version-1 loading, and reopenable generated .luau. The Luau importer validates embedded project data and the generated source and never evaluates a script.
+- Primary files: `docs/assets/studio-editor*.mjs` and `studio-editor.css`, localized HTML and string tables, Service Worker v18, browser/site/offline audits. Uploaded font assets remain untouched.
+- Verification: 54 static tests, targeted Chromium workflow and locale generation passed. See [UI_EDITOR_2_PROGRESS.md](UI_EDITOR_2_PROGRESS.md) for the complete acceptance checklist.
+- Remaining: RBXMX and arbitrary Luau import, expanded Roblox object/property coverage, advanced canvas manipulation, full preset/template catalog and arbitrary gradient keypoints, saved custom color palettes and exact engine parity checks in Roblox Studio. Keep any release confined to verified scope.
+
+## UI Editor 2.0 progress — 2026-12-05
+
+The workbench stage lives on `feat/ui-editor-2-workspace` and is pending the full 2.0 release. Continue from this branch. The attached brief is RoProfile-UI-Editor-2.0-Complete-Prompt and the visual reference is RoProfile UI Editor Workspace.
+
+- Workbench: moved project switching into the title bar, organized actions into File/Edit/Insert/View, placed search and the tree above insertion controls, added adjustable side panels with keyboard resizing, zoom/Fit, local save status, footer file actions and desktop shortcuts.
+- Source: `docs/assets/studio-editor.mjs`, `studio-editor.css` and `locales.mjs`. The three HTML entry points and locale generator use the updated assets. Service Worker v17 precaches the new dependencies.
+- Checks: 52 static tests passed. Chromium offline audit passed. Targeted Chromium audit passed for the workbench and existing editor flows, including dragging between parents and project round-trip. Visually reviewed 1920×1080 and 1366×768. The full-site browser run stopped on the footer service-status fixture before the editor section.
+- Next: extend the Explorer and Properties model together. Add selection and keyboard tree workflows, typed properties and Roblox class constraints, then integrate the prepared font manifest, reusable Color Picker, palettes and gradient controls within that stage. Preserve legacy project loading and the manifest in `docs/assets/fonts/`.
+- Still open in the brief: advanced canvas manipulation and device presets, the full Scale toolkit, RBXMX and generated Luau import/export, and reusable templates. Verify browser and Roblox Studio behavior before the complete release.
 
 ## CURRENT RESUME POINT — SEO 2.0 (2026-12-04)
 SEO 2.0 verification and publication are complete. For any follow-up, use the publication evidence below and check live state before changing the project.
