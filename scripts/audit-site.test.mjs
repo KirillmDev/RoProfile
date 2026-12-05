@@ -542,7 +542,7 @@ test("UI project files validate their version, shape and hierarchy",()=>{
  assert.equal(decodeProject(encodeProject("branch","Menu",nodes)),null);
  assert.equal(decodeProject(encodeProject("project","Menu",[{id:1,kind:"Frame",parent:null}])),null);
  assert.equal(decodeProject(encodeProject("project","Menu",[{...root,parent:2},child])),null);
- assert.equal(decodeProject(encodeProject("project","Menu",nodes).replace('"version": 5','"version": 9')),null);
+ assert.equal(decodeProject(encodeProject("project","Menu",nodes).replace('"version": 6','"version": 9')),null);
  const inserted=insertBranch(nodes,branchNodes(nodes,1),3);
  assert.deepEqual(inserted.nodes.slice(-2).map(node=>[node.id,node.parent]),[[4,3],[5,4]]);
  assert.equal(dropBranch(nodes,1,2,"inside"),nodes);
@@ -640,4 +640,25 @@ test("ScreenGui settings and list layout survive project and Luau exchange",()=>
  assert.match(exportLayout(nodes,settings),/screenGui.ScreenInsets = Enum.ScreenInsets.DeviceSafeInsets/);
  assert.match(exportLayout(nodes,settings),/Enum.FillDirection.Horizontal/);
  assert.equal(decodeProject(encodeProject("project","Invalid",nodes,[],{DisplayOrder:.1})),null);
+});
+
+test("layout schemas preserve typed list, grid, table and page settings",async()=>{
+ const {normalizeLayout,layoutBoxes}=await import("../docs/assets/studio-editor-layouts.mjs");
+ const children=[{...makeNode(2,"Frame",1),width:80,height:30,layoutOrder:2},{...makeNode(3,"Frame",1),width:80,height:30,layoutOrder:1}];
+ const size=node=>[node.width,node.height];
+ const grid=normalizeLayout({kind:"UIGridLayout",FillDirectionMaxCells:2,StartCorner:"TopRight"});
+ assert.deepEqual(layoutBoxes(grid,children,250,200,size).get(3),{position:[105,0],dimensions:[100,100]});
+ const list=normalizeLayout({kind:"UIListLayout",Wraps:true,Padding:[0,5]});
+ assert.deepEqual(layoutBoxes(list,children,100,200,size).get(2).position,[0,35]);
+ const page=normalizeLayout({kind:"UIPageLayout",Circular:true});
+ assert.equal(layoutBoxes(page,children,200,200,size,1).get(2).hidden,false);
+ const table=normalizeLayout({kind:"UITableLayout",FillEmptySpaceColumns:true});
+ const cell={...makeNode(4,"TextLabel",2),width:50,height:25};
+ assert.deepEqual(layoutBoxes(table,children,200,150,size,0,id=>id===2?[cell]:[]).get(4).dimensions,[200,25]);
+ assert.equal(normalizeLayout({...grid,CellSize:[0,2.5,0,10]}),null);
+ for(const layout of [grid,list,page,table]){
+  const nodes=[{...makeNode(1,"Frame",null),layout},...children];
+  assert.deepEqual(decodeProject(encodeProject("project","Layout",nodes)).nodes,nodes);
+  assert.ok(exportLayout(nodes).includes('Instance.new("'+layout.kind+'")'));
+ }
 });

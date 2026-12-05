@@ -706,8 +706,8 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  assert.equal(await advancedCode.inputValue(),beforeScale);
  await ready("/studio/ui-editor/");
  const xmlResult=await page.evaluate(async()=>{
-  const {exportRbxmx,importRbxmx}=await import("/assets/studio-editor-rbxmx.mjs?v=2");
-  const {makeNode}=await import("/assets/studio-editor-core.mjs?v=8");
+  const {exportRbxmx,importRbxmx}=await import("/assets/studio-editor-rbxmx.mjs?v=3");
+  const {makeNode}=await import("/assets/studio-editor-core.mjs?v=9");
   const sample=[
    {...makeNode(1,"CanvasGroup",null),name:"Панель & <é>",groupTransparency:.4,layoutOrder:-5},
    {...makeNode(2,"TextBox",1),placeholder:"Пошук",multiLine:true,stroke:2,gradient:true,gradientTarget:"stroke",

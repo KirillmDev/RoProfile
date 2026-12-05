@@ -1,4 +1,5 @@
-import {screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,limit,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp} from "./studio-editor-core.mjs?v=8";
+import {layoutSchemas,nodeLayout,normalizeLayout} from "./studio-editor-layouts.mjs?v=1";
+import {screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,limit,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp} from "./studio-editor-core.mjs?v=9";
 
 const escapeXml=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"})[char]);
 const tag=(name,value)=>`<${name}>${value}</${name}>`;
@@ -50,8 +51,12 @@ export function exportRbxmx(nodes,screen){
     property("NumberSequence","Transparency",gradients.alpha.map(([time,alpha])=>[time,alpha,0].join(" ")).join(" "))+
     property("float","Rotation",node.gradientRotation)+pair("Offset",node.gradientOffsetX,node.gradientOffsetY));
    let modifiers="";
-   if(node.listLayout!=="None")modifiers+=item("UIListLayout",property("token","FillDirection",node.listLayout==="Horizontal"?0:1)+
-    property("token","SortOrder",2)+property("UDim","Padding",vector(["S","O"],[0,node.listGap])));
+   const layout=nodeLayout(node);
+   if(layout)modifiers+=item(layout.kind,Object.entries(layoutSchemas[layout.kind]).map(([key,spec])=>{
+    const value=layout[key];
+    return property(spec.type,key,spec.values?spec.values.indexOf(value):
+     spec.type==="UDim"?vector(["S","O"],value):spec.type==="UDim2"?vector(["XS","XO","YS","YO"],value):value);
+   }).join(""));
    if(node.radius&&node.kind!=="ScrollingFrame")modifiers+=item("UICorner",property("UDim","CornerRadius",vector(["S","O"],[0,node.radius])));
    if(node.stroke)modifiers+=item("UIStroke",property("float","Thickness",node.stroke)+property("float","Transparency",node.strokeTransparency)+
     property("Color3","Color",rgb(node.strokeColor))+property("token","ApplyStrokeMode",1),node.gradient&&node.gradientTarget==="stroke"?gradient:"");
@@ -131,11 +136,16 @@ export function importRbxmx(source){
     const type=child.getAttribute("class"),p=direct(child,"Properties");
     const get=(name,fallback)=>read(p,name)?number(read(p,name)):fallback;
     const vec=(name,fallback)=>read(p,name)?values(read(p,name),["X","Y"]):fallback;
-    if(type==="UIListLayout"){
-     node.listLayout=get("FillDirection",1)===0?"Horizontal":"Vertical";
-     const padding=read(p,"Padding");
-     node.listGap=padding?number(direct(padding,"O")):0;
-     if(get("SortOrder",2)!==2||(padding&&number(direct(padding,"S"))!==0))omitted.add("UIListLayout");
+    if(Object.hasOwn(layoutSchemas,type)){
+     if(node.layout){omitted.add(type);return true;}
+     const component={kind:type};
+     for(const [key,spec] of Object.entries(layoutSchemas[type])){
+      const field=read(p,key);if(!field)continue;
+      component[key]=spec.values?spec.values[number(field)]:
+       spec.type==="UDim"?values(field,["S","O"]):spec.type==="UDim2"?values(field,["XS","XO","YS","YO"]):decode(spec.type,field);
+     }
+     node.layout=normalizeLayout(component);
+     if(!node.layout)throw Error("Layout properties");
      return true;
     }
     if(type==="UICorner"){node.radius=number(direct(read(p,"CornerRadius"),"O"));return true;}

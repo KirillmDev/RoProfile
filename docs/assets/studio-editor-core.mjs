@@ -1,3 +1,4 @@
+import {layoutSchemas,normalizeLayout,nodeLayout,layoutLuau} from "./studio-editor-layouts.mjs?v=1";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {colorValue} from "./studio-core.mjs?v=2";
 import {quoteLuau,screenGuiLines} from "./studio-ui-core.mjs?v=3";
@@ -21,7 +22,7 @@ export function makeNode(id,kind,parent){
   radius:kind==="ScrollingFrame"?0:12,color:canContain(kind)?"#233557":"#4569d8",textColor:"#ffffff",text:canContain(kind)?"":kind,textSize:18,xScale:0,yScale:0,widthScale:0,heightScale:0,anchorX:0,anchorY:0,rotation:0,zIndex:Math.min(id,100),
   transparency:0,textTransparency:0,imageTransparency:0,visible:true,clip:false,wrapped:true,
   horizontal:"Center",vertical:"Center",font:"SourceSans",fontFamily:"",fontWeight:"Regular",fontStyle:"Normal",
-  listLayout:"None",listGap:0,placeholder:"",placeholderColor:"#b2b2b2",clearText:true,multiLine:false,textEditable:true,groupColor:"#ffffff",groupTransparency:0,
+  layout:null,listLayout:"None",listGap:0,placeholder:"",placeholderColor:"#b2b2b2",clearText:true,multiLine:false,textEditable:true,groupColor:"#ffffff",groupTransparency:0,
   imageColor:"#ffffff",scaleType:"Stretch",interactable:true,selectable:["TextButton","ImageButton","TextBox","ScrollingFrame"].includes(kind),
   layoutOrder:0,selectionOrder:0,borderMode:"Outline",active:["TextButton","ImageButton","ScrollingFrame"].includes(kind),textScaled:false,stroke:0,strokeColor:"#ffffff",strokeTransparency:0,borderSize:0,borderColor:"#1b2a35",
   gradient:false,gradientStart:"#ffffff",gradientMid:"#aaaaaa",gradientEnd:"#666666",gradientRotation:0,gradientMiddle:false,gradientTime:.5,gradientStartTransparency:0,gradientMidTransparency:0,gradientEndTransparency:0,gradientColors:null,gradientTransparency:null,gradientOffsetX:0,gradientOffsetY:0,gradientTarget:"object",image:"",canvasHeight:500,aspectConstraint:false,ratio:1,sizeConstraint:false,minWidth:0,minHeight:0,maxWidth:8192,maxHeight:8192,textConstraint:false,minText:8,maxText:36};
@@ -47,6 +48,7 @@ export function restoreNodes(raw){
   if(node.minWidth>node.maxWidth||node.minHeight>node.maxHeight||node.minText>node.maxText||node.textConstraint&&!isText(node.kind))return null;
   if(!["Stretch","Slice","Tile","Fit","Crop"].includes(node.scaleType)||!["Outline","Middle","Inset"].includes(node.borderMode))return null;
   if(!["None","Vertical","Horizontal"].includes(node.listLayout)||node.listLayout!=="None"&&!canContain(node.kind))return null;
+  if(node.layout!==null){node.layout=canContain(node.kind)?normalizeLayout(node.layout):null;if(!node.layout)return null;}
   known.set(node.id,node);result.push(node);
  }
  return result;
@@ -219,10 +221,12 @@ export function exportLayout(nodes,screen){
    lines.push(`local ${modifier} = Instance.new("UITextSizeConstraint")`,
     `${modifier}.MinTextSize = ${item.minText}`,`${modifier}.MaxTextSize = ${item.maxText}`,`${modifier}.Parent = ${node}`);
   }
-  if(item.listLayout!=="None"){
-   const layout="listLayout"+item.id;
-   lines.push(`local ${layout} = Instance.new("UIListLayout")`,`${layout}.FillDirection = Enum.FillDirection.${item.listLayout}`,
-    `${layout}.SortOrder = Enum.SortOrder.LayoutOrder`,`${layout}.Padding = UDim.new(0, ${item.listGap})`,`${layout}.Parent = ${node}`);
+  const component=nodeLayout(item);
+  if(component){
+   const layout="layout"+item.id;
+   lines.push(`local ${layout} = Instance.new("${component.kind}")`);
+   for(const [key,spec] of Object.entries(layoutSchemas[component.kind]))lines.push(`${layout}.${key} = ${layoutLuau(spec,component[key])}`);
+   lines.push(`${layout}.Parent = ${node}`);
   }
   if(item.radius&&item.kind!=="ScrollingFrame")lines.push(`local ${corner} = Instance.new("UICorner")`,
    `${corner}.CornerRadius = UDim.new(0, ${item.radius})`,`${corner}.Parent = ${node}`);

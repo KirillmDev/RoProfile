@@ -51,6 +51,14 @@ Tests in this batch: 54 static tests, targeted Chromium workbench and feature fl
 - Added simple horizontal and vertical UIListLayout with offset gap and LayoutOrder sorting. The preview computes child positions, and the inspector explains why manual Position input is disabled. Layout options such as wrapping, flex and alignment and the requested grid/table/page classes are still pending.
 - Verified 60 static tests, targeted Chromium flows, local font decoding, fullscreen visual checks and offline installation. Roblox Studio validation is still pending. No production publication.
 
+## Layout components and Studio test model
+
+- Shared layout schema validates and serializes UIListLayout, UIGridLayout, UITableLayout and UIPageLayout to .rpui v6, Luau and RBXMX. Older projects retain the legacy list configuration.
+- Inspector includes sorting, direction, alignment, UDim/UDim2 spacing and cell size, List wrapping and flex, Grid corners and limits, Table axis and fill options, and Page animation/input settings and a local page selector. One layout is supported per container.
+- Canvas previews list lines and gaps, grid cells, table tracks and a selected page. Browser layout is approximate. Real Page transitions, flex modifiers per child, and unusual nested/safe-area cases remain for native comparison.
+- Provided RoProfile-Layout-Test.rbxmx with all four layouts, FontFace, labels, input, buttons, an image placeholder, gradient sequences, outlines and size/aspect constraints. Verified browser import/export/import and GUI editing of Grid and Page controls. 61 static tests passed. Roblox Studio verification remains open.
+- Remaining layout work: UIPadding, UIScale and UIFlexItem; advanced Page easing, layout-aware manipulation and responsive conversions; comparison against Studio for flex shrink/stretch, table track sizing and grid edge cases. The rest of the acceptance checklist remains open. No production publication.
+
 ## Full acceptance work still open
 
 - Workspace: match the approved concept more closely at desktop resolutions, including panel arrangement, compact icon toolbar, contextual menus and bottom status. Add panel dragging/rearrangement if needed by the reference and check overflow, fullscreen exit, mobile touch alternatives and narrow layouts. Check all modes in light/dark and each locale.

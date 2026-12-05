@@ -1,12 +1,13 @@
-import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=2";
-import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment} from "./studio-editor-geometry.mjs?v=3";
-import {createSequenceEditor} from "./studio-editor-sequence.mjs?v=3";
-import {builtinTemplates} from "./studio-editor-templates.mjs?v=5";
+import {layoutSchemas,nodeLayout,normalizeLayout,layoutBoxes} from "./studio-editor-layouts.mjs?v=1";
+import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=3";
+import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment} from "./studio-editor-geometry.mjs?v=4";
+import {createSequenceEditor} from "./studio-editor-sequence.mjs?v=4";
+import {builtinTemplates} from "./studio-editor-templates.mjs?v=6";
 import {createColorPicker} from "./studio-editor-color.mjs?v=4";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
-import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=5";
-import {tr as translate} from "./locales.mjs?v=2.4.36";
-import {listPositions,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage} from "./studio-editor-core.mjs?v=8";
+import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=6";
+import {tr as translate} from "./locales.mjs?v=2.4.37";
+import {screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage} from "./studio-editor-core.mjs?v=9";
 
 const $=selector=>document.querySelector(selector);
 const tr=label=>{
@@ -107,9 +108,55 @@ const [scrollSettings]=section("Scrolling", [["canvasHeight","Canvas height","nu
 const [groupSettings]=section("Canvas group",[["groupColor","Group tint","color"],["groupTransparency","Group transparency","number"]]);
 section("Behavior",[["interactable","Interactable","checkbox"],["selectable","Selectable","checkbox"],["selectionOrder","Selection order","number"],["layoutOrder","Layout order","number"],["borderMode","Border mode","select",["Outline","Middle","Inset"]]]);
 const [layoutProperties]=section("List layout",[["listLayout","Fill direction","select",["None","Vertical","Horizontal"]],["listGap","List gap","number"]]);
-const listNotice=document.createElement("p");listNotice.className="st-help";listNotice.textContent=tr("Position is controlled by UIListLayout.");
+const listNotice=document.createElement("p");listNotice.className="st-help";listNotice.textContent=tr("Position is controlled by the parent layout.");
 transformSection.before(listNotice);
-const fields=[...form.querySelectorAll("[name]")].filter(field=>field!==parentChoice);
+const [componentSection,[componentKind]]=section("Layout component",[["layoutKind","Roblox class","select",["None",...Object.keys(layoutSchemas)]]]);
+const componentFields=document.createElement("div");componentFields.className="ui-editor-fields";componentSection.append(componentFields);
+const layoutSupport=document.createElement("p");layoutSupport.className="st-help";componentSection.append(layoutSupport);
+const pageIndex=new Map();
+function syncLayout(node){
+ componentSection.hidden=!canContain(node.kind);
+ const component=nodeLayout(node);
+ componentKind.value=component?.kind??"None";
+ componentFields.replaceChildren();
+ layoutProperties.hidden=!canContain(node.kind)||Boolean(node.layout);
+ layoutSupport.textContent=component?.kind==="UITableLayout"?tr("Table preview estimates track sizes from visible cells."):
+  component?.kind==="UIPageLayout"?tr("Page preview shows one child at a time. Studio handles transitions and input."):"";
+ if(!component)return;
+ function update(key,value){
+  const next=normalizeLayout({...nodeLayout(node),[key]:value});
+  if(next){node.layout=next;renderTree();change();}
+ }
+ for(const [key,spec] of Object.entries(layoutSchemas[component.kind])){
+  const value=component[key];
+  const parts=Array.isArray(value)?(value.length===2?["Scale","Offset"]:["X Scale","X Offset","Y Scale","Y Offset"]):[""];
+  for(const [index,part] of parts.entries()){
+   const [label,input]=control(key,part?key+" "+part:key,spec.values?"select":spec.type==="bool"?"checkbox":"number",spec.values?.filter(Boolean));
+   if(spec.type==="bool")input.checked=value;else input.value=Array.isArray(value)?value[index]:value;
+   if(input.type==="number")input.step=spec.type==="int"||part.endsWith("Offset")?1:"any";
+   input.onchange=()=>{
+    let next=input.type==="checkbox"?input.checked:input.type==="number"?input.valueAsNumber:input.value;
+    if(Array.isArray(value)){const copy=[...nodeLayout(node)[key]];copy[index]=next;next=copy;}
+    update(key,next);syncLayout(node);
+   };
+   componentFields.append(label);
+  }
+ }
+ if(component.kind==="UIPageLayout"){
+  const [label,input]=control("previewPage","Preview page","number");
+  const count=nodes.filter(item=>item.parent===node.id&&item.visible).length;
+  Object.assign(input,{min:1,max:Math.max(1,count),step:1,value:Math.min(count||1,(pageIndex.get(node.id)??0)+1),disabled:!count});
+  input.onchange=()=>{pageIndex.set(node.id,Math.max(0,Math.min(count-1,Math.floor(input.valueAsNumber||1)-1)));renderStage();};
+  componentFields.append(label);
+ }
+}
+componentKind.onchange=()=>{
+ const node=selected();if(!node)return;
+ node.layout=normalizeLayout({kind:componentKind.value});
+ node.listLayout="None";node.listGap=0;
+ sync();change();
+};
+const fields=[...form.querySelectorAll("[name]")].filter(field=>field!==parentChoice&&field!==componentKind);
 const toolbar=document.createElement("div");toolbar.className="ui-editor-toolbar";workbench.prepend(toolbar);
 const [gridLabel,grid]=control("grid","Show grid","checkbox");
 const [snapLabel,snapping]=control("snap","Snap to grid","checkbox");
@@ -397,7 +444,7 @@ function duplicateObject(){
 }
 rename.onclick=renameObject;duplicate.onclick=duplicateObject;
 const modifiers=[
- ["UIListLayout","listLayout",node=>node.listLayout!=="None"],
+ ...Object.keys(layoutSchemas).map(kind=>[kind,"layoutKind",node=>nodeLayout(node)?.kind===kind]),
  ["UICorner","radius",node=>node.radius>0&&node.kind!=="ScrollingFrame"],
  ["UIStroke","stroke",node=>node.stroke>0],
  ["UIGradient","gradient",node=>objectGradient(node)||strokeGradient(node)],
@@ -531,14 +578,15 @@ function renderStage(){
   const node=item.id===colorDraft?.id?{...item,...colorDraft.values}:item;
   const element=document.createElement("div");
   const [pw,ph]=sizes.get(node.parent)??[w,h];
-  const [nw,nh]=logicalNodeSize(node,pw,ph);
-  const [x,y]=positions.get(node.id)??[node.x+node.xScale*pw-node.anchorX*nw,node.y+node.yScale*ph-node.anchorY*nh];
+  const assigned=positions.get(node.id);
+  const [nw,nh]=assigned?.dimensions??logicalNodeSize(node,pw,ph);
+  const [x,y]=assigned?.position??[node.x+node.xScale*pw-node.anchorX*nw,node.y+node.yScale*ph-node.anchorY*nh];
   const scrolling=node.kind==="ScrollingFrame",canvasHeight=scrolling?Math.max(nh,node.canvasHeight):nh;
   sizes.set(node.id,[nw,canvasHeight]);
-  for(const [id,point] of listPositions(node,children.get(node.id)??[],nw,canvasHeight))positions.set(id,point);
+  for(const [id,point] of layoutBoxes(nodeLayout(node),children.get(node.id)??[],nw,canvasHeight,logicalNodeSize,pageIndex.get(node.id),id=>children.get(id)??[]))positions.set(id,point);
   element.className="ui-editor-layer";element.dataset.node=String(node.id);
   element.classList.toggle("is-selected",!previewMode&&(node.id===active||selection.has(node.id)));
-  element.hidden=!node.visible||hiddenInEditor.has(node.id)||previewMode&&projects[current].screen?.Enabled===false;
+  element.hidden=Boolean(assigned?.hidden)||!node.visible||hiddenInEditor.has(node.id)||previewMode&&projects[current].screen?.Enabled===false;
   if(node.kind==="CanvasGroup")element.style.opacity=1-node.groupTransparency;
   const radians=node.gradientRotation*Math.PI/180;
   const offset=(node.gradientOffsetX*Math.cos(radians)+node.gradientOffsetY*Math.sin(radians))*100;
@@ -833,7 +881,7 @@ function syncFields(){
  newTextConstraint.disabled=!isText(node.kind);
  imageSettings.hidden=!isImage(node.kind);
  groupSettings.hidden=node.kind!=="CanvasGroup";
- layoutProperties.hidden=!canContain(node.kind);
+ syncLayout(node);
  listNotice.hidden=!layoutManaged(node);
  for(const key of ["x","y","xScale","yScale"])form.elements[key].disabled=!listNotice.hidden;
  branchLua.disabled=false;
@@ -873,7 +921,7 @@ for(const field of fields){
   if((atMost&&value>node[atMost])||(atLeast&&value<node[atLeast]))return;
   for(const item of propertyTargets(node,field))item[field.name]=value;
   palettes.get(field)?.();
-  if(field===name||modifiers.some(([,key])=>key===field.name)||field.name==="gradientTarget")renderTree();
+  if(field===name||modifiers.some(([,key])=>key===field.name)||field.name==="gradientTarget"||field.name==="listLayout")renderTree();
   if(selection.size>1&&field.type!=="number")syncFields();
   change();
  });
@@ -1214,7 +1262,10 @@ function parentRotation(node){
  }
  return angle;
 }
-function layoutManaged(node){return nodes.some(parent=>parent.id===node.parent&&parent.listLayout!=="None");}
+function layoutManaged(node){
+ const parent=nodes.find(item=>item.id===node.parent);
+ return Boolean(parent&&(nodeLayout(parent)||nodes.some(item=>item.id===parent.parent&&nodeLayout(item)?.kind==="UITableLayout")));
+}
 function dragSelection(node,handle){
  const ids=selection.size&&!handle?selection:new Set([node.id]);
  return nodes.filter(item=>{
@@ -1606,7 +1657,7 @@ const saveScreen=action("Apply settings","Check",()=>{
 });
 screenDialog.append(screenTitle,...screenFields.map(([label])=>label),saveScreen,action("Close","Close",()=>screenDialog.close()));workbench.append(screenDialog);
 function renderStatus(){
- const count=1+nodes.reduce((n,node)=>n+1+Number(node.radius>0&&node.kind!=="ScrollingFrame")+Number(node.stroke>0)+Number(objectGradient(node)||strokeGradient(node))+Number(node.aspectConstraint)+Number(node.sizeConstraint)+Number(node.textConstraint)+Number(node.listLayout!=="None"),0);
+ const count=1+nodes.reduce((n,node)=>n+1+Number(node.radius>0&&node.kind!=="ScrollingFrame")+Number(node.stroke>0)+Number(objectGradient(node)||strokeGradient(node))+Number(node.aspectConstraint)+Number(node.sizeConstraint)+Number(node.textConstraint)+Number(Boolean(nodeLayout(node))),0);
  state.textContent=count+" "+tr("instances")+" · "+tr(saved?"Project saved":"Project in memory");
 }
 placePanels(false);
