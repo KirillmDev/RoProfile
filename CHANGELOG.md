@@ -1,5 +1,9 @@
 # Changelog
 
+## RoProfile UI Editor 2.0 — Interface polish — 2026-12-06
+- Refined Properties and floating panel controls and kept context menus scoped to the active tool.
+- Expanded Gradient Editor with live preview, preset cards, draggable color and transparency keypoints, and direct sequence controls.
+
 ## RoProfile UI Editor 2.0 — Public Beta — 2026-12-06
 - Published the UI Editor 2.0 workspace with independent Roblox GUI components, Explorer and Properties, responsive previews, Creator Store Toolbox, templates, local projects, and RBXMX and Luau export.
 - Fixed Explorer drag selection and added direct access from Developer Studio, the tool catalog, site search, and the homepage.

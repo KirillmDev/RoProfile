@@ -1,4 +1,16 @@
 {
+  "RoProfile UI Editor 2.0 — Interface polish — 2026-12-06": {
+    "ru": "RoProfile UI Editor 2.0 — полировка интерфейса — 2026-12-06",
+    "uk": "RoProfile UI Editor 2.0 — покращення інтерфейсу — 2026-12-06"
+  },
+  "Refined Properties and floating panel controls and kept context menus scoped to the active tool.": {
+    "ru": "Улучшили элементы Properties и плавающих панелей. Контекстное меню учитывает активный инструмент.",
+    "uk": "Покращили елементи Properties та плаваючих панелей. Контекстне меню враховує активний інструмент."
+  },
+  "Expanded Gradient Editor with live preview, preset cards, draggable color and transparency keypoints, and direct sequence controls.": {
+    "ru": "Добавили живой предпросмотр, карточки пресетов, перетаскиваемые точки цвета и прозрачности и управление последовательностями.",
+    "uk": "Додали живий перегляд, картки пресетів, перетягувані точки кольору й прозорості та керування послідовностями."
+  },
   "RoProfile UI Editor 2.0 — Public Beta — 2026-12-06": {
     "ru": "RoProfile UI Editor 2.0 — публичная бета — 2026-12-06",
     "uk": "RoProfile UI Editor 2.0 — публічна бета — 2026-12-06"

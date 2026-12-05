@@ -16,9 +16,12 @@ export async function creatorStoreImages(params,store=cache){
  if(pageToken)search.set("pageToken",pageToken);
  const result=await store.read("creator-store-images:v2:"+search,async()=>{
   const data=await store.request("https://apis.roblox.com/toolbox-service/v2/assets:search?"+search,{
-   method:"GET",credentials:"omit",redirect:"error"
+   method:"GET",redirect:"manual"
   });
-  if(!Array.isArray(data?.creatorStoreAssets))throw new UpstreamError(503);
+  if(!Array.isArray(data?.creatorStoreAssets)){
+   console.warn(JSON.stringify({event:"creator_store_response_shape",hasAssets:typeof data?.creatorStoreAssets}));
+   throw new UpstreamError(503);
+  }
   const items=data.creatorStoreAssets.slice(0,16).flatMap(item=>{
    const {asset,creator,creatorStoreProduct}=item??{};
    const id=assetId(asset?.id);

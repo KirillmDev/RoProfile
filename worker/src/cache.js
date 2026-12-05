@@ -20,13 +20,16 @@ export function createCache({fetcher=(url,options)=>globalThis.fetch(url,options
    if(active>=16)throw new UpstreamError(503);
    if((cooldowns.get(host)||0)>clock())throw new UpstreamError(429,cooldowns.get(host)-clock());
    const remaining=deadline-clock();if(remaining<100)throw new UpstreamError(503);
-   let response,error;
+   let response,error,failure;
    active++;
    try{response=await fetcher(endpoint,{...opts,signal:AbortSignal.timeout(Math.min(4500,remaining))});if(response.ok){const value=await response.json();console.info(JSON.stringify({event:"upstream_success",host,durationMs:clock()-started}));return value;}error=new UpstreamError(response.status,retryDelay(response.headers.get("Retry-After"),clock()),[500,502,503,504].includes(response.status));try{await response.body?.cancel()}catch{}}
-   catch(e){error=e instanceof UpstreamError?e:new UpstreamError(503,0,true);}
+   catch(e){
+    failure=e?.name;
+    error=e instanceof UpstreamError?e:new UpstreamError(503,0,true);
+   }
    finally{active--;}
    if(error.status===429){console.warn(JSON.stringify({event:"roblox_rate_limit",host,operation:new URL(endpoint).pathname.replace(/\d+/g,":id"),status:429,retryAfterMs:error.retryAfter}));error.retryAfter=Math.max(1000,error.retryAfter||30000)+500;cooldowns.set(host,clock()+error.retryAfter);throw error;}
-   console.warn(JSON.stringify({event:"upstream_failure",host,status:error.status,durationMs:clock()-started}));if(attempt||![500,502,503,504].includes(error.status))throw error;
+   console.warn(JSON.stringify({event:"upstream_failure",host,status:error.status,httpStatus:response?.status,failure,attempt:attempt+1,durationMs:clock()-started}));if(attempt||![500,502,503,504].includes(error.status))throw error;
    const delay=Math.max(300+Math.floor(Math.random()*200),error.retryAfter||0);
    if(delay>1500||clock()+delay+100>=deadline)throw error;
    await wait(delay);
