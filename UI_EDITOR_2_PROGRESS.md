@@ -110,6 +110,14 @@ Tests in this batch: 54 static tests, targeted Chromium workbench and feature fl
 - ClipDescendants clips the child layer separately from its parent drawing, so a gradient border stroke can extend outside its own GuiObject while respecting ancestor clipping. Existing rotated clipping limitation remains. Native stroke and gradient parity and the observed UITableLayout axis discrepancy remain open.
 - Verified 65 static tests, focused Chromium fullscreen interactions including Templates and Inspector width, and the Chromium offline audit. The full acceptance matrix and a release candidate remain pending. No production publication.
 
+## Rendering comparison and local test build
+
+- Reopened the original RBXMX in Chromium at 1270×830. List, Grid and Page keep the same layout geometry. Table now places the six cells in the same 3×2 order as the supplied Studio screenshot. The 100 px column widths and 107 px advance match. Each filled row track is 67 px, with a 6 px gap. The browser still clamps constrained blue cells to 60 px, which leaves more visible vertical space than in the supplied screenshot. Vertical RowMajor and explicit ColumnMajor have regression coverage in the browser model. Other contradictory axis/direction combinations need Studio fixtures.
+- Preview gradients use the line through the element's center and compensate for the expanded stroke box. RBXMX sequence serialization writes a trailing separator as in the Roblox XML format examples. Native import needs a fresh check to determine whether the separator explains the flat fills in the supplied screenshot. TextScaled and AutomaticSize now use font line metrics; ordinary SourceSans fallback, font width, gradient intensity and exact outlines still differ from the native screenshot.
+- AutomaticSize accounts for a direct child's UIScale and anchor in its measured extents, and unwrapped text no longer increases an automatic height. Intermediate nested scale/wrap/rotation and flex behavior still need native verification.
+- Properties search opens enclosing groups as well as the first matching subsection. Desktop menus fit available viewport space and panels are clamped after fullscreen changes. Toolbar resize, rotate and pan have distinct local icons.
+- Local launch from the repository root: `py -m http.server 8080 --directory docs` on Windows, then open `http://localhost:8080/studio/ui-editor/`. Import the existing test RBXMX using File and choose Custom at 1270×830 to compare geometry. No production publication.
+
 ## Full acceptance work still open
 
 - Workspace: match the approved concept more closely at desktop resolutions, including panel arrangement, compact icon toolbar, contextual menus and bottom status. Add panel dragging/rearrangement if needed by the reference and check overflow, fullscreen exit, mobile touch alternatives and narrow layouts. Check all modes in light/dark and each locale.

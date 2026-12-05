@@ -706,3 +706,22 @@ test("UITableLayout fills tracks while individual cells honor UISizeConstraint",
  assert.deepEqual(boxes.get(2).dimensions,[240,100]);
  assert.deepEqual(boxes.get(3).dimensions,[80,30]);
 });
+
+test("UITableLayout handles horizontal fixture orientation, vertical rows and equal fill tracks",async()=>{
+ const {layoutBoxes,normalizeLayout}=await import("../docs/assets/studio-editor-layouts.mjs");
+ const groups=[2,3,4].map(id=>makeNode(id,"Frame",1));
+ const cells=groups.map(({id})=>[0,1].map(index=>({
+  ...makeNode(id*10+index,"TextLabel",id),width:index===0?100:65,height:index===0?34:30,layoutOrder:index
+ })));
+ const preview=options=>layoutBoxes(
+  normalizeLayout({kind:"UITableLayout",Padding:[0,7,0,6],FillEmptySpaceColumns:true,...options}),
+  groups,350,140,(node,w,h)=>logicalNodeSize(node,w,h),0,id=>cells[id-2]??[]
+ );
+ const horizontal=preview({FillDirection:"Horizontal",MajorAxis:"RowMajor"});
+ assert.deepEqual(groups.map(({id})=>horizontal.get(id).position),[[0,0],[107,0],[214,0]]);
+ assert.deepEqual(horizontal.get(21),{position:[0,73],dimensions:[100,67]});
+ const vertical=preview({FillDirection:"Vertical",MajorAxis:"RowMajor"});
+ assert.deepEqual(groups.map(({id})=>vertical.get(id).position),[[0,0],[0,40],[0,80]]);
+ assert.deepEqual(vertical.get(21),{position:[178.5,0],dimensions:[171.5,34]});
+ assert.deepEqual(preview({FillDirection:"Vertical",MajorAxis:"ColumnMajor"}),horizontal);
+});

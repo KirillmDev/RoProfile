@@ -1,4 +1,4 @@
-import {layoutSchemas,nodeLayout,normalizeLayout} from "./studio-editor-layouts.mjs?v=3";
+import {layoutSchemas,nodeLayout,normalizeLayout} from "./studio-editor-layouts.mjs?v=4";
 import {automaticSizes,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,limit,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp} from "./studio-editor-core.mjs?v=12";
 
 const escapeXml=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"})[char]);
@@ -48,8 +48,8 @@ export function exportRbxmx(nodes,screen){
    else if(isText(node.kind))properties+=property("token","Font",({Legacy:0,Arial:1,SourceSans:3,SourceSansBold:4,Code:10,Gotham:17,GothamBold:19})[node.font]);
    if(node.kind==="ScrollingFrame")properties+=dim("CanvasSize",0,0,0,node.canvasHeight);
    const gradients=gradientSequences(node);
-   const gradient=item("UIGradient",property("ColorSequence","Color",gradients.colors.map(([time,color])=>[time,...components(color),0].join(" ")).join(" "))+
-    property("NumberSequence","Transparency",gradients.alpha.map(([time,alpha])=>[time,alpha,0].join(" ")).join(" "))+
+   const gradient=item("UIGradient",property("ColorSequence","Color",gradients.colors.map(([time,color])=>[time,...components(color),0].join(" ")).join(" ")+" ")+
+    property("NumberSequence","Transparency",gradients.alpha.map(([time,alpha])=>[time,alpha,0].join(" ")).join(" ")+" ")+
     property("float","Rotation",node.gradientRotation)+pair("Offset",node.gradientOffsetX,node.gradientOffsetY));
    let modifiers="";
    if(node.uiScale!==1)modifiers+=item("UIScale",property("float","Scale",node.uiScale));

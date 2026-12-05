@@ -1,5 +1,5 @@
-import {layoutSchemas,nodeLayout,normalizeLayout,layoutBoxes} from "./studio-editor-layouts.mjs?v=3";
-import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=6";
+import {layoutSchemas,nodeLayout,normalizeLayout,layoutBoxes} from "./studio-editor-layouts.mjs?v=4";
+import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=7";
 import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment} from "./studio-editor-geometry.mjs?v=7";
 import {createSequenceEditor} from "./studio-editor-sequence.mjs?v=7";
 import {builtinTemplates} from "./studio-editor-templates.mjs?v=9";
@@ -587,11 +587,11 @@ function fontPreview(node){
  }
  return loadedFonts.get(file)+", system-ui";
 }
-function gradientPaint(node,base,transparency,rotation,offset=0){
+function gradientPaint(node,base,transparency,rotation,{offset=0,span=1}={}){
  const colorAt=hex=>base==="#ffffff"?hex:"#"+[1,3,5].map(i=>Math.round(parseInt(base.slice(i,i+2),16)*parseInt(hex.slice(i,i+2),16)/255).toString(16).padStart(2,"0")).join("");
  const stops=gradientStops(node).map(([time,color,alpha])=>
-  `color-mix(in srgb, ${colorAt(color)} ${(1-transparency)*(1-alpha)*100}%, transparent) ${time*100+offset}%`);
- return `linear-gradient(${rotation+90}deg, ${stops.join(", ")})`;
+  `color-mix(in srgb, ${colorAt(color)} ${(1-transparency)*(1-alpha)*100}%, transparent) ${50+(time-.5)*span*100+offset}%`);
+ return `linear-gradient(${rotation+90}deg in srgb, ${stops.join(", ")})`;
 }
 function strokeGradient(node){return node.strokeEnabled&&node.gradient&&node.gradientTarget==="stroke"&&node.stroke>0;}
 function objectGradient(node){return node.gradient&&node.gradientTarget==="object"&&hasObjectGradient(node.kind);}
@@ -628,6 +628,10 @@ function renderStage(){
  if(showRulers&&!previewMode)stage.append(rulerOverlay);
 }
 const textMetrics=document.createElement("canvas").getContext("2d");
+function textLineHeight(size){
+ const metrics=textMetrics.measureText("Mg");
+ return metrics.fontBoundingBoxAscent+metrics.fontBoundingBoxDescent||size;
+}
 function fittedTextSize(node,text,width,height,family,weight,style){
  if(!node.textScaled||!textMetrics||!text)return node.textSize;
  const min=node.textConstraint?node.minText:1,max=node.textConstraint?node.maxText:100;
@@ -645,7 +649,7 @@ function fittedTextSize(node,text,width,height,family,weight,style){
     if(line&&measure(next)>width){lines++;line=word;}else line=next;
    }
   }
-  return lines*size*1.1<=height;
+  return lines*textLineHeight(size)<=height;
  }
  let low=min,high=max;
  while(low<high){
@@ -671,7 +675,7 @@ function measureAutomaticSize(node,pw,ph,children,measure){
    }
    lines++;
   }
-  content[1]=lines*node.textSize*1.1;
+  if(node.wrapped)content[1]=lines*textLineHeight(node.textSize);
  }
  const inner=paddedSize(node,width,height);
  const nested=children.get(node.id)??[],component=nodeLayout(node);
@@ -681,7 +685,11 @@ function measureAutomaticSize(node,pw,ph,children,measure){
   if(!child.visible)continue;
   const box=arranged.get(child.id),[w,h]=box?.dimensions??measure(child,...inner);
   const [x,y]=box?.position??[child.x+child.xScale*inner[0]-child.anchorX*w,child.y+child.yScale*inner[1]-child.anchorY*h];
-  if(!box?.hidden){content[0]=Math.max(content[0],x+w);content[1]=Math.max(content[1],y+h);}
+  if(!box?.hidden){
+   const scale=child.uiScale;
+   content[0]=Math.max(content[0],x+w*(child.anchorX+(1-child.anchorX)*scale));
+   content[1]=Math.max(content[1],y+h*(child.anchorY+(1-child.anchorY)*scale));
+  }
  }
  const padding=paddingInsets(node,width,height);
  return logicalNodeSize(node,pw,ph,[content[0]+padding[0]+padding[1],content[1]+padding[2]+padding[3]]);
@@ -724,11 +732,16 @@ function renderLayers(surface,w,h,items,preview,editing=false){
   const radians=node.gradientRotation*Math.PI/180;
   const direction=[Math.cos(radians),Math.sin(radians)];
   const gradientLength=Math.abs(nw*direction[0])+Math.abs(nh*direction[1]);
-  const offset=gradientLength?(node.gradientOffsetX*nw*direction[0]+node.gradientOffsetY*nh*direction[1])/gradientLength*100:0;
+   const visibleLine=Math.min(nw/Math.abs(direction[0]),nh/Math.abs(direction[1]));
+  const gradientGeometry={
+   span:visibleLine/gradientLength,
+   offset:(node.gradientOffsetX*nw*direction[0]+node.gradientOffsetY*nh*direction[1])/gradientLength*100
+  };
+  const radius=Math.min(node.radius,nw/2,nh/2);
   Object.assign(element.style,{left:x/pw*100+"%",top:y/ph*100+"%",width:nw/pw*100+"%",height:nh/ph*100+"%",
-   background:objectGradient(node)?gradientPaint(node,node.color,node.transparency,node.gradientRotation,offset):
+   background:objectGradient(node)?gradientPaint(node,node.color,node.transparency,node.gradientRotation,gradientGeometry):
     `color-mix(in srgb, ${node.color} ${(1-node.transparency)*100}%, transparent)`,
-   borderRadius:Math.min(node.radius,nw/2,nh/2)/w*100+"cqw",zIndex:node.zIndex,
+   borderRadius:radius/w*100+"cqw",zIndex:node.zIndex,
    transform:`rotate(${node.rotation}deg) scale(${node.uiScale})`,transformOrigin:node.uiScale===1?"":`${node.anchorX*100}% ${node.anchorY*100}%`,overflow:"visible",
    boxShadow:[
     node.borderSize?`inset 0 0 0 ${node.borderSize/w*100}cqw ${node.borderColor}`:null,
@@ -741,6 +754,10 @@ function renderLayers(surface,w,h,items,preview,editing=false){
    const style=node.fontFamily&&node.fontStyle==="Italic"?"italic":"normal";
    const displayText=node.text||(node.kind==="TextBox"?node.placeholder:"");
    const textSize=isText(node.kind)?fittedTextSize(node,displayText,nw,nh,family,weight,style):node.textSize;
+   if(isText(node.kind)&&textMetrics){
+    textMetrics.font=`${style} ${weight} ${textSize}px ${family}`;
+    content.style.lineHeight=String(textLineHeight(textSize)/textSize);
+   }
    Object.assign(content.style,{fontSize:textSize/w*100+"cqw",color:node.textColor,
     opacity:1-(isImage(node.kind)?node.imageTransparency:node.textTransparency),
     justifyItems:align[node.horizontal],alignItems:align[node.vertical],textAlign:node.horizontal.toLowerCase(),
@@ -748,7 +765,7 @@ function renderLayers(surface,w,h,items,preview,editing=false){
     fontStyle:style,
     fontFamily:family});
    if(objectGradient(node)&&isText(node.kind))Object.assign(content.style,{
-    backgroundImage:gradientPaint(node,node.textColor,0,node.gradientRotation,offset),
+    backgroundImage:gradientPaint(node,node.textColor,0,node.gradientRotation,gradientGeometry),
     backgroundClip:"text",color:"transparent"
    });
    content.textContent=isImage(node.kind)?(node.image?"#"+node.image:(preview?"":tr("Image placeholder"))):node.text||(node.kind==="TextBox"?node.placeholder:"");
@@ -760,7 +777,12 @@ function renderLayers(surface,w,h,items,preview,editing=false){
   if(strokeGradient(node)){
    const ring=document.createElement("span");ring.className="ui-editor-gradient-ring";
    const width=node.stroke/w*100+"cqw";
-   Object.assign(ring.style,{inset:`calc(-1 * ${width})`,padding:width,background:gradientPaint(node,node.strokeColor,node.strokeTransparency,node.gradientRotation,offset)});
+   const originalFraction=gradientLength/(gradientLength+2*node.stroke*(Math.abs(direction[0])+Math.abs(direction[1])));
+   const ringGeometry={span:gradientGeometry.span*originalFraction,offset:gradientGeometry.offset*originalFraction};
+   Object.assign(ring.style,{inset:`calc(-1 * ${width})`,padding:width,
+    borderRadius:radius?(radius+node.stroke)/w*100+"cqw":"0",
+    backgroundImage:gradientPaint(node,node.strokeColor,node.strokeTransparency,node.gradientRotation,ringGeometry)});
+
    element.append(ring);
   }
   (layers.get(node.parent)??surface).append(element);
@@ -1056,8 +1078,9 @@ function inspectSearch(){
   if(!shown||row.closest("[hidden]"))continue;
   count++;
   if(query||modified||favorites){
-   const details=row.closest("details");
-   if(details&&!details.open){details.open=true;temporarilyOpened.add(details);}
+   for(let details=row.closest("details");details&&form.contains(details);details=details.parentElement.closest("details")){
+    if(!details.open){details.open=true;temporarilyOpened.add(details);}
+   }
   }
  }
  for(const details of form.querySelectorAll(":scope>details")){
@@ -1253,7 +1276,13 @@ function showPanel(dialog,title,focus){
   dialog.addEventListener("keydown",event=>{
    if(event.key==="Escape"&&!event.defaultPrevented){event.preventDefault();event.stopPropagation();dialog.close();}
   });
-  window.addEventListener("resize",()=>{if(dialog.open&&!dialog.matches(":modal")){const {left,top}=dialog.getBoundingClientRect();place(left,top);}});
+  const keepPanelVisible=()=>{
+   if(!dialog.open||dialog.matches(":modal"))return;
+   const {left,top}=dialog.getBoundingClientRect();
+   place(left,top);
+  };
+  window.addEventListener("resize",keepPanelVisible);
+  document.addEventListener("fullscreenchange",keepPanelVisible);
  }
  dialog.show();dialog.style.zIndex=String(++panelLayer);
  let saved;
@@ -1879,7 +1908,24 @@ function menu(label,entries){
   const hint=document.createElement("kbd");hint.textContent=shortcut;hint.setAttribute("aria-hidden","true");button.append(hint);
  }
  details.append(summary,body);menus.append(details);
- details.addEventListener("toggle",()=>{if(details.open)for(const peer of menus.children)if(peer!==details)peer.open=false;});
+ function positionMenu(){
+  if(!details.open)return;
+  const anchor=summary.getBoundingClientRect();
+  body.style.setProperty("--menu-shift","0px");
+  body.style.setProperty("--menu-height","min(65dvh,480px)");
+  const panel=body.getBoundingClientRect();
+  const below=innerHeight-anchor.bottom-8,above=anchor.top-8;
+  const openAbove=panel.height>below&&above>below;
+  body.classList.toggle("opens-above",openAbove);
+  body.style.setProperty("--menu-height",Math.max(32,Math.min(480,openAbove?above:below))+"px");
+  body.style.setProperty("--menu-shift",Math.min(0,innerWidth-panel.right-8)+"px");
+ }
+ details.addEventListener("toggle",()=>{
+  if(!details.open)return;
+  for(const peer of menus.children)if(peer!==details)peer.open=false;
+  positionMenu();
+ });
+ window.addEventListener("resize",positionMenu);
  body.addEventListener("click",event=>{if(event.target.closest("button"))details.open=false;});
  details.addEventListener("keydown",event=>{
   if(event.key==="Escape"&&details.open){
@@ -1922,7 +1968,7 @@ function toolbarGroup(...controls){
  const group=document.createElement("div");group.className="ui-editor-toolbar-group";group.append(...controls);return group;
 }
 let editorTool="move";
-const toolButtons=[["select","Select tool","EditorSelect"],["move","Move tool","EditorMove"],["resize","Resize tool","Maximize"],["rotate","Rotate tool","Refresh"],["pan","Pan canvas","EditorMove"]].map(([tool,label,iconName])=>{
+const toolButtons=[["select","Select tool","EditorSelect"],["move","Move tool","EditorMove"],["resize","Resize tool","EditorResize"],["rotate","Rotate tool","EditorRotate"],["pan","Pan canvas","EditorPan"]].map(([tool,label,iconName])=>{
  const button=action(label,iconName,()=>{
   editorTool=tool;stage.dataset.tool=tool;
   for(const item of toolButtons)item.setAttribute("aria-pressed",String(item.dataset.tool===tool));

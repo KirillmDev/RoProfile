@@ -307,7 +307,8 @@ main.ui-editor{max-width:none;width:min(100%,1840px);margin-inline:auto}
 .rp-color-dialog input[type=range]{appearance:none;height:10px;border-radius:20px;background:linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red)}
 .rp-color-dialog input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border-radius:50%;border:2px solid #fff;background:var(--panel)}
 .rp-color-dialog input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;border:2px solid #fff;background:var(--panel)}
-.ui-editor-menu{max-height:min(65dvh,480px);overflow:auto}
+.ui-editor-menu{left:var(--menu-shift,0px);max-height:var(--menu-height,min(65dvh,480px));max-width:calc(100vw - 16px);overflow:auto}
+.ui-editor-menu.opens-above{top:auto;bottom:100%}
 #ui-editor-inspector{min-width:0;width:100%}
 #ui-editor-inspector .ui-sequence{grid-template-columns:minmax(0,1fr)}
 #ui-editor-inspector .ui-sequence-strip,#ui-editor-inspector .ui-gradient-preview{width:100%;box-sizing:border-box}

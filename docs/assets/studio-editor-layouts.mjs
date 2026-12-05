@@ -15,7 +15,7 @@ export const layoutSchemas={
   VerticalFlex:enumOf("UIFlexAlignment",flex,"None"),ItemLineAlignment:enumOf("ItemLineAlignment",["Automatic","Start","Center","End","Stretch"],"Automatic")},
  UIGridLayout:{...common,CellSize:dim(0,100,0,100),CellPadding:dim(0,5,0,5),FillDirectionMaxCells:int(0,0,40),
   StartCorner:enumOf("StartCorner",["TopLeft","TopRight","BottomLeft","BottomRight"],"TopLeft")},
- UITableLayout:{...common,Padding:dim(0,0,0,0),MajorAxis:enumOf("TableMajorAxis",["RowMajor","ColumnMajor"],"RowMajor"),
+ UITableLayout:{...common,FillDirection:enumOf("FillDirection",fill,"Vertical"),Padding:dim(0,0,0,0),MajorAxis:enumOf("TableMajorAxis",["RowMajor","ColumnMajor"],"RowMajor"),
   FillEmptySpaceColumns:bool(),FillEmptySpaceRows:bool()},
  UIPageLayout:{...common,Padding:dim(0,0),Animated:bool(true),Circular:bool(),TweenTime:float(.3,0,10),
   GamepadInputEnabled:bool(true),ScrollWheelInputEnabled:bool(true),TouchInputEnabled:bool(true)}
@@ -48,7 +48,9 @@ const align=(space,value)=>value==="Center"?space/2:["Right","Bottom","End"].inc
 const order=(children,layout)=>children.filter(child=>child.visible).sort(layout.SortOrder==="Name"?
  (a,b)=>a.name<b.name?-1:a.name>b.name?1:0:(a,b)=>a.layoutOrder-b.layoutOrder);
 function tableBoxes(layout,items,bounds,size,childrenOf){
- const rowMajor=layout.MajorAxis==="RowMajor",outer=rowMajor?1:0,inner=1-outer;
+ // Studio places direct siblings side by side for horizontal fill even when
+ // the model serializes RowMajor. Vertical fill retains explicit ColumnMajor.
+ const outer=layout.FillDirection==="Horizontal"||layout.MajorAxis==="ColumnMajor"?0:1,inner=1-outer;
  const gaps=bounds.map((base,i)=>resolve(layout.Padding,base,i*2));
  const groups=items.map(node=>({node,cells:order(childrenOf(node.id),layout)}));
  const columns=[],rows=groups.map(({cells})=>Math.max(1,...cells.map((cell,i)=>{
@@ -56,12 +58,20 @@ function tableBoxes(layout,items,bounds,size,childrenOf){
   columns[i]=Math.max(columns[i]??0,dimensions[inner]);return dimensions[outer];
  })));
  const fit=(values,axis,enabled)=>{
-  const spare=bounds[axis]-values.reduce((sum,value)=>sum+value,0)-Math.max(0,values.length-1)*gaps[axis];
-  return enabled&&spare>0&&values.length?values.map(value=>value+spare/values.length):values;
+  if(!enabled||!values.length)return values;
+  let available=bounds[axis]-(values.length-1)*gaps[axis],remaining=values.length;
+  // Fill allocates equal tracks where possible, reserving space for larger tracks first.
+  for(const minimum of [...values].sort((a,b)=>b-a)){
+   if(minimum<=available/remaining)break;
+   available-=minimum;
+   remaining--;
+  }
+  const share=remaining?available/remaining:0;
+  return values.map(minimum=>Math.max(minimum,share));
  };
  const sizes=[];
- sizes[inner]=fit(columns,inner,rowMajor?layout.FillEmptySpaceColumns:layout.FillEmptySpaceRows);
- sizes[outer]=fit(rows,outer,rowMajor?layout.FillEmptySpaceRows:layout.FillEmptySpaceColumns);
+ sizes[inner]=fit(columns,inner,layout.FillEmptySpaceColumns);
+ sizes[outer]=fit(rows,outer,layout.FillEmptySpaceRows);
  const totals=sizes.map((values,i)=>values.reduce((sum,value)=>sum+value,0)+Math.max(0,values.length-1)*gaps[i]);
  const pos=[align(bounds[0]-totals[0],layout.HorizontalAlignment),align(bounds[1]-totals[1],layout.VerticalAlignment)];
  const result=new Map();
