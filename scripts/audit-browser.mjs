@@ -696,6 +696,47 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  await page.locator('.ui-projects input[type="file"]').setInputFiles({name:luauFile.suggestedFilename(),mimeType:"text/plain",buffer:script});
  await page.locator(".ui-editor-titlebar select option").nth(3).waitFor({state:"attached"});
  assert.equal(await advancedCode.inputValue(),beforeScale);
+ await ready("/studio/ui-editor/");
+ const xmlResult=await page.evaluate(async()=>{
+  const {exportRbxmx,importRbxmx}=await import("/assets/studio-editor-rbxmx.mjs?v=1");
+  const {makeNode}=await import("/assets/studio-editor-core.mjs?v=7");
+  const sample=[
+   {...makeNode(1,"CanvasGroup",null),name:"Панель & <é>",groupTransparency:.4,layoutOrder:-5},
+   {...makeNode(2,"TextBox",1),placeholder:"Пошук",multiLine:true,stroke:2,gradient:true,gradientTarget:"stroke",
+    gradientColors:[[0,"#ffffff"],[.5,"#123456"],[1,"#000000"]],textConstraint:true,fontFamily:"rbxasset://fonts/families/AmaticSC.json"},
+   {...makeNode(3,"ViewportFrame",null),widthScale:.125}
+  ];
+  const source=exportRbxmx(sample),result=importRbxmx(source);
+  const extra=source.replace("</roblox>",'<Item class="LocalScript"><Properties><ProtectedString name="Source">error("never run")</ProtectedString></Properties></Item></roblox>');
+  return {sample,result,source,omitted:importRbxmx(extra).omitted,invalid:importRbxmx("<!DOCTYPE roblox><roblox version='4'/>")};
+ });
+ assert.deepEqual(xmlResult.omitted,["LocalScript"]);
+ assert.equal(xmlResult.invalid,null);
+ assert.equal(xmlResult.result.nodes[1].placeholder,"Пошук");
+ assert.deepEqual(xmlResult.result.nodes[1].gradientColors,xmlResult.sample[1].gradientColors);
+ assert.equal(xmlResult.result.nodes[1].parent,1);
+ const fileMenu=page.locator(".ui-editor-menus summary").filter({hasText:/^File$/});
+ await fileMenu.click();
+ const [modelDownload]=await Promise.all([page.waitForEvent("download"),page.getByRole("button",{name:"Download Roblox model",exact:true}).click()]);
+ assert.match(await readFile(await modelDownload.path(),"utf8"),/<roblox version="4">/);
+ await page.locator('.ui-projects input[type="file"]').setInputFiles({name:"Test model.rbxmx",mimeType:"application/xml",buffer:Buffer.from(xmlResult.source)});
+ await page.getByText("Roblox model imported.",{exact:true}).waitFor();
+ assert.match(await page.locator("#ui-editor-code").inputValue(),/ViewportFrame/);
+ await page.getByLabel("Snap to objects",{exact:true}).check();
+ const viewEditor=page.locator(".ui-editor-menus summary").filter({hasText:/^View$/});
+ await viewEditor.click();
+ await page.getByRole("button",{name:"Toggle rulers",exact:true}).click();
+ assert.equal(await page.locator(".ui-editor-rulers [data-axis]").count(),2);
+ const previewXml=page.locator(".ui-editor-toolbar").getByRole("button",{name:"Preview mode",exact:true});
+ await previewXml.click();
+ assert.equal(await page.locator(".ui-editor-rulers").count(),0);
+ await previewXml.click();
+ assert.equal(await page.locator(".ui-editor-rulers [data-axis]").count(),2);
+ for(const [locale,caption] of [["ru","Привязка к объектам"],["uk","Прив’язка до об’єктів"]]){
+  await ready("/"+locale+"/studio/ui-editor/");
+  await page.getByLabel(caption,{exact:true}).waitFor();
+ }
+
  await ready("/studio/#colorsequence");
  await page.getByRole("button",{name:"Add keypoint",exact:true}).click();
  assert.equal(await page.locator(".st-keypoint").count(),3);

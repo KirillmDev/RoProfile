@@ -1,4 +1,4 @@
-import {resizeGeometry,rotateVector,wrappedRotation} from "../docs/assets/studio-editor-geometry.mjs";
+import {nearestAlignment,resizeGeometry,rotateVector,wrappedRotation} from "../docs/assets/studio-editor-geometry.mjs";
 import {branchNodes,decodeProject,dropBranch,encodeProject,encodeLuauProject,decodeLuauProject,insertBranch,parentSize,scaleNode} from "../docs/assets/studio-editor-projects.mjs";
 import {exportLayout,logicalNodeSize,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch} from "../docs/assets/studio-editor-core.mjs";
 import {builtinTemplates} from "../docs/assets/studio-editor-templates.mjs";
@@ -542,7 +542,7 @@ test("UI project files validate their version, shape and hierarchy",()=>{
  assert.equal(decodeProject(encodeProject("branch","Menu",nodes)),null);
  assert.equal(decodeProject(encodeProject("project","Menu",[{id:1,kind:"Frame",parent:null}])),null);
  assert.equal(decodeProject(encodeProject("project","Menu",[{...root,parent:2},child])),null);
- assert.equal(decodeProject(encodeProject("project","Menu",nodes).replace('"version": 3','"version": 9')),null);
+ assert.equal(decodeProject(encodeProject("project","Menu",nodes).replace('"version": 4','"version": 9')),null);
  const inserted=insertBranch(nodes,branchNodes(nodes,1),3);
  assert.deepEqual(inserted.nodes.slice(-2).map(node=>[node.id,node.parent]),[[4,3],[5,4]]);
  assert.equal(dropBranch(nodes,1,2,"inside"),nodes);
@@ -622,4 +622,11 @@ test("directional resizing preserves the opposite edge with anchors and rotation
  assert.deepEqual(resizeGeometry({...node,rotation:90},[800,450],[1,0],[0,20],n=>n),{width:120,height:80,x:150,y:100});
  assert.equal(wrappedRotation(195),-165);
  assert.deepEqual(rotateVector([4,3],0),[4,3]);
+});
+
+
+test("object snapping uses the closest edge or center within the screen tolerance",()=>{
+ assert.deepEqual(nearestAlignment(10,20,37,[48,60,100],6),{target:48,correction:1});
+ assert.deepEqual(nearestAlignment(10,20,19,[53],5),{target:53,correction:4});
+ assert.equal(nearestAlignment(10,20,19,[100],6),null);
 });

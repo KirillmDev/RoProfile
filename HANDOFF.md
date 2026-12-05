@@ -2,6 +2,8 @@
 
 Updated 2026-12-05. Read AGENTS.md, ROADMAP.md, AUDIT.md and this file before editing. GitHub is the source of truth; recheck current main, open PRs and latest workflow results rather than assuming this snapshot is current.
 
+Latest UI Editor work and pending acceptance are documented in [UI_EDITOR_2_PROGRESS.md](UI_EDITOR_2_PROGRESS.md). Continue the development branch; the release remains unpublished.
+
 ## UI Editor 2.0 development batch — 2026-12-05
 
 The tested development batch is on `feat/ui-editor-2-workspace`. The production site still runs the existing editor. This batch extends the workbench already on the branch.

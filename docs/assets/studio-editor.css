@@ -224,3 +224,26 @@ main.ui-editor{max-width:none;width:min(100%,1840px);margin-inline:auto}
 .ui-editor-property-controls .st-help:empty{display:none}
 .ui-editor-property-class{font:600 .78rem ui-monospace,monospace;color:var(--muted)}
 .is-mixed-property::after{content:attr(data-mixed);font-size:.73rem;color:var(--muted)}
+.ui-editor-guide{position:absolute;z-index:120;pointer-events:none;background:var(--accent);box-shadow:0 0 4px var(--accent)}
+.ui-editor-guide[data-axis=x]{width:1px;inset-block:0}
+.ui-editor-guide[data-axis=y]{height:1px;inset-inline:0}
+.ui-editor-guide[hidden]{display:none}
+#ui-editor-workbench .ui-editor-toolbar{gap:7px;padding:8px}
+#ui-editor-workbench .ui-editor-toolbar .button{font-size:.77rem}
+#ui-editor-workbench .ui-editor-toolbar .ui-editor-icon-action{width:34px;padding:5px;justify-content:center}
+.ui-editor-tree-search{display:block;margin-block:5px 10px}
+.ui-editor-tree-search input{display:block;margin-top:4px}
+.ui-editor-property-controls{grid-template-columns:minmax(0,1fr) minmax(0,.85fr)}
+.ui-editor-property-class,.ui-editor-property-controls .st-help{grid-column:1/-1}
+.ui-editor-property-controls input,.ui-editor-property-controls select{width:100%;min-width:0}
+#ui-editor-workbench:is(:fullscreen,.is-expanded) .ui-editor-shortcuts:not([open]){margin-block:7px 0}
+#ui-editor-workbench:is(:fullscreen,.is-expanded) .ui-editor-stage-wrap{padding:6px}
+.ui-editor-rulers{position:absolute;inset:0;z-index:108;pointer-events:none;font:10px ui-monospace,monospace;color:var(--muted)}
+.ui-editor-rulers>[data-axis]{position:absolute;background:var(--panel)}
+.ui-editor-rulers>[data-axis=x]{inset:0 0 auto;height:17px;border-bottom:1px solid var(--panel-border)}
+.ui-editor-rulers>[data-axis=y]{inset:0 auto 0 0;width:25px;border-right:1px solid var(--panel-border)}
+.ui-editor-rulers span{position:absolute;padding-inline:2px}
+.ui-editor-rulers>[data-axis=x] span{border-inline-start:1px solid var(--panel-border)}
+.ui-editor-rulers>[data-axis=y] span{border-top:1px solid var(--panel-border);width:100%}
+#ui-editor-tree .ui-editor-modifier{min-height:27px;padding:3px 7px;font-size:.74rem;color:var(--muted);border-color:transparent;background:transparent}
+#ui-editor-tree .ui-editor-modifier:hover{color:var(--text);border-color:var(--panel-border)}

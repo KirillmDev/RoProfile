@@ -1,11 +1,12 @@
-import {resizeGeometry,rotateVector,wrappedRotation} from "./studio-editor-geometry.mjs?v=1";
-import {createSequenceEditor} from "./studio-editor-sequence.mjs?v=1";
-import {builtinTemplates} from "./studio-editor-templates.mjs?v=3";
+import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=1";
+import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment} from "./studio-editor-geometry.mjs?v=2";
+import {createSequenceEditor} from "./studio-editor-sequence.mjs?v=2";
+import {builtinTemplates} from "./studio-editor-templates.mjs?v=4";
 import {createColorPicker} from "./studio-editor-color.mjs?v=2";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
-import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=3";
-import {tr as translate} from "./locales.mjs?v=2.4.33";
-import {bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage} from "./studio-editor-core.mjs?v=6";
+import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=4";
+import {tr as translate} from "./locales.mjs?v=2.4.34";
+import {bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage} from "./studio-editor-core.mjs?v=7";
 
 const $=selector=>document.querySelector(selector);
 const tr=label=>{
@@ -33,7 +34,7 @@ function addIcon(element,image){
  element.prepend(icon(image));
 }
 for(const input of $(".ui-editor").querySelectorAll("input:not([type=checkbox]),select,textarea"))input.classList.add("rp-tool-field");
-const objectIcons={Frame:"Layers",CanvasGroup:"Layers",ScrollingFrame:"List",TextLabel:"Message",TextButton:"Commands",TextBox:"Code",ImageLabel:"Image",ImageButton:"Image"};
+const objectIcons={Frame:"Layers",CanvasGroup:"Layers",ScrollingFrame:"List",TextLabel:"Message",TextButton:"Commands",TextBox:"Code",ImageLabel:"Image",ImageButton:"Image",ViewportFrame:"Monitor",VideoFrame:"Monitor"};
 nest.classList.add("rp-check");
 nest.closest("label").classList.add("rp-check-label");
 for(const [element,image] of [[$(".ui-editor-layers h2"),"Layers"],[$(".ui-editor-canvas-head h2"),"Monitor"],[form.previousElementSibling,"Settings"],[$('label[for="ui-editor-code"]'),"Code"],[$("#ui-editor-copy"),"Copy"],[remove,"Trash"]]){
@@ -58,7 +59,7 @@ function control(name,label,type,options=[]){
 }
 function section(label,specs,host=form){
  const group=document.createElement("details"),heading=document.createElement("summary"),grid=document.createElement("div");
- heading.textContent=tr(label==="Gradient"?"UI editor Gradient":label);addIcon(heading,({Object:"Layers",Transform:"Grid","Layer appearance":"Eye",Typography:"Message",Image:"Image",Scrolling:"List",FontFace:"Message",Gradient:"Grid"})[label]);grid.className="ui-editor-fields";
+ heading.textContent=tr(label==="Gradient"?"UI editor Gradient":label);addIcon(heading,({Object:"Layers",Transform:"Grid","Layer appearance":"Eye",Typography:"Message",Image:"Image",Scrolling:"List",FontFace:"Message",Gradient:"Grid","Canvas group":"Layers",Behavior:"Settings","Size constraints":"Grid","Text size constraints":"Message","Text input":"Message"})[label]);grid.className="ui-editor-fields";
  const inputs=specs.map(spec=>{const [label,input]=control(...spec);grid.append(label);return input;});
  group.append(heading,grid);host.append(group);
  return [group,inputs];
@@ -79,7 +80,7 @@ const [gradientSection]=section("Gradient", [["gradient","Enable gradient","chec
  ["gradientMid","Gradient middle","color"],["gradientMidTransparency","Middle transparency","number"],
  ["gradientEnd","Gradient end","color"],["gradientEndTransparency","End transparency","number"]]);
 const [typography]=section("Typography", [["font","Font","select",fonts],["horizontal","Horizontal alignment","select",["Left","Center","Right"]],["vertical","Vertical alignment","select",["Top","Center","Bottom"]],["textTransparency","Text transparency","number"],["wrapped","Wrap text","checkbox"],["textScaled","Scale text","checkbox"]]);
-const [textBoxSettings,[placeholder]]=section("Text input",[["placeholder","Placeholder text","text"]]);
+const [textBoxSettings,[placeholder]]=section("Text input",[["placeholder","Placeholder text","text"],["placeholderColor","Placeholder color","color"],["clearText","Clear on focus","checkbox"],["multiLine","Multiline","checkbox"],["textEditable","Text editable","checkbox"]]);
 placeholder.maxLength=120;
 const [constraintsSection]=section("Size constraints", [
  ["aspectConstraint","Keep aspect ratio","checkbox"],["ratio","Aspect ratio","number"],
@@ -89,26 +90,30 @@ const [constraintsSection]=section("Size constraints", [
 const [textConstraintSection]=section("Text size constraints",[
  ["textConstraint","Limit text size","checkbox"],["minText","Minimum text size","number"],["maxText","Maximum text size","number"]
 ]);
-const [imageSettings,[image]]=section("Image", [["image","Image asset ID","text"],["imageTransparency","Image transparency","number"]]);
+const [imageSettings,[image]]=section("Image", [["image","Image asset ID","text"],["imageTransparency","Image transparency","number"],["imageColor","Image tint","color"],["scaleType","Scale type","select",["Stretch","Slice","Tile","Fit","Crop"]]]);
 image.inputMode="numeric";image.maxLength=18;
 const [scrollSettings]=section("Scrolling", [["canvasHeight","Canvas height","number"]]);
+const [groupSettings]=section("Canvas group",[["groupColor","Group tint","color"],["groupTransparency","Group transparency","number"]]);
+section("Behavior",[["interactable","Interactable","checkbox"],["selectable","Selectable","checkbox"],["selectionOrder","Selection order","number"],["layoutOrder","Layout order","number"],["borderMode","Border mode","select",["Outline","Middle","Inset"]]]);
 const fields=[...form.querySelectorAll("[name]")].filter(field=>field!==parentChoice);
 const toolbar=document.createElement("div");toolbar.className="ui-editor-toolbar";workbench.prepend(toolbar);
 const [gridLabel,grid]=control("grid","Show grid","checkbox");
 const [snapLabel,snapping]=control("snap","Snap to grid","checkbox");
+const [objectSnapLabel,objectSnap]=control("object-snap","Snap to objects","checkbox");
 const [sizeLabel,gridSize]=control("size","Grid size (px)","number");
 Object.assign(gridSize,{min:4,max:128,step:1});
 const fullscreen=document.createElement("button");fullscreen.type="button";fullscreen.className="button button-outline ui-editor-fullscreen";
-toolbar.append(gridLabel,snapLabel,sizeLabel,fullscreen);
+toolbar.append(gridLabel,snapLabel,objectSnapLabel,sizeLabel,fullscreen);
 const preferenceKey="roprofile.ui-editor.settings.v1";
 let prefs;
 try{prefs=JSON.parse(localStorage.getItem(preferenceKey));}catch{}
+objectSnap.checked=prefs?.objectSnap===true;
 grid.checked=prefs?.grid!==false;snapping.checked=prefs?.snap===true;
 gridSize.value=Number.isInteger(prefs?.size)&&prefs.size>=4&&prefs.size<=128?prefs.size:20;
 const step=()=>Math.min(128,Math.max(4,Math.round(gridSize.valueAsNumber||20)));
-for(const input of [grid,snapping,gridSize])input.addEventListener("change",()=>{
+for(const input of [grid,snapping,objectSnap,gridSize])input.addEventListener("change",()=>{
  gridSize.value=step();
- try{localStorage.setItem(preferenceKey,JSON.stringify({grid:grid.checked,snap:snapping.checked,size:step()}));}catch{}
+ try{localStorage.setItem(preferenceKey,JSON.stringify({grid:grid.checked,snap:snapping.checked,objectSnap:objectSnap.checked,size:step()}));}catch{}
  renderStage();
 });
 function updateFullscreen(){
@@ -292,7 +297,7 @@ const saveBranch=action("Save selected branch","Download",()=>{
  const node=selected();if(node)download(encodeProject("branch",node.name,branchNodes(nodes,node.id)),"branch.rpui","application/json");
 });
 const openFile=document.createElement("input");
-openFile.type="file";openFile.accept=".rpui,.luau,application/json";openFile.hidden=true;
+openFile.type="file";openFile.accept=".rpui,.luau,.rbxmx,application/json";openFile.hidden=true;
 const importButton=action("Open project or branch","Package",()=>openFile.click());
 projectActions.append(newButton,deleteButton,saveProject,saveBranch,importButton);
 projectTools.append(projectLabel,projectNameLabel,projectActions,projectStatus,openFile);toolbar.before(projectTools);
@@ -326,6 +331,14 @@ openFile.onchange=async()=>{
   if(file.size<=fileLimit){
    if(name.endsWith(".rpui"))data=decodeProject(await file.text());
    else if(name.endsWith(".luau"))data=decodeLuauProject(await file.text());
+   else if(name.endsWith(".rbxmx")){
+    const model=importRbxmx(await file.text());
+    if(model){
+     addProject(file.name.slice(0,-6).slice(0,80)||tr("Untitled project"),model.nodes);
+     projectStatus.textContent=model.omitted.length?tr("Skipped unsupported Roblox classes:")+" "+model.omitted.join(", "):tr("Roblox model imported.");
+     return;
+    }
+   }
   }
  }catch{}
  if(!data){projectStatus.textContent=tr("Invalid or unsupported RoProfile file.");return;}
@@ -335,6 +348,10 @@ openFile.onchange=async()=>{
  if(!result){projectStatus.textContent=tr("The layout can contain up to 40 elements.");return;}
  nodes=result.nodes;search.value="";select(result.id);save();
 };
+const xmlModel=action("Download Roblox model","Download",()=>download(exportRbxmx(nodes),"ui.rbxmx","application/xml"));
+const branchLua=action("Download branch Luau","Code",()=>{
+ const node=selected();if(node)download(exportLayout(branchNodes(nodes,node.id)),"branch.luau","text/plain");
+});
 const lua=action("Download Luau","Download",()=>download(encodeLuauProject(projects[current].name,nodes,projects[current].palette),"ui.luau","text/plain"));
 $("#ui-editor-copy").after(lua);
 const explorerTools=document.createElement("div"),treeFeedback=document.createElement("p");
@@ -365,10 +382,29 @@ function duplicateObject(){
  save();
 }
 rename.onclick=renameObject;duplicate.onclick=duplicateObject;
+const modifiers=[
+ ["UICorner","radius",node=>node.radius>0&&node.kind!=="ScrollingFrame"],
+ ["UIStroke","stroke",node=>node.stroke>0],
+ ["UIGradient","gradient",node=>objectGradient(node)||strokeGradient(node)],
+ ["UIAspectRatioConstraint","aspectConstraint",node=>node.aspectConstraint],
+ ["UISizeConstraint","sizeConstraint",node=>node.sizeConstraint],
+ ["UITextSizeConstraint","textConstraint",node=>node.textConstraint]
+];
+function modifierRow(node,[label,key],depth){
+ const item=document.createElement("button");item.type="button";item.className="button button-outline ui-editor-modifier";
+ item.textContent=label;addIcon(item,"Grid");item.style.marginInlineStart=Math.min(depth,6)*8+"px";
+ item.onclick=()=>{
+  select(node.id);
+  const field=form.elements[key];
+  field.closest("details")?.setAttribute("open","");
+  field.scrollIntoView({block:"nearest"});field.focus({preventScroll:true});
+ };
+ return item;
+}
 function renderTree(){
  const query=search.value.trim().toLocaleLowerCase(),matches=new Set(),visible=new Set();
  if(query)for(const node of [...nodes].reverse()){
-  if([node.name,node.kind].some(text=>text.toLocaleLowerCase().includes(query))){matches.add(node.id);visible.add(node.id);}
+  if([node.name,node.kind,...modifiers.filter(([, ,shown])=>shown(node)).map(([title])=>title)].some(text=>text.toLocaleLowerCase().includes(query))){matches.add(node.id);visible.add(node.id);}
   if(visible.has(node.id))visible.add(node.parent);
  }
  rename.disabled=duplicate.disabled=!selected();
@@ -400,7 +436,8 @@ function renderTree(){
     button.append(icon("Eye"));row.classList.add("is-hidden-layer");
    }
    if(lockedInEditor.has(node.id))button.append(icon("Lock"));
-   if(!query&&children.has(node.id)){
+   const components=modifiers.filter(([, ,shown])=>shown(node));
+   if(!query&&(children.has(node.id)||components.length)){
     const toggle=document.createElement("button");
     toggle.type="button";toggle.className="button button-outline";toggle.dataset.toggle=String(node.id);
     toggle.setAttribute("aria-expanded",String(!collapsed.has(node.id)));
@@ -408,7 +445,10 @@ function renderTree(){
     toggle.append(icon(collapsed.has(node.id)?"ChevronRight":"ChevronDown"));row.append(toggle);
    }
    row.append(button);tree.append(row);
-   if(query||!collapsed.has(node.id))append(node.id,depth+1);
+   if(query||!collapsed.has(node.id)){
+    append(node.id,depth+1);
+    for(const component of components)if(!query||component[0].toLowerCase().includes(query))tree.append(modifierRow(node,component,depth+1));
+   }
   }
  }
  append(null,1);
@@ -479,6 +519,7 @@ function renderStage(){
   element.className="ui-editor-layer";element.dataset.node=String(node.id);
   element.classList.toggle("is-selected",!previewMode&&(node.id===active||selection.has(node.id)));
   element.hidden=!node.visible||hiddenInEditor.has(node.id);
+  if(node.kind==="CanvasGroup")element.style.opacity=1-node.groupTransparency;
   const radians=node.gradientRotation*Math.PI/180;
   const offset=(node.gradientOffsetX*Math.cos(radians)+node.gradientOffsetY*Math.sin(radians))*100;
   Object.assign(element.style,{left:x/pw*100+"%",top:y/ph*100+"%",width:nw/pw*100+"%",height:nh/ph*100+"%",
@@ -490,7 +531,7 @@ function renderStage(){
     node.borderSize?`inset 0 0 0 ${node.borderSize/w*100}cqw ${node.borderColor}`:null,
     node.stroke&&!strokeGradient(node)?`0 0 0 ${node.stroke/w*100}cqw color-mix(in srgb, ${node.strokeColor} ${(1-node.strokeTransparency)*100}%, transparent)`:null
    ].filter(Boolean).join(", ")||"none"});
-  if(isText(node.kind)||isImage(node.kind)){
+  if(isText(node.kind)||isImage(node.kind)||["ViewportFrame","VideoFrame"].includes(node.kind)){
    const content=document.createElement("span"),align={Left:"start",Center:"center",Right:"end",Top:"start",Bottom:"end"};
    content.className="ui-editor-layer-content";
    const fitted=node.textScaled?Math.max(1,Math.min(nh*.7,nw/Math.max(1,node.text.length)*1.6)):node.textSize;
@@ -506,6 +547,9 @@ function renderStage(){
     backgroundClip:"text",color:"transparent"
    });
    content.textContent=isImage(node.kind)?(node.image?"#"+node.image:tr("Image placeholder")):node.text||(node.kind==="TextBox"?node.placeholder:"");
+   if(["ViewportFrame","VideoFrame"].includes(node.kind))content.textContent=tr("Preview unavailable")+" · "+node.kind;
+   if(node.kind==="TextBox"&&!node.text)content.style.color=node.placeholderColor;
+   if(isImage(node.kind))content.style.color=node.imageColor;
    element.append(content);
   }
   if(strokeGradient(node)){
@@ -524,6 +568,7 @@ function renderStage(){
  });
  for(const scroll of stage.querySelectorAll("[data-scroll]"))scroll.scrollTop=scrollPositions.get(scroll.dataset.scroll)??0;
  placeGizmo();
+ if(showRulers&&!previewMode)stage.append(rulerOverlay);
 }
 const gradientPreview=document.createElement("div");
 gradientPreview.className="ui-gradient-preview";
@@ -740,7 +785,7 @@ form.addEventListener("contextmenu",event=>{
 function syncFields(){
  const node=selected();
  form.hidden=propertyControls.hidden=!node;
- remove.disabled=!node;
+ remove.disabled=branchLua.disabled=!node;
  nest.disabled=!canContain(node?.kind);
  if(nest.disabled)nest.checked=false;
  if(!node)return;
@@ -750,6 +795,8 @@ function syncFields(){
  textConstraintSection.hidden=!isText(node.kind);
  newTextConstraint.disabled=!isText(node.kind);
  imageSettings.hidden=!isImage(node.kind);
+ groupSettings.hidden=node.kind!=="CanvasGroup";
+ branchLua.disabled=false;
  scrollSettings.hidden=node.kind!=="ScrollingFrame";
  form.elements.radius.closest("label").hidden=!scrollSettings.hidden;
  for(const field of fields){
@@ -786,7 +833,7 @@ for(const field of fields){
   if((atMost&&value>node[atMost])||(atLeast&&value<node[atLeast]))return;
   for(const item of propertyTargets(node,field))item[field.name]=value;
   palettes.get(field)?.();
-  if(field===name)renderTree();
+  if(field===name||modifiers.some(([,key])=>key===field.name)||field.name==="gradientTarget")renderTree();
   if(selection.size>1&&field.type!=="number")syncFields();
   change();
  });
@@ -846,6 +893,7 @@ tree.addEventListener("keydown",event=>{
 });
 const add=$(".ui-editor-add");
 explorerTools.after(add);
+add.after(nest.closest("label"));
 const [insertLabel,insertKind]=control("kind","Insert object","select",kinds);
 const insert=document.createElement("button");insert.type="button";insert.className="button button-primary";insert.textContent=tr("Insert");
 add.append(insertLabel,insert);
@@ -957,7 +1005,7 @@ templateFile.onchange=async()=>{
  }
 };
 templates.append(templatesTitle,templateSearchLabel,categoryLabel,templateLabel,thumbnail,templateSummary,insertTemplate,saveTemplate,exportTemplate,importTemplate,removeTemplate,templateFile);
-templates.className="ui-editor-templates";add.after(templates);renderTemplates();
+templates.className="ui-editor-templates";nest.closest("label").after(templates);renderTemplates();
 remove.addEventListener("click",deleteObject);
 function deleteObject(){
  if(!selected())return;
@@ -1124,6 +1172,34 @@ function dragSelection(node,handle){
   return true;
  });
 }
+const guides=[document.createElement("span"),document.createElement("span")];
+guides.forEach((guide,index)=>{guide.className="ui-editor-guide";guide.dataset.axis=index?"y":"x";guide.hidden=true;});
+function snapTargets(layer,targets){
+ const frame=stage.getBoundingClientRect(),box=layer.getBoundingClientRect(),ids=new Set(targets.map(node=>node.id));
+ const ranges=[[],[]];
+ function add(rect){
+  for(const [i,start,width] of [[0,rect.left-frame.left,rect.width],[1,rect.top-frame.top,rect.height]])ranges[i].push(start,start+width/2,start+width);
+ }
+ add(frame);
+ for(const sibling of layer.parentElement.children){
+  if(sibling.dataset.node&&!ids.has(Number(sibling.dataset.node))&&sibling.getClientRects().length)add(sibling.getBoundingClientRect());
+ }
+ return {ranges,position:[box.left-frame.left,box.top-frame.top],size:[box.width,box.height]};
+}
+function applyGuides(delta,event){
+ guides.forEach(guide=>{guide.hidden=true;});
+ if(!drag.guides||event.altKey||!objectSnap.checked)return [false,false];
+ return guides.map((guide,i)=>{
+  const {ranges,position,size}=drag.guides;
+  const match=nearestAlignment(position[i],size[i],delta[i]/drag.scale,ranges[i],6);
+  if(!match)return false;
+  delta[i]+=match.correction*drag.scale;
+  guide.style[i?"top":"left"]=match.target+"px";
+  if(!guide.isConnected)stage.append(guide);
+  guide.hidden=false;
+  return true;
+ });
+}
 stage.addEventListener("pointerdown",event=>{
  const gizmo=event.target.closest("[data-control-for]");
  const layer=gizmo?stage.querySelector(`[data-node="${gizmo.dataset.controlFor}"]`):event.target.closest("[data-node]");
@@ -1135,6 +1211,7 @@ stage.addEventListener("pointerdown",event=>{
  const node=selected(),targets=dragSelection(node,resize||rotation);
  drag={nodeId:id,mouse:event.pointerType==="mouse",moved:false,id:event.pointerId,x:event.clientX,y:event.clientY,
   resize:resize?.dataset.axes.split(",").map(Number),rotation:!!rotation,center,
+  guides:!resize&&!rotation?snapTargets(stage.querySelector(`[data-node="${id}"]`),targets):null,
   startAngle:Math.atan2(event.clientY-center[1],event.clientX-center[0]),
   targets:targets.map(item=>({item,before:{...item},parent:parentSize(nodes,item.id,dimensions()),angle:parentRotation(item)})),
   scale:dimensions()[0]/stage.getBoundingClientRect().width};
@@ -1145,6 +1222,7 @@ stage.addEventListener("pointermove",event=>{
  if(!drag.moved&&Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<3)return;
  drag.moved=true;
  const delta=[(event.clientX-drag.x)*drag.scale,(event.clientY-drag.y)*drag.scale];
+ const aligned=applyGuides(delta,event);
  const snap=value=>snapping.checked&&!event.altKey?Math.round(value/step())*step():value;
  for(const {item,before,parent,angle} of drag.targets){
   const [px,py]=rotateVector(delta,-angle);
@@ -1154,7 +1232,7 @@ stage.addEventListener("pointermove",event=>{
    item.rotation=wrappedRotation(event.shiftKey?Math.round(next/15)*15:next);
   }else if(drag.resize)Object.assign(item,resizeGeometry(before,parent,drag.resize,[px,py],snap));
   else {
-   item.x=clamp("x",snap(before.x+px));item.y=clamp("y",snap(before.y+py));
+   item.x=clamp("x",aligned[0]?before.x+px:snap(before.x+px));item.y=clamp("y",aligned[1]?before.y+py:snap(before.y+py));
    const layer=stage.querySelector(`[data-node="${item.id}"]`);
    if(layer){
     const [width,height]=logicalNodeSize(item,...parent);
@@ -1175,7 +1253,7 @@ for(const eventName of ["pointerup","pointercancel","lostpointercapture"]){
  stage.addEventListener(eventName,event=>{
   if(drag?.id!==event.pointerId)return;
   const click=event.type==="pointerup"&&drag.mouse&&!drag.moved&&!drag.resize&&!drag.rotation,id=drag.nodeId;
-  drag=null;canvasInfo.style.visibility="hidden";syncFields();renderOutput();save();
+  drag=null;guides.forEach(guide=>{guide.hidden=true;});canvasInfo.style.visibility="hidden";syncFields();renderOutput();save();
   if(click){
    const time=performance.now();
    if(lastClick?.id===id&&time-lastClick.time<400){lastClick=null;editText();}
@@ -1226,6 +1304,46 @@ const leftDivider=separator("left","Resize Explorer"),rightDivider=separator("ri
 explorer.after(leftDivider);inspector.before(rightDivider);
 let zoom=null;
 const zoomBadge=document.createElement("output");zoomBadge.className="ui-editor-zoom";
+let showRulers=false;
+const rulerOverlay=document.createElement("div");rulerOverlay.className="ui-editor-rulers";rulerOverlay.setAttribute("aria-hidden","true");
+let rulerKey="";
+function updateRulers(width,height,zoom){
+ if(previewMode||!showRulers){rulerOverlay.remove();return;}
+ if(!rulerOverlay.isConnected)stage.append(rulerOverlay);
+ const interval=[10,20,25,50,100,200,500,1000].find(value=>value*zoom>=45)??2000;
+ const key=[width,height,interval].join("x");
+ if(rulerKey===key)return;
+ rulerKey=key;rulerOverlay.replaceChildren();
+ for(const [axis,length] of [["x",width],["y",height]]){
+  const ruler=document.createElement("div");ruler.dataset.axis=axis;
+  for(let value=0;value<length;value+=interval){
+   const mark=document.createElement("span");mark.textContent=value;
+   mark.style[axis==="x"?"left":"top"]=100*value/length+"%";ruler.append(mark);
+  }
+  rulerOverlay.append(ruler);
+ }
+}
+function toggleRulers(){
+ showRulers=!showRulers;updateZoom();
+}
+function alignSelection(axis,edge){
+ const chosen=nodes.filter(node=>selection.has(node.id)&&!isLocked(node.id));
+ if(chosen.length<2||chosen.some(node=>node.parent!==chosen[0].parent||node.rotation!==0)){
+  projectStatus.textContent=tr("Select two or more unrotated siblings to align.");
+  return;
+ }
+ const parent=parentSize(nodes,chosen[0].id,dimensions());
+ const targets=chosen.map(node=>{
+  const size=logicalNodeSize(node,...parent)[axis],position=axis?node.y:node.x;
+  const scale=axis?node.yScale:node.xScale,anchor=axis?node.anchorY:node.anchorX;
+  return {node,position,value:position+scale*parent[axis]+(edge-anchor)*size};
+ });
+ const values=targets.map(item=>item.value);
+ const target=edge===0?Math.min(...values):edge===1?Math.max(...values):(Math.min(...values)+Math.max(...values))/2;
+ const key=axis?"y":"x";
+ for(const {node,position,value} of targets)node[key]=clamp(key,position+target-value);
+ sync();save();
+}
 function updateZoom(){
  const [width,height]=dimensions();
  const availableWidth=canvasViewport.clientWidth-12,availableHeight=canvasViewport.clientHeight-12;
@@ -1234,6 +1352,7 @@ function updateZoom(){
  stage.style.width=Math.round(width*effective)+"px";
  zoomBadge.textContent=Math.round(effective*100)+"%";
  canvasViewport.classList.toggle("is-fit",zoom===null);
+ updateRulers(width,height,effective);
 }
 function zoomBy(delta){
  const current=Number(zoomBadge.textContent.replace("%",""))/100||1;
@@ -1295,10 +1414,10 @@ function menu(label,entries){
  details.addEventListener("keydown",event=>{if(event.key==="Escape"){event.stopPropagation();details.open=false;summary.focus();}});
 }
 const togglePanel=key=>{arrangement[key]=!arrangement[key];placePanels();};
-menu("File",[newButton,["Rename project","Edit",()=>{projectTools.hidden=false;projectName.focus();}],importButton,saveProject,saveBranch,["Export Luau","Code",()=>lua.click()],deleteButton]);
-menu("Edit",[["Undo","ArrowLeft",()=>undo.click()],["Redo","ArrowRight",()=>redo.click()],["Rename object","Edit",renameObject],["Duplicate branch","Copy",duplicateObject],["Delete selected element","Trash",deleteObject]]);
+menu("File",[newButton,["Rename project","Edit",()=>{projectTools.hidden=false;projectName.focus();}],importButton,saveProject,saveBranch,xmlModel,branchLua,["Export Luau","Code",()=>lua.click()],deleteButton]);
+menu("Edit",[["Undo","ArrowLeft",()=>undo.click()],["Redo","ArrowRight",()=>redo.click()],["Rename object","Edit",renameObject],["Duplicate branch","Copy",duplicateObject],["Align left","Grid",()=>alignSelection(0,0)],["Center horizontally","Grid",()=>alignSelection(0,.5)],["Align right","Grid",()=>alignSelection(0,1)],["Align top","Grid",()=>alignSelection(1,0)],["Center vertically","Grid",()=>alignSelection(1,.5)],["Align bottom","Grid",()=>alignSelection(1,1)],["Delete selected element","Trash",deleteObject]]);
 menu("Insert",[["Object templates","Grid",()=>{arrangement.hideExplorer=false;placePanels();templates.open=true;templates.scrollIntoView({block:"nearest"});templateSearch.focus();}],["Insert object","Plus",()=>{arrangement.hideExplorer=false;placePanels();insertKind.focus();}]]);
-menu("View",[["Fullscreen","Monitor",()=>fullscreen.click()],["Preview mode","Eye",()=>previewButton.click()],["Show grid","Grid",()=>grid.click()],["Snap to grid","Grid",()=>snapping.click()],
+menu("View",[["Fullscreen","Monitor",()=>fullscreen.click()],["Preview mode","Eye",()=>previewButton.click()],["Toggle rulers","Grid",toggleRulers],["Show grid","Grid",()=>grid.click()],["Snap to grid","Grid",()=>snapping.click()],
  ["UI Explorer","Layers",()=>togglePanel("hideExplorer")],["Properties","Settings",()=>togglePanel("hideProperties")],
  ["Zoom in","Plus",()=>zoomBy(.1)],["Zoom out","Minus",()=>zoomBy(-.1)],["Fit view","Monitor",fitView],
  ["Reset layout","Refresh",()=>{arrangement={...defaults};placePanels();fitView();}],["Desktop shortcuts","Help",()=>{keys.open=!keys.open;}]]);
@@ -1307,6 +1426,13 @@ footer.append(state,action("Open project or branch","Package",()=>importButton.c
 lua.classList.replace("button-outline","button-primary");
 workbench.append(footer,projectStatus,keys);
 projectTools.hidden=true;
+function compactAction(button){
+ const label=button.textContent.trim();
+ button.setAttribute("aria-label",label);button.title=label;
+ button.classList.add("ui-editor-icon-action");
+ for(const part of [...button.childNodes])if(part.nodeType===Node.TEXT_NODE)part.remove();
+}
+for(const button of [zoomIn,zoomOut,fit,undo,redo,previewButton])compactAction(button);
 function renderStatus(){
  const count=1+nodes.reduce((n,node)=>n+1+Number(node.radius>0&&node.kind!=="ScrollingFrame")+Number(node.stroke>0)+Number(objectGradient(node)||strokeGradient(node))+Number(node.aspectConstraint)+Number(node.sizeConstraint)+Number(node.textConstraint),0);
  state.textContent=count+" "+tr("instances")+" · "+tr(saved?"Project saved":"Project in memory");

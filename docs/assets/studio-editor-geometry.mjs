@@ -1,4 +1,4 @@
-import {clamp,logicalNodeSize} from "./studio-editor-core.mjs?v=6";
+import {clamp,logicalNodeSize} from "./studio-editor-core.mjs?v=7";
 
 export function rotateVector([x,y],degrees){
  const angle=degrees*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);
@@ -19,4 +19,13 @@ export function resizeGeometry(node,parent,[sideX,sideY],delta,snap){
 
 export function wrappedRotation(angle){
  return clamp("rotation",((angle+180)%360+360)%360-180);
+}
+
+export function nearestAlignment(start,size,delta,targets,threshold){
+ let nearest=null;
+ for(const edge of [start,start+size/2,start+size])for(const target of targets){
+  const correction=target-edge-delta;
+  if(Math.abs(correction)<=threshold&&(!nearest||Math.abs(correction)<Math.abs(nearest.correction)))nearest={target,correction};
+ }
+ return nearest;
 }

@@ -1,0 +1,161 @@
+import {kinds,makeNode,restoreNodes,limit,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp} from "./studio-editor-core.mjs?v=7";
+
+const escapeXml=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"})[char]);
+const tag=(name,value)=>`<${name}>${value}</${name}>`;
+const property=(type,name,value)=>`<${type} name="${name}">${value}</${type}>`;
+const vector=(names,values)=>names.map((name,index)=>tag(name,values[index])).join("");
+const components=hex=>[1,3,5].map(index=>parseInt(hex.slice(index,index+2),16)/255);
+const rgb=hex=>vector(["R","G","B"],components(hex));
+const item=(kind,properties,children="")=>`<Item class="${kind}"><Properties>${properties}</Properties>${children}</Item>`;
+const common=[
+ ["bool","Visible","visible"],["bool","Active","active"],["bool","Interactable","interactable"],
+ ["bool","Selectable","selectable"],["bool","ClipsDescendants","clip"],["int","LayoutOrder","layoutOrder"],
+ ["int","SelectionOrder","selectionOrder"],["int","ZIndex","zIndex"],["float","Rotation","rotation"],
+ ["float","BackgroundTransparency","transparency"],["Color3","BackgroundColor3","color"],
+ ["int","BorderSizePixel","borderSize"],["Color3","BorderColor3","borderColor"]
+];
+const textFields=[["string","Text","text"],["float","TextSize","textSize"],["bool","TextScaled","textScaled"],["bool","TextWrapped","wrapped"],["float","TextTransparency","textTransparency"],["Color3","TextColor3","textColor"]];
+const imageFields=[["Content","Image","image"],["float","ImageTransparency","imageTransparency"],["Color3","ImageColor3","imageColor"]];
+const textBox=[["string","PlaceholderText","placeholder"],["Color3","PlaceholderColor3","placeholderColor"],["bool","ClearTextOnFocus","clearText"],["bool","MultiLine","multiLine"],["bool","TextEditable","textEditable"]];
+const group=[["Color3","GroupColor3","groupColor"],["float","GroupTransparency","groupTransparency"]];
+const tokens=[
+ ["TextXAlignment","horizontal",["Left","Right","Center"]],
+ ["TextYAlignment","vertical",["Top","Center","Bottom"]],
+ ["ScaleType","scaleType",["Stretch","Slice","Tile","Fit","Crop"]],
+ ["BorderMode","borderMode",["Outline","Middle","Inset"]]
+];
+function fields(kind){
+ return [...common,...(isText(kind)?textFields:[]),...(isImage(kind)?imageFields:[]),
+  ...(kind==="TextBox"?textBox:[]),...(kind==="CanvasGroup"?group:[])];
+}
+function enumFields(kind){
+ return tokens.filter(([name])=>name==="BorderMode"||(name==="ScaleType"?isImage(kind):isText(kind)));
+}
+const encode=(type,value)=>type==="Color3"?rgb(value):type==="Content"?tag(value?"url":"null",value?"rbxassetid://"+value:""):escapeXml(value);
+const pair=(name,x,y)=>property("Vector2",name,vector(["X","Y"],[x,y]));
+const dim=(name,xs,xo,ys,yo)=>property("UDim2",name,vector(["XS","XO","YS","YO"],[xs,xo,ys,yo]));
+export function exportRbxmx(nodes){
+ function render(parent){
+  return nodes.filter(node=>node.parent===parent).map(node=>{
+   let properties=property("string","Name",escapeXml(node.name))+dim("Position",node.xScale,node.x,node.yScale,node.y)+
+    dim("Size",node.widthScale,node.width,node.heightScale,node.height)+pair("AnchorPoint",node.anchorX,node.anchorY);
+   properties+=fields(node.kind).map(([type,name,key])=>property(type,name,encode(type,node[key]))).join("");
+   properties+=enumFields(node.kind).map(([name,key,values])=>property("token",name,values.indexOf(node[key]))).join("");
+   if(isText(node.kind)&&node.fontFamily)properties+=property("Font","FontFace",
+    tag("Family",tag("url",escapeXml(node.fontFamily)))+tag("Weight",100*(["Thin","ExtraLight","Light","Regular","Medium","SemiBold","Bold","ExtraBold","Heavy"].indexOf(node.fontWeight)+1))+tag("Style",node.fontStyle));
+   else if(isText(node.kind))properties+=property("token","Font",({Legacy:0,Arial:1,SourceSans:3,SourceSansBold:4,Code:10,Gotham:17,GothamBold:19})[node.font]);
+   if(node.kind==="ScrollingFrame")properties+=dim("CanvasSize",0,0,0,node.canvasHeight);
+   const gradients=gradientSequences(node);
+   const gradient=item("UIGradient",property("ColorSequence","Color",gradients.colors.map(([time,color])=>[time,...components(color),0].join(" ")).join(" "))+
+    property("NumberSequence","Transparency",gradients.alpha.map(([time,alpha])=>[time,alpha,0].join(" ")).join(" "))+
+    property("float","Rotation",node.gradientRotation)+pair("Offset",node.gradientOffsetX,node.gradientOffsetY));
+   let modifiers="";
+   if(node.radius&&node.kind!=="ScrollingFrame")modifiers+=item("UICorner",property("UDim","CornerRadius",vector(["S","O"],[0,node.radius])));
+   if(node.stroke)modifiers+=item("UIStroke",property("float","Thickness",node.stroke)+property("float","Transparency",node.strokeTransparency)+
+    property("Color3","Color",rgb(node.strokeColor))+property("token","ApplyStrokeMode",1),node.gradient&&node.gradientTarget==="stroke"?gradient:"");
+   if(node.gradient&&node.gradientTarget==="object"&&hasObjectGradient(node.kind))modifiers+=gradient;
+   if(node.aspectConstraint)modifiers+=item("UIAspectRatioConstraint",property("float","AspectRatio",node.ratio)+property("token","AspectType",0));
+   if(node.sizeConstraint)modifiers+=item("UISizeConstraint",pair("MinSize",node.minWidth,node.minHeight)+pair("MaxSize",node.maxWidth,node.maxHeight));
+   if(node.textConstraint)modifiers+=item("UITextSizeConstraint",property("int","MinTextSize",node.minText)+property("int","MaxTextSize",node.maxText));
+   return item(node.kind,properties,modifiers+render(node.id));
+  }).join("");
+ }
+ let id=0;
+ return ('<roblox version="4">'+item("ScreenGui",property("string","Name","RoProfileUIEditor")+property("bool","ResetOnSpawn","false"),render(null))+"</roblox>")
+  .replace(/<Item class="(\w+)">/g,(_,kind)=>`<Item class="${kind}" referent="RBX${++id}">`);
+}
+
+const direct=(element,name)=>Array.from(element?.children??[]).find(child=>child.tagName===name);
+const read=(element,name)=>element&&Array.from(element.children).find(child=>child.getAttribute("name")===name);
+const number=element=>element?.textContent.trim()?Number(element.textContent):NaN;
+const values=(element,names)=>names.map(name=>number(direct(element,name)));
+const color=channels=>channels.every(n=>Number.isFinite(n)&&n>=0&&n<=1)?
+ "#"+channels.map(n=>Math.round(n*255).toString(16).padStart(2,"0")).join(""):null;
+function decode(type,element){
+ if(type==="Color3")return color(values(element,["R","G","B"]));
+ if(type==="Content"){
+  const url=direct(element,"url")?.textContent??"";
+  return url?url.match(/^rbxassetid:\/\/(\d{1,18})$/)?.[1]??null:"";
+ }
+ if(type==="bool")return element.textContent==="true"?true:element.textContent==="false"?false:null;
+ return type==="string"?element.textContent:number(element);
+}
+function sequence(element,size,convert){
+ const parts=element.textContent.trim().split(/\s+/).map(Number),result=[];
+ if(parts.length%size)return null;
+ for(let at=0;at<parts.length;at+=size)result.push([Number(parts[at].toFixed(2)),convert(parts.slice(at+1,at+size-1))]);
+ return result;
+}
+export function importRbxmx(source){
+ if(typeof source!=="string"||source.length>256*1024||/<!\s*(?:DOCTYPE|ENTITY)/i.test(source))return null;
+ const doc=new DOMParser().parseFromString(source,"application/xml"),root=doc.documentElement;
+ if(root.tagName!=="roblox"||root.getAttribute("version")!=="4"||doc.querySelector("parsererror"))return null;
+ const nodes=[],omitted=new Set();
+ function scan(parent,owner=null,depth=0){
+  if(depth>limit)throw Error("Hierarchy");
+  for(const entry of parent.children){
+   if(entry.tagName!=="Item")continue;
+   const kind=entry.getAttribute("class");
+   if(kind==="ScreenGui"&&parent===root){scan(entry,null,depth+1);continue;}
+   if(!kinds.includes(kind)){omitted.add(kind);continue;}
+   if(nodes.length>=limit)throw Error("Limit");
+   const node=makeNode(nodes.length+1,kind,owner),props=direct(entry,"Properties");
+   const assign=(name,keys,parts)=>{const field=read(props,name);if(field)values(field,parts).forEach((v,i)=>{node[keys[i]]=v;});};
+   assign("Position",["xScale","x","yScale","y"],["XS","XO","YS","YO"]);
+   assign("Size",["widthScale","width","heightScale","height"],["XS","XO","YS","YO"]);
+   assign("AnchorPoint",["anchorX","anchorY"],["X","Y"]);
+   const name=read(props,"Name");if(name)node.name=name.textContent;
+   for(const [type,key,field] of fields(kind)){const el=read(props,key);if(el)node[field]=decode(type,el);}
+   for(const [key,field,list] of enumFields(kind)){const el=read(props,key);if(el)node[field]=list[number(el)];}
+   const font=read(props,"FontFace"),legacy=read(props,"Font");
+   if(font){
+    node.fontFamily=direct(direct(font,"Family"),"url")?.textContent??"";
+    node.fontWeight=["Thin","ExtraLight","Light","Regular","Medium","SemiBold","Bold","ExtraBold","Heavy"][number(direct(font,"Weight"))/100-1];
+    node.fontStyle=direct(font,"Style")?.textContent??"Normal";
+   }else if(legacy)node.font=({1:"Arial",3:"SourceSans",4:"SourceSansBold",10:"Code",17:"Gotham",19:"GothamBold"})[number(legacy)]??"SourceSans";
+   if(kind==="ScrollingFrame"&&read(props,"CanvasSize"))node.canvasHeight=number(direct(read(props,"CanvasSize"),"YO"));
+   nodes.push(node);
+   function modifier(child,target="object"){
+    const type=child.getAttribute("class"),p=direct(child,"Properties");
+    const get=(name,fallback)=>read(p,name)?number(read(p,name)):fallback;
+    const vec=(name,fallback)=>read(p,name)?values(read(p,name),["X","Y"]):fallback;
+    if(type==="UICorner"){node.radius=number(direct(read(p,"CornerRadius"),"O"));return true;}
+    if(type==="UIStroke"){
+     node.stroke=get("Thickness",1);node.strokeTransparency=get("Transparency",0);
+     if(read(p,"Color"))node.strokeColor=decode("Color3",read(p,"Color"));
+     for(const sub of child.children)if(sub.tagName==="Item"&&!modifier(sub,"stroke"))omitted.add(sub.getAttribute("class"));
+     return true;
+    }
+    if(type==="UIGradient"){
+     node.gradient=true;node.gradientTarget=target;node.gradientRotation=get("Rotation",0);
+     [node.gradientOffsetX,node.gradientOffsetY]=vec("Offset",[0,0]);
+     const colors=read(p,"Color"),alpha=read(p,"Transparency");
+     if(colors)node.gradientColors=sequence(colors,5,color)??[null];
+     if(alpha)node.gradientTransparency=sequence(alpha,3,parts=>parts[0])??[null];
+     return true;
+    }
+    if(type==="UIAspectRatioConstraint"){node.aspectConstraint=true;node.ratio=get("AspectRatio",1);return true;}
+    if(type==="UISizeConstraint"){
+     node.sizeConstraint=true;[node.minWidth,node.minHeight]=vec("MinSize",[0,0]);[node.maxWidth,node.maxHeight]=vec("MaxSize",[8192,8192]);return true;
+    }
+    if(type==="UITextSizeConstraint"){node.textConstraint=true;node.minText=get("MinTextSize",8);node.maxText=get("MaxTextSize",36);return true;}
+    return false;
+   }
+   const children=Array.from(entry.children).filter(child=>child.tagName==="Item");
+   const applied=new Set();
+   for(const child of children){
+    const type=child.getAttribute("class");
+    if(kinds.includes(type))continue;
+    if(applied.has(type)||!modifier(child)){omitted.add(type);continue;}
+    applied.add(type);
+   }
+   for(const key of Object.keys(bounds)){
+    const value=node[key],rounded=clamp(key,value);
+    if(Number.isFinite(rounded)&&Math.abs(rounded-value)<.005)node[key]=rounded;
+   }
+   scan({children:children.filter(child=>kinds.includes(child.getAttribute("class")))},node.id,depth+1);
+
+  }
+ }
+ try{scan(root);const valid=restoreNodes(nodes);return valid?.length?{nodes:valid,omitted:[...omitted]}:null;}catch{return null;}
+}

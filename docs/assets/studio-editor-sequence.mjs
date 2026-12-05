@@ -1,4 +1,4 @@
-import {gradientLimit,sequenceValue} from "./studio-editor-core.mjs?v=6";
+import {gradientLimit,sequenceValue} from "./studio-editor-core.mjs?v=7";
 
 const hundredth=value=>Math.round(value*100)/100;
 export function createSequenceEditor({label,type,tr,preview,commit,pick}){

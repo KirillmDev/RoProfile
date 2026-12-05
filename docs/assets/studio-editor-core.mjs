@@ -2,14 +2,14 @@ import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {colorValue} from "./studio-core.mjs?v=2";
 import {quoteLuau,screenGuiLines} from "./studio-ui-core.mjs?v=3";
 
-export const kinds=["Frame","CanvasGroup","TextLabel","TextButton","TextBox","ImageLabel","ImageButton","ScrollingFrame"];
+export const kinds=["Frame","CanvasGroup","TextLabel","TextButton","TextBox","ImageLabel","ImageButton","ScrollingFrame","ViewportFrame","VideoFrame"];
 export const canContain=kind=>["Frame","ScrollingFrame","CanvasGroup"].includes(kind);
 export const isText=kind=>["TextLabel","TextButton","TextBox"].includes(kind);
 export const isImage=kind=>["ImageLabel","ImageButton"].includes(kind);
 export const fonts=["SourceSans","SourceSansBold","Gotham","GothamBold","Arial","Code"];
 export const fontWeights=["Thin","ExtraLight","Light","Regular","Medium","SemiBold","Bold","ExtraBold","Heavy"];
 export const limit=40;
-export const bounds={x:[-4096,4096],y:[-4096,4096],width:[0,4096],height:[0,4096],radius:[0,1000],textSize:[1,100], xScale:[-2,2,.000001],yScale:[-2,2,.000001],widthScale:[0,2,.000001],heightScale:[0,2,.000001],
+export const bounds={groupTransparency:[0,1,.01],layoutOrder:[-100000,100000],selectionOrder:[-100000,100000],x:[-4096,4096],y:[-4096,4096],width:[0,4096],height:[0,4096],radius:[0,1000],textSize:[1,100], xScale:[-2,2,.000001],yScale:[-2,2,.000001],widthScale:[0,2,.000001],heightScale:[0,2,.000001],
  anchorX:[0,1,.01],anchorY:[0,1,.01],rotation:[-180,180],transparency:[0,1,.01],textTransparency:[0,1,.01],imageTransparency:[0,1,.01],zIndex:[1,100],stroke:[0,20],strokeTransparency:[0,1,.01],borderSize:[0,20],gradientRotation:[-180,180],gradientOffsetX:[-2,2,.01],gradientOffsetY:[-2,2,.01],gradientTime:[.01,.99,.01],gradientStartTransparency:[0,1,.01],gradientMidTransparency:[0,1,.01],gradientEndTransparency:[0,1,.01],canvasHeight:[1,8192],ratio:[.001,4096,.001],minWidth:[0,8192],minHeight:[0,8192],maxWidth:[1,8192],maxHeight:[1,8192],minText:[1,100],maxText:[1,100]};
 export function clamp(key,value){
  const [min,max,step=1]=bounds[key];
@@ -21,7 +21,9 @@ export function makeNode(id,kind,parent){
   radius:kind==="ScrollingFrame"?0:12,color:canContain(kind)?"#233557":"#4569d8",textColor:"#ffffff",text:canContain(kind)?"":kind,textSize:18,xScale:0,yScale:0,widthScale:0,heightScale:0,anchorX:0,anchorY:0,rotation:0,zIndex:Math.min(id,100),
   transparency:0,textTransparency:0,imageTransparency:0,visible:true,clip:false,wrapped:true,
   horizontal:"Center",vertical:"Center",font:"SourceSans",fontFamily:"",fontWeight:"Regular",fontStyle:"Normal",
-  placeholder:"",active:["TextButton","ImageButton","ScrollingFrame"].includes(kind),textScaled:false,stroke:0,strokeColor:"#ffffff",strokeTransparency:0,borderSize:0,borderColor:"#1b2a35",
+  placeholder:"",placeholderColor:"#b2b2b2",clearText:true,multiLine:false,textEditable:true,groupColor:"#ffffff",groupTransparency:0,
+  imageColor:"#ffffff",scaleType:"Stretch",interactable:true,selectable:["TextButton","ImageButton","TextBox","ScrollingFrame"].includes(kind),
+  layoutOrder:0,selectionOrder:0,borderMode:"Outline",active:["TextButton","ImageButton","ScrollingFrame"].includes(kind),textScaled:false,stroke:0,strokeColor:"#ffffff",strokeTransparency:0,borderSize:0,borderColor:"#1b2a35",
   gradient:false,gradientStart:"#ffffff",gradientMid:"#aaaaaa",gradientEnd:"#666666",gradientRotation:0,gradientMiddle:false,gradientTime:.5,gradientStartTransparency:0,gradientMidTransparency:0,gradientEndTransparency:0,gradientColors:null,gradientTransparency:null,gradientOffsetX:0,gradientOffsetY:0,gradientTarget:"object",image:"",canvasHeight:500,aspectConstraint:false,ratio:1,sizeConstraint:false,minWidth:0,minHeight:0,maxWidth:8192,maxHeight:8192,textConstraint:false,minText:8,maxText:36};
 }
 
@@ -35,14 +37,15 @@ export function restoreNodes(raw){
   if(!node||!Number.isSafeInteger(node.id)||node.id<1||node.id>1e6||known.has(node.id)||!kinds.includes(node.kind))return null;
   if(node.parent!==null&&!canContain(known.get(node.parent)?.kind))return null;
   if(Object.keys(bounds).some(key=>!Number.isFinite(node[key])||clamp(key,node[key])!==node[key]))return null;
-  if(![node.color,node.textColor,node.strokeColor,node.borderColor,node.gradientStart,node.gradientMid,node.gradientEnd].every(value=>typeof value==="string"&&/^#[0-9a-f]{6}$/i.test(value))||typeof node.text!=="string"||node.text.length>120)return null;
+  if(![node.color,node.textColor,node.strokeColor,node.borderColor,node.placeholderColor,node.groupColor,node.imageColor,node.gradientStart,node.gradientMid,node.gradientEnd].every(value=>typeof value==="string"&&/^#[0-9a-f]{6}$/i.test(value))||typeof node.text!=="string"||node.text.length>120)return null;
   if(typeof node.name!=="string"||!node.name.trim()||node.name.length>80||typeof node.placeholder!=="string"||node.placeholder.length>120||typeof node.image!=="string"||!/^\d{0,18}$/.test(node.image))return null;
   if((node.fontFamily!==""&&!Object.hasOwn(fontFamilies,node.fontFamily))||!fontWeights.includes(node.fontWeight)||!["Normal","Italic"].includes(node.fontStyle))return null;
-  if(!fonts.includes(node.font)||!["Left","Center","Right"].includes(node.horizontal)||!["Top","Center","Bottom"].includes(node.vertical)||![node.visible,node.clip,node.wrapped,node.active,node.textScaled,node.gradient,node.gradientMiddle,node.aspectConstraint,node.sizeConstraint,node.textConstraint].every(v=>typeof v==="boolean"))return null;
+  if(!fonts.includes(node.font)||!["Left","Center","Right"].includes(node.horizontal)||!["Top","Center","Bottom"].includes(node.vertical)||![node.visible,node.clip,node.wrapped,node.active,node.textScaled,node.gradient,node.gradientMiddle,node.aspectConstraint,node.sizeConstraint,node.textConstraint,node.interactable,node.selectable,node.clearText,node.multiLine,node.textEditable].every(v=>typeof v==="boolean"))return null;
   if(!["object","stroke"].includes(node.gradientTarget)||
    !validSequence(node.gradientColors,value=>typeof value==="string"&&/^#[0-9a-f]{6}$/i.test(value))||
    !validSequence(node.gradientTransparency,value=>Number.isFinite(value)&&value>=0&&value<=1))return null;
   if(node.minWidth>node.maxWidth||node.minHeight>node.maxHeight||node.minText>node.maxText||node.textConstraint&&!isText(node.kind))return null;
+  if(!["Stretch","Slice","Tile","Fit","Crop"].includes(node.scaleType)||!["Outline","Middle","Inset"].includes(node.borderMode))return null;
   known.set(node.id,node);result.push(node);
  }
  return result;
@@ -147,13 +150,17 @@ export function exportLayout(nodes){
    `${node}.AnchorPoint = Vector2.new(${item.anchorX}, ${item.anchorY})`,`${node}.Rotation = ${item.rotation}`,
    `${node}.Visible = ${item.visible}`,`${node}.ClipsDescendants = ${item.clip}`,`${node}.BackgroundTransparency = ${item.transparency}`,
    `${node}.BackgroundColor3 = ${colorValue(item.color).luau}`,
-   `${node}.Active = ${item.active}`,`${node}.BorderSizePixel = ${item.borderSize}`,`${node}.BorderColor3 = ${colorValue(item.borderColor).luau}`,`${node}.ZIndex = ${item.zIndex}`);
+   `${node}.Active = ${item.active}`,`${node}.Interactable = ${item.interactable}`,`${node}.Selectable = ${item.selectable}`,
+   `${node}.SelectionOrder = ${item.selectionOrder}`,`${node}.LayoutOrder = ${item.layoutOrder}`,`${node}.BorderMode = Enum.BorderMode.${item.borderMode}`,`${node}.BorderSizePixel = ${item.borderSize}`,`${node}.BorderColor3 = ${colorValue(item.borderColor).luau}`,`${node}.ZIndex = ${item.zIndex}`);
   if(isText(item.kind))lines.push(`${node}.Text = ${quoteLuau(item.text)}`,
    `${node}.TextColor3 = ${colorValue(item.textColor).luau}`,`${node}.TextSize = ${item.textSize}`,`${node}.TextWrapped = ${item.wrapped}`,`${node}.TextScaled = ${item.textScaled}`,
    item.fontFamily?`${node}.FontFace = Font.new(${quoteLuau(item.fontFamily)}, Enum.FontWeight.${item.fontWeight}, Enum.FontStyle.${item.fontStyle})`:`${node}.Font = Enum.Font.${item.font}`,
    `${node}.TextTransparency = ${item.textTransparency}`,`${node}.TextXAlignment = Enum.TextXAlignment.${item.horizontal}`,`${node}.TextYAlignment = Enum.TextYAlignment.${item.vertical}`);
-  if(item.kind==="TextBox")lines.push(`${node}.PlaceholderText = ${quoteLuau(item.placeholder)}`);
-  if(isImage(item.kind))lines.push(`${node}.Image = "${item.image?"rbxassetid://"+item.image:""}"`,`${node}.ImageTransparency = ${item.imageTransparency}`);
+  if(item.kind==="TextBox")lines.push(`${node}.PlaceholderText = ${quoteLuau(item.placeholder)}`,
+   `${node}.PlaceholderColor3 = ${colorValue(item.placeholderColor).luau}`,`${node}.ClearTextOnFocus = ${item.clearText}`,
+   `${node}.MultiLine = ${item.multiLine}`,`${node}.TextEditable = ${item.textEditable}`);
+  if(isImage(item.kind))lines.push(`${node}.Image = "${item.image?"rbxassetid://"+item.image:""}"`,`${node}.ImageTransparency = ${item.imageTransparency}`,`${node}.ImageColor3 = ${colorValue(item.imageColor).luau}`,`${node}.ScaleType = Enum.ScaleType.${item.scaleType}`);
+  if(item.kind==="CanvasGroup")lines.push(`${node}.GroupColor3 = ${colorValue(item.groupColor).luau}`,`${node}.GroupTransparency = ${item.groupTransparency}`);
   if(item.kind==="ScrollingFrame")lines.push(`${node}.CanvasSize = UDim2.fromOffset(0, ${item.canvasHeight})`,`${node}.ScrollingDirection = Enum.ScrollingDirection.Y`);
   if(item.stroke){
    const stroke="stroke"+item.id;
