@@ -1232,7 +1232,8 @@ function showComponentProperties(node){
   }
   for(const [name,colors,rotation] of gradientPresets){
    const values={Color:colors.map((color,i)=>[i/(colors.length-1),color]),Transparency:[[0,0],[1,name==="Fade"?1:0]],Rotation:rotation,Offset:[0,0]};
-   const card=action("Gradient preset "+name,"Image",()=>apply(values));
+   const card=action(name,"Image",()=>apply(values));
+   card.setAttribute("aria-label",tr("Gradient preset "+name));
    const swatch=document.createElement("span");swatch.className="ui-gradient-preview";
    card.prepend(swatch);presets.append(card);paint(swatch,values);
   }
