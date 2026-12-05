@@ -1,5 +1,5 @@
 import {layoutSchemas,nodeLayout,normalizeLayout} from "./studio-editor-layouts.mjs?v=1";
-import {screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,limit,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp} from "./studio-editor-core.mjs?v=9";
+import {screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,limit,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp} from "./studio-editor-core.mjs?v=10";
 
 const escapeXml=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"})[char]);
 const tag=(name,value)=>`<${name}>${value}</${name}>`;
@@ -51,6 +51,9 @@ export function exportRbxmx(nodes,screen){
     property("NumberSequence","Transparency",gradients.alpha.map(([time,alpha])=>[time,alpha,0].join(" ")).join(" "))+
     property("float","Rotation",node.gradientRotation)+pair("Offset",node.gradientOffsetX,node.gradientOffsetY));
    let modifiers="";
+   if(node.uiScale!==1)modifiers+=item("UIScale",property("float","Scale",node.uiScale));
+   const padding=["Left","Right","Top","Bottom"];
+   if(padding.some(side=>node["padding"+side]))modifiers+=item("UIPadding",padding.map(side=>property("UDim","Padding"+side,vector(["S","O"],[0,node["padding"+side]]))).join(""));
    const layout=nodeLayout(node);
    if(layout)modifiers+=item(layout.kind,Object.entries(layoutSchemas[layout.kind]).map(([key,spec])=>{
     const value=layout[key];
@@ -86,7 +89,7 @@ function decode(type,element){
   return url?url.match(/^rbxassetid:\/\/(\d{1,18})$/)?.[1]??null:"";
  }
  if(type==="bool")return element.textContent==="true"?true:element.textContent==="false"?false:null;
- return type==="string"?element.textContent:number(element);
+ return type==="string"?(element.textContent==="\n"?"":element.textContent):number(element);
 }
 function sequence(element,size,convert){
  const parts=element.textContent.trim().split(/\s+/).map(Number),result=[];
@@ -136,6 +139,16 @@ export function importRbxmx(source){
     const type=child.getAttribute("class"),p=direct(child,"Properties");
     const get=(name,fallback)=>read(p,name)?number(read(p,name)):fallback;
     const vec=(name,fallback)=>read(p,name)?values(read(p,name),["X","Y"]):fallback;
+    if(type==="UIScale"){node.uiScale=get("Scale",1);return true;}
+    if(type==="UIPadding"){
+     for(const side of ["Left","Right","Top","Bottom"]){
+      const field=read(p,"Padding"+side);
+      if(!field)continue;
+      if(number(direct(field,"S"))!==0)omitted.add("UIPadding");
+      node["padding"+side]=number(direct(field,"O"));
+     }
+     return true;
+    }
     if(Object.hasOwn(layoutSchemas,type)){
      if(node.layout){omitted.add(type);return true;}
      const component={kind:type};

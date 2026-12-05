@@ -1,13 +1,13 @@
 import {layoutSchemas,nodeLayout,normalizeLayout,layoutBoxes} from "./studio-editor-layouts.mjs?v=1";
-import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=3";
-import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment} from "./studio-editor-geometry.mjs?v=4";
-import {createSequenceEditor} from "./studio-editor-sequence.mjs?v=4";
-import {builtinTemplates} from "./studio-editor-templates.mjs?v=6";
+import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=4";
+import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment} from "./studio-editor-geometry.mjs?v=5";
+import {createSequenceEditor} from "./studio-editor-sequence.mjs?v=5";
+import {builtinTemplates} from "./studio-editor-templates.mjs?v=7";
 import {createColorPicker} from "./studio-editor-color.mjs?v=4";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
-import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=6";
-import {tr as translate} from "./locales.mjs?v=2.4.37";
-import {screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage} from "./studio-editor-core.mjs?v=9";
+import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=7";
+import {tr as translate} from "./locales.mjs?v=2.4.38";
+import {screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage} from "./studio-editor-core.mjs?v=10";
 
 const $=selector=>document.querySelector(selector);
 const tr=label=>{
@@ -156,6 +156,7 @@ componentKind.onchange=()=>{
  node.listLayout="None";node.listGap=0;
  sync();change();
 };
+section("Spacing and scale",[["uiScale","UI scale","number"],["paddingLeft","Padding left","number"],["paddingRight","Padding right","number"],["paddingTop","Padding top","number"],["paddingBottom","Padding bottom","number"]]);
 const fields=[...form.querySelectorAll("[name]")].filter(field=>field!==parentChoice&&field!==componentKind);
 const toolbar=document.createElement("div");toolbar.className="ui-editor-toolbar";workbench.prepend(toolbar);
 const [gridLabel,grid]=control("grid","Show grid","checkbox");
@@ -445,6 +446,8 @@ function duplicateObject(){
 rename.onclick=renameObject;duplicate.onclick=duplicateObject;
 const modifiers=[
  ...Object.keys(layoutSchemas).map(kind=>[kind,"layoutKind",node=>nodeLayout(node)?.kind===kind]),
+ ["UIScale","uiScale",node=>node.uiScale!==1],
+ ["UIPadding","paddingLeft",node=>node.paddingLeft||node.paddingRight||node.paddingTop||node.paddingBottom],
  ["UICorner","radius",node=>node.radius>0&&node.kind!=="ScrollingFrame"],
  ["UIStroke","stroke",node=>node.stroke>0],
  ["UIGradient","gradient",node=>objectGradient(node)||strokeGradient(node)],
@@ -568,6 +571,7 @@ function renderStage(){
  stage.classList.toggle("has-grid",grid.checked&&!previewMode);
  stage.style.backgroundSize=step()/w*100+"% "+step()/h*100+"%";
  const scrollPositions=new Map([...stage.querySelectorAll("[data-scroll]")].map(el=>[el.dataset.scroll,el.scrollTop]));
+ const insets=new Map();
  const layers=new Map(),sizes=new Map(),positions=new Map(),children=new Map();
  for(const item of nodes){
   if(!children.has(item.parent))children.set(item.parent,[]);
@@ -578,12 +582,15 @@ function renderStage(){
   const node=item.id===colorDraft?.id?{...item,...colorDraft.values}:item;
   const element=document.createElement("div");
   const [pw,ph]=sizes.get(node.parent)??[w,h];
-  const assigned=positions.get(node.id);
-  const [nw,nh]=assigned?.dimensions??logicalNodeSize(node,pw,ph);
-  const [x,y]=assigned?.position??[node.x+node.xScale*pw-node.anchorX*nw,node.y+node.yScale*ph-node.anchorY*nh];
+  const assigned=positions.get(node.id),padding=insets.get(node.parent)??[0,0,0,0];
+  const innerWidth=Math.max(1,pw-padding[0]-padding[1]),innerHeight=Math.max(1,ph-padding[2]-padding[3]);
+  const [nw,nh]=assigned?.dimensions??logicalNodeSize(node,innerWidth,innerHeight);
+  const [rawX,rawY]=assigned?.position??[node.x+node.xScale*innerWidth-node.anchorX*nw,node.y+node.yScale*innerHeight-node.anchorY*nh];
+  const x=rawX+padding[0],y=rawY+padding[2];
   const scrolling=node.kind==="ScrollingFrame",canvasHeight=scrolling?Math.max(nh,node.canvasHeight):nh;
   sizes.set(node.id,[nw,canvasHeight]);
-  for(const [id,point] of layoutBoxes(nodeLayout(node),children.get(node.id)??[],nw,canvasHeight,logicalNodeSize,pageIndex.get(node.id),id=>children.get(id)??[]))positions.set(id,point);
+  insets.set(node.id,[node.paddingLeft,node.paddingRight,node.paddingTop,node.paddingBottom]);
+  for(const [id,point] of layoutBoxes(nodeLayout(node),children.get(node.id)??[],Math.max(1,nw-node.paddingLeft-node.paddingRight),Math.max(1,canvasHeight-node.paddingTop-node.paddingBottom),logicalNodeSize,pageIndex.get(node.id),id=>children.get(id)??[]))positions.set(id,point);
   element.className="ui-editor-layer";element.dataset.node=String(node.id);
   element.classList.toggle("is-selected",!previewMode&&(node.id===active||selection.has(node.id)));
   element.hidden=Boolean(assigned?.hidden)||!node.visible||hiddenInEditor.has(node.id)||previewMode&&projects[current].screen?.Enabled===false;
@@ -594,7 +601,7 @@ function renderStage(){
    background:objectGradient(node)?gradientPaint(node,node.color,node.transparency,node.gradientRotation,offset):
     `color-mix(in srgb, ${node.color} ${(1-node.transparency)*100}%, transparent)`,
    borderRadius:Math.min(node.radius,nw/2,nh/2)/w*100+"cqw",zIndex:node.zIndex,
-   transform:`rotate(${node.rotation}deg)`,overflow:node.clip&&node.rotation===0?"hidden":"visible",
+   transform:`rotate(${node.rotation}deg) scale(${node.uiScale})`,transformOrigin:node.uiScale===1?"":`${node.anchorX*100}% ${node.anchorY*100}%`,overflow:node.clip&&node.rotation===0?"hidden":"visible",
    boxShadow:[
     node.borderSize?`inset 0 0 0 ${node.borderSize/w*100}cqw ${node.borderColor}`:null,
     node.stroke&&!strokeGradient(node)?`0 0 0 ${node.stroke/w*100}cqw color-mix(in srgb, ${node.strokeColor} ${(1-node.strokeTransparency)*100}%, transparent)`:null
@@ -614,7 +621,7 @@ function renderStage(){
     backgroundImage:gradientPaint(node,node.textColor,0,node.gradientRotation,offset),
     backgroundClip:"text",color:"transparent"
    });
-   content.textContent=isImage(node.kind)?(node.image?"#"+node.image:tr("Image placeholder")):node.text||(node.kind==="TextBox"?node.placeholder:"");
+   content.textContent=isImage(node.kind)?(node.image?"#"+node.image:(previewMode?"":tr("Image placeholder"))):node.text||(node.kind==="TextBox"?node.placeholder:"");
    if(["ViewportFrame","VideoFrame"].includes(node.kind))content.textContent=tr("Preview unavailable")+" · "+node.kind;
    if(node.kind==="TextBox"&&!node.text)content.style.color=node.placeholderColor;
    if(isImage(node.kind))content.style.color=node.imageColor;
@@ -921,7 +928,7 @@ for(const field of fields){
   if((atMost&&value>node[atMost])||(atLeast&&value<node[atLeast]))return;
   for(const item of propertyTargets(node,field))item[field.name]=value;
   palettes.get(field)?.();
-  if(field===name||modifiers.some(([,key])=>key===field.name)||field.name==="gradientTarget"||field.name==="listLayout")renderTree();
+  if(field===name||modifiers.some(([,key])=>key===field.name)||field.name==="gradientTarget"||field.name==="listLayout"||field.name.startsWith("padding"))renderTree();
   if(selection.size>1&&field.type!=="number")syncFields();
   change();
  });

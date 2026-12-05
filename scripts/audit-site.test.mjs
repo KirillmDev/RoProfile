@@ -542,7 +542,7 @@ test("UI project files validate their version, shape and hierarchy",()=>{
  assert.equal(decodeProject(encodeProject("branch","Menu",nodes)),null);
  assert.equal(decodeProject(encodeProject("project","Menu",[{id:1,kind:"Frame",parent:null}])),null);
  assert.equal(decodeProject(encodeProject("project","Menu",[{...root,parent:2},child])),null);
- assert.equal(decodeProject(encodeProject("project","Menu",nodes).replace('"version": 6','"version": 9')),null);
+ assert.equal(decodeProject(encodeProject("project","Menu",nodes).replace('"version": 7','"version": 9')),null);
  const inserted=insertBranch(nodes,branchNodes(nodes,1),3);
  assert.deepEqual(inserted.nodes.slice(-2).map(node=>[node.id,node.parent]),[[4,3],[5,4]]);
  assert.equal(dropBranch(nodes,1,2,"inside"),nodes);
@@ -661,4 +661,11 @@ test("layout schemas preserve typed list, grid, table and page settings",async()
   assert.deepEqual(decodeProject(encodeProject("project","Layout",nodes)).nodes,nodes);
   assert.ok(exportLayout(nodes).includes('Instance.new("'+layout.kind+'")'));
  }
+});
+
+test("offset padding and UI scale survive project exchange",()=>{
+ const nodes=[{...makeNode(1,"Frame",null),paddingLeft:18,paddingBottom:9,uiScale:1.25}];
+ assert.deepEqual(decodeProject(encodeProject("project","Modifiers",nodes)).nodes,nodes);
+ assert.match(exportLayout(nodes),/PaddingLeft = UDim.new\(0, 18\)/);
+ assert.match(exportLayout(nodes),/scale1.Scale = 1.25/);
 });
