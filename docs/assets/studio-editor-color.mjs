@@ -1,7 +1,7 @@
 // Shared Color3 controls use the selected property's own commit callback.
 export function createColorPicker({tr,preview,commit,paletteGroups,togglePalette}){
  const dialog=document.createElement("dialog");
- dialog.className="rp-color-dialog";
+ dialog.className="rp-color-dialog ui-editor-color-picker";
  const controls=document.createElement("form");controls.method="dialog";
  const title=document.createElement("h3");title.textContent=tr("Color picker");
  const surface=document.createElement("div");surface.className="rp-color-plane";

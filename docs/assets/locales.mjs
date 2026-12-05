@@ -1911,3 +1911,8 @@ Object.assign(dictionaries.uk,{"Download Roblox model":"Завантажити �
 
 Object.assign(dictionaries.ru,{"Toggle rulers":"Показать или скрыть линейки","Align left":"Выровнять слева","Align right":"Выровнять справа","Align top":"Выровнять сверху","Align bottom":"Выровнять снизу","Center horizontally":"Центрировать по горизонтали","Center vertically":"Центрировать по вертикали","Select two or more unrotated siblings to align.":"Выберите два или более неповёрнутых объекта в одном контейнере."});
 Object.assign(dictionaries.uk,{"Toggle rulers":"Показати або приховати лінійки","Align left":"Вирівняти ліворуч","Align right":"Вирівняти праворуч","Align top":"Вирівняти зверху","Align bottom":"Вирівняти знизу","Center horizontally":"Центрувати по горизонталі","Center vertically":"Центрувати по вертикалі","Select two or more unrotated siblings to align.":"Виберіть два або більше неповернутих об’єктів в одному контейнері."});
+
+Object.assign(dictionaries.ru,{"Editor Help":"Справка","Font picker":"Выбор шрифта","Search fonts":"Поиск шрифтов"});
+Object.assign(dictionaries.uk,{"Editor Help":"Довідка","Font picker":"Вибір шрифту","Search fonts":"Пошук шрифтів"});
+Object.assign(dictionaries.ru,{"Select three or more unrotated siblings to distribute.":"Выберите три или более неповёрнутых объекта в одном контейнере.","Distribute horizontally":"Распределить по горизонтали","Distribute vertically":"Распределить по вертикали"});
+Object.assign(dictionaries.uk,{"Select three or more unrotated siblings to distribute.":"Виберіть три або більше неповернутих об’єктів в одному контейнері.","Distribute horizontally":"Розподілити по горизонталі","Distribute vertically":"Розподілити по вертикалі"});

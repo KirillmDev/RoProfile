@@ -247,3 +247,67 @@ main.ui-editor{max-width:none;width:min(100%,1840px);margin-inline:auto}
 .ui-editor-rulers>[data-axis=y] span{border-top:1px solid var(--panel-border);width:100%}
 #ui-editor-tree .ui-editor-modifier{min-height:27px;padding:3px 7px;font-size:.74rem;color:var(--muted);border-color:transparent;background:transparent}
 #ui-editor-tree .ui-editor-modifier:hover{color:var(--text);border-color:var(--panel-border)}
+
+/* Compact editor chrome and property table. */
+#ui-editor-workbench .ui-editor-panel{padding:10px 12px}
+#ui-editor-workbench .ui-editor-panel h2{margin:0 0 8px}
+.ui-editor-layers h2{display:flex;align-items:center;gap:6px}
+.ui-editor-layers h2 .button{margin-inline-start:auto}
+#ui-editor-tree{gap:1px;max-height:none}
+#ui-editor-tree .ui-editor-tree-row{gap:1px;align-items:center}
+#ui-editor-tree .ui-editor-tree-row button{min-height:27px;padding:2px 5px;border-color:transparent;background:transparent;font-size:.8rem}
+#ui-editor-tree .ui-editor-tree-row button:hover{background:var(--rp-interactive-bg)}
+#ui-editor-tree .ui-editor-tree-row button[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 24%,var(--panel));box-shadow:none}
+#ui-editor-tree .ui-editor-tree-row [data-toggle]{min-width:20px}
+#ui-editor-tree .ui-editor-layer-caption small{display:none}
+#ui-editor-tree .ui-editor-layer-caption{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+#ui-editor-tree .ui-editor-modifier{min-height:22px}
+.ui-editor-layers .ui-editor-tree-search.rp-tool-with-icon{display:grid;grid-template-columns:auto 1fr;gap:3px}
+.ui-editor-tree-search input{margin-top:0}
+#ui-editor-inspector .ui-editor-fields{display:block;margin-bottom:4px}
+#ui-editor-inspector .ui-editor-fields>label,#ui-editor-inspector .ui-editor-fields>.ui-editor-color-field{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:6px;min-height:31px;padding:2px 4px;border-bottom:1px solid color-mix(in srgb,var(--panel-border) 52%,transparent)}
+#ui-editor-inspector .ui-editor-fields>label>span{overflow-wrap:anywhere}
+#ui-editor-inspector .ui-editor-fields .rp-check-label>input{grid-column:2;grid-row:1}
+#ui-editor-inspector .ui-editor-fields .rp-check-label>span{grid-column:1;grid-row:1}
+#ui-editor-inspector .ui-editor-fields :is(input:not([type=checkbox]),select,.ui-palette summary){min-height:27px;padding:2px 5px;margin:0;font-size:.78rem}
+#ui-editor-inspector .ui-palette-panel,#ui-editor-inspector .ui-palette-extra{grid-column:1/-1}
+#ui-editor-inspector .ui-editor-fields>.ui-editor-color-field:has(details[open]){grid-template-columns:1fr}
+#ui-editor-inspector>details>summary{padding:5px 2px;margin:5px 0;border-bottom:1px solid var(--panel-border)}
+#ui-editor-inspector [hidden]{display:none}
+.ui-editor-property-controls{grid-template-columns:minmax(0,1fr);gap:3px}
+.ui-editor-property-controls label{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center}
+.ui-editor-property-controls :is(input,select){min-height:28px;padding:3px 6px}
+.ui-editor-canvas-head+.ui-editor-stage-wrap{margin-top:5px}
+.ui-editor-coordinates{margin:0;min-height:0;height:0;position:relative;transform:translateY(-22px);pointer-events:none;padding-inline:8px}
+.ui-editor-stage-wrap~.st-help{margin:4px 0 0}
+.ui-editor-toolbar-group{display:flex;align-items:center;flex-wrap:wrap;gap:5px;min-width:0}
+.ui-editor-toolbar-group+.ui-editor-toolbar-group{border-inline-start:1px solid var(--panel-border);padding-inline-start:8px}
+.ui-editor-toolbar-group:last-child{margin-inline-start:auto}
+.ui-editor-icon-action{position:relative}
+.ui-editor-icon-action[data-caption]::after{content:attr(data-caption);display:none;position:absolute;inset-block-start:calc(100% + 6px);inset-inline-start:50%;transform:translateX(-50%);padding:4px 7px;border:1px solid var(--panel-border);border-radius:6px;background:var(--panel);color:var(--text);white-space:nowrap;font-size:.72rem;pointer-events:none;z-index:20}
+.ui-editor-icon-action:is(:hover,:focus-visible)::after{display:block}
+#ui-editor-workbench .ui-editor-toolbar{position:relative;z-index:2;isolation:auto}
+.ui-editor-toolbar [aria-pressed=true]{background:color-mix(in srgb,var(--accent) 30%,var(--panel));border-color:var(--accent)}
+.ui-editor-font-dialog,.ui-editor-insert-dialog{width:min(440px,calc(100vw - 24px))}
+.ui-editor-font-dialog>label{display:grid;gap:4px}
+.ui-editor-font-list{display:grid;gap:4px;max-height:min(45vh,350px);overflow:auto;margin-block:10px}
+.ui-editor-font-list .button{justify-content:flex-start;text-align:start;min-height:31px;padding:4px 8px}
+.ui-editor-font-list [aria-pressed=true]{border-color:var(--accent)}
+.ui-editor-insert-dialog h2,.ui-editor-font-dialog h2,.ui-editor-shortcuts h2{margin:0 0 12px}
+.ui-editor-insert-dialog .ui-editor-add{margin-bottom:8px}
+.ui-editor-shortcuts .button{margin-top:12px}
+#ui-editor-workbench .ui-editor-insert-quick{width:30px;min-height:30px;padding:4px}
+.ui-editor-insert-quick[data-caption]::after{inset-inline-start:auto;inset-inline-end:0;transform:none}
+.ui-editor-font-sample{margin:8px 0;padding:8px 10px;border:1px solid var(--panel-border);border-radius:8px;overflow-wrap:anywhere;font-size:1.35rem;background:var(--control-bg)}
+#ui-editor-inspector details,#ui-editor-inspector .ui-sequence,#ui-editor-inspector .ui-sequence-strip{min-width:0;max-width:100%}
+#ui-editor-inspector .ui-sequence-controls{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+#ui-editor-inspector .ui-sequence-controls label{grid-column:1/-1}
+#ui-editor-inspector .ui-sequence-controls .button{min-width:0;white-space:normal}
+#ui-editor-inspector .rp-color-actions .button,.rp-color-dialog .button{min-height:34px;padding:5px 9px}
+.rp-color-dialog input[type=range]{appearance:none;height:10px;border-radius:20px;background:linear-gradient(90deg,red,#ff0,#0f0,#0ff,#00f,#f0f,red)}
+.rp-color-dialog input[type=range]::-webkit-slider-thumb{appearance:none;width:15px;height:15px;border-radius:50%;border:2px solid #fff;background:var(--panel)}
+.rp-color-dialog input[type=range]::-moz-range-thumb{width:12px;height:12px;border-radius:50%;border:2px solid #fff;background:var(--panel)}
+.ui-editor-menu{max-height:min(65dvh,480px);overflow:auto}
+#ui-editor-inspector{min-width:0;width:100%}
+#ui-editor-inspector .ui-sequence{grid-template-columns:minmax(0,1fr)}
+#ui-editor-inspector .ui-sequence-strip,#ui-editor-inspector .ui-gradient-preview{width:100%;box-sizing:border-box}

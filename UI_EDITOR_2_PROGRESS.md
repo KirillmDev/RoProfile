@@ -34,6 +34,14 @@ Tests in this batch: 54 static tests, targeted Chromium workbench and feature fl
 - Compared real Chromium screenshots at 1920×1080 and 1366×768 with the concept. Compact icon controls keep the toolbar on a single row, search precedes the Explorer tree, and Properties filters share a row. The project demo and Inspector content still differ from the concept.
 - Verified targeted Chromium flows, including RBXMX model interchange, unsupported script handling, rulers/preview and Russian/Ukrainian labels. Static and offline audits ran locally. Native Studio import, performance under representative real projects, and full site end-to-end acceptance are outstanding.
 
+## Compact workspace and modal tools
+
+- Explorer uses compact tree rows with indentation and a header insertion button. The same dialog opens from Insert and the tree context menu.
+- Properties uses name/value rows with compact color, checkbox and category controls. Font Picker supports search and a local-font sample. Color Picker has a hue track and more compact actions. Gradient controls wrap in the inspector.
+- Toolbar uses grouped icon actions with keyboard-visible tooltips and active states. Shortcuts are in Help. Canvas Fit fills more of the available viewport. Added equal-gap distribution for unrotated siblings.
+- Captured Properties, Font Picker, Color Picker and Gradient Editor in Chromium at 1920×1080 and 1366×768 and compared with the concept. Static checks, editor flow and offline tests passed.
+- Native Roblox Studio parity, ScreenGui properties, layout components and the acceptance checklist below are still open. The public release was not changed.
+
 ## Full acceptance work still open
 
 - Workspace: match the approved concept more closely at desktop resolutions, including panel arrangement, compact icon toolbar, contextual menus and bottom status. Add panel dragging/rearrangement if needed by the reference and check overflow, fullscreen exit, mobile touch alternatives and narrow layouts. Check all modes in light/dark and each locale.

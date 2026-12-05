@@ -2,10 +2,10 @@ import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=1";
 import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment} from "./studio-editor-geometry.mjs?v=2";
 import {createSequenceEditor} from "./studio-editor-sequence.mjs?v=2";
 import {builtinTemplates} from "./studio-editor-templates.mjs?v=4";
-import {createColorPicker} from "./studio-editor-color.mjs?v=2";
+import {createColorPicker} from "./studio-editor-color.mjs?v=3";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=4";
-import {tr as translate} from "./locales.mjs?v=2.4.34";
+import {tr as translate} from "./locales.mjs?v=2.4.35";
 import {bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage} from "./studio-editor-core.mjs?v=7";
 
 const $=selector=>document.querySelector(selector);
@@ -892,8 +892,17 @@ tree.addEventListener("keydown",event=>{
  syncFields();change();
 });
 const add=$(".ui-editor-add");
-explorerTools.after(add);
-add.after(nest.closest("label"));
+const insertDialog=document.createElement("dialog");insertDialog.className="rp-color-dialog ui-editor-insert-dialog";
+insertDialog.setAttribute("aria-label",tr("Insert object"));
+const insertTitle=document.createElement("h2");insertTitle.textContent=tr("Insert object");
+const insertClose=action("Close","Close",()=>insertDialog.close());
+insertDialog.append(insertTitle,add,nest.closest("label"),insertClose);workbench.append(insertDialog);
+function openInsert(){insertDialog.showModal();insertKind.focus();}
+const insertQuick=action("Insert object","Plus",openInsert);
+insertQuick.classList.add("ui-editor-insert-quick");
+$(".ui-editor-layers h2").append(insertQuick);
+
+
 const [insertLabel,insertKind]=control("kind","Insert object","select",kinds);
 const insert=document.createElement("button");insert.type="button";insert.className="button button-primary";insert.textContent=tr("Insert");
 add.append(insertLabel,insert);
@@ -907,6 +916,7 @@ for(const button of add.querySelectorAll("button")){
   const parent=nest.checked?selected().id:null;
   collapsed.delete(parent);
   const next=makeNode(id,button.dataset.addKind??insertKind.value,parent);
+  insertDialog.close();
   nodes=[...nodes,next];
   status.textContent="";
   select(id);save();
@@ -1005,7 +1015,7 @@ templateFile.onchange=async()=>{
  }
 };
 templates.append(templatesTitle,templateSearchLabel,categoryLabel,templateLabel,thumbnail,templateSummary,insertTemplate,saveTemplate,exportTemplate,importTemplate,removeTemplate,templateFile);
-templates.className="ui-editor-templates";nest.closest("label").after(templates);renderTemplates();
+templates.className="ui-editor-templates";explorerTools.after(templates);renderTemplates();
 remove.addEventListener("click",deleteObject);
 function deleteObject(){
  if(!selected())return;
@@ -1053,7 +1063,7 @@ document.addEventListener("keydown",event=>{
 function openTreeMenu(id,x,y){
  if(id!==active)select(id);
  const commands=[
-  ["Rename object","Edit",renameObject],["Copy branch","Copy",copyBranches],
+  ["Insert object","Plus",openInsert],["Rename object","Edit",renameObject],["Copy branch","Copy",copyBranches],
   ["Paste branch","Package",pasteBranches],["Duplicate branch","Copy",duplicateObject],
   [hiddenInEditor.has(id)?"Show in editor":"Hide in editor","Eye",()=>togglePreviewFlag(hiddenInEditor)],
   [lockedInEditor.has(id)?"Unlock in editor":"Lock in editor","Lock",()=>togglePreviewFlag(lockedInEditor)],
@@ -1129,8 +1139,8 @@ workbench.addEventListener("keydown",event=>{
   mod&&key==="s"?persist:mod&&key==="c"&&selected()&&window.getSelection()?.isCollapsed?copyBranches:mod&&key==="v"&&branchClipboard.length?pasteBranches:mod&&key==="d"?duplicateObject:key==="delete"?deleteObject:key==="f2"?renameObject:key==="f4"?editText:key==="f"?focusLayer:null;
  if(run){event.preventDefault();run();}
 });
-const keys=document.createElement("details"),keysTitle=document.createElement("summary"),keysHelp=document.createElement("p");
-keys.className="ui-editor-shortcuts";keysTitle.textContent=tr("Desktop shortcuts");
+const keys=document.createElement("dialog"),keysTitle=document.createElement("h2"),keysHelp=document.createElement("p");
+keys.className="ui-editor-shortcuts rp-color-dialog";keys.setAttribute("aria-label",tr("Desktop shortcuts"));keysTitle.textContent=tr("Desktop shortcuts");
 keysHelp.textContent=tr("Desktop offers tree drag-and-drop and keyboard shortcuts. Delete removes a branch, F2 renames, F4 edits text, Ctrl+D duplicates, Ctrl+Z undoes, and Ctrl+Shift+Z redoes. Arrow keys move a focused layer; Shift increases the step and Alt temporarily disables snapping while dragging.");
 const textHelp=document.createElement("p");
 textHelp.textContent=tr("Double-click text on the canvas to edit it. Convert to Scale applies to the selected branch.");
@@ -1139,7 +1149,7 @@ viewHelp.textContent=tr("F brings the selected layer into view. Ctrl+S saves to 
 const treeHelp=document.createElement("p");treeHelp.textContent=tr("Ctrl-click or Shift-click selects multiple rows for deletion. Alt+Up and Alt+Down reorder a branch.");
 const clipboardHelp=document.createElement("p");clipboardHelp.textContent=tr("Ctrl+C and Ctrl+V copy and paste branches. Right-click a row for editor visibility and locking.");
 const canvasHelp=document.createElement("p");canvasHelp.textContent=tr("Ctrl + wheel zooms the canvas. Hold the middle mouse button to pan.");
-keys.append(keysTitle,keysHelp,textHelp,viewHelp,treeHelp,clipboardHelp,canvasHelp);
+keys.append(keysTitle,keysHelp,textHelp,viewHelp,treeHelp,clipboardHelp,canvasHelp,action("Close","Close",()=>keys.close()));
 for(const [label,size] of [["Full HD","1920x1080"],["Phone landscape","720x390"],["Custom viewport","custom"]])viewport.add(new Option(tr(label),size));
 const [customWidthLabel,customWidth]=control("preview-width","Viewport width","number");
 const [customHeightLabel,customHeight]=control("preview-height","Viewport height","number");
@@ -1344,10 +1354,29 @@ function alignSelection(axis,edge){
  for(const {node,position,value} of targets)node[key]=clamp(key,position+target-value);
  sync();save();
 }
+function distributeSelection(axis){
+ const chosen=nodes.filter(node=>selection.has(node.id)&&!isLocked(node.id));
+ if(chosen.length<3||chosen.some(node=>node.parent!==chosen[0].parent||node.rotation)){
+  projectStatus.textContent=tr("Select three or more unrotated siblings to distribute.");return;
+ }
+ const parent=parentSize(nodes,chosen[0].id,dimensions()),key=axis?"y":"x";
+ const entries=chosen.map(node=>{
+  const size=logicalNodeSize(node,...parent)[axis];
+  const start=node[key]+node[axis?"yScale":"xScale"]*parent[axis]-node[axis?"anchorY":"anchorX"]*size;
+  return {node,size,start};
+ }).sort((a,b)=>a.start-b.start);
+ const first=entries[0],last=entries.at(-1);
+ const gap=(last.start+last.size-first.start-entries.reduce((sum,item)=>sum+item.size,0))/(entries.length-1);
+ let cursor=first.start+first.size+gap;
+ for(const {node,size,start} of entries.slice(1,-1)){
+  node[key]=clamp(key,node[key]+cursor-start);cursor+=size+gap;
+ }
+ sync();save();
+}
 function updateZoom(){
  const [width,height]=dimensions();
  const availableWidth=canvasViewport.clientWidth-12,availableHeight=canvasViewport.clientHeight-12;
- const fit=Math.min(1,Math.max(.01,Math.min(availableWidth/width,availableHeight/height)));
+ const fit=Math.min(2,Math.max(.01,Math.min(availableWidth/width,availableHeight/height)));
  const effective=zoom??fit;
  stage.style.width=Math.round(width*effective)+"px";
  zoomBadge.textContent=Math.round(effective*100)+"%";
@@ -1415,12 +1444,13 @@ function menu(label,entries){
 }
 const togglePanel=key=>{arrangement[key]=!arrangement[key];placePanels();};
 menu("File",[newButton,["Rename project","Edit",()=>{projectTools.hidden=false;projectName.focus();}],importButton,saveProject,saveBranch,xmlModel,branchLua,["Export Luau","Code",()=>lua.click()],deleteButton]);
-menu("Edit",[["Undo","ArrowLeft",()=>undo.click()],["Redo","ArrowRight",()=>redo.click()],["Rename object","Edit",renameObject],["Duplicate branch","Copy",duplicateObject],["Align left","Grid",()=>alignSelection(0,0)],["Center horizontally","Grid",()=>alignSelection(0,.5)],["Align right","Grid",()=>alignSelection(0,1)],["Align top","Grid",()=>alignSelection(1,0)],["Center vertically","Grid",()=>alignSelection(1,.5)],["Align bottom","Grid",()=>alignSelection(1,1)],["Delete selected element","Trash",deleteObject]]);
-menu("Insert",[["Object templates","Grid",()=>{arrangement.hideExplorer=false;placePanels();templates.open=true;templates.scrollIntoView({block:"nearest"});templateSearch.focus();}],["Insert object","Plus",()=>{arrangement.hideExplorer=false;placePanels();insertKind.focus();}]]);
+menu("Edit",[["Undo","ArrowLeft",()=>undo.click()],["Redo","ArrowRight",()=>redo.click()],["Rename object","Edit",renameObject],["Duplicate branch","Copy",duplicateObject],["Align left","Grid",()=>alignSelection(0,0)],["Center horizontally","Grid",()=>alignSelection(0,.5)],["Align right","Grid",()=>alignSelection(0,1)],["Align top","Grid",()=>alignSelection(1,0)],["Center vertically","Grid",()=>alignSelection(1,.5)],["Align bottom","Grid",()=>alignSelection(1,1)],["Distribute horizontally","Grid",()=>distributeSelection(0)],["Distribute vertically","Grid",()=>distributeSelection(1)],["Delete selected element","Trash",deleteObject]]);
+menu("Insert",[["Object templates","Grid",()=>{arrangement.hideExplorer=false;placePanels();templates.open=true;templates.scrollIntoView({block:"nearest"});templateSearch.focus();}],["Insert object","Plus",openInsert]]);
 menu("View",[["Fullscreen","Monitor",()=>fullscreen.click()],["Preview mode","Eye",()=>previewButton.click()],["Toggle rulers","Grid",toggleRulers],["Show grid","Grid",()=>grid.click()],["Snap to grid","Grid",()=>snapping.click()],
  ["UI Explorer","Layers",()=>togglePanel("hideExplorer")],["Properties","Settings",()=>togglePanel("hideProperties")],
  ["Zoom in","Plus",()=>zoomBy(.1)],["Zoom out","Minus",()=>zoomBy(-.1)],["Fit view","Monitor",fitView],
- ["Reset layout","Refresh",()=>{arrangement={...defaults};placePanels();fitView();}],["Desktop shortcuts","Help",()=>{keys.open=!keys.open;}]]);
+ ["Reset layout","Refresh",()=>{arrangement={...defaults};placePanels();fitView();}],["Desktop shortcuts","Help",()=>keys.showModal()]]);
+menu("Help",[["Desktop shortcuts","Help",()=>keys.showModal()]]);
 const footer=document.createElement("div"),state=document.createElement("p");footer.className="ui-editor-footer";state.setAttribute("role","status");
 footer.append(state,action("Open project or branch","Package",()=>importButton.click()),action("Save project file","Download",()=>saveProject.click()),lua);
 lua.classList.replace("button-outline","button-primary");
@@ -1428,11 +1458,45 @@ workbench.append(footer,projectStatus,keys);
 projectTools.hidden=true;
 function compactAction(button){
  const label=button.textContent.trim();
- button.setAttribute("aria-label",label);button.title=label;
+ button.setAttribute("aria-label",label);button.dataset.caption=label;
  button.classList.add("ui-editor-icon-action");
  for(const part of [...button.childNodes])if(part.nodeType===Node.TEXT_NODE)part.remove();
 }
-for(const button of [zoomIn,zoomOut,fit,undo,redo,previewButton])compactAction(button);
+for(const button of [zoomIn,zoomOut,fit,undo,redo,previewButton,insertQuick])compactAction(button);
+function toolbarGroup(...controls){
+ const group=document.createElement("div");group.className="ui-editor-toolbar-group";group.append(...controls);return group;
+}
+toolbar.replaceChildren(toolbarGroup(gridLabel,snapLabel,objectSnapLabel,sizeLabel),
+ toolbarGroup(zoomOut,zoomBadge,zoomIn,fit),toolbarGroup(undo,redo),toolbarGroup(previewButton,scale),toolbarGroup(fullscreen));
+const fontDialog=document.createElement("dialog");fontDialog.className="rp-color-dialog ui-editor-font-dialog";
+fontDialog.setAttribute("aria-label",tr("Font picker"));
+const fontTitle=document.createElement("h2");fontTitle.textContent=tr("Font picker");
+const [fontQueryLabel,fontQuery]=control("font-query","Search fonts","search");
+const fontList=document.createElement("div");fontList.className="ui-editor-font-list";
+const fontSample=document.createElement("p");fontSample.className="ui-editor-font-sample";
+function showFontSample(value){
+ const node=selected();
+ if(!node)return;
+ fontSample.textContent=node.text||node.placeholder||"Aa Bb 0123";
+ fontSample.style.fontFamily=fontPreview({...node,fontFamily:value});
+ fontSample.style.fontWeight=(fontWeights.indexOf(node.fontWeight)+1)*100;
+ fontSample.style.fontStyle=node.fontStyle.toLowerCase();
+}
+function showFonts(){
+ const query=fontQuery.value.trim().toLowerCase();
+ fontList.replaceChildren(...Array.from(fontFamilyInput.options).filter(option=>option.text.toLowerCase().includes(query)).map(option=>{
+  const button=action(option.text,"Message",()=>{
+   fontFamilyInput.value=option.value;fontFamilyInput.dispatchEvent(new Event("input",{bubbles:true}));fontDialog.close();
+  });
+  button.setAttribute("aria-pressed",String(option.value===fontFamilyInput.value));
+  button.onpointerenter=button.onfocus=()=>showFontSample(option.value);
+  return button;
+ }));
+}
+fontQuery.oninput=showFonts;
+const browseFonts=action("Font picker","Message",()=>{fontQuery.value="";showFonts();showFontSample(fontFamilyInput.value);fontDialog.showModal();fontQuery.focus();});
+fontFaceSection.append(browseFonts);
+fontDialog.append(fontTitle,fontQueryLabel,fontSample,fontList,action("Close","Close",()=>fontDialog.close()));workbench.append(fontDialog);
 function renderStatus(){
  const count=1+nodes.reduce((n,node)=>n+1+Number(node.radius>0&&node.kind!=="ScrollingFrame")+Number(node.stroke>0)+Number(objectGradient(node)||strokeGradient(node))+Number(node.aspectConstraint)+Number(node.sizeConstraint)+Number(node.textConstraint),0);
  state.textContent=count+" "+tr("instances")+" · "+tr(saved?"Project saved":"Project in memory");
