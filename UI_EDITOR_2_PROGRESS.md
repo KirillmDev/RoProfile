@@ -87,6 +87,14 @@ Tests in this batch: 54 static tests, targeted Chromium workbench and feature fl
 - Targeted Chromium checks cover fullscreen device switching, font panel/Dropdown, comparison without model mutation, conversion and Undo, and opening the Color Picker from the floating Gradient Editor and applying a stop color. Captured 1366×768 and 1920×1080. No public deployment.
 - Still open: full desktop/mobile and fullscreen matrix, all remaining tool panels, Inspector and menu polishing, rendering and RBXMX parity in Roblox Studio, nested conversions, percentage padding and UIFlexItem. Browser comparison shares the renderer and therefore shares its known Roblox differences.
 
+## Mixed padding, flex items, and device choices
+
+- Project v8 adds mixed Scale/Offset UIPadding on all four sides and UIFlexItem mode, ratios and alignment. RPUI, Luau and RBXMX carry the values. UIListLayout uses item flex weights and alignment. Browser approximation still needs native tests for flex with constraints and wrapping.
+- Parent size calculations resolve nested padding. The canvas retains its rendered geometry for handles and pointer deltas, accounting for ancestor UIScale and padded coordinates. Combined scale/rotation/constraint cases still need native fixtures and interaction regressions.
+- TextScaled uses browser font metrics and line fitting instead of character count. Exact Roblox line breaking, font metrics, AutomaticSize, Table orientation, gradients and UIStroke remain open.
+- Device comparison has two selectable real logical presets, alongside the current viewport. It flags root objects outside the viewport using axis-aligned bounds. Nested clipping and safe-area diagnostics are pending.
+- 63 static tests and targeted fullscreen Chromium checks passed, including device selection and RPUI/Luau and browser RBXMX modifier regression coverage. No production release. The full fullscreen interaction matrix, Properties/menu/icon work and remaining floating tools are open.
+
 ## Full acceptance work still open
 
 - Workspace: match the approved concept more closely at desktop resolutions, including panel arrangement, compact icon toolbar, contextual menus and bottom status. Add panel dragging/rearrangement if needed by the reference and check overflow, fullscreen exit, mobile touch alternatives and narrow layouts. Check all modes in light/dark and each locale.

@@ -1,4 +1,4 @@
-import {layoutSchemas,normalizeLayout,nodeLayout,layoutLuau} from "./studio-editor-layouts.mjs?v=1";
+import {layoutSchemas,normalizeLayout,nodeLayout,layoutLuau} from "./studio-editor-layouts.mjs?v=2";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {colorValue} from "./studio-core.mjs?v=2";
 import {quoteLuau,screenGuiLines} from "./studio-ui-core.mjs?v=3";
@@ -10,7 +10,17 @@ export const isImage=kind=>["ImageLabel","ImageButton"].includes(kind);
 export const fonts=["SourceSans","SourceSansBold","Gotham","GothamBold","Arial","Code"];
 export const fontWeights=["Thin","ExtraLight","Light","Regular","Medium","SemiBold","Bold","ExtraBold","Heavy"];
 export const limit=40;
-export const bounds={uiScale:[.01,5,.01],paddingLeft:[0,4096],paddingRight:[0,4096],paddingTop:[0,4096],paddingBottom:[0,4096],listGap:[0,512],groupTransparency:[0,1,.01],layoutOrder:[-100000,100000],selectionOrder:[-100000,100000],x:[-4096,4096],y:[-4096,4096],width:[0,4096],height:[0,4096],radius:[0,1000],textSize:[1,100], xScale:[-2,2,.000001],yScale:[-2,2,.000001],widthScale:[0,2,.000001],heightScale:[0,2,.000001],
+export const paddingSides=["Left","Right","Top","Bottom"];
+export const flexModes=["None","Grow","Shrink","Fill","Custom"];
+export const lineAlignments=["Automatic","Start","Center","End","Stretch"];
+export function paddingInsets(node,width,height){
+ return paddingSides.map((side,i)=>node["padding"+side]+node["padding"+side+"Scale"]*(i<2?width:height));
+}
+export function paddedSize(node,width,height){
+ const [left,right,top,bottom]=paddingInsets(node,width,height);
+ return [Math.max(1,width-left-right),Math.max(1,height-top-bottom)];
+}
+export const bounds={paddingLeftScale:[0,2,.000001],paddingRightScale:[0,2,.000001],paddingTopScale:[0,2,.000001],paddingBottomScale:[0,2,.000001],flexGrow:[0,100,.01],flexShrink:[0,100,.01],uiScale:[.01,5,.01],paddingLeft:[0,4096],paddingRight:[0,4096],paddingTop:[0,4096],paddingBottom:[0,4096],listGap:[0,512],groupTransparency:[0,1,.01],layoutOrder:[-100000,100000],selectionOrder:[-100000,100000],x:[-4096,4096],y:[-4096,4096],width:[0,4096],height:[0,4096],radius:[0,1000],textSize:[1,100], xScale:[-2,2,.000001],yScale:[-2,2,.000001],widthScale:[0,2,.000001],heightScale:[0,2,.000001],
  anchorX:[0,1,.01],anchorY:[0,1,.01],rotation:[-180,180],transparency:[0,1,.01],textTransparency:[0,1,.01],imageTransparency:[0,1,.01],zIndex:[1,100],stroke:[0,20],strokeTransparency:[0,1,.01],borderSize:[0,20],gradientRotation:[-180,180],gradientOffsetX:[-2,2,.01],gradientOffsetY:[-2,2,.01],gradientTime:[.01,.99,.01],gradientStartTransparency:[0,1,.01],gradientMidTransparency:[0,1,.01],gradientEndTransparency:[0,1,.01],canvasHeight:[1,8192],ratio:[.001,4096,.001],minWidth:[0,8192],minHeight:[0,8192],maxWidth:[1,8192],maxHeight:[1,8192],minText:[1,100],maxText:[1,100]};
 export function clamp(key,value){
  const [min,max,step=1]=bounds[key];
@@ -22,7 +32,7 @@ export function makeNode(id,kind,parent){
   radius:kind==="ScrollingFrame"?0:12,color:canContain(kind)?"#233557":"#4569d8",textColor:"#ffffff",text:canContain(kind)?"":kind,textSize:18,xScale:0,yScale:0,widthScale:0,heightScale:0,anchorX:0,anchorY:0,rotation:0,zIndex:Math.min(id,100),
   transparency:0,textTransparency:0,imageTransparency:0,visible:true,clip:false,wrapped:true,
   horizontal:"Center",vertical:"Center",font:"SourceSans",fontFamily:"",fontWeight:"Regular",fontStyle:"Normal",
-  uiScale:1,paddingLeft:0,paddingRight:0,paddingTop:0,paddingBottom:0,layout:null,listLayout:"None",listGap:0,placeholder:"",placeholderColor:"#b2b2b2",clearText:true,multiLine:false,textEditable:true,groupColor:"#ffffff",groupTransparency:0,
+  flexEnabled:false,flexMode:"None",flexGrow:1,flexShrink:1,flexAlignment:"Automatic",paddingLeftScale:0,paddingRightScale:0,paddingTopScale:0,paddingBottomScale:0,uiScale:1,paddingLeft:0,paddingRight:0,paddingTop:0,paddingBottom:0,layout:null,listLayout:"None",listGap:0,placeholder:"",placeholderColor:"#b2b2b2",clearText:true,multiLine:false,textEditable:true,groupColor:"#ffffff",groupTransparency:0,
   imageColor:"#ffffff",scaleType:"Stretch",interactable:true,selectable:["TextButton","ImageButton","TextBox","ScrollingFrame"].includes(kind),
   layoutOrder:0,selectionOrder:0,borderMode:"Outline",active:["TextButton","ImageButton","ScrollingFrame"].includes(kind),textScaled:false,stroke:0,strokeColor:"#ffffff",strokeTransparency:0,borderSize:0,borderColor:"#1b2a35",
   gradient:false,gradientStart:"#ffffff",gradientMid:"#aaaaaa",gradientEnd:"#666666",gradientRotation:0,gradientMiddle:false,gradientTime:.5,gradientStartTransparency:0,gradientMidTransparency:0,gradientEndTransparency:0,gradientColors:null,gradientTransparency:null,gradientOffsetX:0,gradientOffsetY:0,gradientTarget:"object",image:"",canvasHeight:500,aspectConstraint:false,ratio:1,sizeConstraint:false,minWidth:0,minHeight:0,maxWidth:8192,maxHeight:8192,textConstraint:false,minText:8,maxText:36};
@@ -49,6 +59,7 @@ export function restoreNodes(raw){
   if(!["Stretch","Slice","Tile","Fit","Crop"].includes(node.scaleType)||!["Outline","Middle","Inset"].includes(node.borderMode))return null;
   if(!["None","Vertical","Horizontal"].includes(node.listLayout)||node.listLayout!=="None"&&!canContain(node.kind))return null;
   if(node.layout!==null){node.layout=canContain(node.kind)?normalizeLayout(node.layout):null;if(!node.layout)return null;}
+  if(typeof node.flexEnabled!=="boolean"||!flexModes.includes(node.flexMode)||!lineAlignments.includes(node.flexAlignment))return null;
   known.set(node.id,node);result.push(node);
  }
  return result;
@@ -223,11 +234,17 @@ export function exportLayout(nodes,screen){
   }
   if(item.uiScale!==1)lines.push(`local scale${item.id} = Instance.new("UIScale")`,`scale${item.id}.Scale = ${item.uiScale}`,`scale${item.id}.Parent = ${node}`);
   const padding=["Left","Right","Top","Bottom"];
-  if(padding.some(side=>item["padding"+side])){
+  if(padding.some(side=>item["padding"+side]||item["padding"+side+"Scale"])){
    const name="padding"+item.id;
    lines.push(`local ${name} = Instance.new("UIPadding")`);
-   for(const side of padding)lines.push(`${name}.Padding${side} = UDim.new(0, ${item["padding"+side]})`);
+   for(const side of padding)lines.push(`${name}.Padding${side} = UDim.new(${item["padding"+side+"Scale"]}, ${item["padding"+side]})`);
    lines.push(`${name}.Parent = ${node}`);
+  }
+  if(item.flexEnabled){
+   const flex="flex"+item.id;
+   lines.push(`local ${flex} = Instance.new("UIFlexItem")`,`${flex}.FlexMode = Enum.UIFlexMode.${item.flexMode}`,
+    `${flex}.GrowRatio = ${item.flexGrow}`,`${flex}.ShrinkRatio = ${item.flexShrink}`,
+    `${flex}.ItemLineAlignment = Enum.ItemLineAlignment.${item.flexAlignment}`,`${flex}.Parent = ${node}`);
   }
   const component=nodeLayout(item);
   if(component){

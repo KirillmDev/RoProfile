@@ -1937,3 +1937,7 @@ Object.assign(dictionaries.ru,{"Pan canvas":"Панорамирование хо
 Object.assign(dictionaries.uk,{"Pan canvas":"Панорамування полотна"});
 Object.assign(dictionaries.ru,{"Gradient editor":"Редактор градиента"});
 Object.assign(dictionaries.uk,{"Gradient editor":"Редактор градієнта"});
+Object.assign(dictionaries.ru,{"Padding left scale":"Доля отступа слева","Padding right scale":"Доля отступа справа","Padding top scale":"Доля отступа сверху","Padding bottom scale":"Доля отступа снизу","Flex item":"Гибкий элемент","Enable flex item":"Включить UIFlexItem","Flex mode":"Режим Flex","Grow ratio":"Коэффициент роста","Shrink ratio":"Коэффициент сжатия","Item line alignment":"Выравнивание в строке"});
+Object.assign(dictionaries.uk,{"Padding left scale":"Частка відступу ліворуч","Padding right scale":"Частка відступу праворуч","Padding top scale":"Частка відступу згори","Padding bottom scale":"Частка відступу знизу","Flex item":"Гнучкий елемент","Enable flex item":"Увімкнути UIFlexItem","Flex mode":"Режим Flex","Grow ratio":"Коефіцієнт зростання","Shrink ratio":"Коефіцієнт стискання","Item line alignment":"Вирівнювання в рядку"});
+Object.assign(dictionaries.ru,{"First comparison device":"Первое устройство","Second comparison device":"Второе устройство","Root objects outside the viewport:":"Корневых объектов за пределами экрана:"});
+Object.assign(dictionaries.uk,{"First comparison device":"Перший пристрій","Second comparison device":"Другий пристрій","Root objects outside the viewport:":"Кореневих об’єктів за межами екрана:"});

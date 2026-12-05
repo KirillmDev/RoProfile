@@ -542,7 +542,7 @@ test("UI project files validate their version, shape and hierarchy",()=>{
  assert.equal(decodeProject(encodeProject("branch","Menu",nodes)),null);
  assert.equal(decodeProject(encodeProject("project","Menu",[{id:1,kind:"Frame",parent:null}])),null);
  assert.equal(decodeProject(encodeProject("project","Menu",[{...root,parent:2},child])),null);
- assert.equal(decodeProject(encodeProject("project","Menu",nodes).replace('"version": 7','"version": 9')),null);
+ assert.equal(decodeProject(encodeProject("project","Menu",nodes).replace('"version": 8','"version": 9')),null);
  const inserted=insertBranch(nodes,branchNodes(nodes,1),3);
  assert.deepEqual(inserted.nodes.slice(-2).map(node=>[node.id,node.parent]),[[4,3],[5,4]]);
  assert.equal(dropBranch(nodes,1,2,"inside"),nodes);
@@ -668,4 +668,21 @@ test("offset padding and UI scale survive project exchange",()=>{
  assert.deepEqual(decodeProject(encodeProject("project","Modifiers",nodes)).nodes,nodes);
  assert.match(exportLayout(nodes),/PaddingLeft = UDim.new\(0, 18\)/);
  assert.match(exportLayout(nodes),/scale1.Scale = 1.25/);
+});
+
+test("mixed UIPadding resolves per axis through nested parent sizes and UIFlexItem distributes space",async()=>{
+ const {layoutBoxes,normalizeLayout}=await import("../docs/assets/studio-editor-layouts.mjs");
+ const outer={...makeNode(1,"Frame",null),width:300,height:200,paddingLeft:10,paddingLeftScale:.1,paddingTopScale:.25};
+ const inner={...makeNode(2,"Frame",1),width:0,height:0,widthScale:.5,heightScale:1,paddingRightScale:.1};
+ const one={...makeNode(3,"TextLabel",2),width:40,height:30,flexEnabled:true,flexMode:"Custom",flexGrow:2};
+ const two={...makeNode(4,"TextLabel",2),width:40,height:30,flexEnabled:true,flexMode:"Grow"};
+ assert.deepEqual(parentSize([outer,inner,one,two],3,[800,600]),[117,150]);
+ const layout=normalizeLayout({kind:"UIListLayout"});
+ const boxes=layoutBoxes(layout,[one,two],200,100,node=>[node.width,node.height]);
+ assert.equal(boxes.get(3).dimensions[0],120);
+ assert.deepEqual(boxes.get(4).position,[120,0]);
+ const nodes=[outer,inner,one,two];
+ assert.deepEqual(decodeProject(encodeProject("project","Flex and padding",nodes)).nodes,nodes);
+ assert.match(exportLayout(nodes),/PaddingLeft = UDim.new\(0.1, 10\)/);
+ assert.match(exportLayout(nodes),/flex3.FlexMode = Enum.UIFlexMode.Custom/);
 });

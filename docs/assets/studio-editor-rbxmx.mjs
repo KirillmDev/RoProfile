@@ -1,5 +1,5 @@
-import {layoutSchemas,nodeLayout,normalizeLayout} from "./studio-editor-layouts.mjs?v=1";
-import {screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,limit,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp} from "./studio-editor-core.mjs?v=10";
+import {layoutSchemas,nodeLayout,normalizeLayout} from "./studio-editor-layouts.mjs?v=2";
+import {flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,limit,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp} from "./studio-editor-core.mjs?v=11";
 
 const escapeXml=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"})[char]);
 const tag=(name,value)=>`<${name}>${value}</${name}>`;
@@ -53,7 +53,10 @@ export function exportRbxmx(nodes,screen){
    let modifiers="";
    if(node.uiScale!==1)modifiers+=item("UIScale",property("float","Scale",node.uiScale));
    const padding=["Left","Right","Top","Bottom"];
-   if(padding.some(side=>node["padding"+side]))modifiers+=item("UIPadding",padding.map(side=>property("UDim","Padding"+side,vector(["S","O"],[0,node["padding"+side]]))).join(""));
+   if(padding.some(side=>node["padding"+side]||node["padding"+side+"Scale"]))modifiers+=item("UIPadding",padding.map(side=>property("UDim","Padding"+side,vector(["S","O"],[node["padding"+side+"Scale"],node["padding"+side]]))).join(""));
+   if(node.flexEnabled)modifiers+=item("UIFlexItem",property("token","FlexMode",flexModes.indexOf(node.flexMode))+
+    property("float","GrowRatio",node.flexGrow)+property("float","ShrinkRatio",node.flexShrink)+
+    property("token","ItemLineAlignment",lineAlignments.indexOf(node.flexAlignment)));
    const layout=nodeLayout(node);
    if(layout)modifiers+=item(layout.kind,Object.entries(layoutSchemas[layout.kind]).map(([key,spec])=>{
     const value=layout[key];
@@ -139,12 +142,17 @@ export function importRbxmx(source){
     const type=child.getAttribute("class"),p=direct(child,"Properties");
     const get=(name,fallback)=>read(p,name)?number(read(p,name)):fallback;
     const vec=(name,fallback)=>read(p,name)?values(read(p,name),["X","Y"]):fallback;
+    if(type==="UIFlexItem"){
+     node.flexEnabled=true;node.flexMode=flexModes[get("FlexMode",0)];
+     node.flexGrow=get("GrowRatio",1);node.flexShrink=get("ShrinkRatio",1);node.flexAlignment=lineAlignments[get("ItemLineAlignment",0)];
+     return true;
+    }
     if(type==="UIScale"){node.uiScale=get("Scale",1);return true;}
     if(type==="UIPadding"){
      for(const side of ["Left","Right","Top","Bottom"]){
       const field=read(p,"Padding"+side);
       if(!field)continue;
-      if(number(direct(field,"S"))!==0)omitted.add("UIPadding");
+      node["padding"+side+"Scale"]=number(direct(field,"S"));
       node["padding"+side]=number(direct(field,"O"));
      }
      return true;

@@ -128,15 +128,23 @@ export function layoutBoxes(layout,children,width,height,size,page=0,childrenOf=
  let crossPosition=across.start;
  lines.forEach((entries,i)=>{
   const along=distribute(entries.map(item=>item.dimensions[axis]),bounds[axis],flexByAxis[axis],axes[axis],gap);
-  let position=along.start;
+  const free=bounds[axis]-entries.reduce((sum,item)=>sum+item.dimensions[axis],0)-gap*(entries.length-1);
+  const weights=entries.map(({node})=>{
+   if(!node.flexEnabled)return flexByAxis[axis]==="Fill"?1:0;
+   if(node.flexMode==="Custom")return free>=0?node.flexGrow:node.flexShrink;
+   return Number(node.flexMode==="Fill"||node.flexMode===(free>=0?"Grow":"Shrink"));
+  });
+  const weighted=weights.reduce((sum,value)=>sum+value,0);
+  let position=weighted?0:along.start;
   const crossSize=Math.max(1,crossSizes[i]+across.extra);
-  for(const {node,dimensions} of entries){
-   const alignment=layout.ItemLineAlignment==="Automatic"?(flexByAxis[cross]!=="None"?"Stretch":axes[cross]):layout.ItemLineAlignment;
-   dimensions[axis]=Math.max(1,dimensions[axis]+along.extra);
+  for(const [index,{node,dimensions}] of entries.entries()){
+   const lineAlignment=node.flexEnabled&&node.flexAlignment!=="Automatic"?node.flexAlignment:layout.ItemLineAlignment;
+   const alignment=lineAlignment==="Automatic"?(flexByAxis[cross]!=="None"?"Stretch":axes[cross]):lineAlignment;
+   dimensions[axis]=Math.max(1,dimensions[axis]+(weighted?free*weights[index]/weighted:0));
    if(alignment==="Stretch")dimensions[cross]=crossSize;
    const origin=[];origin[axis]=position;origin[cross]=crossPosition+align(crossSize-dimensions[cross],alignment);
    result.set(node.id,{position:origin,dimensions});
-   position+=dimensions[axis]+along.gap;
+   position+=dimensions[axis]+(weighted?gap:along.gap);
   }
   crossPosition+=crossSize+across.gap;
  });

@@ -421,6 +421,17 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  await toolkit.getByRole("button",{name:"Compare device previews"}).click();
  const comparison=page.getByRole("dialog",{name:"Compare device previews"});
  assert.equal(await comparison.locator("figure").count(),3);
+ await comparison.getByLabel("First comparison device").click();
+ await page.locator(".rp-global-select-popup").getByRole("option",{name:"Laptop · 1366 × 768",exact:true}).click();
+ assert.equal(await comparison.locator("figcaption").nth(1).innerText(),"Laptop · 1366 × 768");
+ const roundTrip=await page.evaluate(async()=>{
+  const {makeNode}=await import("/assets/studio-editor-core.mjs?v=11");
+  const {exportRbxmx,importRbxmx}=await import("/assets/studio-editor-rbxmx.mjs?v=5");
+  return importRbxmx(exportRbxmx([{...makeNode(1,"Frame",null),paddingLeftScale:.125,paddingLeft:8,uiScale:1.25,
+   flexEnabled:true,flexMode:"Custom",flexGrow:2}])).nodes[0];
+ });
+ assert.deepEqual([roundTrip.paddingLeftScale,roundTrip.paddingLeft,roundTrip.uiScale,roundTrip.flexMode,roundTrip.flexGrow],[.125,8,1.25,"Custom",2]);
+
  assert.equal(await comparison.locator(".ui-editor-device-surface .ui-editor-layer").count(),9);
  assert.equal(await code.inputValue(),before);
  for(const [width,height] of [[1366,768],[1920,1080]]){
@@ -770,8 +781,8 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  assert.equal(await advancedCode.inputValue(),beforeScale);
  await ready("/studio/ui-editor/");
  const xmlResult=await page.evaluate(async()=>{
-  const {exportRbxmx,importRbxmx}=await import("/assets/studio-editor-rbxmx.mjs?v=4");
-  const {makeNode}=await import("/assets/studio-editor-core.mjs?v=10");
+  const {exportRbxmx,importRbxmx}=await import("/assets/studio-editor-rbxmx.mjs?v=5");
+  const {makeNode}=await import("/assets/studio-editor-core.mjs?v=11");
   const sample=[
    {...makeNode(1,"CanvasGroup",null),name:"Панель & <é>",groupTransparency:.4,layoutOrder:-5},
    {...makeNode(2,"TextBox",1),placeholder:"Пошук",multiLine:true,stroke:2,gradient:true,gradientTarget:"stroke",

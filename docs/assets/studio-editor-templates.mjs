@@ -1,4 +1,4 @@
-import {makeNode} from "./studio-editor-core.mjs?v=10";
+import {makeNode} from "./studio-editor-core.mjs?v=11";
 
 const node=(id,kind,parent,properties)=>({...makeNode(id,kind,parent),...properties});
 const frame=(name,width,height)=>node(1,"Frame",null,{name,width,height});
