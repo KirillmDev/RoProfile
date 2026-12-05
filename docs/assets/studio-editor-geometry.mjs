@@ -29,3 +29,18 @@ export function nearestAlignment(start,size,delta,targets,threshold){
  }
  return nearest;
 }
+
+// Preview estimates; actual device cutouts and the topbar are runtime-dependent.
+export function screenPreviewRegions(width,height,mode){
+ const iphoneLandscape=width===874&&height===401;
+ const [left,right,bottom]=iphoneLandscape?[62,62,20]:[0,0,0];
+ const device=[left,0,width-left-right,height-bottom];
+ const topbar=Math.min(36,device[3]-1);
+ const regions={
+  None:[0,0,width,height],
+  DeviceSafeInsets:device,
+  CoreUISafeInsets:[left,topbar,device[2],device[3]-topbar],
+  TopbarSafeInsets:[left,0,device[2],topbar]
+ };
+ return {layout:regions[mode]??regions.CoreUISafeInsets,device};
+}

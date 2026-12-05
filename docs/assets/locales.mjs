@@ -1948,3 +1948,9 @@ Object.assign(dictionaries.uk,{"Property name column width":"Ширина кол
 
 Object.assign(dictionaries.ru,{"Touch target below 44 px":"Область нажатия меньше 44 px","Text below 12 px":"Текст меньше 12 px","Preview uses the full logical viewport. Verify safe areas and overlaps in Roblox Studio.":"Предпросмотр использует всю логическую область. Проверьте безопасные зоны и перекрытия в Roblox Studio."});
 Object.assign(dictionaries.uk,{"Touch target below 44 px":"Область натискання менша за 44 px","Text below 12 px":"Текст менший за 12 px","Preview uses the full logical viewport. Verify safe areas and overlaps in Roblox Studio.":"Попередній перегляд використовує всю логічну область. Перевірте безпечні зони та перекриття в Roblox Studio."});
+
+Object.assign(dictionaries.ru,{"Safe-area boundaries are estimates. Verify them in Roblox Studio.":"Границы безопасной зоны приблизительные. Проверьте их в Roblox Studio."});
+Object.assign(dictionaries.uk,{"Safe-area boundaries are estimates. Verify them in Roblox Studio.":"Межі безпечної зони приблизні. Перевірте їх у Roblox Studio."});
+
+Object.assign(dictionaries.ru,{"Outside the estimated safe area":"За пределами расчётной безопасной зоны"});
+Object.assign(dictionaries.uk,{"Outside the estimated safe area":"Поза межами розрахункової безпечної зони"});

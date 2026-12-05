@@ -1,12 +1,12 @@
 import {layoutSchemas,nodeLayout,normalizeLayout,layoutBoxes} from "./studio-editor-layouts.mjs?v=5";
 import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=7";
-import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment} from "./studio-editor-geometry.mjs?v=7";
+import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment,screenPreviewRegions} from "./studio-editor-geometry.mjs?v=8";
 import {createSequenceEditor} from "./studio-editor-sequence.mjs?v=7";
 import {builtinTemplates} from "./studio-editor-templates.mjs?v=9";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=10";
-import {tr as translate} from "./locales.mjs?v=2.4.45";
+import {tr as translate} from "./locales.mjs?v=2.4.46";
 import {automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage} from "./studio-editor-core.mjs?v=12";
 
 const $=selector=>document.querySelector(selector);
@@ -231,6 +231,8 @@ let selectionAnchor=null;
 const selected=()=>nodes.find(node=>node.id===active);
 const dimensions=()=>viewport.value==="custom"?[customWidth.valueAsNumber,customHeight.valueAsNumber].map((value,index)=>
  Number.isFinite(value)?Math.min(3840,Math.max(240,Math.round(value))):[800,450][index]):viewport.value.split("x").map(Number);
+const currentScreen=()=>projects[current].screen??screenGuiDefaults;
+const rootSize=()=>screenPreviewRegions(...dimensions(),currentScreen().ScreenInsets).layout.slice(2);
 let previous=JSON.stringify(nodes);
 const history=[],future=[];
 let saved=false;
@@ -283,7 +285,7 @@ function convertGeometry(scope="both",unit="scale",wholeBranch=true){
   Number(layer.dataset.node),renderedGeometry.get(layer)?.parent
  ]));
  const converted=editable.map(item=>scaleNode(item,
-  renderedParents.get(item.id)??parentSize(nodes,item.id,dimensions()),scope,unit));
+  renderedParents.get(item.id)??parentSize(nodes,item.id,rootSize()),scope,unit));
  if(converted.some(item=>!item)){projectStatus.textContent=tr("This geometry is outside the supported conversion range.");return;}
  const byId=new Map(converted.map(item=>[item.id,item]));
  const proposed=nodes.map(item=>byId.has(item.id)?{...byId.get(item.id),parent:item.parent}:item);
@@ -315,7 +317,7 @@ for(const [row,y] of [[0,0],[1,.5],[2,1]])for(const [column,x] of [[0,0],[1,.5],
  const button=action(label,"Grid",()=>{
   const node=selected();if(!node||layoutManaged(node))return;
   const layer=stage.querySelector(`[data-node="${node.id}"]`);
-  const [width,height]=renderedGeometry.get(layer)?.size??logicalNodeSize(node,...parentSize(nodes,node.id,dimensions()));
+  const [width,height]=renderedGeometry.get(layer)?.size??logicalNodeSize(node,...parentSize(nodes,node.id,rootSize()));
   if(keepAnchor.checked){
    const dx=(x-node.anchorX)*width,dy=(y-node.anchorY)*height;
    const [rx,ry]=node.uiScale===1?[dx,dy]:rotateVector([dx*node.uiScale,dy*node.uiScale],node.rotation);
@@ -363,7 +365,7 @@ const newTextConstraint=action("Add text size constraint","Message",()=>{
 toolkit.append(action("Add aspect ratio constraint","Grid",()=>{
  const node=selected();if(!node)return;
  const layer=stage.querySelector(`[data-node="${node.id}"]`);
- const [width,height]=renderedGeometry.get(layer)?.size??logicalNodeSize(node,...parentSize(nodes,node.id,dimensions()));
+ const [width,height]=renderedGeometry.get(layer)?.size??logicalNodeSize(node,...parentSize(nodes,node.id,rootSize()));
  node.ratio=clamp("ratio",width/height);node.aspectConstraint=true;
  constraintsSection.open=true;syncFields();change();
 }),action("Add size constraint","Grid",()=>{
@@ -394,7 +396,7 @@ function runDiagnostics(){
   diagnostics.append(result);
  }
  const explanation=document.createElement("p");explanation.className="st-help";
- explanation.textContent=tr("Preview uses the full logical viewport. Verify safe areas and overlaps in Roblox Studio.");
+ explanation.textContent=tr("Safe-area boundaries are estimates. Verify them in Roblox Studio.");
  diagnostics.prepend(explanation);
 }
 
@@ -710,12 +712,21 @@ function renderLayers(surface,w,h,items,preview,editing=false){
   if(!measurements.has(key))measurements.set(key,measureAutomaticSize(node,width,height,children,measure));
   return measurements.get(key);
  }
+ const screen=currentScreen();
+ const {layout:[safeX,safeY,safeWidth,safeHeight],device}=screenPreviewRegions(w,h,screen.ScreenInsets);
  surface.replaceChildren();
+ const root=document.createElement("div");
+ Object.assign(root.style,{position:"absolute",inset:"0"});
+ if(preview&&screen.ScreenInsets!=="None"&&screen.ClipToDeviceSafeArea){
+  const [left,top,width,height]=device;
+  root.style.clipPath=`inset(${top/h*100}% ${(w-left-width)/w*100}% ${(h-top-height)/h*100}% ${left/w*100}%)`;
+ }
+ surface.append(root);
  items.forEach(item=>{
   const node=editing&&item.id===colorDraft?.id?{...item,...colorDraft.values}:item;
   const element=document.createElement("div");
   const [pw,ph]=sizes.get(node.parent)??[w,h];
-  const assigned=positions.get(node.id),padding=insets.get(node.parent)??[0,0,0,0];
+  const assigned=positions.get(node.id),padding=insets.get(node.parent)??[safeX,w-safeX-safeWidth,safeY,h-safeY-safeHeight];
   const innerWidth=Math.max(1,pw-padding[0]-padding[1]),innerHeight=Math.max(1,ph-padding[2]-padding[3]);
   const [nw,nh]=assigned?.dimensions??measure(node,innerWidth,innerHeight);
   const [rawX,rawY]=assigned?.position??[node.x+node.xScale*innerWidth-node.anchorX*nw,node.y+node.yScale*innerHeight-node.anchorY*nh];
@@ -787,7 +798,7 @@ function renderLayers(surface,w,h,items,preview,editing=false){
 
    element.append(ring);
   }
-  (layers.get(node.parent)??surface).append(element);
+  (layers.get(node.parent)??root).append(element);
   if(scrolling){
    const scroll=document.createElement("div"),canvas=document.createElement("div");
    scroll.className="ui-editor-scroll";scroll.dataset.scroll=String(node.id);
@@ -804,6 +815,9 @@ function renderLayers(surface,w,h,items,preview,editing=false){
 function responsiveIssues(surface,width,height,items){
  const byId=new Map(items.map(node=>[node.id,node]));
  const viewport=surface.getBoundingClientRect();
+ const [x,y,w,h]=screenPreviewRegions(width,height,currentScreen().ScreenInsets).layout;
+ const safe={left:viewport.left+x/width*viewport.width,top:viewport.top+y/height*viewport.height,
+  right:viewport.left+(x+w)/width*viewport.width,bottom:viewport.top+(y+h)/height*viewport.height};
  const issues=[];
  for(const layer of surface.querySelectorAll("[data-node]")){
   if(layer.closest("[hidden]"))continue;
@@ -814,6 +828,8 @@ function responsiveIssues(surface,width,height,items){
   const bounds=layer.getBoundingClientRect();
   if(!layer.closest("[data-scroll]")&&(bounds.left<viewport.left-.5||bounds.top<viewport.top-.5||
    bounds.right>viewport.right+.5||bounds.bottom>viewport.bottom+.5))issues.push([node,"Outside the viewport"]);
+  else if(!layer.closest("[data-scroll]")&&(bounds.left<safe.left-.5||bounds.top<safe.top-.5||
+   bounds.right>safe.right+.5||bounds.bottom>safe.bottom+.5))issues.push([node,"Outside the estimated safe area"]);
   if(["TextButton","ImageButton","TextBox"].includes(node.kind)&&Math.min(w,h)<44)
    issues.push([node,"Touch target below 44 px"]);
   const text=layer.querySelector(":scope > .ui-editor-layer-content");
@@ -861,7 +877,7 @@ function showDeviceComparison(proposed,apply,skipped=0){
   surface.style.maxWidth=`min(100%, ${42*width/height}dvh)`;
   renderLayers(surface,width,height,items,true);
   frame.append(caption,surface);
-  const overflow=Array.from(surface.children).filter(layer=>!layer.hidden&&layer.dataset.node&&(
+  const overflow=Array.from(surface.firstElementChild.children).filter(layer=>!layer.hidden&&layer.dataset.node&&(
    parseFloat(layer.style.left)<-.001||parseFloat(layer.style.top)<-.001||
    parseFloat(layer.style.left)+parseFloat(layer.style.width)>100.001||
    parseFloat(layer.style.top)+parseFloat(layer.style.height)>100.001)).length;
@@ -1783,7 +1799,7 @@ stage.addEventListener("pointermove",event=>{
  }
  const node=selected();
  if(node){
-  const [width,height]=logicalNodeSize(node,...parentSize(nodes,node.id,dimensions()));
+  const [width,height]=logicalNodeSize(node,...parentSize(nodes,node.id,rootSize()));
   canvasInfo.textContent=`X ${node.x} · Y ${node.y} · ${Math.round(width)} × ${Math.round(height)} · ${node.rotation}°`;
   canvasInfo.style.visibility="visible";
  }
@@ -1872,7 +1888,7 @@ function alignSelection(axis,edge){
   projectStatus.textContent=tr("Select two or more unrotated siblings to align.");
   return;
  }
- const parent=parentSize(nodes,chosen[0].id,dimensions());
+ const parent=parentSize(nodes,chosen[0].id,rootSize());
  const targets=chosen.map(node=>{
   const size=logicalNodeSize(node,...parent)[axis],position=axis?node.y:node.x;
   const scale=axis?node.yScale:node.xScale,anchor=axis?node.anchorY:node.anchorX;
@@ -1889,7 +1905,7 @@ function distributeSelection(axis){
  if(chosen.length<3||chosen.some(node=>node.parent!==chosen[0].parent||node.rotation)){
   projectStatus.textContent=tr("Select three or more unrotated siblings to distribute.");return;
  }
- const parent=parentSize(nodes,chosen[0].id,dimensions()),key=axis?"y":"x";
+ const parent=parentSize(nodes,chosen[0].id,rootSize()),key=axis?"y":"x";
  const entries=chosen.map(node=>{
   const size=logicalNodeSize(node,...parent)[axis];
   const start=node[key]+node[axis?"yScale":"xScale"]*parent[axis]-node[axis?"anchorY":"anchorX"]*size;
@@ -2153,7 +2169,9 @@ const saveScreen=action("Apply settings","Check",()=>{
  if(!screen){screenFields.find(([,field])=>field.type==="number")[1].focus();return;}
  projects[current].screen=screen;persist();renderOutput();renderStage();screenDialog.close();
 });
-screenDialog.append(screenTitle,...screenFields.map(([label])=>label),saveScreen,action("Close","Close",()=>screenDialog.close()));workbench.append(screenDialog);
+const screenHelp=document.createElement("p");screenHelp.className="st-help";
+screenHelp.textContent=tr("Safe-area boundaries are estimates. Verify them in Roblox Studio.");
+screenDialog.append(screenTitle,screenHelp,...screenFields.map(([label])=>label),saveScreen,action("Close","Close",()=>screenDialog.close()));workbench.append(screenDialog);
 function renderStatus(){
  const count=1+nodes.reduce((n,node)=>n+1+Number(node.radius>0&&node.kind!=="ScrollingFrame")+Number(node.stroke>0)+Number(objectGradient(node)||strokeGradient(node))+Number(node.aspectConstraint)+Number(node.sizeConstraint)+Number(node.textConstraint)+Number(Boolean(nodeLayout(node))),0);
  state.textContent=count+" "+tr("instances")+" · "+tr(saved?"Project saved":"Project in memory");

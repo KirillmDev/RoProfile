@@ -160,3 +160,10 @@ Use the original brief for exact expectations. This checklist records remaining 
 
 - Anchor changes now use the measured local canvas size when available and compensate for the preview transform origin under UIScale and rotation. Conversion review rejects changes to ScreenGui settings made after the preview was created.
 - Committed in 1802a7d. Browser and native regressions are not yet run for this change. Safe inset geometry and clipping remain open, as do the remaining acceptance requirements and Image Assets/Toolbox. No main merge or production deployment.
+
+## Safe Insets preview
+
+- Continued from c79503b, preserving the anchor compensation and ScreenGui conversion-review invalidation in 1802a7d. Canvas, device comparison and responsive diagnostics now use ScreenInsets as the root coordinate basis, and Toolkit fallback conversions use that same basis. Preview uses a separate device clip when requested; None preserves the full viewport.
+- Preview inset values are explicitly estimates, including the 874×401 landscape profile and top bar. Runtime top-bar controls, exact native cutout geometry, and FullscreenExtension still need Studio comparison. No project format or export setting was changed.
+- 68 static tests pass, including region regression and previous responsive checks. Chromium launcher still lacks its binary. Browser visual, pointer and offline cache v36 tests and native Studio validation remain open.
+- Asset integration research: Creator Hub documents a beta Creator Store search endpoint with anonymous access and an authenticated Open Cloud asset-delivery route. Actual anonymous search responses, asset permission and browser image delivery are unverified. No Toolbox, image proxy or catalog was enabled in this editor batch. No main merge or production publication.

@@ -741,3 +741,11 @@ test("list flex distributes rendered sizes across nested UIScale",async()=>{
  assert.ok(Math.abs(first+8+second-inner[0])<.0001);
  assert.equal(boxes.get(3).position[0],first+8);
 });
+
+test("ScreenGui preview separates the full viewport, device and core UI bounds",async()=>{
+ const {screenPreviewRegions}=await import("../docs/assets/studio-editor-geometry.mjs");
+ assert.deepEqual(screenPreviewRegions(874,401,"None").layout,[0,0,874,401]);
+ assert.deepEqual(screenPreviewRegions(874,401,"DeviceSafeInsets").layout,[62,0,750,381]);
+ assert.deepEqual(screenPreviewRegions(874,401,"CoreUISafeInsets").layout,[62,36,750,345]);
+ assert.deepEqual(screenPreviewRegions(1270,830,"TopbarSafeInsets").layout,[0,0,1270,36]);
+});
