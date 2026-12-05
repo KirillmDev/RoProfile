@@ -1,5 +1,5 @@
 import {projectLimit,fileLimit,encodeProject,decodeProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=1";
-import {tr as translate} from "./locales.mjs?v=2.4.30";
+import {tr as translate} from "./locales.mjs?v=2.4.31";
 import {bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,canContain,isText,isImage} from "./studio-editor-core.mjs?v=4";
 
 const $=selector=>document.querySelector(selector);
@@ -126,10 +126,12 @@ const selected=()=>nodes.find(node=>node.id===active);
 const dimensions=()=>viewport.value.split("x").map(Number);
 let previous=JSON.stringify(nodes);
 const history=[],future=[];
+let saved=false;
 function persist(){
  projects[current].nodes=nodes;
- try{localStorage.setItem(key,JSON.stringify({projects,current}));}
- catch{projectStatus.textContent=tr("Browser storage is unavailable. Save a project file to keep your changes.");}
+ try{localStorage.setItem(key,JSON.stringify({projects,current}));saved=true;}
+ catch{saved=false;projectStatus.textContent=tr("Browser storage is unavailable. Save a project file to keep your changes.");}
+ renderStatus();
 }
 function save(){
  const snapshot=JSON.stringify(nodes);
@@ -158,7 +160,7 @@ function action(label,image,handler){
  button.textContent=tr(label);addIcon(button,image);button.onclick=handler;return button;
 }
 const projectActions=document.createElement("div");projectActions.className="ui-project-actions";
-const newButton=action("New project","Plus",()=>addProject(tr("Untitled project"),[]));
+const newButton=action("New project","Plus",()=>{addProject(tr("Untitled project"),[]);projectTools.hidden=false;projectName.focus();});
 const deleteButton=action("Delete project","Trash",()=>{
  if(projects.length===1||!window.confirm(tr("Delete this local project?")))return;
  projects.splice(current,1);openProject(Math.min(current,projects.length-1));persist();
@@ -206,6 +208,7 @@ function addProject(title,content){
 }
 projectChoice.onchange=()=>{openProject(Number(projectChoice.value));persist();};
 projectName.onchange=()=>{
+ projectTools.hidden=true;
  const label=projectName.value.trim();
  if(label)projects[current].name=label;
  renderProjects();persist();
@@ -233,7 +236,9 @@ for(const [button,label] of [[rename,"Rename object"],[duplicate,"Duplicate bran
 }
 treeFeedback.className="st-help";treeFeedback.setAttribute("role","status");
 addIcon(searchLabel,"Search");addIcon(rename,"Edit");addIcon(duplicate,"Copy");
-explorerTools.append(searchLabel,rename,duplicate);tree.before(explorerTools,treeFeedback);
+explorerTools.append(rename,duplicate);
+searchLabel.classList.add("ui-editor-tree-search");
+tree.before(searchLabel,treeFeedback);tree.after(explorerTools);
 search.addEventListener("input",renderTree);
 function renameObject(){
  if(!selected())return;
@@ -299,7 +304,7 @@ function renderTree(){
 function renderStage(){
  const [w,h]=dimensions();
  stage.style.aspectRatio=w+" / "+h;
- stage.style.width=`min(100%, calc(var(--canvas-height, 460px) * ${w/h}))`;
+ updateZoom();
  stage.classList.toggle("has-grid",grid.checked);
  stage.style.backgroundSize=step()/w*100+"% "+step()/h*100+"%";
  const scrollPositions=new Map([...stage.querySelectorAll("[data-scroll]")].map(el=>[el.dataset.scroll,el.scrollTop]));
@@ -386,7 +391,7 @@ function syncFields(){
  parentChoice.replaceChildren(new Option("ScreenGui",""),...removeNode(nodes,node.id).filter(item=>canContain(item.kind)).map(item=>new Option(item.name,item.id)));
  parentChoice.value=node.parent??"";
 }
-function renderOutput(){output.value=exportLayout(nodes);}
+function renderOutput(){output.value=exportLayout(nodes);renderStatus();}
 function sync(){renderTree();syncFields();renderStage();renderOutput();}
 function change(){renderStage();renderOutput();save();}
 function select(id){
@@ -443,6 +448,7 @@ tree.addEventListener("keydown",event=>{
  syncFields();change();
 });
 const add=$(".ui-editor-add");
+explorerTools.after(add);
 const [insertLabel,insertKind]=control("kind","Insert object","select",kinds);
 const insert=document.createElement("button");insert.type="button";insert.className="button button-primary";insert.textContent=tr("Insert");
 add.append(insertLabel,insert);
@@ -509,7 +515,7 @@ workbench.addEventListener("keydown",event=>{
  const key=event.key.toLowerCase(),mod=event.ctrlKey||event.metaKey;
  const run=mod&&key==="z"?(event.shiftKey?()=>restoreHistory(future,history):()=>restoreHistory(history,future)):
   mod&&key==="y"?()=>restoreHistory(future,history):
-  mod&&key==="d"?duplicateObject:key==="delete"?deleteObject:key==="f2"?renameObject:key==="f4"?editText:null;
+  mod&&key==="s"?persist:mod&&key==="d"?duplicateObject:key==="delete"?deleteObject:key==="f2"?renameObject:key==="f4"?editText:key==="f"?focusLayer:null;
  if(run){event.preventDefault();run();}
 });
 const keys=document.createElement("details"),keysTitle=document.createElement("summary"),keysHelp=document.createElement("p");
@@ -517,7 +523,9 @@ keys.className="ui-editor-shortcuts";keysTitle.textContent=tr("Desktop shortcuts
 keysHelp.textContent=tr("Desktop offers tree drag-and-drop and keyboard shortcuts. Delete removes a branch, F2 renames, F4 edits text, Ctrl+D duplicates, Ctrl+Z undoes, and Ctrl+Shift+Z redoes. Arrow keys move a focused layer; Shift increases the step and Alt temporarily disables snapping while dragging.");
 const textHelp=document.createElement("p");
 textHelp.textContent=tr("Double-click text on the canvas to edit it. Convert to Scale applies to the selected branch.");
-keys.append(keysTitle,keysHelp,textHelp);projectTools.after(keys);
+const viewHelp=document.createElement("p");
+viewHelp.textContent=tr("F brings the selected layer into view. Ctrl+S saves to this browser.");
+keys.append(keysTitle,keysHelp,textHelp,viewHelp);
 viewport.addEventListener("change",renderStage);
 let lastClick=null;
 stage.tabIndex=0;
@@ -561,4 +569,101 @@ $("#ui-editor-copy").addEventListener("click",async()=>{
  try{await navigator.clipboard.writeText(output.value);status.textContent=tr("Copied!");}
  catch{output.focus();output.select();status.textContent=tr("Select and copy the Luau code.");}
 });
-renderProjects();sync();updateHistoryButtons();
+const explorer=$(".ui-editor-layers"),inspector=form.closest(".ui-editor-panel");
+const canvasViewport=stage.parentElement;
+const preference="roprofile.ui-editor.layout.v2";
+const defaults={left:248,right:296,hideExplorer:false,hideProperties:false};
+let arrangement={...defaults};
+try{
+ const data=JSON.parse(localStorage.getItem(preference));
+ for(const side of ["left","right"])if(Number.isFinite(data?.[side]))arrangement[side]=Math.max(170,Math.min(420,data[side]));
+ for(const flag of ["hideExplorer","hideProperties"])if(typeof data?.[flag]==="boolean")arrangement[flag]=data[flag];
+}catch{}
+function placePanels(save=true){
+ explorer.hidden=arrangement.hideExplorer;inspector.hidden=arrangement.hideProperties;
+ leftDivider.hidden=explorer.hidden;rightDivider.hidden=inspector.hidden;
+ layout.style.setProperty("--editor-left",explorer.hidden?"0px":arrangement.left+"px");
+ layout.style.setProperty("--editor-right",inspector.hidden?"0px":arrangement.right+"px");
+ layout.dataset.explorer=String(!explorer.hidden);layout.dataset.properties=String(!inspector.hidden);
+ for(const [divider,side] of [[leftDivider,"left"],[rightDivider,"right"]])divider.setAttribute("aria-valuenow",arrangement[side]);
+ if(save)try{localStorage.setItem(preference,JSON.stringify(arrangement));}catch{}
+}
+function separator(side,label){
+ const item=document.createElement("div");item.className="ui-editor-divider";item.tabIndex=0;
+ item.setAttribute("role","separator");item.setAttribute("aria-orientation","vertical");item.setAttribute("aria-label",tr(label));
+ item.setAttribute("aria-valuemin","170");item.setAttribute("aria-valuemax","420");
+ const sign=side==="left"?1:-1;
+ let start;
+ function resize(value){arrangement[side]=Math.round(Math.max(170,Math.min(420,value)));placePanels();}
+ item.addEventListener("pointerdown",event=>{if(event.button!==0)return;start={x:event.clientX,width:arrangement[side]};item.setPointerCapture(event.pointerId);});
+ item.addEventListener("pointermove",event=>{if(start&&item.hasPointerCapture(event.pointerId))resize(start.width+(event.clientX-start.x)*sign);});
+ item.addEventListener("lostpointercapture",()=>{start=null;});
+ item.addEventListener("keydown",event=>{
+  if(!["ArrowLeft","ArrowRight"].includes(event.key))return;
+  event.preventDefault();resize(arrangement[side]+(event.key==="ArrowRight"?1:-1)*sign*16);
+ });
+ return item;
+}
+const leftDivider=separator("left","Resize Explorer"),rightDivider=separator("right","Resize Properties");
+explorer.after(leftDivider);inspector.before(rightDivider);
+let zoom=null;
+const zoomBadge=document.createElement("output");zoomBadge.className="ui-editor-zoom";
+function updateZoom(){
+ const [width,height]=dimensions();
+ const availableWidth=canvasViewport.clientWidth-12,availableHeight=canvasViewport.clientHeight-12;
+ const fit=Math.min(1,Math.max(.01,Math.min(availableWidth/width,availableHeight/height)));
+ const effective=zoom??fit;
+ stage.style.width=Math.round(width*effective)+"px";
+ zoomBadge.textContent=Math.round(effective*100)+"%";
+ canvasViewport.classList.toggle("is-fit",zoom===null);
+}
+function zoomBy(delta){
+ const current=Number(zoomBadge.textContent.replace("%",""))/100||1;
+ zoom=Math.min(2,Math.max(.1,Math.round((current+delta)*100)/100));updateZoom();
+}
+function fitView(){zoom=null;canvasViewport.scrollTop=canvasViewport.scrollLeft=0;updateZoom();}
+function focusLayer(){
+ const item=stage.querySelector(`[data-node="${active}"]`);
+ if(!item)return;
+ item.scrollIntoView({block:"nearest",inline:"nearest"});stage.focus({preventScroll:true});
+}
+const zoomOut=action("Zoom out","Minus",()=>zoomBy(-.1)),zoomIn=action("Zoom in","Plus",()=>zoomBy(.1)),fit=action("Fit view","Monitor",fitView);
+toolbar.insertBefore(zoomOut,fullscreen);toolbar.insertBefore(zoomBadge,fullscreen);toolbar.insertBefore(zoomIn,fullscreen);toolbar.insertBefore(fit,fullscreen);
+const titleBar=document.createElement("div");titleBar.className="ui-editor-titlebar";
+const heading=document.createElement("strong");heading.textContent="RoProfile UI Editor";addIcon(heading,"Layers");
+titleBar.append(heading,projectLabel);workbench.prepend(titleBar);
+const menus=document.createElement("nav");menus.className="ui-editor-menus";
+toolbar.before(menus);
+function menu(label,entries){
+ const details=document.createElement("details"),summary=document.createElement("summary"),body=document.createElement("div");
+ summary.textContent=tr("Editor "+label)===("Editor "+label)?label:tr("Editor "+label);body.className="ui-editor-menu";
+ for(const entry of entries){
+  if(entry instanceof HTMLButtonElement){body.append(entry);continue;}
+  const [title,iconName,run]=entry;
+  body.append(action(title,iconName,()=>{details.open=false;run();}));
+ }
+ details.append(summary,body);menus.append(details);
+ details.addEventListener("toggle",()=>{if(details.open)for(const peer of menus.children)if(peer!==details)peer.open=false;});
+ body.addEventListener("click",event=>{if(event.target.closest("button"))details.open=false;});
+ details.addEventListener("keydown",event=>{if(event.key==="Escape"){event.stopPropagation();details.open=false;summary.focus();}});
+}
+const togglePanel=key=>{arrangement[key]=!arrangement[key];placePanels();};
+menu("File",[newButton,["Rename project","Edit",()=>{projectTools.hidden=false;projectName.focus();}],importButton,saveProject,saveBranch,["Export Luau","Code",()=>lua.click()],deleteButton]);
+menu("Edit",[["Undo","ArrowLeft",()=>undo.click()],["Redo","ArrowRight",()=>redo.click()],["Rename object","Edit",renameObject],["Duplicate branch","Copy",duplicateObject],["Delete selected element","Trash",deleteObject]]);
+menu("Insert",[["Insert object","Plus",()=>{arrangement.hideExplorer=false;placePanels();insertKind.focus();}]]);
+menu("View",[["Fullscreen","Monitor",()=>fullscreen.click()],["Show grid","Grid",()=>grid.click()],["Snap to grid","Grid",()=>snapping.click()],
+ ["UI Explorer","Layers",()=>togglePanel("hideExplorer")],["Properties","Settings",()=>togglePanel("hideProperties")],
+ ["Zoom in","Plus",()=>zoomBy(.1)],["Zoom out","Minus",()=>zoomBy(-.1)],["Fit view","Monitor",fitView],
+ ["Reset layout","Refresh",()=>{arrangement={...defaults};placePanels();fitView();}],["Desktop shortcuts","Help",()=>{keys.open=!keys.open;}]]);
+const footer=document.createElement("div"),state=document.createElement("p");footer.className="ui-editor-footer";state.setAttribute("role","status");
+footer.append(state,action("Open project or branch","Package",()=>importButton.click()),action("Save project file","Download",()=>saveProject.click()),lua);
+lua.classList.replace("button-outline","button-primary");
+workbench.append(footer,projectStatus,keys);
+projectTools.hidden=true;
+function renderStatus(){
+ const count=1+nodes.reduce((n,node)=>n+1+Number(node.radius>0&&node.kind!=="ScrollingFrame")+Number(node.stroke>0),0);
+ state.textContent=count+" "+tr("instances")+" · "+tr(saved?"Project saved":"Project in memory");
+}
+placePanels(false);
+const viewportObserver=new ResizeObserver(updateZoom);viewportObserver.observe(canvasViewport);
+renderProjects();sync();updateHistoryButtons();persist();

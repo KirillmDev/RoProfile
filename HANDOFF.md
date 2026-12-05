@@ -1,6 +1,16 @@
 # RoProfile — continuation handoff
 
-Updated 2026-12-04. Read AGENTS.md, ROADMAP.md, AUDIT.md and this file before editing. GitHub is the source of truth; recheck current main, open PRs and latest workflow results rather than assuming this snapshot is current.
+Updated 2026-12-05. Read AGENTS.md, ROADMAP.md, AUDIT.md and this file before editing. GitHub is the source of truth; recheck current main, open PRs and latest workflow results rather than assuming this snapshot is current.
+
+## UI Editor 2.0 progress — 2026-12-05
+
+The workbench stage lives on `feat/ui-editor-2-workspace` and is pending the full 2.0 release. Continue from this branch. The attached brief is RoProfile-UI-Editor-2.0-Complete-Prompt and the visual reference is RoProfile UI Editor Workspace.
+
+- Workbench: moved project switching into the title bar, organized actions into File/Edit/Insert/View, placed search and the tree above insertion controls, added adjustable side panels with keyboard resizing, zoom/Fit, local save status, footer file actions and desktop shortcuts.
+- Source: `docs/assets/studio-editor.mjs`, `studio-editor.css` and `locales.mjs`. The three HTML entry points and locale generator use the updated assets. Service Worker v17 precaches the new dependencies.
+- Checks: 52 static tests passed. Chromium offline audit passed. Targeted Chromium audit passed for the workbench and existing editor flows, including dragging between parents and project round-trip. Visually reviewed 1920×1080 and 1366×768. The full-site browser run stopped on the footer service-status fixture before the editor section.
+- Next: extend the Explorer and Properties model together. Add selection and keyboard tree workflows, typed properties and Roblox class constraints, then integrate the prepared font manifest, reusable Color Picker, palettes and gradient controls within that stage. Preserve legacy project loading and the manifest in `docs/assets/fonts/`.
+- Still open in the brief: advanced canvas manipulation and device presets, the full Scale toolkit, RBXMX and generated Luau import/export, and reusable templates. Verify browser and Roblox Studio behavior before the complete release.
 
 ## CURRENT RESUME POINT — SEO 2.0 (2026-12-04)
 SEO 2.0 verification and publication are complete. For any follow-up, use the publication evidence below and check live state before changing the project.

@@ -1855,3 +1855,10 @@ Object.assign(dictionaries.ru,{"Project": "Проект", "Project name": "На�
 
 Object.assign(dictionaries.ru,{"Double-click text on the canvas to edit it. Convert to Scale applies to the selected branch.":"Дважды щёлкните по тексту на холсте, чтобы отредактировать его. Преобразование в Scale применяется к выбранной ветке."});
 Object.assign(dictionaries.uk,{"Double-click text on the canvas to edit it. Convert to Scale applies to the selected branch.":"Двічі клацніть текст на полотні, щоб відредагувати його. Перетворення на Scale застосовується до вибраної гілки."});
+
+Object.assign(dictionaries.uk,{"Editor File": "Файл", "Editor Edit": "Редагування", "Editor Insert": "Вставити", "Editor View": "Вигляд", "Rename project": "Перейменувати проєкт", "Resize Explorer": "Ширина провідника", "Resize Properties": "Ширина властивостей", "Zoom out": "Зменшити масштаб", "Zoom in": "Збільшити масштаб", "Fit view": "Умістити полотно", "Reset layout": "Скинути панелі", "Project saved": "Проєкт збережено", "Project in memory": "Проєкт у пам’яті", "instances": "екз."});
+
+Object.assign(dictionaries.ru,{"Editor File": "Файл", "Editor Edit": "Правка", "Editor Insert": "Вставка", "Editor View": "Вид", "Rename project": "Переименовать проект", "Resize Explorer": "Ширина проводника", "Resize Properties": "Ширина свойств", "Zoom out": "Уменьшить масштаб", "Zoom in": "Увеличить масштаб", "Fit view": "Вписать холст", "Reset layout": "Сбросить панели", "Project saved": "Проект сохранён", "Project in memory": "Проект в памяти", "instances": "экз."});
+
+Object.assign(dictionaries.uk,{"F brings the selected layer into view. Ctrl+S saves to this browser.":"F показує вибраний шар на полотні. Ctrl+S зберігає проєкт у цьому браузері."});
+Object.assign(dictionaries.ru,{"F brings the selected layer into view. Ctrl+S saves to this browser.":"F показывает выбранный слой на холсте. Ctrl+S сохраняет проект в этом браузере."});
