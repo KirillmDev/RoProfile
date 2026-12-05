@@ -1,4 +1,4 @@
-import {layoutSchemas,nodeLayout,normalizeLayout,layoutBoxes} from "./studio-editor-layouts.mjs?v=4";
+import {layoutSchemas,nodeLayout,normalizeLayout,layoutBoxes} from "./studio-editor-layouts.mjs?v=5";
 import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=7";
 import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment} from "./studio-editor-geometry.mjs?v=7";
 import {createSequenceEditor} from "./studio-editor-sequence.mjs?v=7";
@@ -279,7 +279,11 @@ function convertGeometry(scope="both",unit="scale",wholeBranch=true){
  if(!node&&wholeBranch!=="project")return;
  const targets=wholeBranch==="project"?nodes:wholeBranch?branchNodes(nodes,node.id):[node];
  const editable=targets.filter(item=>!layoutManaged(item));
- const converted=editable.map(item=>scaleNode(item,parentSize(nodes,item.id,dimensions()),scope,unit));
+ const renderedParents=new Map([...stage.querySelectorAll("[data-node]")].map(layer=>[
+  Number(layer.dataset.node),renderedGeometry.get(layer)?.parent
+ ]));
+ const converted=editable.map(item=>scaleNode(item,
+  renderedParents.get(item.id)??parentSize(nodes,item.id,dimensions()),scope,unit));
  if(converted.some(item=>!item)){projectStatus.textContent=tr("This geometry is outside the supported conversion range.");return;}
  const byId=new Map(converted.map(item=>[item.id,item]));
  const proposed=nodes.map(item=>byId.has(item.id)?{...byId.get(item.id),parent:item.parent}:item);

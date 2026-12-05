@@ -1,4 +1,4 @@
-import {layoutSchemas,normalizeLayout,nodeLayout,layoutLuau} from "./studio-editor-layouts.mjs?v=4";
+import {layoutSchemas,normalizeLayout,nodeLayout,layoutLuau} from "./studio-editor-layouts.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {colorValue} from "./studio-core.mjs?v=2";
 import {quoteLuau,screenGuiLines} from "./studio-ui-core.mjs?v=3";

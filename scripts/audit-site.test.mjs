@@ -725,3 +725,19 @@ test("UITableLayout handles horizontal fixture orientation, vertical rows and eq
  assert.deepEqual(vertical.get(21),{position:[178.5,0],dimensions:[171.5,34]});
  assert.deepEqual(preview({FillDirection:"Vertical",MajorAxis:"ColumnMajor"}),horizontal);
 });
+
+test("list flex distributes rendered sizes across nested UIScale",async()=>{
+ const {normalizeLayout,layoutBoxes}=await import("../docs/assets/studio-editor-layouts.mjs");
+ const parent={...makeNode(1,"Frame",null),width:350,height:125,uiScale:1.15,paddingLeft:6,paddingLeftScale:.1,paddingRightScale:.05};
+ const a={...makeNode(2,"TextLabel",1),width:56,height:42,uiScale:.8,flexEnabled:true,flexMode:"Custom",flexGrow:1};
+ const b={...a,id:3,uiScale:1,flexGrow:2};
+ const layout=normalizeLayout({kind:"UIListLayout",Padding:[0,8],HorizontalFlex:"Fill"});
+ const inner=parentSize([parent,a,b],2,[1270,830]);
+ const boxes=layoutBoxes(layout,[a,b],...inner,logicalNodeSize);
+ const first=boxes.get(2).dimensions[0]*a.uiScale;
+ const second=boxes.get(3).dimensions[0];
+ assert.ok(Math.abs(first*parent.uiScale-122)<1);
+ assert.ok(Math.abs(second*parent.uiScale-205)<1);
+ assert.ok(Math.abs(first+8+second-inner[0])<.0001);
+ assert.equal(boxes.get(3).position[0],first+8);
+});

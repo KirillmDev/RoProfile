@@ -124,12 +124,12 @@ export function layoutBoxes(layout,children,width,height,size,page=0,childrenOf=
  let line=[],used=0;
  for(const node of items){
   const dimensions=size(node,width,height);
-  if(layout.Wraps&&line.length&&used+gap+dimensions[axis]>bounds[axis]){lines.push(line);line=[];used=0;}
-  used+=(line.length?gap:0)+dimensions[axis];line.push({node,dimensions});
+  if(layout.Wraps&&line.length&&used+gap+dimensions[axis]*node.uiScale>bounds[axis]){lines.push(line);line=[];used=0;}
+  used+=(line.length?gap:0)+dimensions[axis]*node.uiScale;line.push({node,dimensions});
  }
  if(line.length)lines.push(line);
  const flexByAxis=[layout.HorizontalFlex,layout.VerticalFlex];
- const crossSizes=lines.map(entries=>Math.max(...entries.map(item=>item.dimensions[cross])));
+ const crossSizes=lines.map(entries=>Math.max(...entries.map(item=>item.dimensions[cross]*item.node.uiScale)));
  function distribute(sizes,available,mode,alignment,gap){
   const count=sizes.length,free=available-sizes.reduce((total,value)=>total+value,0)-gap*Math.max(0,count-1);
   if(mode==="Fill"&&count)return {start:0,gap,extra:free/count};
@@ -141,8 +141,8 @@ export function layoutBoxes(layout,children,width,height,size,page=0,childrenOf=
  const across=distribute(crossSizes,bounds[cross],flexByAxis[cross],axes[cross],gap);
  let crossPosition=across.start;
  lines.forEach((entries,i)=>{
-  const along=distribute(entries.map(item=>item.dimensions[axis]),bounds[axis],flexByAxis[axis],axes[axis],gap);
-  const free=bounds[axis]-entries.reduce((sum,item)=>sum+item.dimensions[axis],0)-gap*(entries.length-1);
+  const along=distribute(entries.map(item=>item.dimensions[axis]*item.node.uiScale),bounds[axis],flexByAxis[axis],axes[axis],gap);
+  const free=bounds[axis]-entries.reduce((sum,item)=>sum+item.dimensions[axis]*item.node.uiScale,0)-gap*(entries.length-1);
   const weights=entries.map(({node})=>{
    if(!node.flexEnabled)return flexByAxis[axis]==="Fill"?1:0;
    if(node.flexMode==="Custom")return free>=0?node.flexGrow:node.flexShrink;
@@ -154,11 +154,11 @@ export function layoutBoxes(layout,children,width,height,size,page=0,childrenOf=
   for(const [index,{node,dimensions}] of entries.entries()){
    const lineAlignment=node.flexEnabled&&node.flexAlignment!=="Automatic"?node.flexAlignment:layout.ItemLineAlignment;
    const alignment=lineAlignment==="Automatic"?(flexByAxis[cross]!=="None"?"Stretch":axes[cross]):lineAlignment;
-   dimensions[axis]=Math.max(1,dimensions[axis]+(weighted?free*weights[index]/weighted:0));
-   if(alignment==="Stretch")dimensions[cross]=crossSize;
-   const origin=[];origin[axis]=position;origin[cross]=crossPosition+align(crossSize-dimensions[cross],alignment);
+   dimensions[axis]=Math.max(1,dimensions[axis]+(weighted?free*weights[index]/weighted/node.uiScale:0));
+   if(alignment==="Stretch")dimensions[cross]=crossSize/node.uiScale;
+   const origin=[];origin[axis]=position;origin[cross]=crossPosition+align(crossSize-dimensions[cross]*node.uiScale,alignment);
    result.set(node.id,{position:origin,dimensions});
-   position+=dimensions[axis]+(weighted?gap:along.gap);
+   position+=dimensions[axis]*node.uiScale+(weighted?gap:along.gap);
   }
   crossPosition+=crossSize+across.gap;
  });
