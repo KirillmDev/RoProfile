@@ -143,3 +143,6 @@ Branch audit/ugc-marketplace-discovery adds a bounded anonymous read-only v1 Mar
 ## About RoProfile origin story
 - PR #35 merged ec0060746798393597681bd761c0878d49de8da4; exact-head runs 47186522482/47186522446/47186522294 all succeeded (134 combined, 33 site, 8 preference unit tests plus browser/offline). Push runs 47190277666/47190277714/47190277611 passed; verified 57 live files and IndexNow HTTP 200 for 47 URLs.
 - Branch feat/about-roprofile-story adds /about/ based on founder's account: Discord slash command for public Roblox profiles, small companion promotional site, growth into connected developer tools. No invented dates, milestones or personal information. Static English HTML with UK/RU runtime translations, responsive theme-aware design, AboutPage and breadcrumb structured data, links from home and Discord, links to seven tool sections and changelog. Sitemap 47→48. No DB, Worker, offline pack or catalog tool count changes. Tests verify translated prose and responsive layouts. Await CI and publication evidence. Search discoverability is not guaranteed by submission.
+
+### UI Editor interface polish
+See the Public Beta interface polish section of UI_EDITOR_2_PROGRESS.md for the Chromium checks and Creator Store production diagnostic. The branch starts from the published Public Beta at 64f42fe.

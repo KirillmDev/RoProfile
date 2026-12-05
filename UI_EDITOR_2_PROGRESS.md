@@ -212,3 +212,9 @@ Use the original brief for exact expectations. This checklist records remaining 
 - Added release status, direct GitHub Issues feedback, editor documentation, Studio library and site-search entry, and an actual Chromium workspace capture on the homepage. The existing /studio/ui-editor/ path and locale alternates remain the release URLs. The single-element UI Preview remains separate.
 - Release qualification includes the two editor Chromium suites, broad website browser smoke, static and offline checks, localized generation, and Worker tests. Browser preview limitations: Studio is required for exact text metrics, complex layout and Safe Insets validation. Original image-dependent sprite, Tile and 9-slice preview stays open.
 - Production state and IndexNow receipts must be checked against Actions after merging. The rollback reference is based on the previous main commit.
+
+## Public Beta interface polish
+
+- Gradient Editor uses the existing Roblox sequence schema with independent color and transparency tracks, direct stop controls, a rendered preview, preset cards, rotation/offset, contextual sequence operations and one save per completed pointer gesture. Properties spacing and workspace context-menu routing were tightened.
+- Local Chromium verified sequence input, gradient editing under UIStroke, Color Picker, dragging, transparency point insertion, contextual isolation, rotation Undo/Redo, export and project compatibility. Workspace checks covered six viewport sizes. Live Roblox Studio parity remains open.
+- The public Creator Store endpoint returned HTTP 503 while the Roblox endpoint returned HTTP 200 from the test environment. The Worker records the upstream HTTP status or exception type, duration, attempt and unexpected payload shape. Redirects stay disabled. Cloudflare production logs are required to confirm the failure category if search still fails.

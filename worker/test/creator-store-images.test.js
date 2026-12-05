@@ -13,7 +13,7 @@ test("creator search uses the anonymous GET contract and returns verified textur
   request:async(url,options)=>{
    const endpoint=new URL(url);
    assert.equal(endpoint.origin+endpoint.pathname,"https://apis.roblox.com/toolbox-service/v2/assets:search");
-   assert.deepEqual(options,{method:"GET",credentials:"omit",redirect:"error"});
+   assert.deepEqual(options,{method:"GET",redirect:"manual"});
    assert.deepEqual(Object.fromEntries(endpoint.searchParams),{
     searchCategoryType:"Decal",query:"frame",maxPageSize:"16",maxPriceCents:"0",
     sortCategory:"Trending",includeOnlyVerifiedCreators:"true",pageToken:"cursor&private=false"

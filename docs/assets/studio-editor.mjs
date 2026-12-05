@@ -2,12 +2,12 @@ import {parseImageAsset,thumbnailLoader,readAssetCatalog,imageApiOrigin} from ".
 import {layoutSchemas,nodeLayout,layoutBoxes} from "./studio-editor-layouts.mjs?v=5";
 import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=9";
 import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment,screenPreviewRegions} from "./studio-editor-geometry.mjs?v=10";
-import {createSequenceEditor} from "./studio-editor-sequence.mjs?v=8";
+import {createSequenceEditor,reverseSequence} from "./studio-editor-sequence.mjs?v=9";
 import {builtinTemplates} from "./studio-editor-templates.mjs?v=10";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=11";
-import {tr as translate} from "./locales.mjs?v=2.4.52";
+import {tr as translate} from "./locales.mjs?v=2.4.53";
 import {automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=14";
 
 const $=selector=>document.querySelector(selector);
@@ -195,6 +195,8 @@ function save(){
 }
 function restoreHistory(from,to){
  if(!from.length)return;
+ if(picker.dialog.open)picker.dismiss();
+ if(gradientDialog.open)gradientDialog.close();
  to.push(JSON.stringify(nodes));
  previous=from.pop();nodes=JSON.parse(previous);selection.clear();
  if(!selected())active=nodes[0]?.id??null;
@@ -1139,12 +1141,21 @@ function showComponentProperties(node){
  parent.onchange=()=>{nodes=moveInto(nodes,node.id,parent.value?Number(parent.value):null);select(node.id);save();};
  group.append(nameLabel,parentLabel);
  const gradientEditors=[];
+ const refreshProperties=[];
+ let refreshGradient=()=>{};
  for(const [key,spec] of Object.entries(componentSchemas[node.kind])){
   const value=node.props[key];
   if(spec.type==="ColorSequence"||spec.type==="NumberSequence"){
    const sequence=createSequenceEditor({label:key,type:spec.type==="ColorSequence"?"color":"number",tr,
-    preview(points){componentDraft=points?{id:node.id,props:{[key]:points}}:null;renderStage();},
-    commit(points){changeProperty(key,points);},pick:openSequenceColor
+    preview(points){
+     componentDraft=points?{id:node.id,props:{[key]:points}}:null;renderStage();
+     refreshGradient(points?{...node.props,[key]:points}:node.props);
+    },
+    commit(points){changeProperty(key,points);refreshGradient(node.props);},pick:openSequenceColor,
+    menu(event,commands){
+     if(!editorPrefs.menus||event.shiftKey||!contextMenu.showPopover)return;
+     event.preventDefault();openEditorContext(commands,event.clientX,event.clientY,event.target);
+    }
    });
    sequence.set(value);gradientEditors.push([key,sequence]);continue;
   }
@@ -1171,42 +1182,67 @@ function showComponentProperties(node){
     const stored=node.props[key];
     if(field.type==="checkbox")field.checked=stored;else field.value=part?stored[index]:stored;
    }
-   reset();if(field.type==="number")field.step=spec.type==="int"||part?.endsWith("Offset")?1:"any";
+   reset();refreshProperties.push(reset);if(field.type==="number")field.step=spec.type==="int"||part?.endsWith("Offset")?1:"any";
    field.onchange=()=>{
     const next=field.type==="checkbox"?field.checked:field.type==="number"?field.valueAsNumber:field.value;
     if(part){const values=[...node.props[key]];values[index]=next;changeProperty(key,values);}
     else changeProperty(key,next);
-    reset();
+    reset();refreshGradient(node.props);
    };
    controls.append(label);
   }
   group.append(controls);
  }
  if(node.kind==="UIGradient"){
-  const preview=document.createElement("div");preview.className="ui-gradient-preview";
-  const paint=()=>preview.style.setProperty("--editor-gradient",gradientPaint({
-   gradientColors:node.props.Color,gradientTransparency:node.props.Transparency
-  },"#ffffff",0,node.props.Rotation));
-  paint();group.append(preview);
-  const [presetsLabel,presets]=control("component-gradient-preset","Gradient presets","select");
-  presets.add(new Option(tr("Gradient presets"),""));
-  gradientPresets.forEach(([name],index)=>presets.add(new Option(tr("Gradient preset "+name),String(index))));
-  const updateEditors=()=>{for(const [key,editor] of gradientEditors)editor.set(node.props[key]);paint();};
-  presets.onchange=()=>{
-   if(!presets.value)return;
-   const [name,colors,rotation]=gradientPresets[Number(presets.value)];
-   changeProperties({Color:colors.map((color,i)=>[i/(colors.length-1),color]),Transparency:[[0,0],[1,name==="Fade"?1:0]],Rotation:rotation});
-   presets.value="";updateEditors();
-  };
-  const reverse=action("Reverse gradient","Refresh",()=>{
-   const reversePoints=points=>[...points].reverse().map(([time,value])=>[Number((1-time).toFixed(4)),value]);
-   changeProperties({Color:reversePoints(node.props.Color),Transparency:reversePoints(node.props.Transparency)});
-   updateEditors();
-  });
-  const reset=action("Reset gradient","Refresh",()=>{changeProperties(makeComponent(node.id,node.kind,node.parent).props);updateEditors();});
+  const thumbnail=document.createElement("div");thumbnail.className="ui-gradient-preview";
+  const preview=document.createElement("div");preview.className="ui-gradient-preview ui-gradient-live";
+  preview.setAttribute("role","img");preview.setAttribute("aria-label",tr("Gradient preview"));
+  group.append(thumbnail);
+  const presets=document.createElement("div");presets.className="ui-gradient-presets";
+  const tools=document.createElement("div");tools.className="ui-gradient-actions";
+  const geometry=document.createElement("div");geometry.className="ui-gradient-geometry";
+  function paint(target,props){
+   const ratio=target.clientWidth/Math.max(1,target.clientHeight)||1;
+   const angle=props.Rotation*Math.PI/180,x=Math.cos(angle),y=Math.sin(angle);
+   const length=Math.abs(ratio*x)+Math.abs(y);
+   const offset=(props.Offset[0]*ratio*x+props.Offset[1]*y)/length*100;
+   target.style.setProperty("--editor-gradient",gradientPaint({
+    gradientColors:props.Color,gradientTransparency:props.Transparency
+   },"#ffffff",0,props.Rotation,{offset,span:Math.min(ratio/Math.abs(x),1/Math.abs(y))/length}));
+  }
+  refreshGradient=props=>{paint(thumbnail,props);paint(preview,props);};
+  const geometryRefresh=[];
+  function apply(values){
+   if(!changeProperties(values))return;
+   for(const [key,editor] of gradientEditors)if(Object.hasOwn(values,key))editor.set(node.props[key]);
+   refreshProperties.forEach(reset=>reset());geometryRefresh.forEach(reset=>reset());refreshGradient(node.props);
+  }
+  for(const [label,key,index] of [["Rotation","Rotation"],["Gradient X offset","Offset",0],["Gradient Y offset","Offset",1]]){
+   const [row,input]=control("gradient-"+key+(index??""),label,"number");
+   const reset=()=>{input.value=index===undefined?node.props[key]:node.props[key][index];};
+   input.step=index===undefined?1:.01;
+   input.onchange=()=>{
+    if(Number.isFinite(input.valueAsNumber)){
+     const value=index===undefined?input.valueAsNumber:node.props[key].map((value,i)=>i===index?input.valueAsNumber:value);
+     apply({[key]:value});
+    }
+    reset();
+   };
+   geometryRefresh.push(reset);geometry.append(row);reset();
+  }
+  for(const [name,colors,rotation] of gradientPresets){
+   const values={Color:colors.map((color,i)=>[i/(colors.length-1),color]),Transparency:[[0,0],[1,name==="Fade"?1:0]],Rotation:rotation,Offset:[0,0]};
+   const card=action("Gradient preset "+name,"Image",()=>apply(values));
+   const swatch=document.createElement("span");swatch.className="ui-gradient-preview";
+   card.prepend(swatch);presets.append(card);paint(swatch,values);
+  }
+  tools.append(action("Reverse gradient","Refresh",()=>apply({
+   Color:reverseSequence(node.props.Color),Transparency:reverseSequence(node.props.Transparency)
+  })),action("Reset gradient","Refresh",()=>apply(makeComponent(node.id,node.kind,node.parent).props)));
+  refreshGradient(node.props);
   group.append(action("Gradient editor","Image",()=>{
-   gradientDialogBody.replaceChildren(presetsLabel,reverse,reset,...gradientEditors.map(([,editor])=>editor.element));
-   showPanel(gradientDialog,"gradient");
+   gradientDialogBody.replaceChildren(preview,presets,geometry,...gradientEditors.map(([,editor])=>editor.element),tools);
+   showPanel(gradientDialog,"gradient");refreshGradient(node.props);
   }));
  }
  if(node.kind==="UIPageLayout"){
@@ -2047,11 +2083,12 @@ contextMenu.addEventListener("keydown",event=>{
   (current+(event.key==="ArrowDown"?1:-1)+items.length)%items.length;
  items[index]?.focus();event.preventDefault();
 });
-function openEditorContext(commands,x,y){
+function openEditorContext(commands,x,y,returnFocus){
  contextMenu.replaceChildren(...commands.map(([label,image,run])=>{
   const button=action(label,image,()=>{
    contextMenu.hidePopover();run();
-   if(!form.contains(document.activeElement))tree.querySelector(`[data-node="${active}"]`)?.focus();
+   if(returnFocus){if(document.activeElement===document.body)returnFocus.focus();}
+   else if(!form.contains(document.activeElement))tree.querySelector(`[data-node="${active}"]`)?.focus();
   });
   if(run===pasteBranches)button.disabled=!branchClipboard.length;
   return button;
@@ -3048,14 +3085,17 @@ const viewportObserver=new ResizeObserver(()=>{updateZoom();placeGizmo();});view
 workbench.addEventListener("contextmenu",event=>{
  if(event.defaultPrevented||event.shiftKey||!editorPrefs.menus||
   !workbench.matches(".is-launched,.is-expanded,:fullscreen")||event.target.closest("input,textarea,select,[contenteditable]"))return;
- event.preventDefault();
  const panel=event.target.closest(".ui-editor-panel-header");
+ const toolbar=event.target.closest(".ui-editor-toolbar");
+ const explorer=event.target.closest("#ui-editor-tree");
+ if(!panel&&!toolbar&&!explorer&&!event.target.closest("#ui-editor-viewport"))return;
+ event.preventDefault();
  const commands=panel?[
   ["Reset panel position","Refresh",()=>panel.querySelector(".ui-editor-panel-options button")?.click()],
   ["Close","Close",()=>panel.querySelector(":scope>button:last-child")?.click()]
- ]:event.target.closest(".ui-editor-toolbar")?[
+ ]:toolbar?[
   ["Grid settings","Grid",()=>configureGrid.click()],["Editor settings","Settings",()=>settingsButton.click()]
- ]:event.target.closest("#ui-editor-tree")?[
+ ]:explorer?[
   ["Insert object","Plus",()=>openInsert()],["Paste branch","Package",pasteBranches]
  ]:[
   ["Fit view","Monitor",fitView],["Insert object","Plus",()=>openInsert()],["Editor settings","Settings",()=>settingsButton.click()]
