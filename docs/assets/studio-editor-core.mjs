@@ -10,7 +10,7 @@ export const fonts=["SourceSans","SourceSansBold","Gotham","GothamBold","Arial",
 export const fontWeights=["Thin","ExtraLight","Light","Regular","Medium","SemiBold","Bold","ExtraBold","Heavy"];
 export const limit=40;
 export const bounds={x:[-4096,4096],y:[-4096,4096],width:[0,4096],height:[0,4096],radius:[0,1000],textSize:[1,100], xScale:[-2,2,.000001],yScale:[-2,2,.000001],widthScale:[0,2,.000001],heightScale:[0,2,.000001],
- anchorX:[0,1,.01],anchorY:[0,1,.01],rotation:[-180,180],transparency:[0,1,.01],textTransparency:[0,1,.01],imageTransparency:[0,1,.01],zIndex:[1,100],stroke:[0,20],strokeTransparency:[0,1,.01],borderSize:[0,20],gradientRotation:[-180,180],gradientTime:[.01,.99,.01],gradientStartTransparency:[0,1,.01],gradientMidTransparency:[0,1,.01],gradientEndTransparency:[0,1,.01],canvasHeight:[1,8192]};
+ anchorX:[0,1,.01],anchorY:[0,1,.01],rotation:[-180,180],transparency:[0,1,.01],textTransparency:[0,1,.01],imageTransparency:[0,1,.01],zIndex:[1,100],stroke:[0,20],strokeTransparency:[0,1,.01],borderSize:[0,20],gradientRotation:[-180,180],gradientOffsetX:[-2,2,.01],gradientOffsetY:[-2,2,.01],gradientTime:[.01,.99,.01],gradientStartTransparency:[0,1,.01],gradientMidTransparency:[0,1,.01],gradientEndTransparency:[0,1,.01],canvasHeight:[1,8192],ratio:[.001,4096,.001],minWidth:[0,8192],minHeight:[0,8192],maxWidth:[1,8192],maxHeight:[1,8192],minText:[1,100],maxText:[1,100]};
 export function clamp(key,value){
  const [min,max,step=1]=bounds[key];
  return Math.min(max,Math.max(min,Number((Math.round(value/step)*step).toFixed(6))));
@@ -22,7 +22,7 @@ export function makeNode(id,kind,parent){
   transparency:0,textTransparency:0,imageTransparency:0,visible:true,clip:false,wrapped:true,
   horizontal:"Center",vertical:"Center",font:"SourceSans",fontFamily:"",fontWeight:"Regular",fontStyle:"Normal",
   placeholder:"",active:["TextButton","ImageButton","ScrollingFrame"].includes(kind),textScaled:false,stroke:0,strokeColor:"#ffffff",strokeTransparency:0,borderSize:0,borderColor:"#1b2a35",
-  gradient:false,gradientStart:"#ffffff",gradientMid:"#aaaaaa",gradientEnd:"#666666",gradientRotation:0,gradientMiddle:false,gradientTime:.5,gradientStartTransparency:0,gradientMidTransparency:0,gradientEndTransparency:0,image:"",canvasHeight:500};
+  gradient:false,gradientStart:"#ffffff",gradientMid:"#aaaaaa",gradientEnd:"#666666",gradientRotation:0,gradientMiddle:false,gradientTime:.5,gradientStartTransparency:0,gradientMidTransparency:0,gradientEndTransparency:0,gradientColors:null,gradientTransparency:null,gradientOffsetX:0,gradientOffsetY:0,gradientTarget:"object",image:"",canvasHeight:500,aspectConstraint:false,ratio:1,sizeConstraint:false,minWidth:0,minHeight:0,maxWidth:8192,maxHeight:8192,textConstraint:false,minText:8,maxText:36};
 }
 
 export function restoreNodes(raw){
@@ -38,7 +38,11 @@ export function restoreNodes(raw){
   if(![node.color,node.textColor,node.strokeColor,node.borderColor,node.gradientStart,node.gradientMid,node.gradientEnd].every(value=>typeof value==="string"&&/^#[0-9a-f]{6}$/i.test(value))||typeof node.text!=="string"||node.text.length>120)return null;
   if(typeof node.name!=="string"||!node.name.trim()||node.name.length>80||typeof node.placeholder!=="string"||node.placeholder.length>120||typeof node.image!=="string"||!/^\d{0,18}$/.test(node.image))return null;
   if((node.fontFamily!==""&&!Object.hasOwn(fontFamilies,node.fontFamily))||!fontWeights.includes(node.fontWeight)||!["Normal","Italic"].includes(node.fontStyle))return null;
-  if(!fonts.includes(node.font)||!["Left","Center","Right"].includes(node.horizontal)||!["Top","Center","Bottom"].includes(node.vertical)||![node.visible,node.clip,node.wrapped,node.active,node.textScaled,node.gradient,node.gradientMiddle].every(v=>typeof v==="boolean"))return null;
+  if(!fonts.includes(node.font)||!["Left","Center","Right"].includes(node.horizontal)||!["Top","Center","Bottom"].includes(node.vertical)||![node.visible,node.clip,node.wrapped,node.active,node.textScaled,node.gradient,node.gradientMiddle,node.aspectConstraint,node.sizeConstraint,node.textConstraint].every(v=>typeof v==="boolean"))return null;
+  if(!["object","stroke"].includes(node.gradientTarget)||
+   !validSequence(node.gradientColors,value=>typeof value==="string"&&/^#[0-9a-f]{6}$/i.test(value))||
+   !validSequence(node.gradientTransparency,value=>Number.isFinite(value)&&value>=0&&value<=1))return null;
+  if(node.minWidth>node.maxWidth||node.minHeight>node.maxHeight||node.minText>node.maxText||node.textConstraint&&!isText(node.kind))return null;
   known.set(node.id,node);result.push(node);
  }
  return result;
@@ -79,11 +83,57 @@ export function duplicateBranch(nodes,id){
  return {nodes:[...nodes,...copies],id:ids.get(id)};
 }
 
-export function gradientStops(node){
+export const gradientLimit=12;
+export const hasObjectGradient=kind=>["Frame","TextLabel","TextButton","ImageLabel","ImageButton"].includes(kind);
+
+function validSequence(points,validValue){
+ if(points===null)return true;
+ if(!Array.isArray(points)||points.length<2||points.length>gradientLimit)return false;
+ return points.every((point,index)=>Array.isArray(point)&&point.length===2&&Number.isFinite(point[0])&&point[0]===Number(point[0].toFixed(2))&&validValue(point[1])&&
+  (index===0?point[0]===0:point[0]>points[index-1][0])&&
+  (index===points.length-1?point[0]===1:point[0]<1));
+}
+
+export function gradientSequences(node){
  const stops=[[0,node.gradientStart,node.gradientStartTransparency]];
  if(node.gradientMiddle)stops.push([node.gradientTime,node.gradientMid,node.gradientMidTransparency]);
  stops.push([1,node.gradientEnd,node.gradientEndTransparency]);
- return stops;
+ return {
+  colors:node.gradientColors??stops.map(([time,color])=>[time,color]),
+  alpha:node.gradientTransparency??stops.map(([time,,transparency])=>[time,transparency])
+ };
+}
+
+export function sequenceValue(points,time){
+ const exact=points.find(point=>point[0]===time);
+ if(exact)return exact[1];
+ const index=points.findIndex(point=>point[0]>time);
+ if(index<1)return (index===0?points[0]:points.at(-1))[1];
+ const [[start,a],[end,b]]=points.slice(index-1,index+1),ratio=(time-start)/(end-start);
+ if(typeof a==="number")return a+(b-a)*ratio;
+ return "#"+[1,3,5].map(i=>{
+  const x=parseInt(a.slice(i,i+2),16),y=parseInt(b.slice(i,i+2),16);
+  return Math.round(x+(y-x)*ratio).toString(16).padStart(2,"0");
+ }).join("");
+}
+
+export function gradientStops(node){
+ const {colors,alpha}=gradientSequences(node);
+ const times=[...new Set([...colors,...alpha].map(([time])=>time))].sort((a,b)=>a-b);
+ return times.map(time=>[time,sequenceValue(colors,time),sequenceValue(alpha,time)]);
+}
+
+export function logicalNodeSize(node,pw,ph){
+ let width=Math.max(1,node.width+node.widthScale*pw),height=Math.max(1,node.height+node.heightScale*ph);
+ if(node.sizeConstraint){
+  width=Math.max(node.minWidth,Math.min(node.maxWidth,width));
+  height=Math.max(node.minHeight,Math.min(node.maxHeight,height));
+ }
+ if(node.aspectConstraint){
+  width=Math.min(width,height*node.ratio);
+  height=width/node.ratio;
+ }
+ return [width,height];
 }
 
 export function exportLayout(nodes){
@@ -110,15 +160,30 @@ export function exportLayout(nodes){
    lines.push(`local ${stroke} = Instance.new("UIStroke")`,`${stroke}.ApplyStrokeMode = Enum.ApplyStrokeMode.Border`,
     `${stroke}.Thickness = ${item.stroke}`,`${stroke}.Transparency = ${item.strokeTransparency}`,`${stroke}.Color = ${colorValue(item.strokeColor).luau}`,`${stroke}.Parent = ${node}`);
   }
-  if(item.gradient){
-   const gradient="gradient"+item.id;
-   const stops=gradientStops(item);
-   const colors=stops.map(([time,color])=>`ColorSequenceKeypoint.new(${time}, ${colorValue(color).luau})`);
-   const alpha=stops.map(([time,,transparency])=>`NumberSequenceKeypoint.new(${time}, ${transparency})`);
+  if(item.gradient&&(item.gradientTarget==="stroke"?item.stroke>0:hasObjectGradient(item.kind))){
+   const gradient="gradient"+item.id,{colors,alpha}=gradientSequences(item);
    lines.push(`local ${gradient} = Instance.new("UIGradient")`,
-    `${gradient}.Color = ColorSequence.new({${colors.join(", ")}})`,
-    `${gradient}.Transparency = NumberSequence.new({${alpha.join(", ")}})`,
-    `${gradient}.Rotation = ${item.gradientRotation}`,`${gradient}.Parent = ${node}`);
+    `${gradient}.Color = ColorSequence.new({${colors.map(([time,color])=>`ColorSequenceKeypoint.new(${time}, ${colorValue(color).luau})`).join(", ")}})`,
+    `${gradient}.Transparency = NumberSequence.new({${alpha.map(([time,transparency])=>`NumberSequenceKeypoint.new(${time}, ${transparency})`).join(", ")}})`,
+    `${gradient}.Rotation = ${item.gradientRotation}`);
+   if(item.gradientOffsetX||item.gradientOffsetY)lines.push(`${gradient}.Offset = Vector2.new(${item.gradientOffsetX}, ${item.gradientOffsetY})`);
+   lines.push(`${gradient}.Parent = ${item.gradientTarget==="stroke"?"stroke"+item.id:node}`);
+  }
+  if(item.sizeConstraint){
+   const modifier="sizeConstraint"+item.id;
+   lines.push(`local ${modifier} = Instance.new("UISizeConstraint")`,
+    `${modifier}.MinSize = Vector2.new(${item.minWidth}, ${item.minHeight})`,
+    `${modifier}.MaxSize = Vector2.new(${item.maxWidth}, ${item.maxHeight})`,`${modifier}.Parent = ${node}`);
+  }
+  if(item.aspectConstraint){
+   const modifier="aspectConstraint"+item.id;
+   lines.push(`local ${modifier} = Instance.new("UIAspectRatioConstraint")`,
+    `${modifier}.AspectRatio = ${item.ratio}`,`${modifier}.AspectType = Enum.AspectType.FitWithinMaxSize`,`${modifier}.Parent = ${node}`);
+  }
+  if(isText(item.kind)&&item.textConstraint){
+   const modifier="textConstraint"+item.id;
+   lines.push(`local ${modifier} = Instance.new("UITextSizeConstraint")`,
+    `${modifier}.MinTextSize = ${item.minText}`,`${modifier}.MaxTextSize = ${item.maxText}`,`${modifier}.Parent = ${node}`);
   }
   if(item.radius&&item.kind!=="ScrollingFrame")lines.push(`local ${corner} = Instance.new("UICorner")`,
    `${corner}.CornerRadius = UDim.new(0, ${item.radius})`,`${corner}.Parent = ${node}`);

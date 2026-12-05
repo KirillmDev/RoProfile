@@ -1,5 +1,5 @@
 // Shared Color3 controls use the selected property's own commit callback.
-export function createColorPicker({tr,preview,commit}){
+export function createColorPicker({tr,preview,commit,paletteGroups,togglePalette}){
  const dialog=document.createElement("dialog");
  dialog.className="rp-color-dialog";
  const controls=document.createElement("form");controls.method="dialog";
@@ -20,6 +20,7 @@ export function createColorPicker({tr,preview,commit}){
  const hue=document.createElement("input");hue.type="range";hue.min=0;hue.max=360;hue.setAttribute("aria-label",tr("Hue slider"));
  const comparison=document.createElement("div");comparison.className="rp-color-comparison";
  const swatches=[document.createElement("span"),document.createElement("span")];comparison.append(...swatches);
+ const swatchGroups=document.createElement("div");swatchGroups.className="rp-color-swatches";
  const actions=document.createElement("div");actions.className="rp-color-actions";
  function button(label,run,primary=false){
   const el=document.createElement("button");el.type="button";el.className="button "+(primary?"button-primary":"button-outline");
@@ -37,6 +38,20 @@ export function createColorPicker({tr,preview,commit}){
   return pack([f(5),f(3),f(1)]);
  }
  function pack(values){return "#"+values.map(n=>n.toString(16).padStart(2,"0")).join("");}
+ function renderPalettes(){
+  const activeColor=document.activeElement?.dataset.color;
+  swatchGroups.replaceChildren(...paletteGroups().filter(([,colors])=>colors.length).map(([label,colors])=>{
+   const group=document.createElement("div");group.className="rp-color-swatch-group";
+   const heading=document.createElement("span");heading.textContent=tr(label);group.append(heading);
+   for(const value of colors){
+    const chip=document.createElement("button");chip.type="button";chip.dataset.color=value;
+    chip.setAttribute("aria-label",tr(label)+" · "+value);chip.style.setProperty("--chip-color",value);
+    chip.onclick=()=>setHex(value);group.append(chip);
+   }
+   return group;
+  }));
+  if(activeColor)swatchGroups.querySelector(`[data-color="${activeColor}"]`)?.focus();
+ }
  function render(source){
   const [r,g,b]=rgb(color),data={HEX:color,H:Math.round(h),S:Math.round(s*100),V:Math.round(v*100),R:r,G:g,B:b};
   for(const [key,input] of Object.entries(inputs))if(input!==source)input.value=data[key];
@@ -46,6 +61,11 @@ export function createColorPicker({tr,preview,commit}){
    swatches[i].style.background=hex;
    swatches[i].textContent=hex;
    swatches[i].style.color=rgb(hex).reduce((sum,n,j)=>sum+n*[.2126,.7152,.0722][j],0)>135?"#111827":"#fff";
+  }
+  for(const [button,group,add,remove] of paletteButtons){
+   const exists=paletteGroups().find(([label])=>label===group)?.[1].includes(color);
+   button.textContent=tr(exists?remove:add);
+   button.setAttribute("aria-pressed",String(Boolean(exists)));
   }
   preview(color);
  }
@@ -70,6 +90,12 @@ export function createColorPicker({tr,preview,commit}){
  }
  surface.onpointerdown=event=>{surface.setPointerCapture(event.pointerId);drag(event);};
  surface.onpointermove=event=>{if(surface.hasPointerCapture(event.pointerId))drag(event);};
+ const paletteButtons=[
+  ["Favorite colors","Add favorite","Remove favorite"],
+  ["Saved project palette","Add to project palette","Remove from project palette"]
+ ].map(([group,add,remove])=>[button(add,()=>{
+  togglePalette(group,color);renderPalettes();render();
+ }),group,add,remove]);
  button("Copy HEX",async()=>{try{await navigator.clipboard.writeText(color);}catch{inputs.HEX.select();}});
  button("Paste color",async()=>{try{const value=(await navigator.clipboard.readText()).trim();if(dialog.open&&/^#[0-9a-f]{6}$/i.test(value))setHex(value);}catch{inputs.HEX.focus();}});
  if("EyeDropper" in window)button("Eyedropper",async()=>{try{const result=await new EyeDropper().open();if(dialog.open)setHex(result.sRGBHex);}catch{}});
@@ -82,6 +108,6 @@ export function createColorPicker({tr,preview,commit}){
  button("Apply color",apply,true);
  controls.onsubmit=event=>{event.preventDefault();apply();};
  dialog.addEventListener("cancel",()=>preview(null));
- controls.append(title,surface,hue,comparison,fields,actions);dialog.append(controls);
- return {dialog,open(value){original=value;dialog.returnValue="";setHex(value);dialog.showModal();}};
+ controls.append(title,surface,hue,comparison,fields,swatchGroups,actions);dialog.append(controls);
+ return {dialog,open(value){original=value;dialog.returnValue="";renderPalettes();setHex(value);dialog.showModal();}};
 }

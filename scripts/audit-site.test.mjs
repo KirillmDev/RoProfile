@@ -1,5 +1,7 @@
+import {resizeGeometry,rotateVector,wrappedRotation} from "../docs/assets/studio-editor-geometry.mjs";
 import {branchNodes,decodeProject,dropBranch,encodeProject,encodeLuauProject,decodeLuauProject,insertBranch,parentSize,scaleNode} from "../docs/assets/studio-editor-projects.mjs";
-import {exportLayout,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch} from "../docs/assets/studio-editor-core.mjs";
+import {exportLayout,logicalNodeSize,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch} from "../docs/assets/studio-editor-core.mjs";
+import {builtinTemplates} from "../docs/assets/studio-editor-templates.mjs";
 import {studioRoutes,studioPath,canonicalToolHref,legacyToolHref} from "../docs/assets/studio-routes.mjs";
 import {renderStudioPage,renderStudioGuide} from "./render-studio-pages.mjs";
 import {tr as translateStudio} from "../docs/assets/locales.mjs";
@@ -540,7 +542,7 @@ test("UI project files validate their version, shape and hierarchy",()=>{
  assert.equal(decodeProject(encodeProject("branch","Menu",nodes)),null);
  assert.equal(decodeProject(encodeProject("project","Menu",[{id:1,kind:"Frame",parent:null}])),null);
  assert.equal(decodeProject(encodeProject("project","Menu",[{...root,parent:2},child])),null);
- assert.equal(decodeProject(encodeProject("project","Menu",nodes).replace('"version": 2','"version": 9')),null);
+ assert.equal(decodeProject(encodeProject("project","Menu",nodes).replace('"version": 3','"version": 9')),null);
  const inserted=insertBranch(nodes,branchNodes(nodes,1),3);
  assert.deepEqual(inserted.nodes.slice(-2).map(node=>[node.id,node.parent]),[[4,3],[5,4]]);
  assert.equal(dropBranch(nodes,1,2,"inside"),nodes);
@@ -579,4 +581,45 @@ test("generated Luau files restore Unicode projects and reject modified scripts"
  assert.deepEqual(decodeLuauProject(source.replaceAll("\n","\r\n")),{kind:"project",name:"Проєкт",nodes});
  assert.equal(decodeLuauProject(source+"\nprint('extra')"),null);
  assert.equal(decodeLuauProject("print('external')"),null);
+});
+
+test("gradient sequences validate ordering, support a stroke target and preserve project palettes",()=>{
+ const node={...makeNode(1,"Frame",null),gradient:true,stroke:3,gradientTarget:"stroke",gradientOffsetX:.25,
+  gradientColors:[[0,"#ffffff"],[.32,"#224466"],[.78,"#4455ee"],[1,"#000000"]],
+  gradientTransparency:[[0,0],[.6,.9],[1,0]]};
+ const json=encodeProject("project","Palette",[node],["#a12bcd"]);
+ assert.deepEqual(decodeProject(json).palette,["#a12bcd"]);
+ assert.deepEqual(decodeLuauProject(encodeLuauProject("Palette",[node],["#a12bcd"])).nodes,[node]);
+ assert.match(exportLayout([node]),/gradient1.Parent = stroke1/);
+ assert.match(exportLayout([node]),/gradient1.Offset = Vector2.new\(0.25, 0\)/);
+ for(const invalid of [[[0,"#ffffff"],[.9,"#000000"],[.5,"#aabbcc"],[1,"#000000"]],[[0,"#ffffff"],[.8,"#000000"]]]){
+  assert.equal(decodeProject(encodeProject("project","Broken",[{...node,gradientColors:invalid}])),null);
+ }
+ assert.equal(decodeProject(json.replace("#a12bcd","invalid")),null);
+});
+
+
+test("responsive modifiers affect nested logical size and survive file exchange",()=>{
+ const parent={...makeNode(1,"Frame",null),width:300,height:400,aspectConstraint:true,ratio:2};
+ const text={...makeNode(2,"TextLabel",1),textScaled:true,textConstraint:true,minText:9,maxText:26,sizeConstraint:true,maxWidth:150, widthScale:1};
+ assert.deepEqual(parentSize([parent,text],2,[800,450]),[300,150]);
+ assert.deepEqual(logicalNodeSize(text,300,150),[150,48]);
+ const nodes=decodeProject(encodeProject("project","Responsive",[parent,text])).nodes;
+ assert.match(exportLayout(nodes),/Instance.new\("UIAspectRatioConstraint"\)/);
+ assert.match(exportLayout(nodes),/Instance.new\("UITextSizeConstraint"\)/);
+ assert.match(exportLayout(nodes),/Instance.new\("UISizeConstraint"\)/);
+ assert.equal(decodeProject(encodeProject("project","Invalid",[parent,{...text,minWidth:180}])),null);
+});
+test("all sixteen built-in templates are valid portable branches",()=>{
+ assert.equal(builtinTemplates.length,16);
+ for(const template of builtinTemplates)assert.deepEqual(decodeProject(encodeProject("branch",template.name,template.nodes))?.nodes,template.nodes,template.name);
+});
+
+
+test("directional resizing preserves the opposite edge with anchors and rotation",()=>{
+ const node={...makeNode(1,"Frame",null),width:100,height:80,x:150,y:90,anchorX:.5,anchorY:.5};
+ assert.deepEqual(resizeGeometry(node,[800,450],[-1,0],[-20,0],n=>n),{width:120,height:80,x:140,y:90});
+ assert.deepEqual(resizeGeometry({...node,rotation:90},[800,450],[1,0],[0,20],n=>n),{width:120,height:80,x:150,y:100});
+ assert.equal(wrappedRotation(195),-165);
+ assert.deepEqual(rotateVector([4,3],0),[4,3]);
 });

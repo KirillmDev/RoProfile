@@ -178,3 +178,49 @@ main.ui-editor{max-width:none;width:min(100%,1840px);margin-inline:auto}
 .ui-editor-custom-viewport label{display:flex;align-items:center;gap:5px;font-size:.8rem}
 .ui-editor-custom-viewport input{width:75px}
 .ui-editor-stage-wrap.is-panning,.ui-editor-stage-wrap.is-panning *{cursor:grabbing}
+.ui-sequence{display:grid;gap:8px;margin-block:10px}
+.ui-sequence-strip{border:1px solid var(--panel-border);border-radius:8px;padding:5px 11px;min-width:0;background:var(--sequence),repeating-conic-gradient(var(--panel) 0% 25%,var(--control-bg) 0% 50%) 0 0/12px 12px}
+.ui-sequence-markers{height:26px;position:relative;touch-action:none}
+.ui-sequence-markers button{position:absolute;top:3px;transform:translateX(-50%);width:17px;height:20px;border:1px solid var(--panel-border);border-radius:4px;background:var(--stop-color),var(--panel);cursor:ew-resize}
+.ui-sequence-markers button[aria-pressed=true]{outline:2px solid var(--accent)}
+.ui-sequence-controls{display:flex;align-items:end;flex-wrap:wrap;gap:5px}
+.ui-sequence-controls label{display:grid;gap:3px;font-size:.75rem;min-width:65px;flex:1}
+.ui-sequence-controls input{min-width:0;width:100%;padding:4px 6px}
+.ui-sequence-controls button{font-size:.74rem;min-height:32px;padding:4px 8px}
+.ui-editor-gradient-ring{position:absolute;border-radius:inherit;pointer-events:none;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude}
+.rp-color-swatches{display:grid;gap:7px}
+.rp-color-swatches:empty{display:none}
+.rp-color-swatch-group{display:flex;gap:4px;flex-wrap:wrap}
+.rp-color-swatch-group span{flex-basis:100%;color:var(--muted);font-size:.75rem}
+.rp-color-swatch-group button{min-width:22px;height:22px;border:1px solid var(--panel-border);border-radius:5px;background:var(--chip-color);cursor:pointer}
+.ui-editor-scale-toolkit>label{display:grid;gap:4px}
+.ui-editor-scale-toolkit>.button,.ui-editor-diagnostics .button{margin-block-end:5px;width:100%;text-align:start}
+.ui-editor-diagnostics:empty{display:none}
+.ui-editor-diagnostics{font-size:.83rem;margin-top:8px}
+.ui-template-thumbnail{display:grid;place-items:center;min-height:72px;margin-block:8px;padding:6px;border-radius:8px;border:1px solid var(--panel-border);background:var(--control-bg)}
+.ui-template-thumbnail[hidden],.ui-template-layer[hidden]{display:none}
+.ui-template-preview{position:relative;max-width:100%;container-type:inline-size}
+.ui-template-layer{position:absolute;display:grid;align-items:center;padding-inline:3px;box-sizing:border-box;overflow:hidden;font-size:clamp(4px,5cqw,10px);line-height:1}
+#ui-editor-workbench .ui-editor-toolbar button[aria-pressed]{margin-inline-start:0}
+#ui-editor-workbench .ui-editor-toolbar .ui-editor-fullscreen{margin-inline-start:auto}
+.ui-editor-resize{position:absolute;width:10px;height:10px;background:#76a9ff;border:1px solid #153562;border-radius:2px;z-index:50;touch-action:none;transform:translate(-50%,-50%)}
+.ui-editor-resize[data-direction=se]{left:100%;top:100%;right:auto;bottom:auto;width:14px;height:14px}
+.ui-editor-resize[data-direction=s]{left:50%;top:100%;cursor:ns-resize}
+.ui-editor-resize[data-direction=sw]{left:0;top:100%;cursor:nesw-resize}
+.ui-editor-resize[data-direction=w]{left:0;top:50%;cursor:ew-resize}
+.ui-editor-resize[data-direction=nw]{left:0;top:0;cursor:nwse-resize}
+.ui-editor-resize[data-direction=n]{left:50%;top:0;cursor:ns-resize}
+.ui-editor-resize[data-direction=ne]{left:100%;top:0;cursor:nesw-resize}
+.ui-editor-resize[data-direction=e]{left:100%;top:50%;cursor:ew-resize}
+.ui-editor-rotate{position:absolute;left:50%;top:-21px;transform:translateX(-50%);width:12px;height:12px;border:2px solid #76a9ff;border-radius:50%;background:var(--control-bg);z-index:50;cursor:crosshair}
+#ui-editor-stage.is-preview .ui-editor-layer{cursor:default;touch-action:auto}
+.ui-editor-coordinates{font-variant-numeric:tabular-nums;font-size:.77rem;color:var(--muted);margin-block:5px 0}
+.ui-editor-gizmo{position:absolute;z-index:110;pointer-events:none}
+.ui-editor-gizmo .ui-editor-resize,.ui-editor-gizmo .ui-editor-rotate{pointer-events:auto;touch-action:none}
+.ui-editor-coordinates{min-height:1.25em}
+.ui-editor-property-controls{display:grid;gap:7px;margin-bottom:10px}
+.ui-editor-property-controls[hidden],.is-filtered-property{display:none!important}
+.ui-editor-property-controls label{display:grid;gap:3px;font-size:.8rem}
+.ui-editor-property-controls .st-help:empty{display:none}
+.ui-editor-property-class{font:600 .78rem ui-monospace,monospace;color:var(--muted)}
+.is-mixed-property::after{content:attr(data-mixed);font-size:.73rem;color:var(--muted)}
