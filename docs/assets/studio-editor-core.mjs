@@ -9,7 +9,17 @@ export const isText=kind=>["TextLabel","TextButton","TextBox"].includes(kind);
 export const isImage=kind=>["ImageLabel","ImageButton"].includes(kind);
 export const fonts=["SourceSans","SourceSansBold","Gotham","GothamBold","Arial","Code"];
 export const fontWeights=["Thin","ExtraLight","Light","Regular","Medium","SemiBold","Bold","ExtraBold","Heavy"];
-export const limit=40;
+export const limit=500;
+export const instanceLimit=2000;
+export const fileLimit=5*1024*1024;
+export const projectLimit=20;
+export function capacityError(nodes,extra=[]){
+ const instances=nodes.length+extra.length;
+ if(instances>instanceLimit)return ["Instance limit exceeded",instances,instanceLimit];
+ const guis=guiCount(nodes)+guiCount(extra);
+ if(guis>limit)return ["GUI object limit exceeded",guis,limit];
+ return null;
+}
 export const paddingSides=["Left","Right","Top","Bottom"];
 export const flexModes=["None","Grow","Shrink","Fill","Custom"];
 export const lineAlignments=["Automatic","Start","Center","End","Stretch"];
@@ -44,7 +54,7 @@ const imageTextureKeys=["rectOffsetX","rectOffsetY","rectSizeX","rectSizeY","sli
  "sliceScale","tileScaleX","tileOffsetX","tileScaleY","tileOffsetY","resampleMode"];
 
 export function restoreNodes(raw,{detached=false}={}){
- if(!Array.isArray(raw)||raw.length>512||guiCount(raw.filter(Boolean))>limit)return null;
+ if(!Array.isArray(raw)||raw.length>instanceLimit||guiCount(raw.filter(Boolean))>limit)return null;
  const known=new Map(),result=[];
  for(const entry of raw){
   if(!entry||typeof entry!=="object")return null;
@@ -100,7 +110,7 @@ export function moveInto(nodes,id,parent){
 export function duplicateBranch(nodes,id){
  const remaining=new Set(removeNode(nodes,id).map(node=>node.id));
  const branch=nodes.filter(node=>!remaining.has(node.id));
- if(!branch.length||guiCount(nodes)+guiCount(branch)>limit||nodes.length+branch.length>512)return null;
+ if(!branch.length||capacityError(nodes,branch))return null;
  const ids=new Map(),used=new Set(nodes.map(node=>node.id));
  let next=1;
  for(const node of branch){
@@ -214,6 +224,8 @@ export function migrateComponents(nodes){
 export function projectGui(nodes,isHidden=()=>false){
  const guis=nodes.filter(node=>!isComponent(node.kind)).map(node=>({...node}));
  const owners=new Map(guis.map(node=>[node.id,node])),byId=new Map(nodes.map(node=>[node.id,node]));
+ const strokeGradients=new Map();
+ for(const node of nodes)if(node.kind==="UIGradient"&&!isHidden(node.id)&&!strokeGradients.has(node.parent))strokeGradients.set(node.parent,node);
  const effects=new Map();
  function first(owner,key){
   if(!effects.has(owner.id))effects.set(owner.id,new Set());
@@ -226,7 +238,7 @@ export function projectGui(nodes,isHidden=()=>false){
   const host=byId.get(parent),owner=owners.get(host?.kind==="UIStroke"?host.parent:parent);
   if(!owner)continue;
   if(kind==="UIStroke"){
-   const child=nodes.find(node=>node.parent===id&&node.kind==="UIGradient"&&!isHidden(node.id));
+   const child=strokeGradients.get(id);
    const gradient=child?.props.Enabled?child.props:null;
    owner.strokes??=[];
    owner.strokes.push({...props,gradient});

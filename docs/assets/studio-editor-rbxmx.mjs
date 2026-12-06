@@ -1,5 +1,5 @@
 import {layoutSchemas,nodeLayout,normalizeLayout} from "./studio-editor-layouts.mjs?v=5";
-import {automaticSizes,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,limit,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp,isComponent,componentSchemas,makeComponent,canParent,guiCount} from "./studio-editor-core.mjs?v=14";
+import {automaticSizes,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,fileLimit,capacityError,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp,isComponent,componentSchemas,makeComponent,canParent,guiCount} from "./studio-editor-core.mjs?v=15";
 
 const escapeXml=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"})[char]);
 const tag=(name,value)=>`<${name}>${value}</${name}>`;
@@ -117,13 +117,22 @@ function sequence(element,size,convert){
  for(let at=0;at<parts.length;at+=size)result.push([Number(parts[at].toFixed(2)),convert(parts.slice(at+1,at+size-1))]);
  return result;
 }
-export function importRbxmx(source,{objects=false}={}){
- if(typeof source!=="string"||source.length>256*1024||/<!\s*(?:DOCTYPE|ENTITY)/i.test(source))return null;
+export function importRbxmx(source,{objects=false,report=()=>{}}={}){
+ if(typeof source!=="string"||source.length>fileLimit||/<!\s*(?:DOCTYPE|ENTITY)/i.test(source))return null;
  const doc=new DOMParser().parseFromString(source,"application/xml"),root=doc.documentElement;
- if(root.tagName!=="roblox"||root.getAttribute("version")!=="4"||doc.querySelector("parsererror"))return null;
+ if(root.tagName!=="roblox"||doc.querySelector("parsererror"))return null;
+ if(root.getAttribute("version")!=="4"){report(["Unsupported project format version",root.getAttribute("version")??"?"]);return null;}
  const nodes=[],omitted=new Set();let screen;
+ if(objects){
+  const raw=[...root.querySelectorAll("Item")];
+  const supported=raw.flatMap(item=>{
+   const kind=item.getAttribute("class");return kinds.includes(kind)||isComponent(kind)?[{kind}]:[];
+  });
+  const failure=capacityError(supported);
+  if(failure){report(failure);return null;}
+ }
  function scan(parent,owner=null,depth=0){
-  if(depth>128||nodes.length>=512)throw Error("Hierarchy");
+  if(depth>2000)throw Error("Hierarchy");
   for(const entry of parent.children){
    if(entry.tagName!=="Item")continue;
    const kind=entry.getAttribute("class");
@@ -153,7 +162,7 @@ export function importRbxmx(source,{objects=false}={}){
     nodes.push(component);scan(entry,component.id,depth+1);continue;
    }
    if(!kinds.includes(kind)){omitted.add(kind);continue;}
-   if(guiCount(nodes)>=limit)throw Error("Limit");
+
    const node=makeNode(nodes.length+1,kind,owner),props=direct(entry,"Properties");
    const assign=(name,keys,parts)=>{const field=read(props,name);if(field)values(field,parts).forEach((v,i)=>{node[keys[i]]=v;});};
    assign("Position",["xScale","x","yScale","y"],["XS","XO","YS","YO"]);

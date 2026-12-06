@@ -1,7 +1,6 @@
-import {paddedSize,restoreScreenGui,bounds,clamp,canContain,limit,makeNode,restoreNodes,removeNode,exportLayout,logicalNodeSize,isComponent,canParent,guiCount} from "./studio-editor-core.mjs?v=14";
+import {paddedSize,restoreScreenGui,bounds,clamp,canContain,capacityError,fileLimit,makeNode,restoreNodes,removeNode,exportLayout,logicalNodeSize,isComponent,canParent,kinds} from "./studio-editor-core.mjs?v=15";
 
-export const projectLimit=8;
-export const fileLimit=256*1024;
+export {projectLimit,fileLimit} from "./studio-editor-core.mjs?v=15";
 const format="roprofile.ui-editor";
 const version=10;
 const addedInV8=new Set(["paddingLeftScale","paddingRightScale","paddingTopScale","paddingBottomScale","flexEnabled","flexMode","flexGrow","flexShrink","flexAlignment"]);
@@ -17,13 +16,19 @@ export function normalizePalette(raw){
  if(!Array.isArray(raw)||raw.length>paletteLimit||raw.some(value=>typeof value!=="string"||!/^#[0-9a-f]{6}$/i.test(value)))return null;
  return [...new Set(raw.map(value=>value.toLowerCase()))];
 }
-export function encodeProject(kind,name,nodes,palette,screen){
- return JSON.stringify({format,version:nodes.some(node=>isComponent(node.kind))?version:9,kind,name,nodes,...(kind==="project"&&palette?.length?{palette}:{}),...(kind==="project"&&screen?{screen}:{})},null,2);
+export function encodeProject(kind,name,nodes,palette,screen,indent=2){
+ return JSON.stringify({format,version:nodes.some(node=>isComponent(node.kind))?version:9,kind,name,nodes,...(kind==="project"&&palette?.length?{palette}:{}),...(kind==="project"&&screen?{screen}:{})},null,indent);
 }
-export function decodeProject(text){
+export function decodeProject(text,report=()=>{}){
  if(typeof text!=="string"||text.length>fileLimit)return null;
  try{
   const {format:tag,version:v,kind,name,nodes:data,palette:rawPalette,screen:rawScreen}=JSON.parse(text);
+  if(tag===format&&Number.isInteger(v)&&(v<1||v>version)){report(["Unsupported project format version",v]);return null;}
+  if(tag===format&&Array.isArray(data)&&data.every(node=>node&&typeof node.kind==="string")){
+   const failure=capacityError(data);
+   if(failure){report(failure);return null;}
+   if(data.some(node=>!isComponent(node.kind)&&!kinds.includes(node.kind))){report(["Unsupported Roblox object classes"]);return null;}
+  }
   if(tag!==format||![1,2,3,4,5,6,7,8,9,version].includes(v)||!["project","branch"].includes(kind)||typeof name!=="string"||!name.trim()||name.length>80)return null;
   const fields=Object.keys(makeNode(1,"Frame",null)).filter(key=>(v!==1||!addedInV2.has(key))&&(v>=3||!addedInV3.has(key))&&(v>=4||!addedInV4.has(key))&&(v>=5||!addedInV5.has(key))&&(v>=6||key!=="layout")&&(v>=9||!["automaticSize","strokeEnabled"].includes(key))&&(v>=8||!addedInV8.has(key))&&(v>=7||!["uiScale","paddingLeft","paddingRight","paddingTop","paddingBottom"].includes(key)));
   if(!Array.isArray(data)||data.some(node=>!node||(isComponent(node.kind)?v<10:fields.some(key=>!Object.hasOwn(node,key)))))return null;
@@ -40,7 +45,7 @@ export function branchNodes(nodes,id){
  return nodes.filter(node=>!rest.has(node.id)).map(node=>node.id===id?{...node,parent:null}:node);
 }
 export function insertBranch(nodes,branch,parent){
- if(!branch.length||guiCount(nodes)+guiCount(branch)>limit||nodes.length+branch.length>512)return null;
+ if(!branch.length||capacityError(nodes,branch))return null;
  const destination=nodes.find(node=>node.id===parent);
  if((parent!==null&&!destination)||!branch.filter(node=>node.parent===null).every(node=>canParent(node.kind,destination?.kind??null)))return null;
  const used=new Set(nodes.map(node=>node.id)),ids=new Map();
@@ -111,20 +116,22 @@ export function scaleNode(node,[width,height],scope="both",unit="scale"){
 
 const luauMarker="-- RoProfile UI project: ";
 export function encodeLuauProject(name,nodes,palette,screen){
- const data=new TextEncoder().encode(JSON.stringify(JSON.parse(encodeProject("project",name,nodes,palette,screen))));
+ const data=new TextEncoder().encode(encodeProject("project",name,nodes,palette,screen,0));
  let binary="";
  for(const byte of data)binary+=String.fromCharCode(byte);
  return luauMarker+btoa(binary)+"\n"+exportLayout(nodes,screen);
 }
-export function decodeLuauProject(text){
+export function decodeLuauProject(text,report=()=>{}){
  if(typeof text!=="string"||text.length>fileLimit||!text.startsWith(luauMarker))return null;
  const lineBreak=text.indexOf("\n");
  if(lineBreak<0)return null;
  const code=text.slice(lineBreak+1).replace(/\r\n/g,"\n").trimEnd();
  try{
   const binary=atob(text.slice(luauMarker.length,lineBreak).trim());
-  const data=decodeProject(new TextDecoder("utf-8",{fatal:true}).decode(Uint8Array.from(binary,c=>c.charCodeAt(0))));
-  const version=JSON.parse(new TextDecoder().decode(Uint8Array.from(binary,c=>c.charCodeAt(0)))).version;
+  const source=new TextDecoder("utf-8",{fatal:true}).decode(Uint8Array.from(binary,c=>c.charCodeAt(0)));
+  const data=decodeProject(source,report);
+  if(!data)return null;
+  const version=JSON.parse(source).version;
   return data?.kind==="project"&&(version<9||exportLayout(data.nodes,data.screen)===code)?data:null;
  }catch{return null;}
 }

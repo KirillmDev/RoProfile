@@ -157,3 +157,6 @@ The branch starts from 5a0b8f3. Gradient and floating panel regression coverage 
 The review branch tracks browser typography and Responsive UI Check changes. See UI_EDITOR_2_PROGRESS.md for the Nova Supply Shop comparison limits and the native Studio verification still needed.
 
 PR #60 received native Nova Supply Shop acceptance at matched desktop and phone layout sizes. Remaining font metric differences are tracked in UI_EDITOR_2_PROGRESS.md.
+
+### Project capacity review
+The branch starts from the published rendering update (3e47d43). See UI_EDITOR_2_PROGRESS.md for scope and QA.

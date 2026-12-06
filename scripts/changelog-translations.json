@@ -1,4 +1,12 @@
 {
+  "RoProfile UI Editor 2.0 — Project capacity — 2026-12-06": {
+    "ru": "RoProfile UI Editor 2.0 — вместимость проектов — 2026-12-06",
+    "uk": "RoProfile UI Editor 2.0 — місткість проєктів — 2026-12-06"
+  },
+  "Expanded project capacity to 500 GUI objects and 2,000 instances, with larger imports, browser storage for large workspaces and a Project Usage panel.": {
+    "ru": "Лимиты выросли до 500 GUI-объектов и 2 000 экземпляров. Добавили импорт крупных файлов, хранилище для больших рабочих пространств и панель ресурсов проекта.",
+    "uk": "Ліміти зросли до 500 GUI-об’єктів і 2 000 екземплярів. Додали імпорт великих файлів, сховище для великих робочих просторів і панель ресурсів проєкту."
+  },
   "RoProfile UI Editor 2.0 — Rendering accuracy — 2026-12-06": {
     "ru": "RoProfile UI Editor 2.0 — точность рендеринга — 2026-12-06",
     "uk": "RoProfile UI Editor 2.0 — точність рендерингу — 2026-12-06"

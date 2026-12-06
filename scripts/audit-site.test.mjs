@@ -830,3 +830,33 @@ test("explicit GUI components preserve identities, legacy effects and detached b
   assert.deepEqual(decodeProject(encodeProject("project","Shop",valid)).nodes,valid,kind);
  }
 });
+
+test("editor capacity accepts large projects and rejects explicit count and version overflow",async()=>{
+ const {limit,instanceLimit,fileLimit,projectLimit,makeNode,makeComponent,restoreNodes,capacityError}=await import("../docs/assets/studio-editor-core.mjs");
+ const {encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,insertBranch}=await import("../docs/assets/studio-editor-projects.mjs");
+ assert.deepEqual([limit,instanceLimit,fileLimit,projectLimit],[500,2000,5242880,20]);
+ for(const count of [50,100,250,500]){
+  const nodes=[];
+  for(let i=0;i<count;i++){
+   const id=i*4+1,kind=i%5===0?"Frame":i%5===1?"ImageLabel":"TextLabel";
+   const parent=i%5===0?null:(i-i%5)*4+1;
+   nodes.push({...makeNode(id,kind,parent),name:"Upgrade "+i,radius:0},
+    makeComponent(id+1,"UICorner",id),makeComponent(id+2,"UIStroke",id),
+    makeComponent(id+3,"UIGradient",id+2));
+  }
+  assert.equal(restoreNodes(nodes).length,count*4);
+  for(const [encode,decode] of [[(name,nodes)=>encodeProject("project",name,nodes),decodeProject],[encodeLuauProject,decodeLuauProject]]){
+   const file=encode("Upgrades",nodes);
+   assert.ok(Buffer.byteLength(file)<=fileLimit);
+   assert.deepEqual(decode(file)?.nodes,nodes);
+  }
+  if(count===500){
+   assert.equal(capacityError(nodes,[makeNode(2001,"Frame",null)])[0],"Instance limit exceeded");
+   assert.equal(capacityError(nodes.filter(x=>x.kind==="Frame"||x.kind==="TextLabel"||x.kind==="ImageLabel"),[makeNode(2001,"Frame",null)])[0],"GUI object limit exceeded");
+   assert.equal(insertBranch(nodes,[makeNode(1,"Frame",null)],null),null);
+  }
+ }
+ let error;
+ assert.equal(decodeProject(JSON.stringify({format:"roprofile.ui-editor",version:999}),value=>{error=value;}),null);
+ assert.deepEqual(error,["Unsupported project format version",999]);
+});
