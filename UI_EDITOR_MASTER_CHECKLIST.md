@@ -46,3 +46,16 @@ IDs are stable. Keep released and blocked items. A green workflow is evidence on
 | TOOL-04 | Color alpha, eyedropper, keyboard/touch and gradient gestures | Partially implemented | Color picker and sequence editor; complete gesture and picker coverage remains |
 
 Historical acceptance details are retained in [UI_EDITOR_2_PROGRESS.md](UI_EDITOR_2_PROGRESS.md) and [UI_EDITOR_2_RC_TEST.md](UI_EDITOR_2_RC_TEST.md).
+
+## Acceptance evidence
+
+The main status stays open until the applicable implementation and checks are complete. The browser column tracks the editor itself. Studio checks track Roblox engine behavior independently.
+
+| IDs | Browser implementation | Chromium scenarios | Roblox Studio |
+|---|---|---|---|
+| GUI-02–05 | GUI and component layouts, preferences, computed properties, scrubbing and keyboard navigation | Category move and export invariance covered by existing suite. Reload, discard, reset, scrubbing and computed properties have targeted scenarios in the workspace suite. Per-class layout and locale matrix need additional evidence. | — |
+| BAR-02–03 | Reorder, group and separator preferences, live draft, Cancel and Reset | Existing Cancel regression. Apply, group order, visibility across reload and reset are exercised by the workspace suite. Locale and drag matrix remain open. | — |
+| VIEW-03–04 | Anchor, dimensions, guide controls and screen-space measurement | Existing rotated selection and overlay captures. Independent toggle and exact line-position coverage remains open. | Compare engine coordinates at the same viewport, insets and UIScale. |
+| UI-02–03 | Shared rename dialog, context menu and keyboard access | Targeted Escape, Cancel and Shift+F10 scenarios. Native text-field menu and pointer behavior need additional checks. | — |
+| EXP-02, WIN-01, UI-01 | Shared controls and window commands | Workspace suite covers representative tools. Individual visual acceptance of every window remains open. | — |
+| API-02–04 | RichText subset, AutoButtonColor feedback, text and scrolling fields, and stroke modes. Selection references remain open. | Existing format and preview regressions. Targeted round trips for remaining fields and rich text behavior need additional coverage. | Check engine text and stroke rendering, scrolling state and exported properties with Advanced GUI. |
