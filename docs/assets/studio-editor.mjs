@@ -11,7 +11,7 @@ import {builtinTemplates} from "./studio-editor-templates.mjs?v=11";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=12";
-import {tr as translate} from "./locales.mjs?v=2.4.64";
+import {tr as translate} from "./locales.mjs?v=2.4.65";
 import {automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=15";
 
 const $=selector=>document.querySelector(selector);
@@ -677,10 +677,42 @@ function placeAnchorIndicator(node,layer){
  marker.style.top=box.top+box.height/2-canvas.top+dy+"px";
  stage.append(marker);
 }
+function placeMeasurements(node,layer){
+ stage.querySelector(".ui-editor-measurements")?.remove();
+ if(previewMode||!node||!layer?.getClientRects().length)return;
+ if(!editorPrefs.dimensionsOverlay&&!editorPrefs.distanceIndicators)return;
+ const geometry=renderedGeometry.get(layer),canvas=stage.getBoundingClientRect(),box=layer.getBoundingClientRect();
+ const zoom=canvas.width/dimensions()[0];
+ if(!geometry||!zoom)return;
+ const host=document.createElement("div");host.className="ui-editor-measurements";host.setAttribute("aria-hidden","true");
+ const position=(element,x,y)=>Object.assign(element.style,{left:x-canvas.left+"px",top:y-canvas.top+"px"});
+ const cx=box.left+box.width/2,cy=box.top+box.height/2;
+ if(editorPrefs.dimensionsOverlay){
+  const label=document.createElement("span");
+  label.className="ui-editor-measure-size";
+  label.textContent=geometry.size.map(Math.round).join(" × ");
+  position(label,cx,box.bottom+8);host.append(label);
+ }
+ if(editorPrefs.distanceIndicators){
+  const parent=layer.parentElement.getBoundingClientRect();
+  for(const [axis,x,y,length] of [
+   ["x",parent.left,cy,box.left-parent.left],["x",box.right,cy,parent.right-box.right],
+   ["y",cx,parent.top,box.top-parent.top],["y",cx,box.bottom,parent.bottom-box.bottom]
+  ]){
+   if(length<20)continue;
+   const line=document.createElement("span"),label=document.createElement("span");
+   line.className="ui-editor-measure-distance";line.dataset.axis=axis;
+   position(line,x,y);line.style[axis==="x"?"width":"height"]=length+"px";
+   label.textContent=Math.round(length/zoom);line.append(label);host.append(line);
+  }
+ }
+ stage.append(host);
+}
 function placeGizmo(){
  placeSelectionOutlines();
  const node=selected(),layer=stage.querySelector(`[data-node="${active}"]`);
  placeAnchorIndicator(node,layer);
+ placeMeasurements(node,layer);
  let gizmo=stage.querySelector(".ui-editor-gizmo");
  if(previewMode||!node||layoutManaged(node)||!layer?.getClientRects().length||isLocked(node.id)){gizmo?.remove();return;}
  const groupItems=groupTargets(node),guis=projectGui(nodes);
@@ -2865,7 +2897,7 @@ function updateRulers(width,height,zoom){
   const ruler=document.createElement("div");ruler.dataset.axis=axis;
   for(let value=0;value<length;value+=interval){
    const mark=document.createElement("span");
-  mark.classList.toggle("is-primary",node.id===active);mark.textContent=value;
+   mark.textContent=value;
    mark.style[axis==="x"?"left":"top"]=100*value/length+"%";ruler.append(mark);
   }
   rulerOverlay.append(ruler);
@@ -3436,7 +3468,7 @@ function renderStatus(){
 function resetPropertyColumn(){setColumnWidth(50,true);}
 const settingsKey="roprofile.ui-editor.workspace.v1";
 const editorDefaults={scale:100,text:13,density:"Comfortable",icons:17,buttons:36,toolbarMode:"Classic",tips:true,
- animation:true,lines:true,branches:true,zoomSpeed:10,floatPanels:true,rememberPanels:true,restore:true,menus:true,thumbnails:true,thumbnailNotice:true,anchorIndicator:true,dimensionsOverlay:true,resizeHandles:true,rotationHandle:true,alignmentGuides:true,propertyDensity:"Comfortable",propertyTypes:false,propertyTips:true,propertyModified:false};
+ animation:true,lines:true,branches:true,zoomSpeed:10,floatPanels:true,rememberPanels:true,restore:true,menus:true,thumbnails:true,thumbnailNotice:true,anchorIndicator:true,dimensionsOverlay:true,distanceIndicators:false,resizeHandles:true,rotationHandle:true,alignmentGuides:true,propertyDensity:"Comfortable",propertyTypes:false,propertyTips:true,propertyModified:false};
 const editorPrefs={...editorDefaults};
 let launchSaved=false;
 try{
@@ -3620,7 +3652,7 @@ for(const [key,label,field,range] of [["grid","Show grid",grid],["snap","Snap to
  });
 }
 for(const [key,label] of [["anchorIndicator","Show AnchorPoint Indicator"],["dimensionsOverlay","Show Object Dimensions"],
- ["resizeHandles","Show Resize Handles"],["rotationHandle","Show Rotation Handle"],["alignmentGuides","Show Alignment Guides"]])
+ ["resizeHandles","Show Resize Handles"],["rotationHandle","Show Rotation Handle"],["alignmentGuides","Show Alignment Guides"],["distanceIndicators","Show Distance Indicators"]])
  setting(canvasSettings,key,label);
 setting(canvasSettings,"thumbnailNotice","Show Image Preview Labels",undefined,()=>editorPrefs.thumbnailNotice,value=>{editorPrefs.thumbnailNotice=value;renderStage();});
 setting(canvasSettings,"zoomSpeed","Zoom step (%)",[2,30]);

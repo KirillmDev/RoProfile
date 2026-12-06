@@ -24,7 +24,7 @@ IDs are stable. Keep released and blocked items. A green workflow is evidence on
 | VIEW-01 | Cursor zoom, pointer pan, fit/reset, focus, snap, rulers, marquee and object editing | Completed and tested | workspace and components Chromium regressions |
 | VIEW-02 | Independent selection outline and transformed nested asset placement | Completed and tested | workspace Chromium geometry fixture; dispatched drag events |
 | VIEW-03 | AnchorPoint marker, handles, guides and image labels settings | Implemented but unverified | studio-editor.mjs and CSS; pure Preview hides overlays |
-| VIEW-04 | Distance indicators | Not implemented | alignment guides are available |
+| VIEW-04 | Distance indicators and object dimensions | Implemented but unverified | distances are measured between screen-space bounds relative to the parent; labels suppressed in pure Preview |
 | WIN-01 | Shared window chrome, move, resize, maximize/restore/reset and bounds | Partially implemented | shared showPanel; exhaustive manual window audit remains |
 | UI-01 | Common design components, themes, density, contrast and every floating tool audit | Partially implemented | studio-editor-controls.mjs and CSS; specialized controls remain |
 | UI-02 | Rename project and object with cancellation, unchanged and empty input, and no workspace shift | Partially implemented | shared rename dialog for project and object, Chromium verification pending |

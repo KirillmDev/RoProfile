@@ -155,10 +155,10 @@ try{
  const propertiesCustomizer=dialog("Customize Properties");
  await capture("RoProfile-Customize-Properties");
  await button("Add category",propertiesCustomizer).click();
- const category=propertiesCustomizer.locator("fieldset").filter({has:propertiesCustomizer.getByLabel("Category name",{exact:true})});
+ const category=propertiesCustomizer.locator("fieldset").filter({has:page.getByLabel("Category name",{exact:true})});
  await category.getByLabel("Category name",{exact:true}).fill("Geometry QA");
  await category.getByLabel("Category name",{exact:true}).blur();
- const propertyRow=propertiesCustomizer.locator(".ui-editor-layout-row").filter({has:propertiesCustomizer.locator('input[name="rotation"]')});
+ const propertyRow=propertiesCustomizer.locator(".ui-editor-layout-row").filter({has:page.locator('input[name="rotation"]')});
  await propertyRow.dragTo(category.locator("legend"));
  await category.locator('input[name="rotation"]').waitFor();
  await capture("RoProfile-Properties-Cross-Category");
@@ -166,6 +166,7 @@ try{
  await propertiesCustomizer.waitFor({state:"detached"});
  await button("Canvas",settings).click();
  await settings.getByLabel("Show AnchorPoint Indicator").check();
+ await settings.getByLabel("Show Distance Indicators").check();
  await capture("RoProfile-Canvas-Settings");
  await close("Editor settings");
  const edit=page.locator(".ui-editor-menus details").nth(1);
@@ -381,6 +382,7 @@ try{
  assert.ok(Math.abs(inserted.x-80)<=1&&Math.abs(inserted.y-50)<=1,"DragEvent rounds client coordinates to CSS pixels");
  await row(102).click();
  await page.locator(".ui-editor-anchor-marker").waitFor();
+ await page.locator(".ui-editor-measure-size").waitFor();
  await capture("RoProfile-AnchorPoint-Indicator");
  await capture("RoProfile-Rotated-Selection-1366");
  await menu("Help","What's New");

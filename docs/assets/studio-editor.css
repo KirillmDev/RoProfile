@@ -993,3 +993,11 @@ body.roprofile-workspace-open{overflow:hidden;overscroll-behavior:none}
 .ui-editor-layout-row select{max-width:130px}
 
 #ui-editor-workbench .ui-editor-toolbar-group.no-group-separator{border-inline-start-color:transparent}
+
+.ui-editor-measurements{position:absolute;inset:0;z-index:123;pointer-events:none}
+.ui-editor-measure-size,.ui-editor-measure-distance>span{color:var(--text);background:var(--panel);border:1px solid var(--panel-border);border-radius:4px;padding:0 4px;font:11px/16px system-ui,sans-serif;white-space:nowrap}
+.ui-editor-measure-size{position:absolute;transform:translateX(-50%)}
+.ui-editor-measure-distance{position:absolute;border:0 solid var(--accent)}
+.ui-editor-measure-distance[data-axis=x]{border-top-width:1px}
+.ui-editor-measure-distance[data-axis=y]{border-left-width:1px}
+.ui-editor-measure-distance>span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}

@@ -2203,3 +2203,6 @@ Object.assign(dictionaries.uk,{"Show group separator":"Показувати ро
 
 Object.assign(dictionaries.ru,{"Add category":"Добавить категорию","New category":"Новая категория","Category name":"Название категории","Delete category":"Удалить категорию"});
 Object.assign(dictionaries.uk,{"Add category":"Додати категорію","New category":"Нова категорія","Category name":"Назва категорії","Delete category":"Видалити категорію"});
+
+dictionaries.ru["Show Distance Indicators"]="Показывать расстояния";
+dictionaries.uk["Show Distance Indicators"]="Показувати відстані";
