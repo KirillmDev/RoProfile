@@ -339,7 +339,8 @@ try{
   const data=JSON.parse(localStorage.getItem("roprofile.ui-editor.projects.v2"));
   return data.projects[0].nodes.find(node=>node.image==="129881610753906");
  });
- assert.deepEqual([inserted.parent,inserted.x,inserted.y],[102,80,50]);
+ assert.equal(inserted.parent,102);
+ assert.ok(Math.abs(inserted.x-80)<=1&&Math.abs(inserted.y-50)<=1,"DragEvent rounds client coordinates to CSS pixels");
  await row(102).click();
  await capture("RoProfile-Rotated-Selection-1366");
  assert.deepEqual(errors,[]);
