@@ -1415,7 +1415,7 @@ function installInspectorInputNavigation(){
   const summary=event.target.closest("summary");
   const section=summary?.parentElement,id=section?.dataset.inspectorCategory;
   if(!id||event.defaultPrevented||!editorPrefs.propertyRememberOpen)return;
-  queueMicrotask(()=>{
+  setTimeout(()=>{
    inspectorOpen.set(id,section.open);
    try{localStorage.setItem(inspectorOpenKey,JSON.stringify([...inspectorOpen]));}catch{}
   });
