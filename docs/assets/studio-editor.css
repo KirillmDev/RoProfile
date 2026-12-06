@@ -818,3 +818,41 @@ body.roprofile-workspace-open{overflow:hidden;overscroll-behavior:none}
 .ui-library-results img,.ui-library-detail img{width:100%;height:62px;object-fit:contain}
 .ui-library-detail img{width:80px}
 .ui-library-results span,.ui-library-detail p{color:var(--muted);font-size:.85em}
+
+/* Shared workspace surfaces and interaction states. */
+#ui-editor-workbench {
+ --editor-shell:color-mix(in srgb,var(--panel) 56%,var(--control-bg));
+ --editor-header:color-mix(in srgb,var(--panel) 86%,var(--text));
+ --editor-divider:color-mix(in srgb,var(--panel-border) 76%,transparent);
+ --editor-window-shadow:0 12px 34px #0004;
+ background:var(--editor-shell);
+}
+#ui-editor-workbench :is(.ui-editor-titlebar,.ui-editor-footer){
+ background:var(--editor-shell);
+ color:var(--text);
+}
+#ui-editor-workbench .ui-editor-titlebar strong{letter-spacing:.01em}
+#ui-editor-workbench .ui-editor-toolbar{background:var(--panel);border-color:var(--editor-divider)}
+#ui-editor-workbench .ui-editor-toolbar>.ui-editor-toolbar-group{align-self:stretch}
+#ui-editor-workbench .ui-editor-layout>.ui-editor-panel{border-color:var(--editor-divider)}
+#ui-editor-workbench .ui-editor-layout>.ui-editor-panel>h2,
+#ui-editor-workbench .ui-editor-canvas-head{
+ border-bottom:1px solid var(--editor-divider);
+ padding-bottom:var(--editor-gap);
+ margin-bottom:var(--editor-gap);
+}
+#ui-editor-workbench .ui-editor-stage-wrap{background:var(--editor-shell)}
+#ui-editor-workbench .ui-editor-explorer-tools .ui-editor-icon-action{margin:0}
+#ui-editor-workbench :is(.ui-editor-tree-search,.ui-editor-property-controls) input{background:var(--control-bg)}
+#ui-editor-workbench .ui-editor-floating{box-shadow:var(--editor-window-shadow);border-color:var(--panel-border)}
+#ui-editor-workbench .ui-editor-panel-header{padding-block:var(--editor-gap);margin-bottom:var(--editor-gap)}
+#ui-editor-workbench .ui-editor-panel-header :is(h2,h3){color:var(--text)}
+#ui-editor-workbench .ui-editor-footer{border-top:1px solid var(--editor-divider);padding-top:var(--editor-gap)}
+#ui-editor-workbench .ui-editor-usage-trigger{margin-inline-end:auto}
+#ui-editor-workbench :is(.ui-library-results,.ui-editor-template-cards){align-items:stretch}
+#ui-editor-workbench :is(.ui-library-results,.ui-editor-template-cards) .button{height:100%;align-content:start}
+.ui-library-results img,.ui-library-detail img{
+ background:repeating-conic-gradient(var(--control-bg) 0 25%,var(--panel) 0 50%) 0 0/12px 12px;
+ border-radius:var(--editor-corner);
+ padding:6px;
+}

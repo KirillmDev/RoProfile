@@ -1,4 +1,5 @@
-import {createAssetLibrary,loadEditorLibrary,packagedImage} from "./studio-editor-library.mjs?v=1";
+import {createEditorControls} from "./studio-editor-controls.mjs?v=1";
+import {createAssetLibrary,loadEditorLibrary,packagedImage} from "./studio-editor-library.mjs?v=2";
 import {parseImageAsset,thumbnailLoader,readAssetCatalog,imageApiOrigin} from "./studio-editor-images.mjs?v=3";
 import {layoutSchemas,nodeLayout,layoutBoxes} from "./studio-editor-layouts.mjs?v=5";
 import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=10";
@@ -43,23 +44,7 @@ nest.closest("label").classList.add("rp-check-label");
 for(const [element,image] of [[$(".ui-editor-layers h2"),"Layers"],[$(".ui-editor-canvas-head h2"),"Monitor"],[form.previousElementSibling,"Settings"],[$('label[for="ui-editor-code"]'),"Code"],[$("#ui-editor-copy"),"Copy"],[remove,"Trash"]]){
  if(element)addIcon(element,image);
 }
-function control(name,label,type,options=[]){
- const wrapper=document.createElement("label"),title=document.createElement("span");
- title.textContent=tr(label);
- const input=document.createElement(type==="select"?"select":"input");
- input.name=name;
- if(type==="select"){
-  input.setAttribute("aria-label",tr(label));
-  for(const option of options)input.add(new Option(tr((name==="fontWeight"||name==="fontStyle"||name==="gradientTarget"?"UI editor ":"")+option),option));
- }else input.type=type;
- if(type!=="checkbox")input.classList.add("rp-tool-field");
- if(type==="checkbox"){
-  wrapper.classList.add("rp-check-label");
-  input.classList.add("rp-check");
-  wrapper.append(input,title);
- }else wrapper.append(title,input);
- return [wrapper,input];
-}
+const {action,control,compactAction}=createEditorControls({tr,addIcon});
 function section(label,specs,host=form){
  const group=document.createElement("details"),heading=document.createElement("summary"),grid=document.createElement("div");
  heading.textContent=tr(label==="Gradient"?"UI editor Gradient":label);addIcon(heading,({Object:"Layers",Transform:"Grid","Layer appearance":"Eye",Typography:"Message",Image:"Image",Scrolling:"List",FontFace:"Message",Gradient:"Grid","Canvas group":"Layers",Behavior:"Settings","Size constraints":"Grid","Text size constraints":"Message","Text input":"Message","Spacing and scale":"EditorPadding","Flex item":"EditorMove","Automatic sizing":"Maximize","Layout component":"List"})[label]??"Layers");grid.className="ui-editor-fields";
@@ -268,10 +253,6 @@ projectTools.className="ui-editor-panel ui-projects";
 projectStatus.setAttribute("role","status");projectStatus.className="st-help";
 const [projectLabel,projectChoice]=control("project","Project","select");
 const [projectNameLabel,projectName]=control("project-name","Project name","text");projectName.maxLength=80;
-function action(label,image,handler){
- const button=document.createElement("button");button.type="button";button.className="button button-outline";
- button.textContent=tr(label);addIcon(button,image);button.onclick=handler;return button;
-}
 const projectActions=document.createElement("div");projectActions.className="ui-project-actions";
 const newButton=action("New project","Plus",()=>{addProject(tr("Untitled project"),[]);projectTools.hidden=false;projectName.focus();});
 const deleteButton=action("Delete project","Trash",()=>{
@@ -1938,20 +1919,38 @@ async function openImageToolbox(){
  if(imageToolbox.open&&toolboxSource.value==="RoProfile Assets")showToolboxResults();
 }
 const imageDragType="application/x-roprofile-image-id";
+const libraryDragType="application/x-roprofile-library-image";
 stage.addEventListener("dragover",event=>{
- if(!previewMode&&event.dataTransfer.types.includes(imageDragType))event.preventDefault();
+ if(!previewMode&&(event.dataTransfer.types.includes(imageDragType)||event.dataTransfer.types.includes(libraryDragType)))event.preventDefault();
 });
 stage.addEventListener("drop",event=>{
- if(previewMode||!event.dataTransfer.types.includes(imageDragType))return;
+ const packaged=event.dataTransfer.types.includes(libraryDragType);
+ if(previewMode||!packaged&&!event.dataTransfer.types.includes(imageDragType))return;
  event.preventDefault();
- const asset=parseImageAsset(event.dataTransfer.getData(imageDragType));
- if(!asset||asset.store)return;
+ const asset=parseImageAsset(event.dataTransfer.getData(packaged?libraryDragType:imageDragType));
+ if(!asset||asset.store||packaged&&!packagedImage(asset.id))return;
+ if(packaged){
+  const ratio=stage.getBoundingClientRect().width/dimensions()[0];
+  for(let layer=event.target.closest(".ui-editor-layer");layer;layer=layer.parentElement.closest(".ui-editor-layer")){
+   const id=Number(layer.dataset.node),host=nodes.find(node=>node.id===id);
+   const geometry=renderedGeometry.get(layer);
+   if(!host||!geometry||!canContain(host.kind)||isLocked(id)||host.kind==="ScrollingFrame"||parentRotation(host)+host.rotation!==0||nodeLayout(host))continue;
+   const bounds=layer.getBoundingClientRect(),scale=ratio*geometry.ownScale*geometry.ancestorScale;
+   const rendered=projectGui(nodes).find(node=>node.id===id);
+   if(nodeLayout(rendered))continue;
+   const [left,,top]=paddingInsets(rendered,...geometry.size);
+   applyToolbox("ImageLabel",{parent:id,x:clamp("x",(event.clientX-bounds.left)/scale-left),
+    y:clamp("y",(event.clientY-bounds.top)/scale-top)},asset);
+   assetLibrary.dropped(asset.id);return;
+  }
+ }
  const rect=stage.getBoundingClientRect(),[width,height]=dimensions();
  const [left,top]=screenPreviewRegions(width,height,currentScreen().ScreenInsets).layout;
  applyToolbox("ImageLabel",{
   x:clamp("x",(event.clientX-rect.left)/rect.width*width-left),
   y:clamp("y",(event.clientY-rect.top)/rect.height*height-top)
  },asset);
+ if(packaged)assetLibrary.dropped(asset.id);
 });
 let insertTarget;
 const canInsertChild=kind=>[...kinds,...Object.keys(componentSchemas)].some(child=>canParent(child,kind));
@@ -2783,18 +2782,27 @@ function updateZoom(){
  canvasViewport.classList.toggle("is-fit",zoom===null);
  updateRulers(width,height,effective);
 }
-function zoomBy(delta){
+let viewX=0,viewY=0;
+function offsetCanvas(x,y){
+ viewX=x;viewY=y;stage.style.translate=x+"px "+y+"px";
+}
+function zoomBy(delta,point){
+ const before=stage.getBoundingClientRect();
  const current=Number(zoomBadge.textContent.replace("%",""))/100||1;
- zoom=Math.min(2,Math.max(.1,Math.round((current+delta)*100)/100));updateZoom();placeGizmo();
+ const next=Math.min(2,Math.max(.1,Math.round((current+delta)*100)/100));
+ if(zoom===next)return;
+ zoom=next;updateZoom();
+ if(point&&before.width&&before.height){
+  const after=stage.getBoundingClientRect();
+  offsetCanvas(viewX+point.x-after.left-(point.x-before.left)/before.width*after.width,
+   viewY+point.y-after.top-(point.y-before.top)/before.height*after.height);
+ }
+ placeGizmo();
 }
 canvasViewport.addEventListener("wheel",event=>{
  if(!(event.ctrlKey||event.metaKey)||event.deltaY===0)return;
  event.preventDefault();
- const before=stage.getBoundingClientRect(),x=(event.clientX-before.left)/before.width,y=(event.clientY-before.top)/before.height;
- zoomBy((event.deltaY<0?1:-1)*editorPrefs.zoomSpeed/100);
- const after=stage.getBoundingClientRect();
- canvasViewport.scrollLeft+=after.left+x*after.width-event.clientX;
- canvasViewport.scrollTop+=after.top+y*after.height-event.clientY;
+ zoomBy((event.deltaY<0?1:-1)*editorPrefs.zoomSpeed/100,{x:event.clientX,y:event.clientY});
 },{passive:false});
 let pan,spacePan=false;
 workbench.addEventListener("keydown",event=>{
@@ -2809,21 +2817,20 @@ window.addEventListener("blur",()=>{
 canvasViewport.addEventListener("pointerdown",event=>{
  if(pan||event.button!==1&&!(event.button===0&&(spacePan||editorTool==="pan")))return;
  event.preventDefault();
- pan={id:event.pointerId,x:event.clientX,y:event.clientY,left:canvasViewport.scrollLeft,top:canvasViewport.scrollTop};
+ pan={id:event.pointerId,x:event.clientX,y:event.clientY,left:viewX,top:viewY};
  canvasViewport.setPointerCapture(event.pointerId);
  canvasViewport.classList.add("is-panning");
 });
 canvasViewport.addEventListener("pointermove",event=>{
  if(!pan||!canvasViewport.hasPointerCapture(event.pointerId))return;
- canvasViewport.scrollLeft=pan.left+pan.x-event.clientX;
- canvasViewport.scrollTop=pan.top+pan.y-event.clientY;
+ offsetCanvas(pan.left+event.clientX-pan.x,pan.top+event.clientY-pan.y);
 });
 for(const type of ["pointerup","pointercancel","lostpointercapture"])canvasViewport.addEventListener(type,event=>{
  if(pan?.id!==event.pointerId)return;
  pan=null;canvasViewport.classList.remove("is-panning");
 });
 canvasViewport.addEventListener("auxclick",event=>{if(event.button===1)event.preventDefault();});
-function fitView(){zoom=null;canvasViewport.scrollTop=canvasViewport.scrollLeft=0;updateZoom();placeGizmo();}
+function fitView(){zoom=null;offsetCanvas(0,0);canvasViewport.scrollTop=canvasViewport.scrollLeft=0;updateZoom();placeGizmo();}
 function focusLayer(){
  const item=stage.querySelector(`[data-node="${active}"]`);
  if(!item)return;
@@ -2929,13 +2936,6 @@ footer.append(state,action("Open project or branch","Package",()=>importButton.c
 lua.classList.replace("button-outline","button-primary");
 workbench.append(footer,projectStatus,keys);
 projectTools.hidden=true;
-function compactAction(button){
- const label=button.textContent.trim();
- button.setAttribute("aria-label",label);button.dataset.caption=label;
- button.classList.add("ui-editor-icon-action");
-  for(const part of [...button.childNodes])if(part.nodeType===Node.TEXT_NODE)part.remove();
- const caption=document.createElement("span");caption.className="ui-editor-action-label";caption.textContent=label;button.append(caption);
-}
 for(const button of [zoomIn,zoomOut,fit,undo,redo,previewButton,insertQuick])compactAction(button);
 function toolbarGroup(...controls){
  const group=document.createElement("div");group.className="ui-editor-toolbar-group";group.append(...controls);return group;
@@ -3439,7 +3439,7 @@ for(const type of ["pointerover","focusin"])explorer.addEventListener(type,showD
 for(const type of ["pointerout","focusout","pointerdown"])explorer.addEventListener(type,()=>{
  if(dockTooltip.matches(":popover-open"))dockTooltip.hidePopover();
 });
-const assetLibrary=createAssetLibrary({tr,action,control,show:showPanel,apply(kind,asset){
+const assetLibrary=createAssetLibrary({tr,action,control,show:showPanel,dragType:libraryDragType,apply(kind,asset){
  if(kind){
   const failure=capacityError(nodes,[{kind}]);
   if(failure){projectStatus.textContent=usageMessage(failure);return false;}

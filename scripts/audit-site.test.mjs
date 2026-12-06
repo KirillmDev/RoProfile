@@ -112,9 +112,11 @@ test("offline pack contains only static public local-tool files",()=>{
  const manifest=JSON.parse(read("manifest.webmanifest")),worker=read("service-worker.js");
  const pages=JSON.parse(worker.match(/const PAGES=new Set\((\[.*?\])\);/)[1]),assets=JSON.parse(worker.match(/const ASSETS=new Set\((\[.*?\])\);/)[1]);
  assert.equal(manifest.start_url,"/tools/");assert.equal(manifest.scope,"/");assert.equal(manifest.display,"standalone");assert.equal(pages.length,25);
+ const packaged=worker.match(/EDITOR-LIBRARY:START\s*for\(const path of (\[.*?\])\)ASSETS/);
+ if(packaged)assets.push(...JSON.parse(packaged[1]));
  if(international)for(const a of ["/assets/locale-navigation.js?v=2","/assets/preferences.js?v=2.4.3","/assets/i18n.js?v=2.4.11"])assets.push(a);
  for(const p of pages){assert.ok(/^\/(?:tools\/(?:devex\/|tax\/|reversetax\/|revenue\/|split\/|ugcprofit\/)?|studio\/)$/ .test(p)||p==="/studio/ui-editor/"||studioRoutes.some(t=>studioPath(t.id)===p),p);const html=read(p.slice(1)+"index.html");for(const m of html.matchAll(/(?:src|href)="([^"]+)"/g)){const u=new URL(m[1],"https://roprofile.fun"+p);if(u.origin==="https://roprofile.fun"&&/\.(?:css|m?js|svg|png|webp|ico|webmanifest)$/.test(u.pathname))assert.ok(assets.includes(u.pathname+u.search),p+" "+u.pathname+u.search)}}
- for(const p of assets){assert.match(p,/^\/(?:assets\/[A-Za-z0-9_.\/-]+\.(?:css|m?js|svg|png|webp)(?:\?v=[\d.]+)?|assets\/editor-library\/(?:index|kenney_ui-pack\/manifest)\.json|assets\/roprofile-assets\.json|favicon\.png|manifest\.webmanifest)$/);assert.ok(readFileSync(new URL(p.slice(1).split("?")[0],docs)).length>0,p)}
+ for(const p of assets){assert.match(p,/^\/(?:assets\/[A-Za-z0-9_.\/-]+\.(?:css|m?js|svg|png|webp)(?:\?v=[\d.]+)?|assets\/editor-library\/[A-Za-z0-9_.%\/-]+\.(?:json|txt)|assets\/roprofile-assets\.json|favicon\.png|manifest\.webmanifest)$/);assert.ok(readFileSync(new URL(p.slice(1).split("?")[0],docs)).length>0,p)}
  assert.equal(new Set(assets).size,assets.length);
  for(const icon of manifest.icons){const png=readFileSync(new URL(icon.src.slice(1),docs));assert.equal(icon.sizes,png.readUInt32BE(16)+"x"+png.readUInt32BE(20))}
  assert.match(worker,/request\.method!=="GET"\|\|url\.origin!==self\.location\.origin/);

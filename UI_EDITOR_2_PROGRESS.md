@@ -243,3 +243,8 @@ The shared capacity configuration covers 500 GUI objects, 2,000 project instance
 - Registered one confirmed Kenney UI Pack manifest with 394 exact-case local SVG paths and unique supplied Roblox IDs. Roblox Studio asset permissions in unrelated experiences have not been verified.
 - Added a separate library entry to Insert and the toolbar, with indexed packs, local previews, search and filters, favorites and recents. Saved GUI objects still use the Roblox Image ID. Added a separate Canvas selection outline and expanded pointer cancellation handling.
 - Remaining acceptance includes broader visual review, offline pack image availability, full design system migration and edge cases for navigation and overlays.
+
+### Workspace RC follow-up
+- Extracted the shared button, icon-button and field constructors. Updated workspace surfaces, headings, inspector search, footer alignment, floating headers and asset previews while retaining existing menu styling.
+- Added cursor-anchored zoom and independent view translation for middle-button and temporary pan. Pack assets can be dragged to the Canvas, with an eligible unrotated container used where coordinates can be resolved and root insertion otherwise.
+- The catalog validator generates the exact offline list for registered package manifests, cover, license and SVGs. Browser regression now captures the Assets Library and Explorer/Properties, verifies cursor zoom and pan, and checks an SVG with networking disabled.

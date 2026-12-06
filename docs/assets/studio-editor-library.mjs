@@ -26,7 +26,7 @@ export function loadEditorLibrary(){
   return packs;
  })().catch(error=>{catalog=null;throw error;});
 }
-export function createAssetLibrary({tr,action,control,show,apply}){
+export function createAssetLibrary({tr,action,control,show,apply,dragType}){
  const dialog=document.createElement("dialog"),title=document.createElement("h2"),body=document.createElement("div");
  dialog.className="rp-color-dialog ui-editor-asset-library";
  title.textContent=tr("RoProfile Assets Library");dialog.setAttribute("aria-label",title.textContent);
@@ -95,6 +95,11 @@ export function createAssetLibrary({tr,action,control,show,apply}){
   }else{
    for(const asset of assets.slice(0,count)){
     const card=action(asset.name,"Image",()=>{if(pack){selected=asset;renderDetail();}else openPack(asset.pack,asset);});
+    card.draggable=true;
+    card.addEventListener("dragstart",event=>{
+     event.dataTransfer.effectAllowed="copy";
+     event.dataTransfer.setData(dragType,asset.robloxAssetId);
+    });
     card.prepend(picture(asset.preview));results.append(card);
    }
    if(!assets.length)results.textContent=tr("No matching assets.");
@@ -103,7 +108,7 @@ export function createAssetLibrary({tr,action,control,show,apply}){
   renderDetail();
  }
  query.oninput=()=>{count=48;render();};
- return {dialog,async open(){
+ return {dialog,dropped(id){remember("recent",id);dialog.close();},async open(){
   if(!dialog.open)show(dialog,"asset-library",query);
   if(packs.length){render();return;}
   results.textContent=tr("Loading assets…");
