@@ -1,5 +1,5 @@
 import {layoutSchemas,nodeLayout,normalizeLayout} from "./studio-editor-layouts.mjs?v=5";
-import {navigationLinks,remapNavigation,automaticSizes,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,fileLimit,capacityError,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp,isComponent,componentSchemas,makeComponent,canParent,guiCount} from "./studio-editor-core.mjs?v=18";
+import {navigationLinks,remapNavigation,automaticSizes,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,fileLimit,capacityError,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp,isComponent,componentSchemas,makeComponent,canParent,guiCount} from "./studio-editor-core.mjs?v=19";
 
 const escapeXml=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"})[char]);
 const tag=(name,value)=>`<${name}>${value}</${name}>`;
@@ -18,7 +18,7 @@ const common=[
 const textFields=[["string","Text","text"],["float","TextSize","textSize"],["bool","TextScaled","textScaled"],["bool","TextWrapped","wrapped"],["float","TextTransparency","textTransparency"],["Color3","TextColor3","textColor"],["Color3","TextStrokeColor3","textStrokeColor"],["float","TextStrokeTransparency","textStrokeTransparency"],["int","MaxVisibleGraphemes","maxVisibleGraphemes"],["bool","RichText","richText"],["float","LineHeight","lineHeight"]];
 const imageFields=[["Content","Image","image"],["float","ImageTransparency","imageTransparency"],["Color3","ImageColor3","imageColor"],["float","SliceScale","sliceScale"]];
 const textBox=[["string","PlaceholderText","placeholder"],["Color3","PlaceholderColor3","placeholderColor"],["bool","ClearTextOnFocus","clearText"],["bool","MultiLine","multiLine"],["bool","TextEditable","textEditable"]];
-const scrollFields=[["int","ScrollBarThickness","scrollBarThickness"],["Color3","ScrollBarImageColor3","scrollBarColor"],["float","ScrollBarImageTransparency","scrollBarTransparency"]];
+const scrollFields=[["bool","ScrollingEnabled","scrollingEnabled"],["int","ScrollBarThickness","scrollBarThickness"],["Color3","ScrollBarImageColor3","scrollBarColor"],["float","ScrollBarImageTransparency","scrollBarTransparency"]];
 const group=[["Color3","GroupColor3","groupColor"],["float","GroupTransparency","groupTransparency"]];
 const tokens=[
  ["AutomaticSize","automaticSize",automaticSizes],

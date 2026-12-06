@@ -1015,3 +1015,9 @@ body.roprofile-workspace-open{overflow:hidden;overscroll-behavior:none}
 .ui-editor-component-inspector [data-component-property][hidden]{display:none}
 
 .ui-editor-component-properties{display:grid;gap:6px;min-width:0}
+
+.ui-editor-component-inspector :is(label,.ui-editor-component-value){grid-template-columns:minmax(0,var(--property-name-width,50%)) minmax(0,1fr)}
+[data-property-density=Compact] .ui-editor-component-inspector label{padding-block:0}
+[data-property-density=Spacious] .ui-editor-component-inspector label{padding-block:6px}
+[data-property-types=true] .ui-editor-component-inspector label[data-property-type]>span::after{content:" · " attr(data-property-type);color:var(--muted);font-size:.8em}
+[data-property-modified=true] .ui-editor-component-inspector .is-modified-property{box-shadow:inset 2px 0 var(--accent)}

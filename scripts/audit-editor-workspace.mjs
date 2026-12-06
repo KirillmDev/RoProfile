@@ -142,6 +142,22 @@ try{
  await objectRename.getByRole("textbox").fill("Cancelled object title");
  await button("Cancel",objectRename).click();
  await objectRename.waitFor({state:"detached"});
+ for(const value of ["   ",await row(3).textContent()]){
+  await menu("Edit","Rename object");
+  const input=objectRename.getByRole("textbox");
+  await input.fill(value.trim()===""?value:await input.inputValue());
+  await input.press("Enter");
+  await objectRename.waitFor({state:"detached"});
+  assert.equal(await code(),beforeRename);
+ }
+ const steady=await workspace.boundingBox();
+ await menu("Edit","Rename object");
+ await objectRename.getByRole("textbox").fill("Renamed through dialog");
+ await objectRename.getByRole("textbox").press("Enter");
+ await objectRename.waitFor({state:"detached"});
+ assert.match(await code(),/Renamed through dialog/);
+ assert.deepEqual(await workspace.boundingBox(),steady);
+ await button("Undo",toolbar).click();
  assert.equal(await code(),beforeRename);
  await row(3).press("Shift+F10");
  await page.locator(".ui-editor-context:popover-open").waitFor();
@@ -384,6 +400,8 @@ try{
  await button("Apply color",picker).click();
  assert.match(await code(),/18, 52, 86/);
  await close("Gradient editor");
+ const specialized=page.locator(".ui-editor-component-inspector");
+ assert.equal(await specialized.locator('input[name="component-Rotation"]').locator("..").getAttribute("data-property-type"),"float");
  const gradientCode=await code();
  const componentPanel=page.locator(".ui-editor-component-inspector");
  await button("Editor settings").click();

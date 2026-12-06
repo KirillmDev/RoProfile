@@ -4,15 +4,15 @@ import {createEditorControls} from "./studio-editor-controls.mjs?v=1";
 import {createAssetLibrary,loadEditorLibrary,packagedImage} from "./studio-editor-library.mjs?v=5";
 import {parseImageAsset,thumbnailLoader,readAssetCatalog,imageApiOrigin} from "./studio-editor-images.mjs?v=3";
 import {layoutSchemas,nodeLayout,layoutBoxes} from "./studio-editor-layouts.mjs?v=5";
-import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=13";
-import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment,screenPreviewRegions} from "./studio-editor-geometry.mjs?v=14";
-import {createSequenceEditor,reverseSequence} from "./studio-editor-sequence.mjs?v=13";
-import {builtinTemplates} from "./studio-editor-templates.mjs?v=14";
+import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=14";
+import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment,screenPreviewRegions} from "./studio-editor-geometry.mjs?v=15";
+import {createSequenceEditor,reverseSequence} from "./studio-editor-sequence.mjs?v=14";
+import {builtinTemplates} from "./studio-editor-templates.mjs?v=15";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
-import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=15";
+import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=16";
 import {tr as translate} from "./locales.mjs?v=2.4.67";
-import {navigationLinks,remapNavigation,automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=18";
+import {navigationLinks,remapNavigation,automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=19";
 
 const $=selector=>document.querySelector(selector);
 const editorLocale=location.pathname.startsWith("/ru/")?"ru":location.pathname.startsWith("/uk/")?"uk":"en";
@@ -82,7 +82,7 @@ const [textBoxSettings,[placeholder]]=section("Text input",[["placeholder","Plac
 placeholder.maxLength=120;
 const [imageSettings,[image]]=section("Image", [["image","Image asset ID","text"],["imageTransparency","Image transparency","number"],["imageColor","Image tint","color"],["scaleType","Scale type","select",["Stretch","Slice","Tile","Fit","Crop"]],["resampleMode","ResampleMode","select",["Default","Pixelated"]],["rectOffsetX","ImageRectOffset X","number"],["rectOffsetY","ImageRectOffset Y","number"],["rectSizeX","ImageRectSize X","number"],["rectSizeY","ImageRectSize Y","number"],["sliceLeft","SliceCenter Min X","number"],["sliceTop","SliceCenter Min Y","number"],["sliceRight","SliceCenter Max X","number"],["sliceBottom","SliceCenter Max Y","number"],["tileOffsetX","TileSize X Offset","number"],["tileOffsetY","TileSize Y Offset","number"],["tileScaleX","TileSize X Scale","number"],["tileScaleY","TileSize Y Scale","number"],["sliceScale","SliceScale","number"]]);
 image.inputMode="numeric";image.maxLength=18;
-const [scrollSettings]=section("Scrolling", [["canvasWidth","CanvasSize.X.Offset","number"],["canvasHeight","Canvas height","number"],["canvasScaleX","CanvasSize.X.Scale","number"],["canvasScaleY","CanvasSize.Y.Scale","number"],["canvasPositionX","CanvasPosition.X","number"],["canvasPositionY","CanvasPosition.Y","number"],["automaticCanvasSize","AutomaticCanvasSize","select",automaticSizes],["scrollDirection","ScrollingDirection","select",["X","Y","XY"]],["scrollBarThickness","ScrollBarThickness","number"],["scrollBarColor","ScrollBarImageColor3","color"],["scrollBarTransparency","ScrollBarImageTransparency","number"]]);
+const [scrollSettings]=section("Scrolling", [["scrollingEnabled","ScrollingEnabled","checkbox"],["canvasWidth","CanvasSize.X.Offset","number"],["canvasHeight","Canvas height","number"],["canvasScaleX","CanvasSize.X.Scale","number"],["canvasScaleY","CanvasSize.Y.Scale","number"],["canvasPositionX","CanvasPosition.X","number"],["canvasPositionY","CanvasPosition.Y","number"],["automaticCanvasSize","AutomaticCanvasSize","select",automaticSizes],["scrollDirection","ScrollingDirection","select",["X","Y","XY"]],["scrollBarThickness","ScrollBarThickness","number"],["scrollBarColor","ScrollBarImageColor3","color"],["scrollBarTransparency","ScrollBarImageTransparency","number"]]);
 const [groupSettings]=section("Canvas group",[["groupColor","Group tint","color"],["groupTransparency","Group transparency","number"]]);
 section("Behavior",[["interactable","Interactable","checkbox"],["selectable","Selectable","checkbox"],["selectionOrder","Selection order","number"],["layoutOrder","Layout order","number"],["borderMode","Border mode","select",["Outline","Middle","Inset"]]]);
 section("Selection navigation",navigationLinks.map(key=>[key,key,"select"]));
@@ -1114,8 +1114,8 @@ function renderLayers(surface,w,h,items,preview,editing=false){
    scroll.className="ui-editor-scroll";scroll.dataset.scroll=String(node.id);
    canvas.style.width=canvasWidth/Math.max(1,nw)*100+"%";
    canvas.style.height=canvasHeight/Math.max(1,nh)*100+"%";canvas.style.position="relative";
-   scroll.style.overflowX=node.scrollDirection.includes("X")?"auto":"hidden";
-   scroll.style.overflowY=node.scrollDirection.includes("Y")?"auto":"hidden";
+   scroll.style.overflowX=node.scrollingEnabled&&node.scrollDirection.includes("X")?"auto":"hidden";
+   scroll.style.overflowY=node.scrollingEnabled&&node.scrollDirection.includes("Y")?"auto":"hidden";
    scroll.style.setProperty("--editor-scrollbar",node.scrollBarThickness/w*100+"cqw");
    scroll.style.setProperty("--editor-scrollbar-color",`color-mix(in srgb, ${node.scrollBarColor} ${100*(1-node.scrollBarTransparency)}%, transparent)`);
    requestAnimationFrame(()=>{
@@ -1355,6 +1355,7 @@ function setColumnWidth(value,persist=false){
  columnWidth=Math.round(Math.max(35,Math.min(65,value)));
  propertyControls.style.setProperty("--property-name-width",columnWidth+"%");
  form.style.setProperty("--property-name-width",columnWidth+"%");
+ form.parentElement.style.setProperty("--property-name-width",columnWidth+"%");
  columnDivider.setAttribute("aria-valuenow",columnWidth);
  if(persist)try{localStorage.setItem(widthKey,String(columnWidth));}catch{}
 }
@@ -1522,9 +1523,13 @@ function showComponentProperties(node){
   for(const [index,part] of parts.entries()){
    const [label,field]=control("component-"+key+(part?"-"+index:""),part??key,
     spec.values?"select":spec.type==="bool"?"checkbox":"number",spec.values?.filter(Boolean));
+   label.dataset.propertyType=part?"number":spec.type;
+   label.dataset.propertyHint=key;
+   label.title=editorPrefs.propertyTips?key:"";
    if(part)field.setAttribute("aria-label",key+" "+part);
    function reset(){
     const stored=node.props[key];
+    controls.classList.toggle("is-modified-property",JSON.stringify(stored)!==JSON.stringify(spec.default));
     if(field.type==="checkbox")field.checked=stored;else field.value=part?stored[index]:stored;
    }
    reset();refreshProperties.push(reset);if(field.type==="number")field.step=spec.type==="int"||part?.endsWith("Offset")?1:"any";
@@ -3793,6 +3798,7 @@ function applyEditorPrefs(){
   label.dataset.propertyType=field.type==="number"?"number":field.type==="checkbox"?"boolean":field.tagName==="SELECT"?"enum":"string";
   label.title=editorPrefs.propertyTips?api:"";
  }
+ for(const label of componentInspector.querySelectorAll("[data-property-hint]"))label.title=editorPrefs.propertyTips?label.dataset.propertyHint:"";
  arrangeToolbar();
  inspectSearch();updateComputedProperties();placeGizmo();persistWorkspace();
 }
