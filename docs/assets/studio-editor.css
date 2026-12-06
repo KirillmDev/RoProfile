@@ -735,3 +735,65 @@ body.roprofile-workspace-open{overflow:hidden;overscroll-behavior:none}
 .ui-editor-toolbar-tip:popover-open{display:grid;gap:4px;max-width:min(250px,calc(100vw - 12px))}
 .ui-editor-toolbar-tip>span{color:var(--muted)}
 .ui-editor-toolbar-tip kbd{justify-self:start;background:var(--control-bg);border:1px solid var(--panel-border);border-radius:4px;padding:2px 5px}
+
+/* Editor controls keep their footprint while interacting. */
+#ui-editor-workbench :is(.button,.ui-editor-panel-options summary):is(:hover,:focus,:active){
+ transform:none;
+ translate:none;
+ scale:none;
+}
+#ui-editor-workbench :is(button,summary)>.rp-tool-icon{flex-shrink:0}
+#ui-editor-workbench {
+ --editor-square: max(24px,calc(var(--editor-row) * var(--editor-ui-scale)));
+}
+#ui-editor-workbench :is(
+ .ui-editor-icon-action:not(.ui-editor-toolbar *,.ui-editor-workspace-exit),
+ .ui-editor-tree-row [data-toggle],
+ .ui-editor-panel-options summary
+){
+ box-sizing:border-box;
+ display:grid;
+ place-items:center;
+ flex:0 0 var(--editor-square);
+ inline-size:var(--editor-square);
+ block-size:var(--editor-square);
+ min-inline-size:var(--editor-square);
+ min-block-size:var(--editor-square);
+ padding:0;
+ margin-block:0;
+}
+#ui-editor-workbench :is(.ui-editor-tree-row [data-toggle],.ui-tree-toggle-space){
+ --editor-square:max(20px,calc(20px * var(--editor-ui-scale)));
+ flex:0 0 var(--editor-square);
+}
+#ui-editor-workbench .ui-editor-row-insert{border-radius:50%}
+#ui-editor-workbench .ui-editor-panel-options{
+ --editor-square:max(29px,calc(var(--editor-row) * var(--editor-ui-scale)));
+ flex:none;
+ align-self:center;
+}
+#ui-editor-workbench .ui-editor-panel-header>button{
+ --editor-square:max(29px,calc(var(--editor-row) * var(--editor-ui-scale)));
+ margin:0;
+}
+#ui-editor-workbench[data-toolbar-mode=Compact] .ui-editor-toolbar>.ui-editor-icon-action,
+#ui-editor-workbench[data-toolbar-mode=Compact] .ui-editor-toolbar>.ui-editor-toolbar-group .ui-editor-icon-action{
+ min-inline-size:var(--toolbar-height);
+ inline-size:var(--toolbar-height);
+ padding:0;
+}
+#ui-editor-workbench .ui-sequence-markers button{
+ box-sizing:border-box;
+ transform:none;
+ translate:-50% 0;
+ padding:0;
+ margin:0;
+}
+#ui-editor-workbench .ui-sequence-markers.is-transparency button{translate:-50% -50%}
+.ui-sequence-strip{padding-inline:13px}
+.ui-sequence-markers.is-transparency{margin-block:8px}
+.ui-editor-gradient-dialog .ui-sequence:has(.is-transparency) .ui-sequence-controls{
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,115px),1fr));
+}
+.ui-editor-gradient-dialog .ui-sequence:has(.is-transparency) .ui-sequence-controls .button{grid-column:auto}
+.ui-editor-gradient-dialog .ui-sequence-controls label{overflow-wrap:normal;hyphens:auto}

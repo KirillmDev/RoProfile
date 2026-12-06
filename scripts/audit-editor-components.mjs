@@ -98,6 +98,20 @@ try{
  await middle.dblclick();
  await picker.locator("input[aria-label=HEX]").fill("#cc8844");
  await exact("Apply color",picker).click();
+ async function stableMarker(marker){
+  await marker.scrollIntoViewIfNeeded();
+  await page.mouse.move(1,1);
+  const before=await marker.boundingBox();
+  await marker.hover();
+  const hovered=await marker.boundingBox();
+  await marker.focus();
+  const focused=await marker.boundingBox();
+  await page.mouse.down();
+  const pressed=await marker.boundingBox();
+  await page.mouse.up();
+  for(const box of [hovered,focused,pressed])for(const key of ["x","y","width","height"])assert.ok(Math.abs(box[key]-before[key])<.5);
+ }
+ await stableMarker(middle);
  const stopBox=await middle.boundingBox();
  await page.mouse.move(stopBox.x+stopBox.width/2,stopBox.y+stopBox.height/2);
  await page.mouse.down();
@@ -106,6 +120,24 @@ try{
  assert.notEqual((await fixture()).find(node=>node.id===gradient).props.Color[1][0],.5);
  await transparencyGraph.click({position:{x:Math.round((await transparencyGraph.boundingBox()).width/2),y:14}});
  assert.equal((await fixture()).find(node=>node.id===gradient).props.Transparency.length,3);
+ const alpha=transparencyGraph.locator('[data-stop="1"]');
+ await stableMarker(alpha);
+ const point=await alpha.boundingBox();
+ await page.mouse.move(point.x+point.width/2,point.y+point.height/2);
+ await page.mouse.down();
+ await page.mouse.move(point.x+point.width/2+18,point.y+point.height/2+15,{steps:5});
+ await page.mouse.up();
+ assert.notEqual((await fixture()).find(node=>node.id===gradient).props.Transparency[1][0],.5);
+ for(const width of [300,420,520]){
+  await gradientPanel.evaluate((panel,width)=>{panel.style.width=width+"px";},width);
+  await transparencyGraph.scrollIntoViewIfNeeded();
+  const bounds=await transparencyGraph.locator("..").boundingBox();
+  for(const index of [0,2]){
+   const keypoint=await transparencyGraph.locator('[data-stop="'+index+'"]').boundingBox();
+   assert.ok(keypoint.x>=bounds.x&&keypoint.x+keypoint.width<=bounds.x+bounds.width);
+   assert.ok(keypoint.y>=bounds.y&&keypoint.y+keypoint.height<=bounds.y+bounds.height);
+  }
+ }
  await colorStrip.locator('[data-stop="1"]').click({button:"right"});
  const context=page.locator(".ui-editor-context:popover-open");
  assert.equal(await exact("Duplicate keypoint",context).count(),1);

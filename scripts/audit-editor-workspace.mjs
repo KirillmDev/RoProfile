@@ -182,7 +182,24 @@ try{
  await toolbarAction("Grid settings");
  await page.keyboard.press("Escape");
  await tree.getByRole("button",{name:"ScreenGui",exact:true}).click();await close("ScreenGui");
- await menu("Help","Desktop shortcuts");await close("Desktop shortcuts");
+ await menu("Help","Desktop shortcuts");
+ const controls=dialog("Desktop shortcuts").locator(".ui-editor-panel-header :is(summary,button.ui-editor-icon-action)");
+ const geometry=await controls.evaluateAll(elements=>{
+  const workspace=document.querySelector("#ui-editor-workbench"),result=[];
+  for(const density of ["Compact","Comfortable","Spacious"])for(const scale of [.8,1,1.25]){
+   workspace.dataset.density=density;workspace.style.setProperty("--editor-ui-scale",scale);
+   result.push(elements.map(element=>element.getBoundingClientRect().toJSON()));
+  }
+  workspace.dataset.density="Comfortable";workspace.style.setProperty("--editor-ui-scale",1);
+  return result;
+ });
+ for(const [options,close] of geometry){
+  assert.equal(options.width,options.height);
+  assert.equal(close.width,close.height);
+  assert.equal(close.width,options.width);
+  assert.equal(close.y,options.y);
+ }
+ await close("Desktop shortcuts");
  await row(7).click();
  const beforeContext=await code();
  await row(7).click({button:"right"});

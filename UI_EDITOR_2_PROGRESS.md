@@ -224,3 +224,6 @@ Use the original brief for exact expectations. This checklist records remaining 
 - Classic is the default with labels under icons. Compact preserves an icon-only strip, Large increases type and icon size. Previous toolbar-label values migrate to Classic. Mode and existing scale/density settings stay in local workspace preferences.
 - Commands keep their original handlers and are grouped by task. A width-aware More tools popover moves existing command groups without duplicating handlers or state. Tooltip text includes the command, its purpose, and a shortcut when available.
 - Chromium coverage checks six viewport sizes, mode switching and persistence, reset, overflow bounds and its Toolbox and Responsive UI Toolkit commands, tooltips, and project and keyboard regressions. Native Roblox Studio parity remains open.
+
+## UI hotfix
+Gradient handles use independent positioning with space for both endpoints. Shared floating controls and compact icon buttons use square footprints. The Chromium regression compares marker bounds across pointer states, drags color and transparency points, and checks floating header alignment across scale and density settings.

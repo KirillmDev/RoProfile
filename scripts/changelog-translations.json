@@ -1,4 +1,12 @@
 {
+  "RoProfile UI Editor 2.0 — UI hotfix — 2026-12-06": {
+    "ru": "RoProfile UI Editor 2.0 — исправления интерфейса — 2026-12-06",
+    "uk": "RoProfile UI Editor 2.0 — виправлення інтерфейсу — 2026-12-06"
+  },
+  "Stabilized gradient keypoints and icon buttons, aligned floating panel headers, and improved transparency controls in narrow panels.": {
+    "ru": "Убрали смещение точек градиента и кнопок с иконками, выровняли заголовки окон и улучшили поля прозрачности в узких панелях.",
+    "uk": "Усунули зміщення точок градієнта й кнопок з іконками, вирівняли заголовки вікон і покращили поля прозорості у вузьких панелях."
+  },
   "RoProfile UI Editor 2.0 — Toolbar 2.0 — 2026-12-06": {
     "ru": "RoProfile UI Editor 2.0 — панель инструментов 2.0 — 2026-12-06",
     "uk": "RoProfile UI Editor 2.0 — панель інструментів 2.0 — 2026-12-06"
