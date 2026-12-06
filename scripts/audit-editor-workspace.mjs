@@ -154,6 +154,14 @@ try{
  await button("Customize Properties",settings).click();
  const propertiesCustomizer=dialog("Customize Properties");
  await capture("RoProfile-Customize-Properties");
+ await button("Add category",propertiesCustomizer).click();
+ const category=propertiesCustomizer.locator("fieldset").filter({has:propertiesCustomizer.getByLabel("Category name",{exact:true})});
+ await category.getByLabel("Category name",{exact:true}).fill("Geometry QA");
+ await category.getByLabel("Category name",{exact:true}).blur();
+ const propertyRow=propertiesCustomizer.locator(".ui-editor-layout-row").filter({has:propertiesCustomizer.locator('input[name="rotation"]')});
+ await propertyRow.dragTo(category.locator("legend"));
+ await category.locator('input[name="rotation"]').waitFor();
+ await capture("RoProfile-Properties-Cross-Category");
  await button("Cancel",propertiesCustomizer).click();
  await propertiesCustomizer.waitFor({state:"detached"});
  await button("Canvas",settings).click();

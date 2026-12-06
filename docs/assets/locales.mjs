@@ -2200,3 +2200,6 @@ Object.assign(dictionaries.uk,{"Customize Properties": "Налаштувати �
 
 Object.assign(dictionaries.ru,{"Show group separator":"Показывать разделитель группы","Move group up":"Переместить группу вверх","Move group down":"Переместить группу вниз"});
 Object.assign(dictionaries.uk,{"Show group separator":"Показувати роздільник групи","Move group up":"Перемістити групу вгору","Move group down":"Перемістити групу вниз"});
+
+Object.assign(dictionaries.ru,{"Add category":"Добавить категорию","New category":"Новая категория","Category name":"Название категории","Delete category":"Удалить категорию"});
+Object.assign(dictionaries.uk,{"Add category":"Додати категорію","New category":"Нова категорія","Category name":"Назва категорії","Delete category":"Видалити категорію"});

@@ -1,17 +1,26 @@
 // Stable keys belong to the caller. Draft edits are isolated until Apply.
-export function openLayoutSettings({host,title,tr,action,control,groups,items,current,apply,preview,groupControls=false}){
+export function openLayoutSettings({host,title,tr,action,control,groups,items,current,apply,preview,groupControls=false,customGroups=false}){
  const dialog=document.createElement("dialog"),heading=document.createElement("h2"),body=document.createElement("div");
  dialog.className="rp-color-dialog ui-editor-layout-settings";
  heading.textContent=tr(title);dialog.setAttribute("aria-label",heading.textContent);
  let draft,drag,dragGroup,order,separators,committed=false;
  function reset(value){
   order=[...groups].sort(([a],[b])=>groupPosition(a)-groupPosition(b));
+  if(customGroups){
+   for(const entry of value??[]){
+    if(entry.id.startsWith("$group:custom-")&&typeof entry.name==="string")order.push([entry.id.slice(7),entry.name]);
+   }
+   order.sort(([a],[b])=>groupPosition(a)-groupPosition(b));
+  }
   separators=new Map(groups.map(([id])=>[id,value?.find(entry=>entry.id==="$group:"+id)?.separator!==false]));
   function groupPosition(id){
    const position=value?.findIndex(entry=>entry.id==="$group:"+id)??-1;
    return position<0?Infinity:position;
   }
-  draft=items.map(item=>({...item,...value?.find(entry=>entry.id===item.id)}))
+  draft=items.map(item=>{
+   const stored=value?.find(entry=>entry.id===item.id);
+   return {...item,hidden:Boolean(stored?.hidden),group:order.some(([id])=>id===stored?.group)?stored.group:item.group};
+  })
    .sort((a,b)=>itemPosition(a.id)-itemPosition(b.id));
   function itemPosition(id){
    const position=value?.findIndex(entry=>entry.id===id)??-1;
@@ -22,11 +31,14 @@ export function openLayoutSettings({host,title,tr,action,control,groups,items,cu
  function snapshot(){
   const commands=draft.map(({id,group,hidden})=>({id,group,hidden:Boolean(hidden)}));
   if(!groupControls)return commands;
-  return [...order.map(([id])=>({id:"$group:"+id,separator:separators.get(id)})),...commands];
+  return [...order.map(([id,name])=>({id:"$group:"+id,separator:separators.get(id),...(id.startsWith("custom-")?{name}:{})})),...commands];
  }
  function refresh(){preview?.(snapshot());render();}
  function render(){
   body.replaceChildren();
+  if(customGroups)body.append(action("Add category","Plus",()=>{
+   order.push(["custom-"+crypto.randomUUID(),tr("New category")]);refresh();
+  }));
   for(const [group,label] of order){
    const section=document.createElement("fieldset"),legend=document.createElement("legend");
    legend.textContent=tr(label);section.append(legend);
@@ -45,6 +57,22 @@ export function openLayoutSettings({host,title,tr,action,control,groups,items,cu
     const up=action("Move group up","ChevronUp",()=>move(-1)),down=action("Move group down","ArrowDown",()=>move(1));
     up.disabled=index===0;down.disabled=index===order.length-1;section.append(up,down);
    }
+   if(customGroups&&group.startsWith("custom-")){
+    const [wrapper,input]=control(group+"-name","Category name","text");
+    input.value=label;input.maxLength=60;
+    input.onchange=()=>{
+     const entry=order.find(([id])=>id===group);
+     entry[1]=input.value.trim()||entry[1];
+     legend.textContent=input.value=entry[1];
+     for(const select of body.querySelectorAll("select"))for(const option of select.options)if(option.value===group)option.textContent=entry[1];
+     preview?.(snapshot());
+    };
+    section.append(wrapper,action("Delete category","Trash",()=>{
+     order=order.filter(([id])=>id!==group);
+     for(const item of draft)if(item.group===group)item.group=items.find(({id})=>id===item.id).group;
+     refresh();
+    }));
+   }
    for(const item of draft.filter(item=>item.group===group)){
     const row=document.createElement("div");
     row.className="ui-editor-layout-row";row.draggable=true;
@@ -60,9 +88,9 @@ export function openLayoutSettings({host,title,tr,action,control,groups,items,cu
      draft.splice(draft.indexOf(item),0,drag);drag=null;refresh();
     };
     row.append(name);
-    if(groups.length>1){
+    if(order.length>1){
      const [wrapper,input]=control(item.id+"-group","Group","select");
-     input.replaceChildren(...groups.map(([id,label])=>new Option(tr(label),id)));
+     input.replaceChildren(...order.map(([id,label])=>new Option(tr(label),id)));
      input.value=item.group;input.onchange=()=>{item.group=input.value;refresh();};row.append(wrapper);
     }
     section.append(row);

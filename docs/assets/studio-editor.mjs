@@ -1,4 +1,4 @@
-import {openLayoutSettings} from "./studio-editor-layout-settings.mjs?v=2";
+import {openLayoutSettings} from "./studio-editor-layout-settings.mjs?v=3";
 import {createEditorNotices} from "./studio-editor-notices.mjs?v=2";
 import {createEditorControls} from "./studio-editor-controls.mjs?v=1";
 import {createAssetLibrary,loadEditorLibrary,packagedImage} from "./studio-editor-library.mjs?v=5";
@@ -11,7 +11,7 @@ import {builtinTemplates} from "./studio-editor-templates.mjs?v=11";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=12";
-import {tr as translate} from "./locales.mjs?v=2.4.63";
+import {tr as translate} from "./locales.mjs?v=2.4.64";
 import {automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=15";
 
 const $=selector=>document.querySelector(selector);
@@ -489,12 +489,13 @@ tree.before(searchLabel,treeFeedback);
 $(".ui-editor-layers h2").append(explorerTools);
 search.addEventListener("input",renderTree);
 function renameObject(){
- if(!selected())return;
- if(isComponent(selected().kind)){
-  const field=componentInspector.querySelector('input[name="component-name"]');field.focus();field.select();return;
- }
- name.closest("details").open=true;
- name.focus();name.select();
+ const node=selected();
+ if(!node)return;
+ openRenameDialog("Rename object","Name",node.name,value=>{
+  const next=value.trim();
+  if(!next||next===node.name)return;
+  node.name=next;sync();save();
+ });
 }
 function duplicateObject(){
  const result=duplicateBranch(nodes,active);
@@ -1412,21 +1413,56 @@ const inspectorProperties=fields.map(field=>{
 });
 const propertyVisibilityKey="roprofile.editor.property-visibility.v1";
 let propertyLayout=[];
+const propertyHosts=new Map();
+const originalPropertyRows=inspectorProperties.map(({field,row})=>{
+ const parent=row.parentElement;
+ const section=parent.closest("details");
+ const id=section?section.querySelector("[name]")?.name??field.name:"primary";
+ if(!propertyHosts.has(id))propertyHosts.set(id,{parent,section,label:section?.querySelector("summary").textContent.trim()??"Properties"});
+ return {id:field.name,row,section,parent,group:id};
+});
+const originalPropertyById=new Map(originalPropertyRows.map(entry=>[entry.id,entry]));
+const customPropertySections=new Map();
+const restrictedPropertySections=new Map();
 function customizeProperties(){
- const groups=[["0","Properties"]];
- const items=inspectorProperties.map(({field,label})=>({id:field.name,group:"0",label:label.querySelector("span")?.textContent??field.name}));
- openLayoutSettings({host:workbench,title:"Customize Properties",tr,action,control,groups,items,current:propertyLayout,apply(layout){
+ const groups=[...propertyHosts].map(([id,host])=>[id,host.label]);
+ const items=inspectorProperties.map(({field,label})=>({id:field.name,group:originalPropertyById.get(field.name).group,label:label.querySelector("span")?.textContent??field.name}));
+ openLayoutSettings({host:workbench,title:"Customize Properties",tr,action,control,groups,items,current:propertyLayout,groupControls:true,customGroups:true,apply(layout){
   propertyLayout=layout;
   try{localStorage.setItem(propertyVisibilityKey,JSON.stringify(layout));}catch{}
-  applyPropertyOrder();inspectSearch();
+  applyPropertyOrder();syncFields();
  }});
 }
-const originalPropertyRows=inspectorProperties.map(({field,row})=>({id:field.name,row,parent:row.parentElement}));
 function applyPropertyOrder(){
  if(!propertyLayout.length)return;
- for(const entry of propertyLayout){
-  const original=originalPropertyRows.find(item=>item.id===entry.id);
-  if(original)original.parent.append(original.row);
+ const entries=new Map(propertyLayout.map(entry=>[entry.id,entry]));
+ for(const [id,section] of customPropertySections){
+  if(entries.has("$group:"+id))continue;
+  section.remove();customPropertySections.delete(id);
+ }
+ const groups=new Map(propertyHosts);
+ for(const [entryId,entry] of entries){
+  if(!entryId.startsWith("$group:"))continue;
+  const id=entryId.slice(7);
+  if(id.startsWith("custom-")&&entry.name){
+   let section=customPropertySections.get(id);
+   if(!section){
+    section=document.createElement("details");
+    section.append(document.createElement("summary"),document.createElement("div"));
+    section.lastElementChild.className="ui-editor-fields";
+    customPropertySections.set(id,section);
+   }
+   section.firstElementChild.textContent=entry.name;
+   groups.set(id,{parent:section.lastElementChild,section});
+  }
+  const section=groups.get(id)?.section;
+  if(section)form.append(section);
+ }
+ const rows=[...propertyLayout.map(({id})=>originalPropertyById.get(id)).filter(Boolean),...originalPropertyRows.filter(({id})=>!entries.has(id))];
+ for(const original of rows){
+  const target=groups.get(entries.get(original.id)?.group);
+  // Keep original fields in the form and preserve each field's source applicability.
+  (target&&target!==propertyHosts.get(original.group)?target.parent:original.parent).append(original.row);
  }
 }
 const favoritesKey="roprofile.ui-editor.property-favorites.v1";
@@ -1446,7 +1482,7 @@ function inspectSearch(){
  const modified=propertyMode.value==="Modified properties",favorites=propertyMode.value==="Favorite properties";
  let count=0;
  for(const {field,row,searchText} of inspectorProperties){
-  const applicable=!modifierFields.has(field.name)&&!row.closest("[hidden]");
+  const applicable=!modifierFields.has(field.name)&&!row.closest("[hidden]")&&!restrictedPropertySections.get(originalPropertyById.get(field.name)?.section);
   const shown=applicable&&(query||!propertyLayout.some(item=>item.id===field.name&&item.hidden))&&(!basic||query||simpleProperties.has(field.name))&&(!query||searchText.includes(query))&&(!favorites||favoriteProperties.has(field.name))&&(!modified||node?.[field.name]!==defaults?.[field.name]);
   row.classList.toggle("is-filtered-property",!shown);
   row.classList.toggle("is-modified-property",node?.[field.name]!==defaults?.[field.name]);
@@ -1523,6 +1559,10 @@ function syncFields(){
  for(const key of ["x","y","xScale","yScale"])form.elements[key].disabled=!listNotice.hidden;
  branchLua.disabled=false;
  scrollSettings.hidden=node.kind!=="ScrollingFrame";
+ for(const section of [textFields,typography,fontFaceSection,textBoxSettings,imageSettings,groupSettings,scrollSettings]){
+  restrictedPropertySections.set(section,section.hidden);
+  if(section.hidden&&originalPropertyRows.some(item=>item.section!==section&&section.contains(item.row)))section.hidden=false;
+ }
  for(const field of fields){
   const mixed=propertyTargets(node,field).some(item=>item[field.name]!==node[field.name]);
   if(field.type==="checkbox"){field.checked=node[field.name];field.indeterminate=mixed;}
@@ -3473,19 +3513,20 @@ feedbackLink.textContent=tr("Report a bug");feedbackLink.setAttribute("aria-labe
 const projectHeader=document.createElement("div"),headerSave=document.createElement("output");
 projectHeader.className="ui-editor-project-header";
 headerSave.className="ui-editor-header-save";headerSave.setAttribute("role","status");
-function openProjectRename(){
+function openRenameDialog(caption,label,currentName,commit){
  const dialog=document.createElement("dialog");dialog.className="rp-color-dialog";
- const title=document.createElement("h2");title.textContent=tr("Rename project");dialog.setAttribute("aria-label",title.textContent);
+ const title=document.createElement("h2");title.textContent=tr(caption);dialog.setAttribute("aria-label",title.textContent);
  const form=document.createElement("form");
- const [row,input]=control("rename-project","Project name","text");input.maxLength=80;input.value=projects[current].name;
+ const [row,input]=control("rename-value",label,"text");input.maxLength=80;input.value=currentName;
  const apply=action("Apply","Check",()=>{});apply.type="submit";apply.onclick=null;
  form.append(row,apply,action("Cancel","Close",()=>dialog.close()));
- form.onsubmit=event=>{event.preventDefault();commitProjectName(input.value);dialog.close();};
+ form.onsubmit=event=>{event.preventDefault();commit(input.value);dialog.close();};
  dialog.append(title,form);workbench.append(dialog);
  dialog.addEventListener("close",()=>dialog.remove(),{once:true});
  dialog.showModal();input.select();
 }
 const renameProject=action("Rename project","Edit",openProjectRename);
+function openProjectRename(){openRenameDialog("Rename project","Project name",projects[current].name,commitProjectName);}
 compactAction(renameProject);renameProject.title=tr("Rename project");
 projectHeader.append(projectLabel,renameProject,headerSave);
 titleActions.append(feedbackLink,settingsButton,workspaceExit);titleBar.append(projectHeader,titleActions);

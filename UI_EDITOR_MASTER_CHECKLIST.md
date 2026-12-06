@@ -10,8 +10,8 @@ IDs are stable. Keep released and blocked items. A green workflow is evidence on
 | EXP-01 | Explorer hierarchy, search, range and marquee selection, branch commands, keyboard, nesting and drag | Completed and tested | studio-editor.mjs; audit-editor-workspace.mjs |
 | EXP-02 | Quick insert, tooltips, class icons and alignment | Partially implemented | studio-editor.mjs and CSS; full visual sweep remains |
 | GUI-01 | Properties groups, search, favorites, modified and mixed values, reset and clipboard, column resize | Completed and tested | studio-editor.mjs; Chromium workspace/components |
-| GUI-02 | Customize Properties reorder and visibility, persisted stable keys, draft Apply/Cancel | Implemented but unverified | studio-editor-layout-settings.mjs; ordering stays within original semantic container |
-| GUI-03 | Property category ordering, cross-category move, create/rename/delete custom categories, layout preview | Not implemented | preserve applicability, nested fieldsets and class-specific capabilities |
+| GUI-02 | Customize Properties reorder and visibility, persisted stable keys, draft Apply/Cancel | Implemented but unverified | studio-editor-layout-settings.mjs; draft editor with stable keys |
+| GUI-03 | Property category ordering, cross-category move, create/rename/delete custom categories, layout preview | Implemented but unverified | draft category preview and persisted layout; component-specific inspectors remain separate |
 | GUI-04 | Inspector density, label width, types, hints and change highlights | Implemented but unverified | studio-editor.mjs and CSS |
 | GUI-05 | Advanced/read-only visibility, persisted category expansion, number scrubbing and extended keyboard navigation | Partially implemented | existing focus and number inputs; remaining settings open |
 | API-01 | Interactable, Selectable, SelectionOrder, BorderMode, BorderSizePixel | Completed and tested | core and RBXMX codec; existing static and browser round trip coverage |
@@ -27,7 +27,7 @@ IDs are stable. Keep released and blocked items. A green workflow is evidence on
 | VIEW-04 | Distance indicators | Not implemented | alignment guides are available |
 | WIN-01 | Shared window chrome, move, resize, maximize/restore/reset and bounds | Partially implemented | shared showPanel; exhaustive manual window audit remains |
 | UI-01 | Common design components, themes, density, contrast and every floating tool audit | Partially implemented | studio-editor-controls.mjs and CSS; specialized controls remain |
-| UI-02 | Rename project and object with cancellation, unchanged and empty input, and no workspace shift | Partially implemented | project rename dialog added; object workflow remains |
+| UI-02 | Rename project and object with cancellation, unchanged and empty input, and no workspace shift | Partially implemented | shared rename dialog for project and object, Chromium verification pending |
 | UI-03 | Context menus, native behavior on text inputs | Partially implemented | Canvas, tree and property menus; wide interaction audit remains |
 | TOOL-01 | Color, gradients, fonts, templates, responsive toolkit, device compare, insert and usage tools | Completed and tested | workspace/component smoke and screenshots |
 | ART-01 | Pack catalog, Kenney 394 IDs, case-sensitive files, license, filtering, variants, favorites/recent, inspector, insertion and offline | Completed and tested | editor-library manifests and validator; PWA test |
