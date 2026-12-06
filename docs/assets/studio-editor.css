@@ -1013,3 +1013,5 @@ body.roprofile-workspace-open{overflow:hidden;overscroll-behavior:none}
 .ui-editor-layer.is-preview-auto-button:hover{filter:brightness(.93)}
 .ui-editor-layer.is-preview-auto-button:active{filter:brightness(.78)}
 .ui-editor-component-inspector [data-component-property][hidden]{display:none}
+
+.ui-editor-component-properties{display:grid;gap:6px;min-width:0}

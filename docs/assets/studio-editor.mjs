@@ -1628,16 +1628,21 @@ function componentLayoutKey(kind){return "roprofile.editor.component-layout.v1."
 function applyComponentPropertyLayout(group,kind){
  const layout=readLayout(componentLayoutKey(kind));
  const rows=new Map([...group.querySelectorAll(":scope>[data-component-property]")].map(row=>[row.dataset.componentProperty,row]));
- const hosts=new Map([["component",group]]);
+ const primary=document.createElement("div");
+ primary.className="ui-editor-component-properties";
+ const hosts=new Map([["component",primary]]);
+ for(const row of rows.values())primary.append(row);
  for(const entry of layout){
+  if(entry.id==="$group:component"){group.append(primary);continue;}
   if(!entry.id.startsWith("$group:custom-"))continue;
   const id=entry.id.slice(7),section=document.createElement("details"),heading=document.createElement("summary");
   heading.textContent=entry.name;section.append(heading);group.append(section);
   restoreInspectorCategory(section,kind+":"+id);hosts.set(id,section);
  }
+ if(!primary.parentElement)group.append(primary);
  for(const {id,group:target,hidden} of layout){
   const row=rows.get(id);
-  if(row){row.hidden=hidden;(hosts.get(target)??group).append(row);}
+  if(row){row.hidden=hidden;(hosts.get(target)??primary).append(row);}
  }
 }
 function customizeProperties(){
