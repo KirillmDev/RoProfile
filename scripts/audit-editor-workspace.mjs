@@ -127,7 +127,7 @@ try{
  assert.equal((await parents())[5],4);
  await button("Editor settings").click();
  const settings=dialog("Editor settings");
- await settings.getByLabel("Density").selectOption("Compact");
+ await settings.getByLabel("Density",{exact:true}).selectOption("Compact");
  await settings.getByLabel("Interface scale (%)").fill("115");
  await settings.getByLabel("Interface scale (%)").blur();
  await button("Toolbar",settings).click();
@@ -167,7 +167,7 @@ try{
  assert.equal(await edit.locator(".ui-editor-submenu").getAttribute("open"),"");
  await page.keyboard.press("Escape");await page.keyboard.press("Escape");
  await page.reload();await button("Editor settings").click();
- assert.equal(await settings.getByLabel("Density").inputValue(),"Compact");
+ assert.equal(await settings.getByLabel("Density",{exact:true}).inputValue(),"Compact");
  assert.equal(await settings.getByLabel("Interface scale (%)").inputValue(),"115");
  await button("Toolbar",settings).click();
  assert.equal(await settings.getByLabel("Toolbar mode").inputValue(),"Large");
