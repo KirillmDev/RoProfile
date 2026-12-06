@@ -1,0 +1,6142 @@
+{
+  "schemaVersion": 1,
+  "id": "kenney-ui-pack",
+  "name": "Kenney UI Pack",
+  "author": "Kenney",
+  "license": "CC0-1.0",
+  "licenseFile": "License.txt",
+  "source": "https://kenney.nl/assets/ui-pack",
+  "version": "2.0",
+  "cover": "Preview.png",
+  "totalAssets": 394,
+  "assets": [
+    {
+      "id": "blue/arrow_basic_e",
+      "name": "Arrow Basic Right",
+      "originalName": "arrow_basic_e",
+      "category": "Arrows",
+      "color": "blue",
+      "file": "Vector/Blue/arrow_basic_e.svg",
+      "robloxAssetId": "129881610753906",
+      "tags": [
+        "blue",
+        "arrow",
+        "basic",
+        "e",
+        "right"
+      ]
+    },
+    {
+      "id": "blue/arrow_basic_e_small",
+      "name": "Arrow Basic Right Small",
+      "originalName": "arrow_basic_e_small",
+      "category": "Arrows",
+      "color": "blue",
+      "file": "Vector/Blue/arrow_basic_e_small.svg",
+      "robloxAssetId": "101883778569418",
+      "tags": [
+        "blue",
+        "arrow",
+        "basic",
+        "e",
+        "small",
+        "right"
+      ]
+    },
+    {
+      "id": "blue/arrow_basic_n",
+      "name": "Arrow Basic Up",
+      "originalName": "arrow_basic_n",
+      "category": "Arrows",
+      "color": "blue",
+      "file": "Vector/Blue/arrow_basic_n.svg",
+      "robloxAssetId": "117101134172624",
+      "tags": [
+        "blue",
+        "arrow",
+        "basic",
+        "n",
+        "up"
+      ]
+    },
+    {
+      "id": "blue/arrow_basic_n_small",
+      "name": "Arrow Basic Up Small",
+      "originalName": "arrow_basic_n_small",
+      "category": "Arrows",
+      "color": "blue",
+      "file": "Vector/Blue/arrow_basic_n_small.svg",
+      "robloxAssetId": "75547980032547",
+      "tags": [
+        "blue",
+        "arrow",
+        "basic",
+        "n",
+        "small",
+        "up"
+      ]
+    },
+    {
+      "id": "blue/arrow_basic_s",
+      "name": "Arrow Basic Down",
+      "originalName": "arrow_basic_s",
+      "category": "Arrows",
+      "color": "blue",
+      "file": "Vector/Blue/arrow_basic_s.svg",
+      "robloxAssetId": "106510627989702",
+      "tags": [
+        "blue",
+        "arrow",
+        "basic",
+        "s",
+        "down"
+      ]
+    },
+    {
+      "id": "blue/arrow_basic_s_small",
+      "name": "Arrow Basic Down Small",
+      "originalName": "arrow_basic_s_small",
+      "category": "Arrows",
+      "color": "blue",
+      "file": "Vector/Blue/arrow_basic_s_small.svg",
+      "robloxAssetId": "135729354238514",
+      "tags": [
+        "blue",
+        "arrow",
+        "basic",
+        "s",
+        "small",
+        "down"
+      ]
+    },
+    {
+      "id": "blue/arrow_basic_w",
+      "name": "Arrow Basic Left",
+      "originalName": "arrow_basic_w",
+      "category": "Arrows",
+      "color": "blue",
+      "file": "Vector/Blue/arrow_basic_w.svg",
+      "robloxAssetId": "125187655465501",
+      "tags": [
+        "blue",
+        "arrow",
+        "basic",
+        "w",
+        "left"
+      ]
+    },
+    {
+      "id": "blue/arrow_basic_w_small",
+      "name": "Arrow Basic Left Small",
+      "originalName": "arrow_basic_w_small",
+      "category": "Arrows",
+      "color": "blue",
+      "file": "Vector/Blue/arrow_basic_w_small.svg",
+      "robloxAssetId": "103799860308532",
+      "tags": [
+        "blue",
+        "arrow",
+        "basic",
+        "w",
+        "small",
+        "left"
+      ]
+    },
+    {
+      "id": "blue/arrow_decorative_e",
+      "name": "Arrow Decorative Right",
+      "originalName": "arrow_decorative_e",
+      "category": "Arrows",
+      "color": "blue",
+      "file": "Vector/Blue/arrow_decorative_e.svg",
+      "robloxAssetId": "109318448103585",
+      "tags": [
+        "blue",
+        "arrow",
+        "decorative",
+        "e",
+        "right"
+      ]
+    },
+    {
+      "id": "blue/arrow_decorative_e_small",
+      "name": "Arrow Decorative Right Small",
+      "originalName": "arrow_decorative_e_small",
+      "category": "Arrows",
+      "color": "blue",
+      "file": "Vector/Blue/arrow_decorative_e_small.svg",
+      "robloxAssetId": "115601584222253",
+      "tags": [
+        "blue",
+        "arrow",
+        "decorative",
+        "e",
+        "small",
+        "right"
+      ]
+    },
+    {
+      "id": "blue/arrow_decorative_n",
+      "name": "Arrow Decorative Up",
+      "originalName": "arrow_decorative_n",
+      "category": "Arrows",
+      "color": "blue",
+      "file": "Vector/Blue/arrow_decorative_n.svg",
+      "robloxAssetId": "82374979589425",
+      "tags": [
+        "blue",
+        "arrow",
+        "decorative",
+        "n",
+        "up"
+      ]
+    },
+    {
+      "id": "blue/arrow_decorative_n_small",
+      "name": "Arrow Decorative Up Small",
+      "originalName": "arrow_decorative_n_small",
+      "category": "Arrows",
+      "color": "blue",
+      "file": "Vector/Blue/arrow_decorative_n_small.svg",
+      "robloxAssetId": "109294858537787",
+      "tags": [
+        "blue",
+        "arrow",
+        "decorative",
+        "n",
+        "small",
+        "up"
+      ]
+    },
+    {
+      "id": "blue/arrow_decorative_s",
+      "name": "Arrow Decorative Down",
+      "originalName": "arrow_decorative_s",
+      "category": "Arrows",
+      "color": "blue",
+      "file": "Vector/Blue/arrow_decorative_s.svg",
+      "robloxAssetId": "100652852282192",
+      "tags": [
+        "blue",
+        "arrow",
+        "decorative",
+        "s",
+        "down"
+      ]
+    },
+    {
+      "id": "blue/arrow_decorative_s_small",
+      "name": "Arrow Decorative Down Small",
+      "originalName": "arrow_decorative_s_small",
+      "category": "Arrows",
+      "color": "blue",
+      "file": "Vector/Blue/arrow_decorative_s_small.svg",
+      "robloxAssetId": "89127576992668",
+      "tags": [
+        "blue",
+        "arrow",
+        "decorative",
+        "s",
+        "small",
+        "down"
+      ]
+    },
+    {
+      "id": "blue/arrow_decorative_w",
+      "name": "Arrow Decorative Left",
+      "originalName": "arrow_decorative_w",
+      "category": "Arrows",
+      "color": "blue",
+      "file": "Vector/Blue/arrow_decorative_w.svg",
+      "robloxAssetId": "137557914432454",
+      "tags": [
+        "blue",
+        "arrow",
+        "decorative",
+        "w",
+        "left"
+      ]
+    },
+    {
+      "id": "blue/arrow_decorative_w_small",
+      "name": "Arrow Decorative Left Small",
+      "originalName": "arrow_decorative_w_small",
+      "category": "Arrows",
+      "color": "blue",
+      "file": "Vector/Blue/arrow_decorative_w_small.svg",
+      "robloxAssetId": "81032187554859",
+      "tags": [
+        "blue",
+        "arrow",
+        "decorative",
+        "w",
+        "small",
+        "left"
+      ]
+    },
+    {
+      "id": "blue/button_rectangle_border",
+      "name": "Button Rectangle Border",
+      "originalName": "button_rectangle_border",
+      "category": "Buttons",
+      "color": "blue",
+      "file": "Vector/Blue/button_rectangle_border.svg",
+      "robloxAssetId": "134909065129266",
+      "tags": [
+        "blue",
+        "button",
+        "rectangle",
+        "border"
+      ]
+    },
+    {
+      "id": "blue/button_rectangle_depth_border",
+      "name": "Button Rectangle Depth Border",
+      "originalName": "button_rectangle_depth_border",
+      "category": "Buttons",
+      "color": "blue",
+      "file": "Vector/Blue/button_rectangle_depth_border.svg",
+      "robloxAssetId": "131689769943761",
+      "tags": [
+        "blue",
+        "button",
+        "rectangle",
+        "depth",
+        "border"
+      ]
+    },
+    {
+      "id": "blue/button_rectangle_depth_flat",
+      "name": "Button Rectangle Depth Flat",
+      "originalName": "button_rectangle_depth_flat",
+      "category": "Buttons",
+      "color": "blue",
+      "file": "Vector/Blue/button_rectangle_depth_flat.svg",
+      "robloxAssetId": "88230262380045",
+      "tags": [
+        "blue",
+        "button",
+        "rectangle",
+        "depth",
+        "flat"
+      ]
+    },
+    {
+      "id": "blue/button_rectangle_depth_gloss",
+      "name": "Button Rectangle Depth Gloss",
+      "originalName": "button_rectangle_depth_gloss",
+      "category": "Buttons",
+      "color": "blue",
+      "file": "Vector/Blue/button_rectangle_depth_gloss.svg",
+      "robloxAssetId": "125080119278040",
+      "tags": [
+        "blue",
+        "button",
+        "rectangle",
+        "depth",
+        "gloss"
+      ]
+    },
+    {
+      "id": "blue/button_rectangle_depth_gradient",
+      "name": "Button Rectangle Depth Gradient",
+      "originalName": "button_rectangle_depth_gradient",
+      "category": "Buttons",
+      "color": "blue",
+      "file": "Vector/Blue/button_rectangle_depth_gradient.svg",
+      "robloxAssetId": "80627592494939",
+      "tags": [
+        "blue",
+        "button",
+        "rectangle",
+        "depth",
+        "gradient"
+      ]
+    },
+    {
+      "id": "blue/button_rectangle_depth_line",
+      "name": "Button Rectangle Depth Line",
+      "originalName": "button_rectangle_depth_line",
+      "category": "Buttons",
+      "color": "blue",
+      "file": "Vector/Blue/button_rectangle_depth_line.svg",
+      "robloxAssetId": "98663080082548",
+      "tags": [
+        "blue",
+        "button",
+        "rectangle",
+        "depth",
+        "line"
+      ]
+    },
+    {
+      "id": "blue/button_rectangle_flat",
+      "name": "Button Rectangle Flat",
+      "originalName": "button_rectangle_flat",
+      "category": "Buttons",
+      "color": "blue",
+      "file": "Vector/Blue/button_rectangle_flat.svg",
+      "robloxAssetId": "71950465252254",
+      "tags": [
+        "blue",
+        "button",
+        "rectangle",
+        "flat"
+      ]
+    },
+    {
+      "id": "blue/button_rectangle_gloss",
+      "name": "Button Rectangle Gloss",
+      "originalName": "button_rectangle_gloss",
+      "category": "Buttons",
+      "color": "blue",
+      "file": "Vector/Blue/button_rectangle_gloss.svg",
+      "robloxAssetId": "85325013216556",
+      "tags": [
+        "blue",
+        "button",
+        "rectangle",
+        "gloss"
+      ]
+    },
+    {
+      "id": "blue/button_rectangle_gradient",
+      "name": "Button Rectangle Gradient",
+      "originalName": "button_rectangle_gradient",
+      "category": "Buttons",
+      "color": "blue",
+      "file": "Vector/Blue/button_rectangle_gradient.svg",
+      "robloxAssetId": "119829167560515",
+      "tags": [
+        "blue",
+        "button",
+        "rectangle",
+        "gradient"
+      ]
+    },
+    {
+      "id": "blue/button_rectangle_line",
+      "name": "Button Rectangle Line",
+      "originalName": "button_rectangle_line",
+      "category": "Buttons",
+      "color": "blue",
+      "file": "Vector/Blue/button_rectangle_line.svg",
+      "robloxAssetId": "99001055276047",
+      "tags": [
+        "blue",
+        "button",
+        "rectangle",
+        "line"
+      ]
+    },
+    {
+      "id": "blue/button_round_border",
+      "name": "Button Round Border",
+      "originalName": "button_round_border",
+      "category": "Buttons",
+      "color": "blue",
+      "file": "Vector/Blue/button_round_border.svg",
+      "robloxAssetId": "86436745397281",
+      "tags": [
+        "blue",
+        "button",
+        "round",
+        "border"
+      ]
+    },
+    {
+      "id": "blue/button_round_depth_border",
+      "name": "Button Round Depth Border",
+      "originalName": "button_round_depth_border",
+      "category": "Buttons",
+      "color": "blue",
+      "file": "Vector/Blue/button_round_depth_border.svg",
+      "robloxAssetId": "92873395184547",
+      "tags": [
+        "blue",
+        "button",
+        "round",
+        "depth",
+        "border"
+      ]
+    },
+    {
+      "id": "blue/button_round_depth_flat",
+      "name": "Button Round Depth Flat",
+      "originalName": "button_round_depth_flat",
+      "category": "Buttons",
+      "color": "blue",
+      "file": "Vector/Blue/button_round_depth_flat.svg",
+      "robloxAssetId": "131041877254208",
+      "tags": [
+        "blue",
+        "button",
+        "round",
+        "depth",
+        "flat"
+      ]
+    },
+    {
+      "id": "blue/button_round_depth_gloss",
+      "name": "Button Round Depth Gloss",
+      "originalName": "button_round_depth_gloss",
+      "category": "Buttons",
+      "color": "blue",
+      "file": "Vector/Blue/button_round_depth_gloss.svg",
+      "robloxAssetId": "86335959605381",
+      "tags": [
+        "blue",
+        "button",
+        "round",
+        "depth",
+        "gloss"
+      ]
+    },
+    {
+      "id": "blue/button_round_depth_gradient",
+      "name": "Button Round Depth Gradient",
+      "originalName": "button_round_depth_gradient",
+      "category": "Buttons",
+      "color": "blue",
+      "file": "Vector/Blue/button_round_depth_gradient.svg",
+      "robloxAssetId": "135789003252381",
+      "tags": [
+        "blue",
+        "button",
+        "round",
+        "depth",
+        "gradient"
+      ]
+    },
+    {
+      "id": "blue/button_round_depth_line",
+      "name": "Button Round Depth Line",
+      "originalName": "button_round_depth_line",
+      "category": "Buttons",
+      "color": "blue",
+      "file": "Vector/Blue/button_round_depth_line.svg",
+      "robloxAssetId": "77561312911427",
+      "tags": [
+        "blue",
+        "button",
+        "round",
+        "depth",
+        "line"
+      ]
+    },
+    {
+      "id": "blue/button_round_flat",
+      "name": "Button Round Flat",
+      "originalName": "button_round_flat",
+      "category": "Buttons",
+      "color": "blue",
+      "file": "Vector/Blue/button_round_flat.svg",
+      "robloxAssetId": "125793183543644",
+      "tags": [
+        "blue",
+        "button",
+        "round",
+        "flat"
+      ]
+    },
+    {
+      "id": "blue/button_round_gloss",
+      "name": "Button Round Gloss",
+      "originalName": "button_round_gloss",
+      "category": "Buttons",
+      "color": "blue",
+      "file": "Vector/Blue/button_round_gloss.svg",
+      "robloxAssetId": "137045157502638",
+      "tags": [
+        "blue",
+        "button",
+        "round",
+        "gloss"
+      ]
+    },
+    {
+      "id": "blue/button_round_gradient",
+      "name": "Button Round Gradient",
+      "originalName": "button_round_gradient",
+      "category": "Buttons",
+      "color": "blue",
+      "file": "Vector/Blue/button_round_gradient.svg",
+      "robloxAssetId": "71247477563296",
+      "tags": [
+        "blue",
+        "button",
+        "round",
+        "gradient"
+      ]
+    },
+    {
+      "id": "blue/button_round_line",
+      "name": "Button Round Line",
+      "originalName": "button_round_line",
+      "category": "Buttons",
+      "color": "blue",
+      "file": "Vector/Blue/button_round_line.svg",
+      "robloxAssetId": "82254641667892",
+      "tags": [
+        "blue",
+        "button",
+        "round",
+        "line"
+      ]
+    },
+    {
+      "id": "blue/button_square_border",
+      "name": "Button Square Border",
+      "originalName": "button_square_border",
+      "category": "Buttons",
+      "color": "blue",
+      "file": "Vector/Blue/button_square_border.svg",
+      "robloxAssetId": "98310567488057",
+      "tags": [
+        "blue",
+        "button",
+        "square",
+        "border"
+      ]
+    },
+    {
+      "id": "blue/button_square_depth_border",
+      "name": "Button Square Depth Border",
+      "originalName": "button_square_depth_border",
+      "category": "Buttons",
+      "color": "blue",
+      "file": "Vector/Blue/button_square_depth_border.svg",
+      "robloxAssetId": "100277558600812",
+      "tags": [
+        "blue",
+        "button",
+        "square",
+        "depth",
+        "border"
+      ]
+    },
+    {
+      "id": "blue/button_square_depth_flat",
+      "name": "Button Square Depth Flat",
+      "originalName": "button_square_depth_flat",
+      "category": "Buttons",
+      "color": "blue",
+      "file": "Vector/Blue/button_square_depth_flat.svg",
+      "robloxAssetId": "85622724989959",
+      "tags": [
+        "blue",
+        "button",
+        "square",
+        "depth",
+        "flat"
+      ]
+    },
+    {
+      "id": "blue/button_square_depth_gloss",
+      "name": "Button Square Depth Gloss",
+      "originalName": "button_square_depth_gloss",
+      "category": "Buttons",
+      "color": "blue",
+      "file": "Vector/Blue/button_square_depth_gloss.svg",
+      "robloxAssetId": "96578917558285",
+      "tags": [
+        "blue",
+        "button",
+        "square",
+        "depth",
+        "gloss"
+      ]
+    },
+    {
+      "id": "blue/button_square_depth_gradient",
+      "name": "Button Square Depth Gradient",
+      "originalName": "button_square_depth_gradient",
+      "category": "Buttons",
+      "color": "blue",
+      "file": "Vector/Blue/button_square_depth_gradient.svg",
+      "robloxAssetId": "73021049814232",
+      "tags": [
+        "blue",
+        "button",
+        "square",
+        "depth",
+        "gradient"
+      ]
+    },
+    {
+      "id": "blue/button_square_depth_line",
+      "name": "Button Square Depth Line",
+      "originalName": "button_square_depth_line",
+      "category": "Buttons",
+      "color": "blue",
+      "file": "Vector/Blue/button_square_depth_line.svg",
+      "robloxAssetId": "97779415321827",
+      "tags": [
+        "blue",
+        "button",
+        "square",
+        "depth",
+        "line"
+      ]
+    },
+    {
+      "id": "blue/button_square_flat",
+      "name": "Button Square Flat",
+      "originalName": "button_square_flat",
+      "category": "Buttons",
+      "color": "blue",
+      "file": "Vector/Blue/button_square_flat.svg",
+      "robloxAssetId": "125696107575829",
+      "tags": [
+        "blue",
+        "button",
+        "square",
+        "flat"
+      ]
+    },
+    {
+      "id": "blue/button_square_gloss",
+      "name": "Button Square Gloss",
+      "originalName": "button_square_gloss",
+      "category": "Buttons",
+      "color": "blue",
+      "file": "Vector/Blue/button_square_gloss.svg",
+      "robloxAssetId": "121149178747440",
+      "tags": [
+        "blue",
+        "button",
+        "square",
+        "gloss"
+      ]
+    },
+    {
+      "id": "blue/button_square_gradient",
+      "name": "Button Square Gradient",
+      "originalName": "button_square_gradient",
+      "category": "Buttons",
+      "color": "blue",
+      "file": "Vector/Blue/button_square_gradient.svg",
+      "robloxAssetId": "124094769929572",
+      "tags": [
+        "blue",
+        "button",
+        "square",
+        "gradient"
+      ]
+    },
+    {
+      "id": "blue/button_square_line",
+      "name": "Button Square Line",
+      "originalName": "button_square_line",
+      "category": "Buttons",
+      "color": "blue",
+      "file": "Vector/Blue/button_square_line.svg",
+      "robloxAssetId": "70925945368133",
+      "tags": [
+        "blue",
+        "button",
+        "square",
+        "line"
+      ]
+    },
+    {
+      "id": "blue/check_round_color",
+      "name": "Check Round Color",
+      "originalName": "check_round_color",
+      "category": "Checkboxes & Radio",
+      "color": "blue",
+      "file": "Vector/Blue/check_round_color.svg",
+      "robloxAssetId": "120278963971249",
+      "tags": [
+        "blue",
+        "check",
+        "round",
+        "color"
+      ]
+    },
+    {
+      "id": "blue/check_round_grey_circle",
+      "name": "Check Round Grey Circle",
+      "originalName": "check_round_grey_circle",
+      "category": "Checkboxes & Radio",
+      "color": "blue",
+      "file": "Vector/Blue/check_round_grey_circle.svg",
+      "robloxAssetId": "74790828500920",
+      "tags": [
+        "blue",
+        "check",
+        "round",
+        "grey",
+        "circle"
+      ]
+    },
+    {
+      "id": "blue/check_round_round_circle",
+      "name": "Check Round Round Circle",
+      "originalName": "check_round_round_circle",
+      "category": "Checkboxes & Radio",
+      "color": "blue",
+      "file": "Vector/Blue/check_round_round_circle.svg",
+      "robloxAssetId": "92400787721805",
+      "tags": [
+        "blue",
+        "check",
+        "round",
+        "circle"
+      ]
+    },
+    {
+      "id": "blue/check_square_color",
+      "name": "Check Square Color",
+      "originalName": "check_square_color",
+      "category": "Checkboxes & Radio",
+      "color": "blue",
+      "file": "Vector/Blue/check_square_color.svg",
+      "robloxAssetId": "71364038583288",
+      "tags": [
+        "blue",
+        "check",
+        "square",
+        "color"
+      ]
+    },
+    {
+      "id": "blue/check_square_color_checkmark",
+      "name": "Check Square Color Checkmark",
+      "originalName": "check_square_color_checkmark",
+      "category": "Checkboxes & Radio",
+      "color": "blue",
+      "file": "Vector/Blue/check_square_color_checkmark.svg",
+      "robloxAssetId": "97737025904734",
+      "tags": [
+        "blue",
+        "check",
+        "square",
+        "color",
+        "checkmark"
+      ]
+    },
+    {
+      "id": "blue/check_square_color_cross",
+      "name": "Check Square Color Cross",
+      "originalName": "check_square_color_cross",
+      "category": "Checkboxes & Radio",
+      "color": "blue",
+      "file": "Vector/Blue/check_square_color_cross.svg",
+      "robloxAssetId": "131995614887375",
+      "tags": [
+        "blue",
+        "check",
+        "square",
+        "color",
+        "cross"
+      ]
+    },
+    {
+      "id": "blue/check_square_color_square",
+      "name": "Check Square Color Square",
+      "originalName": "check_square_color_square",
+      "category": "Checkboxes & Radio",
+      "color": "blue",
+      "file": "Vector/Blue/check_square_color_square.svg",
+      "robloxAssetId": "121535357160713",
+      "tags": [
+        "blue",
+        "check",
+        "square",
+        "color"
+      ]
+    },
+    {
+      "id": "blue/check_square_grey_checkmark",
+      "name": "Check Square Grey Checkmark",
+      "originalName": "check_square_grey_checkmark",
+      "category": "Checkboxes & Radio",
+      "color": "blue",
+      "file": "Vector/Blue/check_square_grey_checkmark.svg",
+      "robloxAssetId": "100038677491490",
+      "tags": [
+        "blue",
+        "check",
+        "square",
+        "grey",
+        "checkmark"
+      ]
+    },
+    {
+      "id": "blue/check_square_grey_cross",
+      "name": "Check Square Grey Cross",
+      "originalName": "check_square_grey_cross",
+      "category": "Checkboxes & Radio",
+      "color": "blue",
+      "file": "Vector/Blue/check_square_grey_cross.svg",
+      "robloxAssetId": "77643736276448",
+      "tags": [
+        "blue",
+        "check",
+        "square",
+        "grey",
+        "cross"
+      ]
+    },
+    {
+      "id": "blue/check_square_grey_square",
+      "name": "Check Square Grey Square",
+      "originalName": "check_square_grey_square",
+      "category": "Checkboxes & Radio",
+      "color": "blue",
+      "file": "Vector/Blue/check_square_grey_square.svg",
+      "robloxAssetId": "127098910441985",
+      "tags": [
+        "blue",
+        "check",
+        "square",
+        "grey"
+      ]
+    },
+    {
+      "id": "blue/icon_checkmark",
+      "name": "Icon Checkmark",
+      "originalName": "icon_checkmark",
+      "category": "Icons",
+      "color": "blue",
+      "file": "Vector/Blue/icon_checkmark.svg",
+      "robloxAssetId": "103950962281713",
+      "tags": [
+        "blue",
+        "icon",
+        "checkmark"
+      ]
+    },
+    {
+      "id": "blue/icon_circle",
+      "name": "Icon Circle",
+      "originalName": "icon_circle",
+      "category": "Icons",
+      "color": "blue",
+      "file": "Vector/Blue/icon_circle.svg",
+      "robloxAssetId": "111743423254507",
+      "tags": [
+        "blue",
+        "icon",
+        "circle"
+      ]
+    },
+    {
+      "id": "blue/icon_cross",
+      "name": "Icon Cross",
+      "originalName": "icon_cross",
+      "category": "Icons",
+      "color": "blue",
+      "file": "Vector/Blue/icon_cross.svg",
+      "robloxAssetId": "91110793962476",
+      "tags": [
+        "blue",
+        "icon",
+        "cross"
+      ]
+    },
+    {
+      "id": "blue/icon_outline_checkmark",
+      "name": "Icon Outline Checkmark",
+      "originalName": "icon_outline_checkmark",
+      "category": "Icons",
+      "color": "blue",
+      "file": "Vector/Blue/icon_outline_checkmark.svg",
+      "robloxAssetId": "112958291237713",
+      "tags": [
+        "blue",
+        "icon",
+        "outline",
+        "checkmark"
+      ]
+    },
+    {
+      "id": "blue/icon_outline_circle",
+      "name": "Icon Outline Circle",
+      "originalName": "icon_outline_circle",
+      "category": "Icons",
+      "color": "blue",
+      "file": "Vector/Blue/icon_outline_circle.svg",
+      "robloxAssetId": "136710809630325",
+      "tags": [
+        "blue",
+        "icon",
+        "outline",
+        "circle"
+      ]
+    },
+    {
+      "id": "blue/icon_outline_cross",
+      "name": "Icon Outline Cross",
+      "originalName": "icon_outline_cross",
+      "category": "Icons",
+      "color": "blue",
+      "file": "Vector/Blue/icon_outline_cross.svg",
+      "robloxAssetId": "70498011289235",
+      "tags": [
+        "blue",
+        "icon",
+        "outline",
+        "cross"
+      ]
+    },
+    {
+      "id": "blue/icon_outline_square",
+      "name": "Icon Outline Square",
+      "originalName": "icon_outline_square",
+      "category": "Icons",
+      "color": "blue",
+      "file": "Vector/Blue/icon_outline_square.svg",
+      "robloxAssetId": "101940345021418",
+      "tags": [
+        "blue",
+        "icon",
+        "outline",
+        "square"
+      ]
+    },
+    {
+      "id": "blue/icon_square",
+      "name": "Icon Square",
+      "originalName": "icon_square",
+      "category": "Icons",
+      "color": "blue",
+      "file": "Vector/Blue/icon_square.svg",
+      "robloxAssetId": "103912818567378",
+      "tags": [
+        "blue",
+        "icon",
+        "square"
+      ]
+    },
+    {
+      "id": "blue/slide_hangle",
+      "name": "Slide Handle",
+      "originalName": "slide_hangle",
+      "category": "Sliders",
+      "color": "blue",
+      "file": "Vector/Blue/slide_hangle.svg",
+      "robloxAssetId": "104685789837678",
+      "tags": [
+        "blue",
+        "slide",
+        "hangle",
+        "handle"
+      ]
+    },
+    {
+      "id": "blue/slide_horizontal_color",
+      "name": "Slide Horizontal Color",
+      "originalName": "slide_horizontal_color",
+      "category": "Sliders",
+      "color": "blue",
+      "file": "Vector/Blue/slide_horizontal_color.svg",
+      "robloxAssetId": "134885808619159",
+      "tags": [
+        "blue",
+        "slide",
+        "horizontal",
+        "color"
+      ]
+    },
+    {
+      "id": "blue/slide_horizontal_color_section",
+      "name": "Slide Horizontal Color Section",
+      "originalName": "slide_horizontal_color_section",
+      "category": "Sliders",
+      "color": "blue",
+      "file": "Vector/Blue/slide_horizontal_color_section.svg",
+      "robloxAssetId": "137672041025639",
+      "tags": [
+        "blue",
+        "slide",
+        "horizontal",
+        "color",
+        "section"
+      ]
+    },
+    {
+      "id": "blue/slide_horizontal_color_section_wide",
+      "name": "Slide Horizontal Color Section Wide",
+      "originalName": "slide_horizontal_color_section_wide",
+      "category": "Sliders",
+      "color": "blue",
+      "file": "Vector/Blue/slide_horizontal_color_section_wide.svg",
+      "robloxAssetId": "96052285246146",
+      "tags": [
+        "blue",
+        "slide",
+        "horizontal",
+        "color",
+        "section",
+        "wide"
+      ]
+    },
+    {
+      "id": "blue/slide_vertical_color",
+      "name": "Slide Vertical Color",
+      "originalName": "slide_vertical_color",
+      "category": "Sliders",
+      "color": "blue",
+      "file": "Vector/Blue/slide_vertical_color.svg",
+      "robloxAssetId": "79054393253697",
+      "tags": [
+        "blue",
+        "slide",
+        "vertical",
+        "color"
+      ]
+    },
+    {
+      "id": "blue/slide_vertical_color_section",
+      "name": "Slide Vertical Color Section",
+      "originalName": "slide_vertical_color_section",
+      "category": "Sliders",
+      "color": "blue",
+      "file": "Vector/Blue/slide_vertical_color_section.svg",
+      "robloxAssetId": "88835857918095",
+      "tags": [
+        "blue",
+        "slide",
+        "vertical",
+        "color",
+        "section"
+      ]
+    },
+    {
+      "id": "blue/slide_vertical_color_section_wide",
+      "name": "Slide Vertical Color Section Wide",
+      "originalName": "slide_vertical_color_section_wide",
+      "category": "Sliders",
+      "color": "blue",
+      "file": "Vector/Blue/slide_vertical_color_section_wide.svg",
+      "robloxAssetId": "90742829640549",
+      "tags": [
+        "blue",
+        "slide",
+        "vertical",
+        "color",
+        "section",
+        "wide"
+      ]
+    },
+    {
+      "id": "blue/star",
+      "name": "Star",
+      "originalName": "star",
+      "category": "Stars",
+      "color": "blue",
+      "file": "Vector/Blue/star.svg",
+      "robloxAssetId": "78659586798098",
+      "tags": [
+        "blue",
+        "star"
+      ]
+    },
+    {
+      "id": "extra/button_rectangle_depth_line",
+      "name": "Button Rectangle Depth Line",
+      "originalName": "button_rectangle_depth_line",
+      "category": "Buttons",
+      "color": "extra",
+      "file": "Vector/Extra/button_rectangle_depth_line.svg",
+      "robloxAssetId": "133148745539301",
+      "tags": [
+        "extra",
+        "button",
+        "rectangle",
+        "depth",
+        "line"
+      ]
+    },
+    {
+      "id": "extra/button_rectangle_line",
+      "name": "Button Rectangle Line",
+      "originalName": "button_rectangle_line",
+      "category": "Buttons",
+      "color": "extra",
+      "file": "Vector/Extra/button_rectangle_line.svg",
+      "robloxAssetId": "94841300436916",
+      "tags": [
+        "extra",
+        "button",
+        "rectangle",
+        "line"
+      ]
+    },
+    {
+      "id": "extra/button_round_depth_line",
+      "name": "Button Round Depth Line",
+      "originalName": "button_round_depth_line",
+      "category": "Buttons",
+      "color": "extra",
+      "file": "Vector/Extra/button_round_depth_line.svg",
+      "robloxAssetId": "126606021779395",
+      "tags": [
+        "extra",
+        "button",
+        "round",
+        "depth",
+        "line"
+      ]
+    },
+    {
+      "id": "extra/button_round_line",
+      "name": "Button Round Line",
+      "originalName": "button_round_line",
+      "category": "Buttons",
+      "color": "extra",
+      "file": "Vector/Extra/button_round_line.svg",
+      "robloxAssetId": "134245797605768",
+      "tags": [
+        "extra",
+        "button",
+        "round",
+        "line"
+      ]
+    },
+    {
+      "id": "extra/button_square_depth_line",
+      "name": "Button Square Depth Line",
+      "originalName": "button_square_depth_line",
+      "category": "Buttons",
+      "color": "extra",
+      "file": "Vector/Extra/button_square_depth_line.svg",
+      "robloxAssetId": "71281214689170",
+      "tags": [
+        "extra",
+        "button",
+        "square",
+        "depth",
+        "line"
+      ]
+    },
+    {
+      "id": "extra/button_square_line",
+      "name": "Button Square Line",
+      "originalName": "button_square_line",
+      "category": "Buttons",
+      "color": "extra",
+      "file": "Vector/Extra/button_square_line.svg",
+      "robloxAssetId": "139597336186758",
+      "tags": [
+        "extra",
+        "button",
+        "square",
+        "line"
+      ]
+    },
+    {
+      "id": "extra/divider",
+      "name": "Divider",
+      "originalName": "divider",
+      "category": "Dividers",
+      "color": "extra",
+      "file": "Vector/Extra/divider.svg",
+      "robloxAssetId": "78174191420959",
+      "tags": [
+        "extra",
+        "divider"
+      ]
+    },
+    {
+      "id": "extra/divider_edges",
+      "name": "Divider Edges",
+      "originalName": "divider_edges",
+      "category": "Dividers",
+      "color": "extra",
+      "file": "Vector/Extra/divider_edges.svg",
+      "robloxAssetId": "99549775644459",
+      "tags": [
+        "extra",
+        "divider",
+        "edges"
+      ]
+    },
+    {
+      "id": "extra/icon_arrow_down_dark",
+      "name": "Icon Arrow Down Dark",
+      "originalName": "icon_arrow_down_dark",
+      "category": "Icons",
+      "color": "extra",
+      "file": "Vector/Extra/icon_arrow_down_dark.svg",
+      "robloxAssetId": "113361500676907",
+      "tags": [
+        "extra",
+        "icon",
+        "arrow",
+        "down",
+        "dark"
+      ]
+    },
+    {
+      "id": "extra/icon_arrow_down_light",
+      "name": "Icon Arrow Down Light",
+      "originalName": "icon_arrow_down_light",
+      "category": "Icons",
+      "color": "extra",
+      "file": "Vector/Extra/icon_arrow_down_light.svg",
+      "robloxAssetId": "114260900836194",
+      "tags": [
+        "extra",
+        "icon",
+        "arrow",
+        "down",
+        "light"
+      ]
+    },
+    {
+      "id": "extra/icon_arrow_down_outline",
+      "name": "Icon Arrow Down Outline",
+      "originalName": "icon_arrow_down_outline",
+      "category": "Icons",
+      "color": "extra",
+      "file": "Vector/Extra/icon_arrow_down_outline.svg",
+      "robloxAssetId": "93938111117022",
+      "tags": [
+        "extra",
+        "icon",
+        "arrow",
+        "down",
+        "outline"
+      ]
+    },
+    {
+      "id": "extra/icon_arrow_up_dark",
+      "name": "Icon Arrow Up Dark",
+      "originalName": "icon_arrow_up_dark",
+      "category": "Icons",
+      "color": "extra",
+      "file": "Vector/Extra/icon_arrow_up_dark.svg",
+      "robloxAssetId": "138164638290871",
+      "tags": [
+        "extra",
+        "icon",
+        "arrow",
+        "up",
+        "dark"
+      ]
+    },
+    {
+      "id": "extra/icon_arrow_up_light",
+      "name": "Icon Arrow Up Light",
+      "originalName": "icon_arrow_up_light",
+      "category": "Icons",
+      "color": "extra",
+      "file": "Vector/Extra/icon_arrow_up_light.svg",
+      "robloxAssetId": "99155288678168",
+      "tags": [
+        "extra",
+        "icon",
+        "arrow",
+        "up",
+        "light"
+      ]
+    },
+    {
+      "id": "extra/icon_arrow_up_outline",
+      "name": "Icon Arrow Up Outline",
+      "originalName": "icon_arrow_up_outline",
+      "category": "Icons",
+      "color": "extra",
+      "file": "Vector/Extra/icon_arrow_up_outline.svg",
+      "robloxAssetId": "111827786705522",
+      "tags": [
+        "extra",
+        "icon",
+        "arrow",
+        "up",
+        "outline"
+      ]
+    },
+    {
+      "id": "extra/icon_play_dark",
+      "name": "Icon Play Dark",
+      "originalName": "icon_play_dark",
+      "category": "Icons",
+      "color": "extra",
+      "file": "Vector/Extra/icon_play_dark.svg",
+      "robloxAssetId": "103983361842497",
+      "tags": [
+        "extra",
+        "icon",
+        "play",
+        "dark"
+      ]
+    },
+    {
+      "id": "extra/icon_play_light",
+      "name": "Icon Play Light",
+      "originalName": "icon_play_light",
+      "category": "Icons",
+      "color": "extra",
+      "file": "Vector/Extra/icon_play_light.svg",
+      "robloxAssetId": "71098682811435",
+      "tags": [
+        "extra",
+        "icon",
+        "play",
+        "light"
+      ]
+    },
+    {
+      "id": "extra/icon_play_outline",
+      "name": "Icon Play Outline",
+      "originalName": "icon_play_outline",
+      "category": "Icons",
+      "color": "extra",
+      "file": "Vector/Extra/icon_play_outline.svg",
+      "robloxAssetId": "129837474827955",
+      "tags": [
+        "extra",
+        "icon",
+        "play",
+        "outline"
+      ]
+    },
+    {
+      "id": "extra/icon_repeat_dark",
+      "name": "Icon Repeat Dark",
+      "originalName": "icon_repeat_dark",
+      "category": "Icons",
+      "color": "extra",
+      "file": "Vector/Extra/icon_repeat_dark.svg",
+      "robloxAssetId": "133232925256062",
+      "tags": [
+        "extra",
+        "icon",
+        "repeat",
+        "dark"
+      ]
+    },
+    {
+      "id": "extra/icon_repeat_light",
+      "name": "Icon Repeat Light",
+      "originalName": "icon_repeat_light",
+      "category": "Icons",
+      "color": "extra",
+      "file": "Vector/Extra/icon_repeat_light.svg",
+      "robloxAssetId": "139346421675570",
+      "tags": [
+        "extra",
+        "icon",
+        "repeat",
+        "light"
+      ]
+    },
+    {
+      "id": "extra/icon_repeat_outline",
+      "name": "Icon Repeat Outline",
+      "originalName": "icon_repeat_outline",
+      "category": "Icons",
+      "color": "extra",
+      "file": "Vector/Extra/icon_repeat_outline.svg",
+      "robloxAssetId": "93210670567149",
+      "tags": [
+        "extra",
+        "icon",
+        "repeat",
+        "outline"
+      ]
+    },
+    {
+      "id": "extra/input_outline_rectangle",
+      "name": "Input Outline Rectangle",
+      "originalName": "input_outline_rectangle",
+      "category": "Inputs",
+      "color": "extra",
+      "file": "Vector/Extra/input_outline_rectangle.svg",
+      "robloxAssetId": "79536067060154",
+      "tags": [
+        "extra",
+        "input",
+        "outline",
+        "rectangle"
+      ]
+    },
+    {
+      "id": "extra/input_outline_square",
+      "name": "Input Outline Square",
+      "originalName": "input_outline_square",
+      "category": "Inputs",
+      "color": "extra",
+      "file": "Vector/Extra/input_outline_square.svg",
+      "robloxAssetId": "70709665936783",
+      "tags": [
+        "extra",
+        "input",
+        "outline",
+        "square"
+      ]
+    },
+    {
+      "id": "extra/input_rectangle",
+      "name": "Input Rectangle",
+      "originalName": "input_rectangle",
+      "category": "Inputs",
+      "color": "extra",
+      "file": "Vector/Extra/input_rectangle.svg",
+      "robloxAssetId": "138200758386146",
+      "tags": [
+        "extra",
+        "input",
+        "rectangle"
+      ]
+    },
+    {
+      "id": "extra/input_square",
+      "name": "Input Square",
+      "originalName": "input_square",
+      "category": "Inputs",
+      "color": "extra",
+      "file": "Vector/Extra/input_square.svg",
+      "robloxAssetId": "127577701462564",
+      "tags": [
+        "extra",
+        "input",
+        "square"
+      ]
+    },
+    {
+      "id": "green/arrow_basic_e",
+      "name": "Arrow Basic Right",
+      "originalName": "arrow_basic_e",
+      "category": "Arrows",
+      "color": "green",
+      "file": "Vector/Green/arrow_basic_e.svg",
+      "robloxAssetId": "112660975389847",
+      "tags": [
+        "green",
+        "arrow",
+        "basic",
+        "e",
+        "right"
+      ]
+    },
+    {
+      "id": "green/arrow_basic_e_small",
+      "name": "Arrow Basic Right Small",
+      "originalName": "arrow_basic_e_small",
+      "category": "Arrows",
+      "color": "green",
+      "file": "Vector/Green/arrow_basic_e_small.svg",
+      "robloxAssetId": "78501201025652",
+      "tags": [
+        "green",
+        "arrow",
+        "basic",
+        "e",
+        "small",
+        "right"
+      ]
+    },
+    {
+      "id": "green/arrow_basic_n",
+      "name": "Arrow Basic Up",
+      "originalName": "arrow_basic_n",
+      "category": "Arrows",
+      "color": "green",
+      "file": "Vector/Green/arrow_basic_n.svg",
+      "robloxAssetId": "125393038684689",
+      "tags": [
+        "green",
+        "arrow",
+        "basic",
+        "n",
+        "up"
+      ]
+    },
+    {
+      "id": "green/arrow_basic_n_small",
+      "name": "Arrow Basic Up Small",
+      "originalName": "arrow_basic_n_small",
+      "category": "Arrows",
+      "color": "green",
+      "file": "Vector/Green/arrow_basic_n_small.svg",
+      "robloxAssetId": "106333303141953",
+      "tags": [
+        "green",
+        "arrow",
+        "basic",
+        "n",
+        "small",
+        "up"
+      ]
+    },
+    {
+      "id": "green/arrow_basic_s",
+      "name": "Arrow Basic Down",
+      "originalName": "arrow_basic_s",
+      "category": "Arrows",
+      "color": "green",
+      "file": "Vector/Green/arrow_basic_s.svg",
+      "robloxAssetId": "113940382057211",
+      "tags": [
+        "green",
+        "arrow",
+        "basic",
+        "s",
+        "down"
+      ]
+    },
+    {
+      "id": "green/arrow_basic_s_small",
+      "name": "Arrow Basic Down Small",
+      "originalName": "arrow_basic_s_small",
+      "category": "Arrows",
+      "color": "green",
+      "file": "Vector/Green/arrow_basic_s_small.svg",
+      "robloxAssetId": "95465924929239",
+      "tags": [
+        "green",
+        "arrow",
+        "basic",
+        "s",
+        "small",
+        "down"
+      ]
+    },
+    {
+      "id": "green/arrow_basic_w",
+      "name": "Arrow Basic Left",
+      "originalName": "arrow_basic_w",
+      "category": "Arrows",
+      "color": "green",
+      "file": "Vector/Green/arrow_basic_w.svg",
+      "robloxAssetId": "107546676296954",
+      "tags": [
+        "green",
+        "arrow",
+        "basic",
+        "w",
+        "left"
+      ]
+    },
+    {
+      "id": "green/arrow_basic_w_small",
+      "name": "Arrow Basic Left Small",
+      "originalName": "arrow_basic_w_small",
+      "category": "Arrows",
+      "color": "green",
+      "file": "Vector/Green/arrow_basic_w_small.svg",
+      "robloxAssetId": "123814513856222",
+      "tags": [
+        "green",
+        "arrow",
+        "basic",
+        "w",
+        "small",
+        "left"
+      ]
+    },
+    {
+      "id": "green/arrow_decorative_e",
+      "name": "Arrow Decorative Right",
+      "originalName": "arrow_decorative_e",
+      "category": "Arrows",
+      "color": "green",
+      "file": "Vector/Green/arrow_decorative_e.svg",
+      "robloxAssetId": "101579753018178",
+      "tags": [
+        "green",
+        "arrow",
+        "decorative",
+        "e",
+        "right"
+      ]
+    },
+    {
+      "id": "green/arrow_decorative_e_small",
+      "name": "Arrow Decorative Right Small",
+      "originalName": "arrow_decorative_e_small",
+      "category": "Arrows",
+      "color": "green",
+      "file": "Vector/Green/arrow_decorative_e_small.svg",
+      "robloxAssetId": "134064274687934",
+      "tags": [
+        "green",
+        "arrow",
+        "decorative",
+        "e",
+        "small",
+        "right"
+      ]
+    },
+    {
+      "id": "green/arrow_decorative_n",
+      "name": "Arrow Decorative Up",
+      "originalName": "arrow_decorative_n",
+      "category": "Arrows",
+      "color": "green",
+      "file": "Vector/Green/arrow_decorative_n.svg",
+      "robloxAssetId": "116917696936188",
+      "tags": [
+        "green",
+        "arrow",
+        "decorative",
+        "n",
+        "up"
+      ]
+    },
+    {
+      "id": "green/arrow_decorative_n_small",
+      "name": "Arrow Decorative Up Small",
+      "originalName": "arrow_decorative_n_small",
+      "category": "Arrows",
+      "color": "green",
+      "file": "Vector/Green/arrow_decorative_n_small.svg",
+      "robloxAssetId": "136173880060346",
+      "tags": [
+        "green",
+        "arrow",
+        "decorative",
+        "n",
+        "small",
+        "up"
+      ]
+    },
+    {
+      "id": "green/arrow_decorative_s",
+      "name": "Arrow Decorative Down",
+      "originalName": "arrow_decorative_s",
+      "category": "Arrows",
+      "color": "green",
+      "file": "Vector/Green/arrow_decorative_s.svg",
+      "robloxAssetId": "105880899661990",
+      "tags": [
+        "green",
+        "arrow",
+        "decorative",
+        "s",
+        "down"
+      ]
+    },
+    {
+      "id": "green/arrow_decorative_s_small",
+      "name": "Arrow Decorative Down Small",
+      "originalName": "arrow_decorative_s_small",
+      "category": "Arrows",
+      "color": "green",
+      "file": "Vector/Green/arrow_decorative_s_small.svg",
+      "robloxAssetId": "103799725028914",
+      "tags": [
+        "green",
+        "arrow",
+        "decorative",
+        "s",
+        "small",
+        "down"
+      ]
+    },
+    {
+      "id": "green/arrow_decorative_w",
+      "name": "Arrow Decorative Left",
+      "originalName": "arrow_decorative_w",
+      "category": "Arrows",
+      "color": "green",
+      "file": "Vector/Green/arrow_decorative_w.svg",
+      "robloxAssetId": "85608713873749",
+      "tags": [
+        "green",
+        "arrow",
+        "decorative",
+        "w",
+        "left"
+      ]
+    },
+    {
+      "id": "green/arrow_decorative_w_small",
+      "name": "Arrow Decorative Left Small",
+      "originalName": "arrow_decorative_w_small",
+      "category": "Arrows",
+      "color": "green",
+      "file": "Vector/Green/arrow_decorative_w_small.svg",
+      "robloxAssetId": "93157052202898",
+      "tags": [
+        "green",
+        "arrow",
+        "decorative",
+        "w",
+        "small",
+        "left"
+      ]
+    },
+    {
+      "id": "green/button_rectangle_border",
+      "name": "Button Rectangle Border",
+      "originalName": "button_rectangle_border",
+      "category": "Buttons",
+      "color": "green",
+      "file": "Vector/Green/button_rectangle_border.svg",
+      "robloxAssetId": "131354605421270",
+      "tags": [
+        "green",
+        "button",
+        "rectangle",
+        "border"
+      ]
+    },
+    {
+      "id": "green/button_rectangle_depth_border",
+      "name": "Button Rectangle Depth Border",
+      "originalName": "button_rectangle_depth_border",
+      "category": "Buttons",
+      "color": "green",
+      "file": "Vector/Green/button_rectangle_depth_border.svg",
+      "robloxAssetId": "82394272900262",
+      "tags": [
+        "green",
+        "button",
+        "rectangle",
+        "depth",
+        "border"
+      ]
+    },
+    {
+      "id": "green/button_rectangle_depth_flat",
+      "name": "Button Rectangle Depth Flat",
+      "originalName": "button_rectangle_depth_flat",
+      "category": "Buttons",
+      "color": "green",
+      "file": "Vector/Green/button_rectangle_depth_flat.svg",
+      "robloxAssetId": "124465350872549",
+      "tags": [
+        "green",
+        "button",
+        "rectangle",
+        "depth",
+        "flat"
+      ]
+    },
+    {
+      "id": "green/button_rectangle_depth_gloss",
+      "name": "Button Rectangle Depth Gloss",
+      "originalName": "button_rectangle_depth_gloss",
+      "category": "Buttons",
+      "color": "green",
+      "file": "Vector/Green/button_rectangle_depth_gloss.svg",
+      "robloxAssetId": "104236022361082",
+      "tags": [
+        "green",
+        "button",
+        "rectangle",
+        "depth",
+        "gloss"
+      ]
+    },
+    {
+      "id": "green/button_rectangle_depth_gradient",
+      "name": "Button Rectangle Depth Gradient",
+      "originalName": "button_rectangle_depth_gradient",
+      "category": "Buttons",
+      "color": "green",
+      "file": "Vector/Green/button_rectangle_depth_gradient.svg",
+      "robloxAssetId": "80667194421419",
+      "tags": [
+        "green",
+        "button",
+        "rectangle",
+        "depth",
+        "gradient"
+      ]
+    },
+    {
+      "id": "green/button_rectangle_depth_line",
+      "name": "Button Rectangle Depth Line",
+      "originalName": "button_rectangle_depth_line",
+      "category": "Buttons",
+      "color": "green",
+      "file": "Vector/Green/button_rectangle_depth_line.svg",
+      "robloxAssetId": "137410819406839",
+      "tags": [
+        "green",
+        "button",
+        "rectangle",
+        "depth",
+        "line"
+      ]
+    },
+    {
+      "id": "green/button_rectangle_flat",
+      "name": "Button Rectangle Flat",
+      "originalName": "button_rectangle_flat",
+      "category": "Buttons",
+      "color": "green",
+      "file": "Vector/Green/button_rectangle_flat.svg",
+      "robloxAssetId": "101041298610204",
+      "tags": [
+        "green",
+        "button",
+        "rectangle",
+        "flat"
+      ]
+    },
+    {
+      "id": "green/button_rectangle_gloss",
+      "name": "Button Rectangle Gloss",
+      "originalName": "button_rectangle_gloss",
+      "category": "Buttons",
+      "color": "green",
+      "file": "Vector/Green/button_rectangle_gloss.svg",
+      "robloxAssetId": "135237882156807",
+      "tags": [
+        "green",
+        "button",
+        "rectangle",
+        "gloss"
+      ]
+    },
+    {
+      "id": "green/button_rectangle_gradient",
+      "name": "Button Rectangle Gradient",
+      "originalName": "button_rectangle_gradient",
+      "category": "Buttons",
+      "color": "green",
+      "file": "Vector/Green/button_rectangle_gradient.svg",
+      "robloxAssetId": "111232078657777",
+      "tags": [
+        "green",
+        "button",
+        "rectangle",
+        "gradient"
+      ]
+    },
+    {
+      "id": "green/button_rectangle_line",
+      "name": "Button Rectangle Line",
+      "originalName": "button_rectangle_line",
+      "category": "Buttons",
+      "color": "green",
+      "file": "Vector/Green/button_rectangle_line.svg",
+      "robloxAssetId": "120766524640873",
+      "tags": [
+        "green",
+        "button",
+        "rectangle",
+        "line"
+      ]
+    },
+    {
+      "id": "green/button_round_border",
+      "name": "Button Round Border",
+      "originalName": "button_round_border",
+      "category": "Buttons",
+      "color": "green",
+      "file": "Vector/Green/button_round_border.svg",
+      "robloxAssetId": "74803814897463",
+      "tags": [
+        "green",
+        "button",
+        "round",
+        "border"
+      ]
+    },
+    {
+      "id": "green/button_round_depth_border",
+      "name": "Button Round Depth Border",
+      "originalName": "button_round_depth_border",
+      "category": "Buttons",
+      "color": "green",
+      "file": "Vector/Green/button_round_depth_border.svg",
+      "robloxAssetId": "91847943229845",
+      "tags": [
+        "green",
+        "button",
+        "round",
+        "depth",
+        "border"
+      ]
+    },
+    {
+      "id": "green/button_round_depth_flat",
+      "name": "Button Round Depth Flat",
+      "originalName": "button_round_depth_flat",
+      "category": "Buttons",
+      "color": "green",
+      "file": "Vector/Green/button_round_depth_flat.svg",
+      "robloxAssetId": "117355426480963",
+      "tags": [
+        "green",
+        "button",
+        "round",
+        "depth",
+        "flat"
+      ]
+    },
+    {
+      "id": "green/button_round_depth_gloss",
+      "name": "Button Round Depth Gloss",
+      "originalName": "button_round_depth_gloss",
+      "category": "Buttons",
+      "color": "green",
+      "file": "Vector/Green/button_round_depth_gloss.svg",
+      "robloxAssetId": "135564155345824",
+      "tags": [
+        "green",
+        "button",
+        "round",
+        "depth",
+        "gloss"
+      ]
+    },
+    {
+      "id": "green/button_round_depth_gradient",
+      "name": "Button Round Depth Gradient",
+      "originalName": "button_round_depth_gradient",
+      "category": "Buttons",
+      "color": "green",
+      "file": "Vector/Green/button_round_depth_gradient.svg",
+      "robloxAssetId": "114820357393764",
+      "tags": [
+        "green",
+        "button",
+        "round",
+        "depth",
+        "gradient"
+      ]
+    },
+    {
+      "id": "green/button_round_depth_line",
+      "name": "Button Round Depth Line",
+      "originalName": "button_round_depth_line",
+      "category": "Buttons",
+      "color": "green",
+      "file": "Vector/Green/button_round_depth_line.svg",
+      "robloxAssetId": "121805372145051",
+      "tags": [
+        "green",
+        "button",
+        "round",
+        "depth",
+        "line"
+      ]
+    },
+    {
+      "id": "green/button_round_flat",
+      "name": "Button Round Flat",
+      "originalName": "button_round_flat",
+      "category": "Buttons",
+      "color": "green",
+      "file": "Vector/Green/button_round_flat.svg",
+      "robloxAssetId": "95110382648215",
+      "tags": [
+        "green",
+        "button",
+        "round",
+        "flat"
+      ]
+    },
+    {
+      "id": "green/button_round_gloss",
+      "name": "Button Round Gloss",
+      "originalName": "button_round_gloss",
+      "category": "Buttons",
+      "color": "green",
+      "file": "Vector/Green/button_round_gloss.svg",
+      "robloxAssetId": "122507030018116",
+      "tags": [
+        "green",
+        "button",
+        "round",
+        "gloss"
+      ]
+    },
+    {
+      "id": "green/button_round_gradient",
+      "name": "Button Round Gradient",
+      "originalName": "button_round_gradient",
+      "category": "Buttons",
+      "color": "green",
+      "file": "Vector/Green/button_round_gradient.svg",
+      "robloxAssetId": "102500860644954",
+      "tags": [
+        "green",
+        "button",
+        "round",
+        "gradient"
+      ]
+    },
+    {
+      "id": "green/button_round_line",
+      "name": "Button Round Line",
+      "originalName": "button_round_line",
+      "category": "Buttons",
+      "color": "green",
+      "file": "Vector/Green/button_round_line.svg",
+      "robloxAssetId": "114944701300537",
+      "tags": [
+        "green",
+        "button",
+        "round",
+        "line"
+      ]
+    },
+    {
+      "id": "green/button_square_border",
+      "name": "Button Square Border",
+      "originalName": "button_square_border",
+      "category": "Buttons",
+      "color": "green",
+      "file": "Vector/Green/button_square_border.svg",
+      "robloxAssetId": "135617375251138",
+      "tags": [
+        "green",
+        "button",
+        "square",
+        "border"
+      ]
+    },
+    {
+      "id": "green/button_square_depth_border",
+      "name": "Button Square Depth Border",
+      "originalName": "button_square_depth_border",
+      "category": "Buttons",
+      "color": "green",
+      "file": "Vector/Green/button_square_depth_border.svg",
+      "robloxAssetId": "129966316786011",
+      "tags": [
+        "green",
+        "button",
+        "square",
+        "depth",
+        "border"
+      ]
+    },
+    {
+      "id": "green/button_square_depth_flat",
+      "name": "Button Square Depth Flat",
+      "originalName": "button_square_depth_flat",
+      "category": "Buttons",
+      "color": "green",
+      "file": "Vector/Green/button_square_depth_flat.svg",
+      "robloxAssetId": "82634612787784",
+      "tags": [
+        "green",
+        "button",
+        "square",
+        "depth",
+        "flat"
+      ]
+    },
+    {
+      "id": "green/button_square_depth_gloss",
+      "name": "Button Square Depth Gloss",
+      "originalName": "button_square_depth_gloss",
+      "category": "Buttons",
+      "color": "green",
+      "file": "Vector/Green/button_square_depth_gloss.svg",
+      "robloxAssetId": "103746504689237",
+      "tags": [
+        "green",
+        "button",
+        "square",
+        "depth",
+        "gloss"
+      ]
+    },
+    {
+      "id": "green/button_square_depth_gradient",
+      "name": "Button Square Depth Gradient",
+      "originalName": "button_square_depth_gradient",
+      "category": "Buttons",
+      "color": "green",
+      "file": "Vector/Green/button_square_depth_gradient.svg",
+      "robloxAssetId": "81761580529359",
+      "tags": [
+        "green",
+        "button",
+        "square",
+        "depth",
+        "gradient"
+      ]
+    },
+    {
+      "id": "green/button_square_depth_line",
+      "name": "Button Square Depth Line",
+      "originalName": "button_square_depth_line",
+      "category": "Buttons",
+      "color": "green",
+      "file": "Vector/Green/button_square_depth_line.svg",
+      "robloxAssetId": "95343067774784",
+      "tags": [
+        "green",
+        "button",
+        "square",
+        "depth",
+        "line"
+      ]
+    },
+    {
+      "id": "green/button_square_flat",
+      "name": "Button Square Flat",
+      "originalName": "button_square_flat",
+      "category": "Buttons",
+      "color": "green",
+      "file": "Vector/Green/button_square_flat.svg",
+      "robloxAssetId": "70665563668987",
+      "tags": [
+        "green",
+        "button",
+        "square",
+        "flat"
+      ]
+    },
+    {
+      "id": "green/button_square_gloss",
+      "name": "Button Square Gloss",
+      "originalName": "button_square_gloss",
+      "category": "Buttons",
+      "color": "green",
+      "file": "Vector/Green/button_square_gloss.svg",
+      "robloxAssetId": "124166722150740",
+      "tags": [
+        "green",
+        "button",
+        "square",
+        "gloss"
+      ]
+    },
+    {
+      "id": "green/button_square_gradient",
+      "name": "Button Square Gradient",
+      "originalName": "button_square_gradient",
+      "category": "Buttons",
+      "color": "green",
+      "file": "Vector/Green/button_square_gradient.svg",
+      "robloxAssetId": "80153974431267",
+      "tags": [
+        "green",
+        "button",
+        "square",
+        "gradient"
+      ]
+    },
+    {
+      "id": "green/button_square_line",
+      "name": "Button Square Line",
+      "originalName": "button_square_line",
+      "category": "Buttons",
+      "color": "green",
+      "file": "Vector/Green/button_square_line.svg",
+      "robloxAssetId": "113791715441638",
+      "tags": [
+        "green",
+        "button",
+        "square",
+        "line"
+      ]
+    },
+    {
+      "id": "green/check_round_color",
+      "name": "Check Round Color",
+      "originalName": "check_round_color",
+      "category": "Checkboxes & Radio",
+      "color": "green",
+      "file": "Vector/Green/check_round_color.svg",
+      "robloxAssetId": "109554351020187",
+      "tags": [
+        "green",
+        "check",
+        "round",
+        "color"
+      ]
+    },
+    {
+      "id": "green/check_round_grey_circle",
+      "name": "Check Round Grey Circle",
+      "originalName": "check_round_grey_circle",
+      "category": "Checkboxes & Radio",
+      "color": "green",
+      "file": "Vector/Green/check_round_grey_circle.svg",
+      "robloxAssetId": "111963088554198",
+      "tags": [
+        "green",
+        "check",
+        "round",
+        "grey",
+        "circle"
+      ]
+    },
+    {
+      "id": "green/check_round_round_circle",
+      "name": "Check Round Round Circle",
+      "originalName": "check_round_round_circle",
+      "category": "Checkboxes & Radio",
+      "color": "green",
+      "file": "Vector/Green/check_round_round_circle.svg",
+      "robloxAssetId": "100480115332375",
+      "tags": [
+        "green",
+        "check",
+        "round",
+        "circle"
+      ]
+    },
+    {
+      "id": "green/check_square_color",
+      "name": "Check Square Color",
+      "originalName": "check_square_color",
+      "category": "Checkboxes & Radio",
+      "color": "green",
+      "file": "Vector/Green/check_square_color.svg",
+      "robloxAssetId": "97659238834429",
+      "tags": [
+        "green",
+        "check",
+        "square",
+        "color"
+      ]
+    },
+    {
+      "id": "green/check_square_color_checkmark",
+      "name": "Check Square Color Checkmark",
+      "originalName": "check_square_color_checkmark",
+      "category": "Checkboxes & Radio",
+      "color": "green",
+      "file": "Vector/Green/check_square_color_checkmark.svg",
+      "robloxAssetId": "117088661255469",
+      "tags": [
+        "green",
+        "check",
+        "square",
+        "color",
+        "checkmark"
+      ]
+    },
+    {
+      "id": "green/check_square_color_cross",
+      "name": "Check Square Color Cross",
+      "originalName": "check_square_color_cross",
+      "category": "Checkboxes & Radio",
+      "color": "green",
+      "file": "Vector/Green/check_square_color_cross.svg",
+      "robloxAssetId": "131512713128749",
+      "tags": [
+        "green",
+        "check",
+        "square",
+        "color",
+        "cross"
+      ]
+    },
+    {
+      "id": "green/check_square_color_square",
+      "name": "Check Square Color Square",
+      "originalName": "check_square_color_square",
+      "category": "Checkboxes & Radio",
+      "color": "green",
+      "file": "Vector/Green/check_square_color_square.svg",
+      "robloxAssetId": "132164778257907",
+      "tags": [
+        "green",
+        "check",
+        "square",
+        "color"
+      ]
+    },
+    {
+      "id": "green/check_square_grey_checkmark",
+      "name": "Check Square Grey Checkmark",
+      "originalName": "check_square_grey_checkmark",
+      "category": "Checkboxes & Radio",
+      "color": "green",
+      "file": "Vector/Green/check_square_grey_checkmark.svg",
+      "robloxAssetId": "127728861385459",
+      "tags": [
+        "green",
+        "check",
+        "square",
+        "grey",
+        "checkmark"
+      ]
+    },
+    {
+      "id": "green/check_square_grey_cross",
+      "name": "Check Square Grey Cross",
+      "originalName": "check_square_grey_cross",
+      "category": "Checkboxes & Radio",
+      "color": "green",
+      "file": "Vector/Green/check_square_grey_cross.svg",
+      "robloxAssetId": "94174156659569",
+      "tags": [
+        "green",
+        "check",
+        "square",
+        "grey",
+        "cross"
+      ]
+    },
+    {
+      "id": "green/check_square_grey_square",
+      "name": "Check Square Grey Square",
+      "originalName": "check_square_grey_square",
+      "category": "Checkboxes & Radio",
+      "color": "green",
+      "file": "Vector/Green/check_square_grey_square.svg",
+      "robloxAssetId": "76714531958665",
+      "tags": [
+        "green",
+        "check",
+        "square",
+        "grey"
+      ]
+    },
+    {
+      "id": "green/icon_checkmark",
+      "name": "Icon Checkmark",
+      "originalName": "icon_checkmark",
+      "category": "Icons",
+      "color": "green",
+      "file": "Vector/Green/icon_checkmark.svg",
+      "robloxAssetId": "93639241065974",
+      "tags": [
+        "green",
+        "icon",
+        "checkmark"
+      ]
+    },
+    {
+      "id": "green/icon_circle",
+      "name": "Icon Circle",
+      "originalName": "icon_circle",
+      "category": "Icons",
+      "color": "green",
+      "file": "Vector/Green/icon_circle.svg",
+      "robloxAssetId": "112872333482023",
+      "tags": [
+        "green",
+        "icon",
+        "circle"
+      ]
+    },
+    {
+      "id": "green/icon_cross",
+      "name": "Icon Cross",
+      "originalName": "icon_cross",
+      "category": "Icons",
+      "color": "green",
+      "file": "Vector/Green/icon_cross.svg",
+      "robloxAssetId": "95237034930937",
+      "tags": [
+        "green",
+        "icon",
+        "cross"
+      ]
+    },
+    {
+      "id": "green/icon_outline_checkmark",
+      "name": "Icon Outline Checkmark",
+      "originalName": "icon_outline_checkmark",
+      "category": "Icons",
+      "color": "green",
+      "file": "Vector/Green/icon_outline_checkmark.svg",
+      "robloxAssetId": "101613962726589",
+      "tags": [
+        "green",
+        "icon",
+        "outline",
+        "checkmark"
+      ]
+    },
+    {
+      "id": "green/icon_outline_circle",
+      "name": "Icon Outline Circle",
+      "originalName": "icon_outline_circle",
+      "category": "Icons",
+      "color": "green",
+      "file": "Vector/Green/icon_outline_circle.svg",
+      "robloxAssetId": "79310884891738",
+      "tags": [
+        "green",
+        "icon",
+        "outline",
+        "circle"
+      ]
+    },
+    {
+      "id": "green/icon_outline_cross",
+      "name": "Icon Outline Cross",
+      "originalName": "icon_outline_cross",
+      "category": "Icons",
+      "color": "green",
+      "file": "Vector/Green/icon_outline_cross.svg",
+      "robloxAssetId": "87051550729722",
+      "tags": [
+        "green",
+        "icon",
+        "outline",
+        "cross"
+      ]
+    },
+    {
+      "id": "green/icon_outline_square",
+      "name": "Icon Outline Square",
+      "originalName": "icon_outline_square",
+      "category": "Icons",
+      "color": "green",
+      "file": "Vector/Green/icon_outline_square.svg",
+      "robloxAssetId": "116000963168649",
+      "tags": [
+        "green",
+        "icon",
+        "outline",
+        "square"
+      ]
+    },
+    {
+      "id": "green/icon_square",
+      "name": "Icon Square",
+      "originalName": "icon_square",
+      "category": "Icons",
+      "color": "green",
+      "file": "Vector/Green/icon_square.svg",
+      "robloxAssetId": "87096767676363",
+      "tags": [
+        "green",
+        "icon",
+        "square"
+      ]
+    },
+    {
+      "id": "green/slide_hangle",
+      "name": "Slide Handle",
+      "originalName": "slide_hangle",
+      "category": "Sliders",
+      "color": "green",
+      "file": "Vector/Green/slide_hangle.svg",
+      "robloxAssetId": "82126669906082",
+      "tags": [
+        "green",
+        "slide",
+        "hangle",
+        "handle"
+      ]
+    },
+    {
+      "id": "green/slide_horizontal_color",
+      "name": "Slide Horizontal Color",
+      "originalName": "slide_horizontal_color",
+      "category": "Sliders",
+      "color": "green",
+      "file": "Vector/Green/slide_horizontal_color.svg",
+      "robloxAssetId": "103728435153235",
+      "tags": [
+        "green",
+        "slide",
+        "horizontal",
+        "color"
+      ]
+    },
+    {
+      "id": "green/slide_horizontal_color_section",
+      "name": "Slide Horizontal Color Section",
+      "originalName": "slide_horizontal_color_section",
+      "category": "Sliders",
+      "color": "green",
+      "file": "Vector/Green/slide_horizontal_color_section.svg",
+      "robloxAssetId": "140385209816200",
+      "tags": [
+        "green",
+        "slide",
+        "horizontal",
+        "color",
+        "section"
+      ]
+    },
+    {
+      "id": "green/slide_horizontal_color_section_wide",
+      "name": "Slide Horizontal Color Section Wide",
+      "originalName": "slide_horizontal_color_section_wide",
+      "category": "Sliders",
+      "color": "green",
+      "file": "Vector/Green/slide_horizontal_color_section_wide.svg",
+      "robloxAssetId": "113092758002495",
+      "tags": [
+        "green",
+        "slide",
+        "horizontal",
+        "color",
+        "section",
+        "wide"
+      ]
+    },
+    {
+      "id": "green/slide_vertical_color",
+      "name": "Slide Vertical Color",
+      "originalName": "slide_vertical_color",
+      "category": "Sliders",
+      "color": "green",
+      "file": "Vector/Green/slide_vertical_color.svg",
+      "robloxAssetId": "130255425951898",
+      "tags": [
+        "green",
+        "slide",
+        "vertical",
+        "color"
+      ]
+    },
+    {
+      "id": "green/slide_vertical_color_section",
+      "name": "Slide Vertical Color Section",
+      "originalName": "slide_vertical_color_section",
+      "category": "Sliders",
+      "color": "green",
+      "file": "Vector/Green/slide_vertical_color_section.svg",
+      "robloxAssetId": "93283125582527",
+      "tags": [
+        "green",
+        "slide",
+        "vertical",
+        "color",
+        "section"
+      ]
+    },
+    {
+      "id": "green/slide_vertical_color_section_wide",
+      "name": "Slide Vertical Color Section Wide",
+      "originalName": "slide_vertical_color_section_wide",
+      "category": "Sliders",
+      "color": "green",
+      "file": "Vector/Green/slide_vertical_color_section_wide.svg",
+      "robloxAssetId": "133650733805918",
+      "tags": [
+        "green",
+        "slide",
+        "vertical",
+        "color",
+        "section",
+        "wide"
+      ]
+    },
+    {
+      "id": "green/star",
+      "name": "Star",
+      "originalName": "star",
+      "category": "Stars",
+      "color": "green",
+      "file": "Vector/Green/star.svg",
+      "robloxAssetId": "98823235839572",
+      "tags": [
+        "green",
+        "star"
+      ]
+    },
+    {
+      "id": "grey/arrow_basic_e",
+      "name": "Arrow Basic Right",
+      "originalName": "arrow_basic_e",
+      "category": "Arrows",
+      "color": "grey",
+      "file": "Vector/Grey/arrow_basic_e.svg",
+      "robloxAssetId": "115965629195842",
+      "tags": [
+        "grey",
+        "arrow",
+        "basic",
+        "e",
+        "right"
+      ]
+    },
+    {
+      "id": "grey/arrow_basic_e_small",
+      "name": "Arrow Basic Right Small",
+      "originalName": "arrow_basic_e_small",
+      "category": "Arrows",
+      "color": "grey",
+      "file": "Vector/Grey/arrow_basic_e_small.svg",
+      "robloxAssetId": "87656581308202",
+      "tags": [
+        "grey",
+        "arrow",
+        "basic",
+        "e",
+        "small",
+        "right"
+      ]
+    },
+    {
+      "id": "grey/arrow_basic_n",
+      "name": "Arrow Basic Up",
+      "originalName": "arrow_basic_n",
+      "category": "Arrows",
+      "color": "grey",
+      "file": "Vector/Grey/arrow_basic_n.svg",
+      "robloxAssetId": "137998494042245",
+      "tags": [
+        "grey",
+        "arrow",
+        "basic",
+        "n",
+        "up"
+      ]
+    },
+    {
+      "id": "grey/arrow_basic_n_small",
+      "name": "Arrow Basic Up Small",
+      "originalName": "arrow_basic_n_small",
+      "category": "Arrows",
+      "color": "grey",
+      "file": "Vector/Grey/arrow_basic_n_small.svg",
+      "robloxAssetId": "83789524393368",
+      "tags": [
+        "grey",
+        "arrow",
+        "basic",
+        "n",
+        "small",
+        "up"
+      ]
+    },
+    {
+      "id": "grey/arrow_basic_s",
+      "name": "Arrow Basic Down",
+      "originalName": "arrow_basic_s",
+      "category": "Arrows",
+      "color": "grey",
+      "file": "Vector/Grey/arrow_basic_s.svg",
+      "robloxAssetId": "102630806491184",
+      "tags": [
+        "grey",
+        "arrow",
+        "basic",
+        "s",
+        "down"
+      ]
+    },
+    {
+      "id": "grey/arrow_basic_s_small",
+      "name": "Arrow Basic Down Small",
+      "originalName": "arrow_basic_s_small",
+      "category": "Arrows",
+      "color": "grey",
+      "file": "Vector/Grey/arrow_basic_s_small.svg",
+      "robloxAssetId": "120861013466321",
+      "tags": [
+        "grey",
+        "arrow",
+        "basic",
+        "s",
+        "small",
+        "down"
+      ]
+    },
+    {
+      "id": "grey/arrow_basic_w",
+      "name": "Arrow Basic Left",
+      "originalName": "arrow_basic_w",
+      "category": "Arrows",
+      "color": "grey",
+      "file": "Vector/Grey/arrow_basic_w.svg",
+      "robloxAssetId": "73680507362399",
+      "tags": [
+        "grey",
+        "arrow",
+        "basic",
+        "w",
+        "left"
+      ]
+    },
+    {
+      "id": "grey/arrow_basic_w_small",
+      "name": "Arrow Basic Left Small",
+      "originalName": "arrow_basic_w_small",
+      "category": "Arrows",
+      "color": "grey",
+      "file": "Vector/Grey/arrow_basic_w_small.svg",
+      "robloxAssetId": "73822174630962",
+      "tags": [
+        "grey",
+        "arrow",
+        "basic",
+        "w",
+        "small",
+        "left"
+      ]
+    },
+    {
+      "id": "grey/arrow_decorative_e",
+      "name": "Arrow Decorative Right",
+      "originalName": "arrow_decorative_e",
+      "category": "Arrows",
+      "color": "grey",
+      "file": "Vector/Grey/arrow_decorative_e.svg",
+      "robloxAssetId": "125901494994556",
+      "tags": [
+        "grey",
+        "arrow",
+        "decorative",
+        "e",
+        "right"
+      ]
+    },
+    {
+      "id": "grey/arrow_decorative_e_small",
+      "name": "Arrow Decorative Right Small",
+      "originalName": "arrow_decorative_e_small",
+      "category": "Arrows",
+      "color": "grey",
+      "file": "Vector/Grey/arrow_decorative_e_small.svg",
+      "robloxAssetId": "94052601843851",
+      "tags": [
+        "grey",
+        "arrow",
+        "decorative",
+        "e",
+        "small",
+        "right"
+      ]
+    },
+    {
+      "id": "grey/arrow_decorative_n",
+      "name": "Arrow Decorative Up",
+      "originalName": "arrow_decorative_n",
+      "category": "Arrows",
+      "color": "grey",
+      "file": "Vector/Grey/arrow_decorative_n.svg",
+      "robloxAssetId": "82375396660836",
+      "tags": [
+        "grey",
+        "arrow",
+        "decorative",
+        "n",
+        "up"
+      ]
+    },
+    {
+      "id": "grey/arrow_decorative_n_small",
+      "name": "Arrow Decorative Up Small",
+      "originalName": "arrow_decorative_n_small",
+      "category": "Arrows",
+      "color": "grey",
+      "file": "Vector/Grey/arrow_decorative_n_small.svg",
+      "robloxAssetId": "119483510276990",
+      "tags": [
+        "grey",
+        "arrow",
+        "decorative",
+        "n",
+        "small",
+        "up"
+      ]
+    },
+    {
+      "id": "grey/arrow_decorative_s",
+      "name": "Arrow Decorative Down",
+      "originalName": "arrow_decorative_s",
+      "category": "Arrows",
+      "color": "grey",
+      "file": "Vector/Grey/arrow_decorative_s.svg",
+      "robloxAssetId": "80765776177814",
+      "tags": [
+        "grey",
+        "arrow",
+        "decorative",
+        "s",
+        "down"
+      ]
+    },
+    {
+      "id": "grey/arrow_decorative_s_small",
+      "name": "Arrow Decorative Down Small",
+      "originalName": "arrow_decorative_s_small",
+      "category": "Arrows",
+      "color": "grey",
+      "file": "Vector/Grey/arrow_decorative_s_small.svg",
+      "robloxAssetId": "137270129161344",
+      "tags": [
+        "grey",
+        "arrow",
+        "decorative",
+        "s",
+        "small",
+        "down"
+      ]
+    },
+    {
+      "id": "grey/arrow_decorative_w",
+      "name": "Arrow Decorative Left",
+      "originalName": "arrow_decorative_w",
+      "category": "Arrows",
+      "color": "grey",
+      "file": "Vector/Grey/arrow_decorative_w.svg",
+      "robloxAssetId": "76718957545737",
+      "tags": [
+        "grey",
+        "arrow",
+        "decorative",
+        "w",
+        "left"
+      ]
+    },
+    {
+      "id": "grey/arrow_decorative_w_small",
+      "name": "Arrow Decorative Left Small",
+      "originalName": "arrow_decorative_w_small",
+      "category": "Arrows",
+      "color": "grey",
+      "file": "Vector/Grey/arrow_decorative_w_small.svg",
+      "robloxAssetId": "120767779041440",
+      "tags": [
+        "grey",
+        "arrow",
+        "decorative",
+        "w",
+        "small",
+        "left"
+      ]
+    },
+    {
+      "id": "grey/button_rectangle_border",
+      "name": "Button Rectangle Border",
+      "originalName": "button_rectangle_border",
+      "category": "Buttons",
+      "color": "grey",
+      "file": "Vector/Grey/button_rectangle_border.svg",
+      "robloxAssetId": "103317247880467",
+      "tags": [
+        "grey",
+        "button",
+        "rectangle",
+        "border"
+      ]
+    },
+    {
+      "id": "grey/button_rectangle_depth_border",
+      "name": "Button Rectangle Depth Border",
+      "originalName": "button_rectangle_depth_border",
+      "category": "Buttons",
+      "color": "grey",
+      "file": "Vector/Grey/button_rectangle_depth_border.svg",
+      "robloxAssetId": "88041367867963",
+      "tags": [
+        "grey",
+        "button",
+        "rectangle",
+        "depth",
+        "border"
+      ]
+    },
+    {
+      "id": "grey/button_rectangle_depth_flat",
+      "name": "Button Rectangle Depth Flat",
+      "originalName": "button_rectangle_depth_flat",
+      "category": "Buttons",
+      "color": "grey",
+      "file": "Vector/Grey/button_rectangle_depth_flat.svg",
+      "robloxAssetId": "101474088371285",
+      "tags": [
+        "grey",
+        "button",
+        "rectangle",
+        "depth",
+        "flat"
+      ]
+    },
+    {
+      "id": "grey/button_rectangle_depth_gloss",
+      "name": "Button Rectangle Depth Gloss",
+      "originalName": "button_rectangle_depth_gloss",
+      "category": "Buttons",
+      "color": "grey",
+      "file": "Vector/Grey/button_rectangle_depth_gloss.svg",
+      "robloxAssetId": "100795415597846",
+      "tags": [
+        "grey",
+        "button",
+        "rectangle",
+        "depth",
+        "gloss"
+      ]
+    },
+    {
+      "id": "grey/button_rectangle_depth_gradient",
+      "name": "Button Rectangle Depth Gradient",
+      "originalName": "button_rectangle_depth_gradient",
+      "category": "Buttons",
+      "color": "grey",
+      "file": "Vector/Grey/button_rectangle_depth_gradient.svg",
+      "robloxAssetId": "77126045646464",
+      "tags": [
+        "grey",
+        "button",
+        "rectangle",
+        "depth",
+        "gradient"
+      ]
+    },
+    {
+      "id": "grey/button_rectangle_depth_line",
+      "name": "Button Rectangle Depth Line",
+      "originalName": "button_rectangle_depth_line",
+      "category": "Buttons",
+      "color": "grey",
+      "file": "Vector/Grey/button_rectangle_depth_line.svg",
+      "robloxAssetId": "108859027886724",
+      "tags": [
+        "grey",
+        "button",
+        "rectangle",
+        "depth",
+        "line"
+      ]
+    },
+    {
+      "id": "grey/button_rectangle_flat",
+      "name": "Button Rectangle Flat",
+      "originalName": "button_rectangle_flat",
+      "category": "Buttons",
+      "color": "grey",
+      "file": "Vector/Grey/button_rectangle_flat.svg",
+      "robloxAssetId": "133964010401705",
+      "tags": [
+        "grey",
+        "button",
+        "rectangle",
+        "flat"
+      ]
+    },
+    {
+      "id": "grey/button_rectangle_gloss",
+      "name": "Button Rectangle Gloss",
+      "originalName": "button_rectangle_gloss",
+      "category": "Buttons",
+      "color": "grey",
+      "file": "Vector/Grey/button_rectangle_gloss.svg",
+      "robloxAssetId": "127607155686784",
+      "tags": [
+        "grey",
+        "button",
+        "rectangle",
+        "gloss"
+      ]
+    },
+    {
+      "id": "grey/button_rectangle_gradient",
+      "name": "Button Rectangle Gradient",
+      "originalName": "button_rectangle_gradient",
+      "category": "Buttons",
+      "color": "grey",
+      "file": "Vector/Grey/button_rectangle_gradient.svg",
+      "robloxAssetId": "78605532393862",
+      "tags": [
+        "grey",
+        "button",
+        "rectangle",
+        "gradient"
+      ]
+    },
+    {
+      "id": "grey/button_rectangle_line",
+      "name": "Button Rectangle Line",
+      "originalName": "button_rectangle_line",
+      "category": "Buttons",
+      "color": "grey",
+      "file": "Vector/Grey/button_rectangle_line.svg",
+      "robloxAssetId": "95447327805407",
+      "tags": [
+        "grey",
+        "button",
+        "rectangle",
+        "line"
+      ]
+    },
+    {
+      "id": "grey/button_round_border",
+      "name": "Button Round Border",
+      "originalName": "button_round_border",
+      "category": "Buttons",
+      "color": "grey",
+      "file": "Vector/Grey/button_round_border.svg",
+      "robloxAssetId": "134766792531386",
+      "tags": [
+        "grey",
+        "button",
+        "round",
+        "border"
+      ]
+    },
+    {
+      "id": "grey/button_round_depth_border",
+      "name": "Button Round Depth Border",
+      "originalName": "button_round_depth_border",
+      "category": "Buttons",
+      "color": "grey",
+      "file": "Vector/Grey/button_round_depth_border.svg",
+      "robloxAssetId": "75182826137280",
+      "tags": [
+        "grey",
+        "button",
+        "round",
+        "depth",
+        "border"
+      ]
+    },
+    {
+      "id": "grey/button_round_depth_flat",
+      "name": "Button Round Depth Flat",
+      "originalName": "button_round_depth_flat",
+      "category": "Buttons",
+      "color": "grey",
+      "file": "Vector/Grey/button_round_depth_flat.svg",
+      "robloxAssetId": "72532491924532",
+      "tags": [
+        "grey",
+        "button",
+        "round",
+        "depth",
+        "flat"
+      ]
+    },
+    {
+      "id": "grey/button_round_depth_gloss",
+      "name": "Button Round Depth Gloss",
+      "originalName": "button_round_depth_gloss",
+      "category": "Buttons",
+      "color": "grey",
+      "file": "Vector/Grey/button_round_depth_gloss.svg",
+      "robloxAssetId": "71289262380477",
+      "tags": [
+        "grey",
+        "button",
+        "round",
+        "depth",
+        "gloss"
+      ]
+    },
+    {
+      "id": "grey/button_round_depth_gradient",
+      "name": "Button Round Depth Gradient",
+      "originalName": "button_round_depth_gradient",
+      "category": "Buttons",
+      "color": "grey",
+      "file": "Vector/Grey/button_round_depth_gradient.svg",
+      "robloxAssetId": "116880589770718",
+      "tags": [
+        "grey",
+        "button",
+        "round",
+        "depth",
+        "gradient"
+      ]
+    },
+    {
+      "id": "grey/button_round_depth_line",
+      "name": "Button Round Depth Line",
+      "originalName": "button_round_depth_line",
+      "category": "Buttons",
+      "color": "grey",
+      "file": "Vector/Grey/button_round_depth_line.svg",
+      "robloxAssetId": "87249464463121",
+      "tags": [
+        "grey",
+        "button",
+        "round",
+        "depth",
+        "line"
+      ]
+    },
+    {
+      "id": "grey/button_round_flat",
+      "name": "Button Round Flat",
+      "originalName": "button_round_flat",
+      "category": "Buttons",
+      "color": "grey",
+      "file": "Vector/Grey/button_round_flat.svg",
+      "robloxAssetId": "86998499363009",
+      "tags": [
+        "grey",
+        "button",
+        "round",
+        "flat"
+      ]
+    },
+    {
+      "id": "grey/button_round_gloss",
+      "name": "Button Round Gloss",
+      "originalName": "button_round_gloss",
+      "category": "Buttons",
+      "color": "grey",
+      "file": "Vector/Grey/button_round_gloss.svg",
+      "robloxAssetId": "95540128523949",
+      "tags": [
+        "grey",
+        "button",
+        "round",
+        "gloss"
+      ]
+    },
+    {
+      "id": "grey/button_round_gradient",
+      "name": "Button Round Gradient",
+      "originalName": "button_round_gradient",
+      "category": "Buttons",
+      "color": "grey",
+      "file": "Vector/Grey/button_round_gradient.svg",
+      "robloxAssetId": "136689454446582",
+      "tags": [
+        "grey",
+        "button",
+        "round",
+        "gradient"
+      ]
+    },
+    {
+      "id": "grey/button_round_line",
+      "name": "Button Round Line",
+      "originalName": "button_round_line",
+      "category": "Buttons",
+      "color": "grey",
+      "file": "Vector/Grey/button_round_line.svg",
+      "robloxAssetId": "85420004680012",
+      "tags": [
+        "grey",
+        "button",
+        "round",
+        "line"
+      ]
+    },
+    {
+      "id": "grey/button_square_border",
+      "name": "Button Square Border",
+      "originalName": "button_square_border",
+      "category": "Buttons",
+      "color": "grey",
+      "file": "Vector/Grey/button_square_border.svg",
+      "robloxAssetId": "113811348139560",
+      "tags": [
+        "grey",
+        "button",
+        "square",
+        "border"
+      ]
+    },
+    {
+      "id": "grey/button_square_depth_border",
+      "name": "Button Square Depth Border",
+      "originalName": "button_square_depth_border",
+      "category": "Buttons",
+      "color": "grey",
+      "file": "Vector/Grey/button_square_depth_border.svg",
+      "robloxAssetId": "76533646630459",
+      "tags": [
+        "grey",
+        "button",
+        "square",
+        "depth",
+        "border"
+      ]
+    },
+    {
+      "id": "grey/button_square_depth_flat",
+      "name": "Button Square Depth Flat",
+      "originalName": "button_square_depth_flat",
+      "category": "Buttons",
+      "color": "grey",
+      "file": "Vector/Grey/button_square_depth_flat.svg",
+      "robloxAssetId": "106103224890086",
+      "tags": [
+        "grey",
+        "button",
+        "square",
+        "depth",
+        "flat"
+      ]
+    },
+    {
+      "id": "grey/button_square_depth_gloss",
+      "name": "Button Square Depth Gloss",
+      "originalName": "button_square_depth_gloss",
+      "category": "Buttons",
+      "color": "grey",
+      "file": "Vector/Grey/button_square_depth_gloss.svg",
+      "robloxAssetId": "97948052865590",
+      "tags": [
+        "grey",
+        "button",
+        "square",
+        "depth",
+        "gloss"
+      ]
+    },
+    {
+      "id": "grey/button_square_depth_gradient",
+      "name": "Button Square Depth Gradient",
+      "originalName": "button_square_depth_gradient",
+      "category": "Buttons",
+      "color": "grey",
+      "file": "Vector/Grey/button_square_depth_gradient.svg",
+      "robloxAssetId": "98313264315840",
+      "tags": [
+        "grey",
+        "button",
+        "square",
+        "depth",
+        "gradient"
+      ]
+    },
+    {
+      "id": "grey/button_square_depth_line",
+      "name": "Button Square Depth Line",
+      "originalName": "button_square_depth_line",
+      "category": "Buttons",
+      "color": "grey",
+      "file": "Vector/Grey/button_square_depth_line.svg",
+      "robloxAssetId": "139569387817715",
+      "tags": [
+        "grey",
+        "button",
+        "square",
+        "depth",
+        "line"
+      ]
+    },
+    {
+      "id": "grey/button_square_flat",
+      "name": "Button Square Flat",
+      "originalName": "button_square_flat",
+      "category": "Buttons",
+      "color": "grey",
+      "file": "Vector/Grey/button_square_flat.svg",
+      "robloxAssetId": "107892113785346",
+      "tags": [
+        "grey",
+        "button",
+        "square",
+        "flat"
+      ]
+    },
+    {
+      "id": "grey/button_square_gloss",
+      "name": "Button Square Gloss",
+      "originalName": "button_square_gloss",
+      "category": "Buttons",
+      "color": "grey",
+      "file": "Vector/Grey/button_square_gloss.svg",
+      "robloxAssetId": "90928121784955",
+      "tags": [
+        "grey",
+        "button",
+        "square",
+        "gloss"
+      ]
+    },
+    {
+      "id": "grey/button_square_gradient",
+      "name": "Button Square Gradient",
+      "originalName": "button_square_gradient",
+      "category": "Buttons",
+      "color": "grey",
+      "file": "Vector/Grey/button_square_gradient.svg",
+      "robloxAssetId": "90379457655734",
+      "tags": [
+        "grey",
+        "button",
+        "square",
+        "gradient"
+      ]
+    },
+    {
+      "id": "grey/button_square_line",
+      "name": "Button Square Line",
+      "originalName": "button_square_line",
+      "category": "Buttons",
+      "color": "grey",
+      "file": "Vector/Grey/button_square_line.svg",
+      "robloxAssetId": "72389000014965",
+      "tags": [
+        "grey",
+        "button",
+        "square",
+        "line"
+      ]
+    },
+    {
+      "id": "grey/check_round_color",
+      "name": "Check Round Color",
+      "originalName": "check_round_color",
+      "category": "Checkboxes & Radio",
+      "color": "grey",
+      "file": "Vector/Grey/check_round_color.svg",
+      "robloxAssetId": "112890265664300",
+      "tags": [
+        "grey",
+        "check",
+        "round",
+        "color"
+      ]
+    },
+    {
+      "id": "grey/check_round_grey",
+      "name": "Check Round Grey",
+      "originalName": "check_round_grey",
+      "category": "Checkboxes & Radio",
+      "color": "grey",
+      "file": "Vector/Grey/check_round_grey.svg",
+      "robloxAssetId": "89618842375449",
+      "tags": [
+        "grey",
+        "check",
+        "round"
+      ]
+    },
+    {
+      "id": "grey/check_round_grey_circle",
+      "name": "Check Round Grey Circle",
+      "originalName": "check_round_grey_circle",
+      "category": "Checkboxes & Radio",
+      "color": "grey",
+      "file": "Vector/Grey/check_round_grey_circle.svg",
+      "robloxAssetId": "138408405076747",
+      "tags": [
+        "grey",
+        "check",
+        "round",
+        "circle"
+      ]
+    },
+    {
+      "id": "grey/check_round_round_circle",
+      "name": "Check Round Round Circle",
+      "originalName": "check_round_round_circle",
+      "category": "Checkboxes & Radio",
+      "color": "grey",
+      "file": "Vector/Grey/check_round_round_circle.svg",
+      "robloxAssetId": "114770294606631",
+      "tags": [
+        "grey",
+        "check",
+        "round",
+        "circle"
+      ]
+    },
+    {
+      "id": "grey/check_square_color",
+      "name": "Check Square Color",
+      "originalName": "check_square_color",
+      "category": "Checkboxes & Radio",
+      "color": "grey",
+      "file": "Vector/Grey/check_square_color.svg",
+      "robloxAssetId": "124406738019490",
+      "tags": [
+        "grey",
+        "check",
+        "square",
+        "color"
+      ]
+    },
+    {
+      "id": "grey/check_square_color_checkmark",
+      "name": "Check Square Color Checkmark",
+      "originalName": "check_square_color_checkmark",
+      "category": "Checkboxes & Radio",
+      "color": "grey",
+      "file": "Vector/Grey/check_square_color_checkmark.svg",
+      "robloxAssetId": "127235884429148",
+      "tags": [
+        "grey",
+        "check",
+        "square",
+        "color",
+        "checkmark"
+      ]
+    },
+    {
+      "id": "grey/check_square_color_cross",
+      "name": "Check Square Color Cross",
+      "originalName": "check_square_color_cross",
+      "category": "Checkboxes & Radio",
+      "color": "grey",
+      "file": "Vector/Grey/check_square_color_cross.svg",
+      "robloxAssetId": "126528127614128",
+      "tags": [
+        "grey",
+        "check",
+        "square",
+        "color",
+        "cross"
+      ]
+    },
+    {
+      "id": "grey/check_square_color_square",
+      "name": "Check Square Color Square",
+      "originalName": "check_square_color_square",
+      "category": "Checkboxes & Radio",
+      "color": "grey",
+      "file": "Vector/Grey/check_square_color_square.svg",
+      "robloxAssetId": "132924012371591",
+      "tags": [
+        "grey",
+        "check",
+        "square",
+        "color"
+      ]
+    },
+    {
+      "id": "grey/check_square_grey",
+      "name": "Check Square Grey",
+      "originalName": "check_square_grey",
+      "category": "Checkboxes & Radio",
+      "color": "grey",
+      "file": "Vector/Grey/check_square_grey.svg",
+      "robloxAssetId": "91516331336615",
+      "tags": [
+        "grey",
+        "check",
+        "square"
+      ]
+    },
+    {
+      "id": "grey/check_square_grey_checkmark",
+      "name": "Check Square Grey Checkmark",
+      "originalName": "check_square_grey_checkmark",
+      "category": "Checkboxes & Radio",
+      "color": "grey",
+      "file": "Vector/Grey/check_square_grey_checkmark.svg",
+      "robloxAssetId": "119347887728832",
+      "tags": [
+        "grey",
+        "check",
+        "square",
+        "checkmark"
+      ]
+    },
+    {
+      "id": "grey/check_square_grey_cross",
+      "name": "Check Square Grey Cross",
+      "originalName": "check_square_grey_cross",
+      "category": "Checkboxes & Radio",
+      "color": "grey",
+      "file": "Vector/Grey/check_square_grey_cross.svg",
+      "robloxAssetId": "71976094853575",
+      "tags": [
+        "grey",
+        "check",
+        "square",
+        "cross"
+      ]
+    },
+    {
+      "id": "grey/check_square_grey_square",
+      "name": "Check Square Grey Square",
+      "originalName": "check_square_grey_square",
+      "category": "Checkboxes & Radio",
+      "color": "grey",
+      "file": "Vector/Grey/check_square_grey_square.svg",
+      "robloxAssetId": "129053413961700",
+      "tags": [
+        "grey",
+        "check",
+        "square"
+      ]
+    },
+    {
+      "id": "grey/icon_checkmark",
+      "name": "Icon Checkmark",
+      "originalName": "icon_checkmark",
+      "category": "Icons",
+      "color": "grey",
+      "file": "Vector/Grey/icon_checkmark.svg",
+      "robloxAssetId": "101103839979512",
+      "tags": [
+        "grey",
+        "icon",
+        "checkmark"
+      ]
+    },
+    {
+      "id": "grey/icon_circle",
+      "name": "Icon Circle",
+      "originalName": "icon_circle",
+      "category": "Icons",
+      "color": "grey",
+      "file": "Vector/Grey/icon_circle.svg",
+      "robloxAssetId": "95925680534419",
+      "tags": [
+        "grey",
+        "icon",
+        "circle"
+      ]
+    },
+    {
+      "id": "grey/icon_cross",
+      "name": "Icon Cross",
+      "originalName": "icon_cross",
+      "category": "Icons",
+      "color": "grey",
+      "file": "Vector/Grey/icon_cross.svg",
+      "robloxAssetId": "133259041657151",
+      "tags": [
+        "grey",
+        "icon",
+        "cross"
+      ]
+    },
+    {
+      "id": "grey/icon_outline_checkmark",
+      "name": "Icon Outline Checkmark",
+      "originalName": "icon_outline_checkmark",
+      "category": "Icons",
+      "color": "grey",
+      "file": "Vector/Grey/icon_outline_checkmark.svg",
+      "robloxAssetId": "87228936169024",
+      "tags": [
+        "grey",
+        "icon",
+        "outline",
+        "checkmark"
+      ]
+    },
+    {
+      "id": "grey/icon_outline_circle",
+      "name": "Icon Outline Circle",
+      "originalName": "icon_outline_circle",
+      "category": "Icons",
+      "color": "grey",
+      "file": "Vector/Grey/icon_outline_circle.svg",
+      "robloxAssetId": "126337099716130",
+      "tags": [
+        "grey",
+        "icon",
+        "outline",
+        "circle"
+      ]
+    },
+    {
+      "id": "grey/icon_outline_cross",
+      "name": "Icon Outline Cross",
+      "originalName": "icon_outline_cross",
+      "category": "Icons",
+      "color": "grey",
+      "file": "Vector/Grey/icon_outline_cross.svg",
+      "robloxAssetId": "119559874835513",
+      "tags": [
+        "grey",
+        "icon",
+        "outline",
+        "cross"
+      ]
+    },
+    {
+      "id": "grey/icon_outline_square",
+      "name": "Icon Outline Square",
+      "originalName": "icon_outline_square",
+      "category": "Icons",
+      "color": "grey",
+      "file": "Vector/Grey/icon_outline_square.svg",
+      "robloxAssetId": "129886423042873",
+      "tags": [
+        "grey",
+        "icon",
+        "outline",
+        "square"
+      ]
+    },
+    {
+      "id": "grey/icon_square",
+      "name": "Icon Square",
+      "originalName": "icon_square",
+      "category": "Icons",
+      "color": "grey",
+      "file": "Vector/Grey/icon_square.svg",
+      "robloxAssetId": "83153163506986",
+      "tags": [
+        "grey",
+        "icon",
+        "square"
+      ]
+    },
+    {
+      "id": "grey/slide_hangle",
+      "name": "Slide Handle",
+      "originalName": "slide_hangle",
+      "category": "Sliders",
+      "color": "grey",
+      "file": "Vector/Grey/slide_hangle.svg",
+      "robloxAssetId": "126090988496653",
+      "tags": [
+        "grey",
+        "slide",
+        "hangle",
+        "handle"
+      ]
+    },
+    {
+      "id": "grey/slide_horizontal_color",
+      "name": "Slide Horizontal Color",
+      "originalName": "slide_horizontal_color",
+      "category": "Sliders",
+      "color": "grey",
+      "file": "Vector/Grey/slide_horizontal_color.svg",
+      "robloxAssetId": "76053660573284",
+      "tags": [
+        "grey",
+        "slide",
+        "horizontal",
+        "color"
+      ]
+    },
+    {
+      "id": "grey/slide_horizontal_color_section",
+      "name": "Slide Horizontal Color Section",
+      "originalName": "slide_horizontal_color_section",
+      "category": "Sliders",
+      "color": "grey",
+      "file": "Vector/Grey/slide_horizontal_color_section.svg",
+      "robloxAssetId": "76989570931738",
+      "tags": [
+        "grey",
+        "slide",
+        "horizontal",
+        "color",
+        "section"
+      ]
+    },
+    {
+      "id": "grey/slide_horizontal_color_section_wide",
+      "name": "Slide Horizontal Color Section Wide",
+      "originalName": "slide_horizontal_color_section_wide",
+      "category": "Sliders",
+      "color": "grey",
+      "file": "Vector/Grey/slide_horizontal_color_section_wide.svg",
+      "robloxAssetId": "134334221768022",
+      "tags": [
+        "grey",
+        "slide",
+        "horizontal",
+        "color",
+        "section",
+        "wide"
+      ]
+    },
+    {
+      "id": "grey/slide_horizontal_grey",
+      "name": "Slide Horizontal Grey",
+      "originalName": "slide_horizontal_grey",
+      "category": "Sliders",
+      "color": "grey",
+      "file": "Vector/Grey/slide_horizontal_grey.svg",
+      "robloxAssetId": "86668995583812",
+      "tags": [
+        "grey",
+        "slide",
+        "horizontal"
+      ]
+    },
+    {
+      "id": "grey/slide_horizontal_grey_section",
+      "name": "Slide Horizontal Grey Section",
+      "originalName": "slide_horizontal_grey_section",
+      "category": "Sliders",
+      "color": "grey",
+      "file": "Vector/Grey/slide_horizontal_grey_section.svg",
+      "robloxAssetId": "87452236415272",
+      "tags": [
+        "grey",
+        "slide",
+        "horizontal",
+        "section"
+      ]
+    },
+    {
+      "id": "grey/slide_horizontal_grey_section_wide",
+      "name": "Slide Horizontal Grey Section Wide",
+      "originalName": "slide_horizontal_grey_section_wide",
+      "category": "Sliders",
+      "color": "grey",
+      "file": "Vector/Grey/slide_horizontal_grey_section_wide.svg",
+      "robloxAssetId": "109075041943841",
+      "tags": [
+        "grey",
+        "slide",
+        "horizontal",
+        "section",
+        "wide"
+      ]
+    },
+    {
+      "id": "grey/slide_vertical_color",
+      "name": "Slide Vertical Color",
+      "originalName": "slide_vertical_color",
+      "category": "Sliders",
+      "color": "grey",
+      "file": "Vector/Grey/slide_vertical_color.svg",
+      "robloxAssetId": "99829010425793",
+      "tags": [
+        "grey",
+        "slide",
+        "vertical",
+        "color"
+      ]
+    },
+    {
+      "id": "grey/slide_vertical_color_section",
+      "name": "Slide Vertical Color Section",
+      "originalName": "slide_vertical_color_section",
+      "category": "Sliders",
+      "color": "grey",
+      "file": "Vector/Grey/slide_vertical_color_section.svg",
+      "robloxAssetId": "118062277337207",
+      "tags": [
+        "grey",
+        "slide",
+        "vertical",
+        "color",
+        "section"
+      ]
+    },
+    {
+      "id": "grey/slide_vertical_color_section_wide",
+      "name": "Slide Vertical Color Section Wide",
+      "originalName": "slide_vertical_color_section_wide",
+      "category": "Sliders",
+      "color": "grey",
+      "file": "Vector/Grey/slide_vertical_color_section_wide.svg",
+      "robloxAssetId": "110069107382991",
+      "tags": [
+        "grey",
+        "slide",
+        "vertical",
+        "color",
+        "section",
+        "wide"
+      ]
+    },
+    {
+      "id": "grey/slide_vertical_grey",
+      "name": "Slide Vertical Grey",
+      "originalName": "slide_vertical_grey",
+      "category": "Sliders",
+      "color": "grey",
+      "file": "Vector/Grey/slide_vertical_grey.svg",
+      "robloxAssetId": "108590020907649",
+      "tags": [
+        "grey",
+        "slide",
+        "vertical"
+      ]
+    },
+    {
+      "id": "grey/slide_vertical_grey_section",
+      "name": "Slide Vertical Grey Section",
+      "originalName": "slide_vertical_grey_section",
+      "category": "Sliders",
+      "color": "grey",
+      "file": "Vector/Grey/slide_vertical_grey_section.svg",
+      "robloxAssetId": "84964913935967",
+      "tags": [
+        "grey",
+        "slide",
+        "vertical",
+        "section"
+      ]
+    },
+    {
+      "id": "grey/slide_vertical_grey_section_wide",
+      "name": "Slide Vertical Grey Section Wide",
+      "originalName": "slide_vertical_grey_section_wide",
+      "category": "Sliders",
+      "color": "grey",
+      "file": "Vector/Grey/slide_vertical_grey_section_wide.svg",
+      "robloxAssetId": "100142191947403",
+      "tags": [
+        "grey",
+        "slide",
+        "vertical",
+        "section",
+        "wide"
+      ]
+    },
+    {
+      "id": "grey/star",
+      "name": "Star",
+      "originalName": "star",
+      "category": "Stars",
+      "color": "grey",
+      "file": "Vector/Grey/star.svg",
+      "robloxAssetId": "119442632501196",
+      "tags": [
+        "grey",
+        "star"
+      ]
+    },
+    {
+      "id": "grey/star_outline",
+      "name": "Star Outline",
+      "originalName": "star_outline",
+      "category": "Stars",
+      "color": "grey",
+      "file": "Vector/Grey/star_outline.svg",
+      "robloxAssetId": "89540008830855",
+      "tags": [
+        "grey",
+        "star",
+        "outline"
+      ]
+    },
+    {
+      "id": "grey/star_outline_depth",
+      "name": "Star Outline Depth",
+      "originalName": "star_outline_depth",
+      "category": "Stars",
+      "color": "grey",
+      "file": "Vector/Grey/star_outline_depth.svg",
+      "robloxAssetId": "132470094474369",
+      "tags": [
+        "grey",
+        "star",
+        "outline",
+        "depth"
+      ]
+    },
+    {
+      "id": "red/arrow_basic_e",
+      "name": "Arrow Basic Right",
+      "originalName": "arrow_basic_e",
+      "category": "Arrows",
+      "color": "red",
+      "file": "Vector/Red/arrow_basic_e.svg",
+      "robloxAssetId": "117472419184503",
+      "tags": [
+        "red",
+        "arrow",
+        "basic",
+        "e",
+        "right"
+      ]
+    },
+    {
+      "id": "red/arrow_basic_e_small",
+      "name": "Arrow Basic Right Small",
+      "originalName": "arrow_basic_e_small",
+      "category": "Arrows",
+      "color": "red",
+      "file": "Vector/Red/arrow_basic_e_small.svg",
+      "robloxAssetId": "86957172207055",
+      "tags": [
+        "red",
+        "arrow",
+        "basic",
+        "e",
+        "small",
+        "right"
+      ]
+    },
+    {
+      "id": "red/arrow_basic_n",
+      "name": "Arrow Basic Up",
+      "originalName": "arrow_basic_n",
+      "category": "Arrows",
+      "color": "red",
+      "file": "Vector/Red/arrow_basic_n.svg",
+      "robloxAssetId": "86355797665229",
+      "tags": [
+        "red",
+        "arrow",
+        "basic",
+        "n",
+        "up"
+      ]
+    },
+    {
+      "id": "red/arrow_basic_n_small",
+      "name": "Arrow Basic Up Small",
+      "originalName": "arrow_basic_n_small",
+      "category": "Arrows",
+      "color": "red",
+      "file": "Vector/Red/arrow_basic_n_small.svg",
+      "robloxAssetId": "82481186496404",
+      "tags": [
+        "red",
+        "arrow",
+        "basic",
+        "n",
+        "small",
+        "up"
+      ]
+    },
+    {
+      "id": "red/arrow_basic_s",
+      "name": "Arrow Basic Down",
+      "originalName": "arrow_basic_s",
+      "category": "Arrows",
+      "color": "red",
+      "file": "Vector/Red/arrow_basic_s.svg",
+      "robloxAssetId": "102948139516765",
+      "tags": [
+        "red",
+        "arrow",
+        "basic",
+        "s",
+        "down"
+      ]
+    },
+    {
+      "id": "red/arrow_basic_s_small",
+      "name": "Arrow Basic Down Small",
+      "originalName": "arrow_basic_s_small",
+      "category": "Arrows",
+      "color": "red",
+      "file": "Vector/Red/arrow_basic_s_small.svg",
+      "robloxAssetId": "92646489355371",
+      "tags": [
+        "red",
+        "arrow",
+        "basic",
+        "s",
+        "small",
+        "down"
+      ]
+    },
+    {
+      "id": "red/arrow_basic_w",
+      "name": "Arrow Basic Left",
+      "originalName": "arrow_basic_w",
+      "category": "Arrows",
+      "color": "red",
+      "file": "Vector/Red/arrow_basic_w.svg",
+      "robloxAssetId": "115259125535230",
+      "tags": [
+        "red",
+        "arrow",
+        "basic",
+        "w",
+        "left"
+      ]
+    },
+    {
+      "id": "red/arrow_basic_w_small",
+      "name": "Arrow Basic Left Small",
+      "originalName": "arrow_basic_w_small",
+      "category": "Arrows",
+      "color": "red",
+      "file": "Vector/Red/arrow_basic_w_small.svg",
+      "robloxAssetId": "98110262320122",
+      "tags": [
+        "red",
+        "arrow",
+        "basic",
+        "w",
+        "small",
+        "left"
+      ]
+    },
+    {
+      "id": "red/arrow_decorative_e",
+      "name": "Arrow Decorative Right",
+      "originalName": "arrow_decorative_e",
+      "category": "Arrows",
+      "color": "red",
+      "file": "Vector/Red/arrow_decorative_e.svg",
+      "robloxAssetId": "88104288385811",
+      "tags": [
+        "red",
+        "arrow",
+        "decorative",
+        "e",
+        "right"
+      ]
+    },
+    {
+      "id": "red/arrow_decorative_e_small",
+      "name": "Arrow Decorative Right Small",
+      "originalName": "arrow_decorative_e_small",
+      "category": "Arrows",
+      "color": "red",
+      "file": "Vector/Red/arrow_decorative_e_small.svg",
+      "robloxAssetId": "109253481617177",
+      "tags": [
+        "red",
+        "arrow",
+        "decorative",
+        "e",
+        "small",
+        "right"
+      ]
+    },
+    {
+      "id": "red/arrow_decorative_n",
+      "name": "Arrow Decorative Up",
+      "originalName": "arrow_decorative_n",
+      "category": "Arrows",
+      "color": "red",
+      "file": "Vector/Red/arrow_decorative_n.svg",
+      "robloxAssetId": "80876756235756",
+      "tags": [
+        "red",
+        "arrow",
+        "decorative",
+        "n",
+        "up"
+      ]
+    },
+    {
+      "id": "red/arrow_decorative_n_small",
+      "name": "Arrow Decorative Up Small",
+      "originalName": "arrow_decorative_n_small",
+      "category": "Arrows",
+      "color": "red",
+      "file": "Vector/Red/arrow_decorative_n_small.svg",
+      "robloxAssetId": "115561596245537",
+      "tags": [
+        "red",
+        "arrow",
+        "decorative",
+        "n",
+        "small",
+        "up"
+      ]
+    },
+    {
+      "id": "red/arrow_decorative_s",
+      "name": "Arrow Decorative Down",
+      "originalName": "arrow_decorative_s",
+      "category": "Arrows",
+      "color": "red",
+      "file": "Vector/Red/arrow_decorative_s.svg",
+      "robloxAssetId": "105447362743924",
+      "tags": [
+        "red",
+        "arrow",
+        "decorative",
+        "s",
+        "down"
+      ]
+    },
+    {
+      "id": "red/arrow_decorative_s_small",
+      "name": "Arrow Decorative Down Small",
+      "originalName": "arrow_decorative_s_small",
+      "category": "Arrows",
+      "color": "red",
+      "file": "Vector/Red/arrow_decorative_s_small.svg",
+      "robloxAssetId": "135173938595502",
+      "tags": [
+        "red",
+        "arrow",
+        "decorative",
+        "s",
+        "small",
+        "down"
+      ]
+    },
+    {
+      "id": "red/arrow_decorative_w",
+      "name": "Arrow Decorative Left",
+      "originalName": "arrow_decorative_w",
+      "category": "Arrows",
+      "color": "red",
+      "file": "Vector/Red/arrow_decorative_w.svg",
+      "robloxAssetId": "125525736780255",
+      "tags": [
+        "red",
+        "arrow",
+        "decorative",
+        "w",
+        "left"
+      ]
+    },
+    {
+      "id": "red/arrow_decorative_w_small",
+      "name": "Arrow Decorative Left Small",
+      "originalName": "arrow_decorative_w_small",
+      "category": "Arrows",
+      "color": "red",
+      "file": "Vector/Red/arrow_decorative_w_small.svg",
+      "robloxAssetId": "118540517112803",
+      "tags": [
+        "red",
+        "arrow",
+        "decorative",
+        "w",
+        "small",
+        "left"
+      ]
+    },
+    {
+      "id": "red/button_rectangle_border",
+      "name": "Button Rectangle Border",
+      "originalName": "button_rectangle_border",
+      "category": "Buttons",
+      "color": "red",
+      "file": "Vector/Red/button_rectangle_border.svg",
+      "robloxAssetId": "87001574739573",
+      "tags": [
+        "red",
+        "button",
+        "rectangle",
+        "border"
+      ]
+    },
+    {
+      "id": "red/button_rectangle_depth_border",
+      "name": "Button Rectangle Depth Border",
+      "originalName": "button_rectangle_depth_border",
+      "category": "Buttons",
+      "color": "red",
+      "file": "Vector/Red/button_rectangle_depth_border.svg",
+      "robloxAssetId": "90913929664064",
+      "tags": [
+        "red",
+        "button",
+        "rectangle",
+        "depth",
+        "border"
+      ]
+    },
+    {
+      "id": "red/button_rectangle_depth_flat",
+      "name": "Button Rectangle Depth Flat",
+      "originalName": "button_rectangle_depth_flat",
+      "category": "Buttons",
+      "color": "red",
+      "file": "Vector/Red/button_rectangle_depth_flat.svg",
+      "robloxAssetId": "105779064589610",
+      "tags": [
+        "red",
+        "button",
+        "rectangle",
+        "depth",
+        "flat"
+      ]
+    },
+    {
+      "id": "red/button_rectangle_depth_gloss",
+      "name": "Button Rectangle Depth Gloss",
+      "originalName": "button_rectangle_depth_gloss",
+      "category": "Buttons",
+      "color": "red",
+      "file": "Vector/Red/button_rectangle_depth_gloss.svg",
+      "robloxAssetId": "121907450877143",
+      "tags": [
+        "red",
+        "button",
+        "rectangle",
+        "depth",
+        "gloss"
+      ]
+    },
+    {
+      "id": "red/button_rectangle_depth_gradient",
+      "name": "Button Rectangle Depth Gradient",
+      "originalName": "button_rectangle_depth_gradient",
+      "category": "Buttons",
+      "color": "red",
+      "file": "Vector/Red/button_rectangle_depth_gradient.svg",
+      "robloxAssetId": "132255341947858",
+      "tags": [
+        "red",
+        "button",
+        "rectangle",
+        "depth",
+        "gradient"
+      ]
+    },
+    {
+      "id": "red/button_rectangle_depth_line",
+      "name": "Button Rectangle Depth Line",
+      "originalName": "button_rectangle_depth_line",
+      "category": "Buttons",
+      "color": "red",
+      "file": "Vector/Red/button_rectangle_depth_line.svg",
+      "robloxAssetId": "116709068494070",
+      "tags": [
+        "red",
+        "button",
+        "rectangle",
+        "depth",
+        "line"
+      ]
+    },
+    {
+      "id": "red/button_rectangle_flat",
+      "name": "Button Rectangle Flat",
+      "originalName": "button_rectangle_flat",
+      "category": "Buttons",
+      "color": "red",
+      "file": "Vector/Red/button_rectangle_flat.svg",
+      "robloxAssetId": "105186489042771",
+      "tags": [
+        "red",
+        "button",
+        "rectangle",
+        "flat"
+      ]
+    },
+    {
+      "id": "red/button_rectangle_gloss",
+      "name": "Button Rectangle Gloss",
+      "originalName": "button_rectangle_gloss",
+      "category": "Buttons",
+      "color": "red",
+      "file": "Vector/Red/button_rectangle_gloss.svg",
+      "robloxAssetId": "122506532556909",
+      "tags": [
+        "red",
+        "button",
+        "rectangle",
+        "gloss"
+      ]
+    },
+    {
+      "id": "red/button_rectangle_gradient",
+      "name": "Button Rectangle Gradient",
+      "originalName": "button_rectangle_gradient",
+      "category": "Buttons",
+      "color": "red",
+      "file": "Vector/Red/button_rectangle_gradient.svg",
+      "robloxAssetId": "93802094557319",
+      "tags": [
+        "red",
+        "button",
+        "rectangle",
+        "gradient"
+      ]
+    },
+    {
+      "id": "red/button_rectangle_line",
+      "name": "Button Rectangle Line",
+      "originalName": "button_rectangle_line",
+      "category": "Buttons",
+      "color": "red",
+      "file": "Vector/Red/button_rectangle_line.svg",
+      "robloxAssetId": "94114538561554",
+      "tags": [
+        "red",
+        "button",
+        "rectangle",
+        "line"
+      ]
+    },
+    {
+      "id": "red/button_round_border",
+      "name": "Button Round Border",
+      "originalName": "button_round_border",
+      "category": "Buttons",
+      "color": "red",
+      "file": "Vector/Red/button_round_border.svg",
+      "robloxAssetId": "115143876123939",
+      "tags": [
+        "red",
+        "button",
+        "round",
+        "border"
+      ]
+    },
+    {
+      "id": "red/button_round_depth_border",
+      "name": "Button Round Depth Border",
+      "originalName": "button_round_depth_border",
+      "category": "Buttons",
+      "color": "red",
+      "file": "Vector/Red/button_round_depth_border.svg",
+      "robloxAssetId": "106123822679038",
+      "tags": [
+        "red",
+        "button",
+        "round",
+        "depth",
+        "border"
+      ]
+    },
+    {
+      "id": "red/button_round_depth_flat",
+      "name": "Button Round Depth Flat",
+      "originalName": "button_round_depth_flat",
+      "category": "Buttons",
+      "color": "red",
+      "file": "Vector/Red/button_round_depth_flat.svg",
+      "robloxAssetId": "140230827714566",
+      "tags": [
+        "red",
+        "button",
+        "round",
+        "depth",
+        "flat"
+      ]
+    },
+    {
+      "id": "red/button_round_depth_gloss",
+      "name": "Button Round Depth Gloss",
+      "originalName": "button_round_depth_gloss",
+      "category": "Buttons",
+      "color": "red",
+      "file": "Vector/Red/button_round_depth_gloss.svg",
+      "robloxAssetId": "115945186697470",
+      "tags": [
+        "red",
+        "button",
+        "round",
+        "depth",
+        "gloss"
+      ]
+    },
+    {
+      "id": "red/button_round_depth_gradient",
+      "name": "Button Round Depth Gradient",
+      "originalName": "button_round_depth_gradient",
+      "category": "Buttons",
+      "color": "red",
+      "file": "Vector/Red/button_round_depth_gradient.svg",
+      "robloxAssetId": "119097792524935",
+      "tags": [
+        "red",
+        "button",
+        "round",
+        "depth",
+        "gradient"
+      ]
+    },
+    {
+      "id": "red/button_round_depth_line",
+      "name": "Button Round Depth Line",
+      "originalName": "button_round_depth_line",
+      "category": "Buttons",
+      "color": "red",
+      "file": "Vector/Red/button_round_depth_line.svg",
+      "robloxAssetId": "92128396094081",
+      "tags": [
+        "red",
+        "button",
+        "round",
+        "depth",
+        "line"
+      ]
+    },
+    {
+      "id": "red/button_round_flat",
+      "name": "Button Round Flat",
+      "originalName": "button_round_flat",
+      "category": "Buttons",
+      "color": "red",
+      "file": "Vector/Red/button_round_flat.svg",
+      "robloxAssetId": "117773052041882",
+      "tags": [
+        "red",
+        "button",
+        "round",
+        "flat"
+      ]
+    },
+    {
+      "id": "red/button_round_gloss",
+      "name": "Button Round Gloss",
+      "originalName": "button_round_gloss",
+      "category": "Buttons",
+      "color": "red",
+      "file": "Vector/Red/button_round_gloss.svg",
+      "robloxAssetId": "125929904412622",
+      "tags": [
+        "red",
+        "button",
+        "round",
+        "gloss"
+      ]
+    },
+    {
+      "id": "red/button_round_gradient",
+      "name": "Button Round Gradient",
+      "originalName": "button_round_gradient",
+      "category": "Buttons",
+      "color": "red",
+      "file": "Vector/Red/button_round_gradient.svg",
+      "robloxAssetId": "139258978055745",
+      "tags": [
+        "red",
+        "button",
+        "round",
+        "gradient"
+      ]
+    },
+    {
+      "id": "red/button_round_line",
+      "name": "Button Round Line",
+      "originalName": "button_round_line",
+      "category": "Buttons",
+      "color": "red",
+      "file": "Vector/Red/button_round_line.svg",
+      "robloxAssetId": "120834883493081",
+      "tags": [
+        "red",
+        "button",
+        "round",
+        "line"
+      ]
+    },
+    {
+      "id": "red/button_square_border",
+      "name": "Button Square Border",
+      "originalName": "button_square_border",
+      "category": "Buttons",
+      "color": "red",
+      "file": "Vector/Red/button_square_border.svg",
+      "robloxAssetId": "126441363821383",
+      "tags": [
+        "red",
+        "button",
+        "square",
+        "border"
+      ]
+    },
+    {
+      "id": "red/button_square_depth_border",
+      "name": "Button Square Depth Border",
+      "originalName": "button_square_depth_border",
+      "category": "Buttons",
+      "color": "red",
+      "file": "Vector/Red/button_square_depth_border.svg",
+      "robloxAssetId": "70672948243614",
+      "tags": [
+        "red",
+        "button",
+        "square",
+        "depth",
+        "border"
+      ]
+    },
+    {
+      "id": "red/button_square_depth_flat",
+      "name": "Button Square Depth Flat",
+      "originalName": "button_square_depth_flat",
+      "category": "Buttons",
+      "color": "red",
+      "file": "Vector/Red/button_square_depth_flat.svg",
+      "robloxAssetId": "116208523981845",
+      "tags": [
+        "red",
+        "button",
+        "square",
+        "depth",
+        "flat"
+      ]
+    },
+    {
+      "id": "red/button_square_depth_gloss",
+      "name": "Button Square Depth Gloss",
+      "originalName": "button_square_depth_gloss",
+      "category": "Buttons",
+      "color": "red",
+      "file": "Vector/Red/button_square_depth_gloss.svg",
+      "robloxAssetId": "134575533423513",
+      "tags": [
+        "red",
+        "button",
+        "square",
+        "depth",
+        "gloss"
+      ]
+    },
+    {
+      "id": "red/button_square_depth_gradient",
+      "name": "Button Square Depth Gradient",
+      "originalName": "button_square_depth_gradient",
+      "category": "Buttons",
+      "color": "red",
+      "file": "Vector/Red/button_square_depth_gradient.svg",
+      "robloxAssetId": "90985742530460",
+      "tags": [
+        "red",
+        "button",
+        "square",
+        "depth",
+        "gradient"
+      ]
+    },
+    {
+      "id": "red/button_square_depth_line",
+      "name": "Button Square Depth Line",
+      "originalName": "button_square_depth_line",
+      "category": "Buttons",
+      "color": "red",
+      "file": "Vector/Red/button_square_depth_line.svg",
+      "robloxAssetId": "140558462918492",
+      "tags": [
+        "red",
+        "button",
+        "square",
+        "depth",
+        "line"
+      ]
+    },
+    {
+      "id": "red/button_square_flat",
+      "name": "Button Square Flat",
+      "originalName": "button_square_flat",
+      "category": "Buttons",
+      "color": "red",
+      "file": "Vector/Red/button_square_flat.svg",
+      "robloxAssetId": "75817726150902",
+      "tags": [
+        "red",
+        "button",
+        "square",
+        "flat"
+      ]
+    },
+    {
+      "id": "red/button_square_gloss",
+      "name": "Button Square Gloss",
+      "originalName": "button_square_gloss",
+      "category": "Buttons",
+      "color": "red",
+      "file": "Vector/Red/button_square_gloss.svg",
+      "robloxAssetId": "114839148376041",
+      "tags": [
+        "red",
+        "button",
+        "square",
+        "gloss"
+      ]
+    },
+    {
+      "id": "red/button_square_gradient",
+      "name": "Button Square Gradient",
+      "originalName": "button_square_gradient",
+      "category": "Buttons",
+      "color": "red",
+      "file": "Vector/Red/button_square_gradient.svg",
+      "robloxAssetId": "132923812939555",
+      "tags": [
+        "red",
+        "button",
+        "square",
+        "gradient"
+      ]
+    },
+    {
+      "id": "red/button_square_line",
+      "name": "Button Square Line",
+      "originalName": "button_square_line",
+      "category": "Buttons",
+      "color": "red",
+      "file": "Vector/Red/button_square_line.svg",
+      "robloxAssetId": "121099997871630",
+      "tags": [
+        "red",
+        "button",
+        "square",
+        "line"
+      ]
+    },
+    {
+      "id": "red/check_round_color",
+      "name": "Check Round Color",
+      "originalName": "check_round_color",
+      "category": "Checkboxes & Radio",
+      "color": "red",
+      "file": "Vector/Red/check_round_color.svg",
+      "robloxAssetId": "109924394620887",
+      "tags": [
+        "red",
+        "check",
+        "round",
+        "color"
+      ]
+    },
+    {
+      "id": "red/check_round_grey_circle",
+      "name": "Check Round Grey Circle",
+      "originalName": "check_round_grey_circle",
+      "category": "Checkboxes & Radio",
+      "color": "red",
+      "file": "Vector/Red/check_round_grey_circle.svg",
+      "robloxAssetId": "80143918832593",
+      "tags": [
+        "red",
+        "check",
+        "round",
+        "grey",
+        "circle"
+      ]
+    },
+    {
+      "id": "red/check_round_round_circle",
+      "name": "Check Round Round Circle",
+      "originalName": "check_round_round_circle",
+      "category": "Checkboxes & Radio",
+      "color": "red",
+      "file": "Vector/Red/check_round_round_circle.svg",
+      "robloxAssetId": "97528371834716",
+      "tags": [
+        "red",
+        "check",
+        "round",
+        "circle"
+      ]
+    },
+    {
+      "id": "red/check_square_color",
+      "name": "Check Square Color",
+      "originalName": "check_square_color",
+      "category": "Checkboxes & Radio",
+      "color": "red",
+      "file": "Vector/Red/check_square_color.svg",
+      "robloxAssetId": "135093292745451",
+      "tags": [
+        "red",
+        "check",
+        "square",
+        "color"
+      ]
+    },
+    {
+      "id": "red/check_square_color_checkmark",
+      "name": "Check Square Color Checkmark",
+      "originalName": "check_square_color_checkmark",
+      "category": "Checkboxes & Radio",
+      "color": "red",
+      "file": "Vector/Red/check_square_color_checkmark.svg",
+      "robloxAssetId": "135973493773383",
+      "tags": [
+        "red",
+        "check",
+        "square",
+        "color",
+        "checkmark"
+      ]
+    },
+    {
+      "id": "red/check_square_color_cross",
+      "name": "Check Square Color Cross",
+      "originalName": "check_square_color_cross",
+      "category": "Checkboxes & Radio",
+      "color": "red",
+      "file": "Vector/Red/check_square_color_cross.svg",
+      "robloxAssetId": "70727183288834",
+      "tags": [
+        "red",
+        "check",
+        "square",
+        "color",
+        "cross"
+      ]
+    },
+    {
+      "id": "red/check_square_color_square",
+      "name": "Check Square Color Square",
+      "originalName": "check_square_color_square",
+      "category": "Checkboxes & Radio",
+      "color": "red",
+      "file": "Vector/Red/check_square_color_square.svg",
+      "robloxAssetId": "133172560381811",
+      "tags": [
+        "red",
+        "check",
+        "square",
+        "color"
+      ]
+    },
+    {
+      "id": "red/check_square_grey_checkmark",
+      "name": "Check Square Grey Checkmark",
+      "originalName": "check_square_grey_checkmark",
+      "category": "Checkboxes & Radio",
+      "color": "red",
+      "file": "Vector/Red/check_square_grey_checkmark.svg",
+      "robloxAssetId": "133652805896577",
+      "tags": [
+        "red",
+        "check",
+        "square",
+        "grey",
+        "checkmark"
+      ]
+    },
+    {
+      "id": "red/check_square_grey_cross",
+      "name": "Check Square Grey Cross",
+      "originalName": "check_square_grey_cross",
+      "category": "Checkboxes & Radio",
+      "color": "red",
+      "file": "Vector/Red/check_square_grey_cross.svg",
+      "robloxAssetId": "108682243492866",
+      "tags": [
+        "red",
+        "check",
+        "square",
+        "grey",
+        "cross"
+      ]
+    },
+    {
+      "id": "red/check_square_grey_square",
+      "name": "Check Square Grey Square",
+      "originalName": "check_square_grey_square",
+      "category": "Checkboxes & Radio",
+      "color": "red",
+      "file": "Vector/Red/check_square_grey_square.svg",
+      "robloxAssetId": "134589027194659",
+      "tags": [
+        "red",
+        "check",
+        "square",
+        "grey"
+      ]
+    },
+    {
+      "id": "red/icon_checkmark",
+      "name": "Icon Checkmark",
+      "originalName": "icon_checkmark",
+      "category": "Icons",
+      "color": "red",
+      "file": "Vector/Red/icon_checkmark.svg",
+      "robloxAssetId": "83586890007920",
+      "tags": [
+        "red",
+        "icon",
+        "checkmark"
+      ]
+    },
+    {
+      "id": "red/icon_circle",
+      "name": "Icon Circle",
+      "originalName": "icon_circle",
+      "category": "Icons",
+      "color": "red",
+      "file": "Vector/Red/icon_circle.svg",
+      "robloxAssetId": "110467453583881",
+      "tags": [
+        "red",
+        "icon",
+        "circle"
+      ]
+    },
+    {
+      "id": "red/icon_cross",
+      "name": "Icon Cross",
+      "originalName": "icon_cross",
+      "category": "Icons",
+      "color": "red",
+      "file": "Vector/Red/icon_cross.svg",
+      "robloxAssetId": "77757508848291",
+      "tags": [
+        "red",
+        "icon",
+        "cross"
+      ]
+    },
+    {
+      "id": "red/icon_outline_checkmark",
+      "name": "Icon Outline Checkmark",
+      "originalName": "icon_outline_checkmark",
+      "category": "Icons",
+      "color": "red",
+      "file": "Vector/Red/icon_outline_checkmark.svg",
+      "robloxAssetId": "119750217545609",
+      "tags": [
+        "red",
+        "icon",
+        "outline",
+        "checkmark"
+      ]
+    },
+    {
+      "id": "red/icon_outline_circle",
+      "name": "Icon Outline Circle",
+      "originalName": "icon_outline_circle",
+      "category": "Icons",
+      "color": "red",
+      "file": "Vector/Red/icon_outline_circle.svg",
+      "robloxAssetId": "114271744473909",
+      "tags": [
+        "red",
+        "icon",
+        "outline",
+        "circle"
+      ]
+    },
+    {
+      "id": "red/icon_outline_cross",
+      "name": "Icon Outline Cross",
+      "originalName": "icon_outline_cross",
+      "category": "Icons",
+      "color": "red",
+      "file": "Vector/Red/icon_outline_cross.svg",
+      "robloxAssetId": "78977922288545",
+      "tags": [
+        "red",
+        "icon",
+        "outline",
+        "cross"
+      ]
+    },
+    {
+      "id": "red/icon_outline_square",
+      "name": "Icon Outline Square",
+      "originalName": "icon_outline_square",
+      "category": "Icons",
+      "color": "red",
+      "file": "Vector/Red/icon_outline_square.svg",
+      "robloxAssetId": "117486714687812",
+      "tags": [
+        "red",
+        "icon",
+        "outline",
+        "square"
+      ]
+    },
+    {
+      "id": "red/icon_square",
+      "name": "Icon Square",
+      "originalName": "icon_square",
+      "category": "Icons",
+      "color": "red",
+      "file": "Vector/Red/icon_square.svg",
+      "robloxAssetId": "111503130051354",
+      "tags": [
+        "red",
+        "icon",
+        "square"
+      ]
+    },
+    {
+      "id": "red/slide_hangle",
+      "name": "Slide Handle",
+      "originalName": "slide_hangle",
+      "category": "Sliders",
+      "color": "red",
+      "file": "Vector/Red/slide_hangle.svg",
+      "robloxAssetId": "103896017381587",
+      "tags": [
+        "red",
+        "slide",
+        "hangle",
+        "handle"
+      ]
+    },
+    {
+      "id": "red/slide_horizontal_color",
+      "name": "Slide Horizontal Color",
+      "originalName": "slide_horizontal_color",
+      "category": "Sliders",
+      "color": "red",
+      "file": "Vector/Red/slide_horizontal_color.svg",
+      "robloxAssetId": "104023872967906",
+      "tags": [
+        "red",
+        "slide",
+        "horizontal",
+        "color"
+      ]
+    },
+    {
+      "id": "red/slide_horizontal_color_section",
+      "name": "Slide Horizontal Color Section",
+      "originalName": "slide_horizontal_color_section",
+      "category": "Sliders",
+      "color": "red",
+      "file": "Vector/Red/slide_horizontal_color_section.svg",
+      "robloxAssetId": "86814262101188",
+      "tags": [
+        "red",
+        "slide",
+        "horizontal",
+        "color",
+        "section"
+      ]
+    },
+    {
+      "id": "red/slide_horizontal_color_section_wide",
+      "name": "Slide Horizontal Color Section Wide",
+      "originalName": "slide_horizontal_color_section_wide",
+      "category": "Sliders",
+      "color": "red",
+      "file": "Vector/Red/slide_horizontal_color_section_wide.svg",
+      "robloxAssetId": "81414181873231",
+      "tags": [
+        "red",
+        "slide",
+        "horizontal",
+        "color",
+        "section",
+        "wide"
+      ]
+    },
+    {
+      "id": "red/slide_vertical_color",
+      "name": "Slide Vertical Color",
+      "originalName": "slide_vertical_color",
+      "category": "Sliders",
+      "color": "red",
+      "file": "Vector/Red/slide_vertical_color.svg",
+      "robloxAssetId": "137801318606949",
+      "tags": [
+        "red",
+        "slide",
+        "vertical",
+        "color"
+      ]
+    },
+    {
+      "id": "red/slide_vertical_color_section",
+      "name": "Slide Vertical Color Section",
+      "originalName": "slide_vertical_color_section",
+      "category": "Sliders",
+      "color": "red",
+      "file": "Vector/Red/slide_vertical_color_section.svg",
+      "robloxAssetId": "125586257515493",
+      "tags": [
+        "red",
+        "slide",
+        "vertical",
+        "color",
+        "section"
+      ]
+    },
+    {
+      "id": "red/slide_vertical_color_section_wide",
+      "name": "Slide Vertical Color Section Wide",
+      "originalName": "slide_vertical_color_section_wide",
+      "category": "Sliders",
+      "color": "red",
+      "file": "Vector/Red/slide_vertical_color_section_wide.svg",
+      "robloxAssetId": "136643090630766",
+      "tags": [
+        "red",
+        "slide",
+        "vertical",
+        "color",
+        "section",
+        "wide"
+      ]
+    },
+    {
+      "id": "red/star",
+      "name": "Star",
+      "originalName": "star",
+      "category": "Stars",
+      "color": "red",
+      "file": "Vector/Red/star.svg",
+      "robloxAssetId": "80016456238761",
+      "tags": [
+        "red",
+        "star"
+      ]
+    },
+    {
+      "id": "yellow/arrow_basic_e",
+      "name": "Arrow Basic Right",
+      "originalName": "arrow_basic_e",
+      "category": "Arrows",
+      "color": "yellow",
+      "file": "Vector/Yellow/arrow_basic_e.svg",
+      "robloxAssetId": "114947884628847",
+      "tags": [
+        "yellow",
+        "arrow",
+        "basic",
+        "e",
+        "right"
+      ]
+    },
+    {
+      "id": "yellow/arrow_basic_e_small",
+      "name": "Arrow Basic Right Small",
+      "originalName": "arrow_basic_e_small",
+      "category": "Arrows",
+      "color": "yellow",
+      "file": "Vector/Yellow/arrow_basic_e_small.svg",
+      "robloxAssetId": "105374502691297",
+      "tags": [
+        "yellow",
+        "arrow",
+        "basic",
+        "e",
+        "small",
+        "right"
+      ]
+    },
+    {
+      "id": "yellow/arrow_basic_n",
+      "name": "Arrow Basic Up",
+      "originalName": "arrow_basic_n",
+      "category": "Arrows",
+      "color": "yellow",
+      "file": "Vector/Yellow/arrow_basic_n.svg",
+      "robloxAssetId": "139276678684934",
+      "tags": [
+        "yellow",
+        "arrow",
+        "basic",
+        "n",
+        "up"
+      ]
+    },
+    {
+      "id": "yellow/arrow_basic_n_small",
+      "name": "Arrow Basic Up Small",
+      "originalName": "arrow_basic_n_small",
+      "category": "Arrows",
+      "color": "yellow",
+      "file": "Vector/Yellow/arrow_basic_n_small.svg",
+      "robloxAssetId": "126887510907927",
+      "tags": [
+        "yellow",
+        "arrow",
+        "basic",
+        "n",
+        "small",
+        "up"
+      ]
+    },
+    {
+      "id": "yellow/arrow_basic_s",
+      "name": "Arrow Basic Down",
+      "originalName": "arrow_basic_s",
+      "category": "Arrows",
+      "color": "yellow",
+      "file": "Vector/Yellow/arrow_basic_s.svg",
+      "robloxAssetId": "132438005068134",
+      "tags": [
+        "yellow",
+        "arrow",
+        "basic",
+        "s",
+        "down"
+      ]
+    },
+    {
+      "id": "yellow/arrow_basic_s_small",
+      "name": "Arrow Basic Down Small",
+      "originalName": "arrow_basic_s_small",
+      "category": "Arrows",
+      "color": "yellow",
+      "file": "Vector/Yellow/arrow_basic_s_small.svg",
+      "robloxAssetId": "131645445425573",
+      "tags": [
+        "yellow",
+        "arrow",
+        "basic",
+        "s",
+        "small",
+        "down"
+      ]
+    },
+    {
+      "id": "yellow/arrow_basic_w",
+      "name": "Arrow Basic Left",
+      "originalName": "arrow_basic_w",
+      "category": "Arrows",
+      "color": "yellow",
+      "file": "Vector/Yellow/arrow_basic_w.svg",
+      "robloxAssetId": "112225951766021",
+      "tags": [
+        "yellow",
+        "arrow",
+        "basic",
+        "w",
+        "left"
+      ]
+    },
+    {
+      "id": "yellow/arrow_basic_w_small",
+      "name": "Arrow Basic Left Small",
+      "originalName": "arrow_basic_w_small",
+      "category": "Arrows",
+      "color": "yellow",
+      "file": "Vector/Yellow/arrow_basic_w_small.svg",
+      "robloxAssetId": "93135950861670",
+      "tags": [
+        "yellow",
+        "arrow",
+        "basic",
+        "w",
+        "small",
+        "left"
+      ]
+    },
+    {
+      "id": "yellow/arrow_decorative_e",
+      "name": "Arrow Decorative Right",
+      "originalName": "arrow_decorative_e",
+      "category": "Arrows",
+      "color": "yellow",
+      "file": "Vector/Yellow/arrow_decorative_e.svg",
+      "robloxAssetId": "77022042150184",
+      "tags": [
+        "yellow",
+        "arrow",
+        "decorative",
+        "e",
+        "right"
+      ]
+    },
+    {
+      "id": "yellow/arrow_decorative_e_small",
+      "name": "Arrow Decorative Right Small",
+      "originalName": "arrow_decorative_e_small",
+      "category": "Arrows",
+      "color": "yellow",
+      "file": "Vector/Yellow/arrow_decorative_e_small.svg",
+      "robloxAssetId": "127668595864265",
+      "tags": [
+        "yellow",
+        "arrow",
+        "decorative",
+        "e",
+        "small",
+        "right"
+      ]
+    },
+    {
+      "id": "yellow/arrow_decorative_n",
+      "name": "Arrow Decorative Up",
+      "originalName": "arrow_decorative_n",
+      "category": "Arrows",
+      "color": "yellow",
+      "file": "Vector/Yellow/arrow_decorative_n.svg",
+      "robloxAssetId": "137325567101848",
+      "tags": [
+        "yellow",
+        "arrow",
+        "decorative",
+        "n",
+        "up"
+      ]
+    },
+    {
+      "id": "yellow/arrow_decorative_n_small",
+      "name": "Arrow Decorative Up Small",
+      "originalName": "arrow_decorative_n_small",
+      "category": "Arrows",
+      "color": "yellow",
+      "file": "Vector/Yellow/arrow_decorative_n_small.svg",
+      "robloxAssetId": "103009035321378",
+      "tags": [
+        "yellow",
+        "arrow",
+        "decorative",
+        "n",
+        "small",
+        "up"
+      ]
+    },
+    {
+      "id": "yellow/arrow_decorative_s",
+      "name": "Arrow Decorative Down",
+      "originalName": "arrow_decorative_s",
+      "category": "Arrows",
+      "color": "yellow",
+      "file": "Vector/Yellow/arrow_decorative_s.svg",
+      "robloxAssetId": "80182550902719",
+      "tags": [
+        "yellow",
+        "arrow",
+        "decorative",
+        "s",
+        "down"
+      ]
+    },
+    {
+      "id": "yellow/arrow_decorative_s_small",
+      "name": "Arrow Decorative Down Small",
+      "originalName": "arrow_decorative_s_small",
+      "category": "Arrows",
+      "color": "yellow",
+      "file": "Vector/Yellow/arrow_decorative_s_small.svg",
+      "robloxAssetId": "130547061822182",
+      "tags": [
+        "yellow",
+        "arrow",
+        "decorative",
+        "s",
+        "small",
+        "down"
+      ]
+    },
+    {
+      "id": "yellow/arrow_decorative_w",
+      "name": "Arrow Decorative Left",
+      "originalName": "arrow_decorative_w",
+      "category": "Arrows",
+      "color": "yellow",
+      "file": "Vector/Yellow/arrow_decorative_w.svg",
+      "robloxAssetId": "115728123828613",
+      "tags": [
+        "yellow",
+        "arrow",
+        "decorative",
+        "w",
+        "left"
+      ]
+    },
+    {
+      "id": "yellow/arrow_decorative_w_small",
+      "name": "Arrow Decorative Left Small",
+      "originalName": "arrow_decorative_w_small",
+      "category": "Arrows",
+      "color": "yellow",
+      "file": "Vector/Yellow/arrow_decorative_w_small.svg",
+      "robloxAssetId": "85095713042017",
+      "tags": [
+        "yellow",
+        "arrow",
+        "decorative",
+        "w",
+        "small",
+        "left"
+      ]
+    },
+    {
+      "id": "yellow/button_rectangle_border",
+      "name": "Button Rectangle Border",
+      "originalName": "button_rectangle_border",
+      "category": "Buttons",
+      "color": "yellow",
+      "file": "Vector/Yellow/button_rectangle_border.svg",
+      "robloxAssetId": "74388266103729",
+      "tags": [
+        "yellow",
+        "button",
+        "rectangle",
+        "border"
+      ]
+    },
+    {
+      "id": "yellow/button_rectangle_depth_border",
+      "name": "Button Rectangle Depth Border",
+      "originalName": "button_rectangle_depth_border",
+      "category": "Buttons",
+      "color": "yellow",
+      "file": "Vector/Yellow/button_rectangle_depth_border.svg",
+      "robloxAssetId": "127301472717871",
+      "tags": [
+        "yellow",
+        "button",
+        "rectangle",
+        "depth",
+        "border"
+      ]
+    },
+    {
+      "id": "yellow/button_rectangle_depth_flat",
+      "name": "Button Rectangle Depth Flat",
+      "originalName": "button_rectangle_depth_flat",
+      "category": "Buttons",
+      "color": "yellow",
+      "file": "Vector/Yellow/button_rectangle_depth_flat.svg",
+      "robloxAssetId": "86591155085571",
+      "tags": [
+        "yellow",
+        "button",
+        "rectangle",
+        "depth",
+        "flat"
+      ]
+    },
+    {
+      "id": "yellow/button_rectangle_depth_gloss",
+      "name": "Button Rectangle Depth Gloss",
+      "originalName": "button_rectangle_depth_gloss",
+      "category": "Buttons",
+      "color": "yellow",
+      "file": "Vector/Yellow/button_rectangle_depth_gloss.svg",
+      "robloxAssetId": "121962891187705",
+      "tags": [
+        "yellow",
+        "button",
+        "rectangle",
+        "depth",
+        "gloss"
+      ]
+    },
+    {
+      "id": "yellow/button_rectangle_depth_gradient",
+      "name": "Button Rectangle Depth Gradient",
+      "originalName": "button_rectangle_depth_gradient",
+      "category": "Buttons",
+      "color": "yellow",
+      "file": "Vector/Yellow/button_rectangle_depth_gradient.svg",
+      "robloxAssetId": "98988535999077",
+      "tags": [
+        "yellow",
+        "button",
+        "rectangle",
+        "depth",
+        "gradient"
+      ]
+    },
+    {
+      "id": "yellow/button_rectangle_depth_line",
+      "name": "Button Rectangle Depth Line",
+      "originalName": "button_rectangle_depth_line",
+      "category": "Buttons",
+      "color": "yellow",
+      "file": "Vector/Yellow/button_rectangle_depth_line.svg",
+      "robloxAssetId": "119385507974211",
+      "tags": [
+        "yellow",
+        "button",
+        "rectangle",
+        "depth",
+        "line"
+      ]
+    },
+    {
+      "id": "yellow/button_rectangle_flat",
+      "name": "Button Rectangle Flat",
+      "originalName": "button_rectangle_flat",
+      "category": "Buttons",
+      "color": "yellow",
+      "file": "Vector/Yellow/button_rectangle_flat.svg",
+      "robloxAssetId": "80923085851034",
+      "tags": [
+        "yellow",
+        "button",
+        "rectangle",
+        "flat"
+      ]
+    },
+    {
+      "id": "yellow/button_rectangle_gloss",
+      "name": "Button Rectangle Gloss",
+      "originalName": "button_rectangle_gloss",
+      "category": "Buttons",
+      "color": "yellow",
+      "file": "Vector/Yellow/button_rectangle_gloss.svg",
+      "robloxAssetId": "81697209604670",
+      "tags": [
+        "yellow",
+        "button",
+        "rectangle",
+        "gloss"
+      ]
+    },
+    {
+      "id": "yellow/button_rectangle_gradient",
+      "name": "Button Rectangle Gradient",
+      "originalName": "button_rectangle_gradient",
+      "category": "Buttons",
+      "color": "yellow",
+      "file": "Vector/Yellow/button_rectangle_gradient.svg",
+      "robloxAssetId": "120644356971477",
+      "tags": [
+        "yellow",
+        "button",
+        "rectangle",
+        "gradient"
+      ]
+    },
+    {
+      "id": "yellow/button_rectangle_line",
+      "name": "Button Rectangle Line",
+      "originalName": "button_rectangle_line",
+      "category": "Buttons",
+      "color": "yellow",
+      "file": "Vector/Yellow/button_rectangle_line.svg",
+      "robloxAssetId": "94907493412133",
+      "tags": [
+        "yellow",
+        "button",
+        "rectangle",
+        "line"
+      ]
+    },
+    {
+      "id": "yellow/button_round_border",
+      "name": "Button Round Border",
+      "originalName": "button_round_border",
+      "category": "Buttons",
+      "color": "yellow",
+      "file": "Vector/Yellow/button_round_border.svg",
+      "robloxAssetId": "74872367023462",
+      "tags": [
+        "yellow",
+        "button",
+        "round",
+        "border"
+      ]
+    },
+    {
+      "id": "yellow/button_round_depth_border",
+      "name": "Button Round Depth Border",
+      "originalName": "button_round_depth_border",
+      "category": "Buttons",
+      "color": "yellow",
+      "file": "Vector/Yellow/button_round_depth_border.svg",
+      "robloxAssetId": "125421635952122",
+      "tags": [
+        "yellow",
+        "button",
+        "round",
+        "depth",
+        "border"
+      ]
+    },
+    {
+      "id": "yellow/button_round_depth_flat",
+      "name": "Button Round Depth Flat",
+      "originalName": "button_round_depth_flat",
+      "category": "Buttons",
+      "color": "yellow",
+      "file": "Vector/Yellow/button_round_depth_flat.svg",
+      "robloxAssetId": "100132677402537",
+      "tags": [
+        "yellow",
+        "button",
+        "round",
+        "depth",
+        "flat"
+      ]
+    },
+    {
+      "id": "yellow/button_round_depth_gloss",
+      "name": "Button Round Depth Gloss",
+      "originalName": "button_round_depth_gloss",
+      "category": "Buttons",
+      "color": "yellow",
+      "file": "Vector/Yellow/button_round_depth_gloss.svg",
+      "robloxAssetId": "137129620798440",
+      "tags": [
+        "yellow",
+        "button",
+        "round",
+        "depth",
+        "gloss"
+      ]
+    },
+    {
+      "id": "yellow/button_round_depth_gradient",
+      "name": "Button Round Depth Gradient",
+      "originalName": "button_round_depth_gradient",
+      "category": "Buttons",
+      "color": "yellow",
+      "file": "Vector/Yellow/button_round_depth_gradient.svg",
+      "robloxAssetId": "123268417491623",
+      "tags": [
+        "yellow",
+        "button",
+        "round",
+        "depth",
+        "gradient"
+      ]
+    },
+    {
+      "id": "yellow/button_round_depth_line",
+      "name": "Button Round Depth Line",
+      "originalName": "button_round_depth_line",
+      "category": "Buttons",
+      "color": "yellow",
+      "file": "Vector/Yellow/button_round_depth_line.svg",
+      "robloxAssetId": "82686011177759",
+      "tags": [
+        "yellow",
+        "button",
+        "round",
+        "depth",
+        "line"
+      ]
+    },
+    {
+      "id": "yellow/button_round_flat",
+      "name": "Button Round Flat",
+      "originalName": "button_round_flat",
+      "category": "Buttons",
+      "color": "yellow",
+      "file": "Vector/Yellow/button_round_flat.svg",
+      "robloxAssetId": "71704892725741",
+      "tags": [
+        "yellow",
+        "button",
+        "round",
+        "flat"
+      ]
+    },
+    {
+      "id": "yellow/button_round_gloss",
+      "name": "Button Round Gloss",
+      "originalName": "button_round_gloss",
+      "category": "Buttons",
+      "color": "yellow",
+      "file": "Vector/Yellow/button_round_gloss.svg",
+      "robloxAssetId": "105500284358371",
+      "tags": [
+        "yellow",
+        "button",
+        "round",
+        "gloss"
+      ]
+    },
+    {
+      "id": "yellow/button_round_gradient",
+      "name": "Button Round Gradient",
+      "originalName": "button_round_gradient",
+      "category": "Buttons",
+      "color": "yellow",
+      "file": "Vector/Yellow/button_round_gradient.svg",
+      "robloxAssetId": "123110943860963",
+      "tags": [
+        "yellow",
+        "button",
+        "round",
+        "gradient"
+      ]
+    },
+    {
+      "id": "yellow/button_round_line",
+      "name": "Button Round Line",
+      "originalName": "button_round_line",
+      "category": "Buttons",
+      "color": "yellow",
+      "file": "Vector/Yellow/button_round_line.svg",
+      "robloxAssetId": "109253000018893",
+      "tags": [
+        "yellow",
+        "button",
+        "round",
+        "line"
+      ]
+    },
+    {
+      "id": "yellow/button_square_border",
+      "name": "Button Square Border",
+      "originalName": "button_square_border",
+      "category": "Buttons",
+      "color": "yellow",
+      "file": "Vector/Yellow/button_square_border.svg",
+      "robloxAssetId": "121577205022077",
+      "tags": [
+        "yellow",
+        "button",
+        "square",
+        "border"
+      ]
+    },
+    {
+      "id": "yellow/button_square_depth_border",
+      "name": "Button Square Depth Border",
+      "originalName": "button_square_depth_border",
+      "category": "Buttons",
+      "color": "yellow",
+      "file": "Vector/Yellow/button_square_depth_border.svg",
+      "robloxAssetId": "80021274665622",
+      "tags": [
+        "yellow",
+        "button",
+        "square",
+        "depth",
+        "border"
+      ]
+    },
+    {
+      "id": "yellow/button_square_depth_flat",
+      "name": "Button Square Depth Flat",
+      "originalName": "button_square_depth_flat",
+      "category": "Buttons",
+      "color": "yellow",
+      "file": "Vector/Yellow/button_square_depth_flat.svg",
+      "robloxAssetId": "138310501046064",
+      "tags": [
+        "yellow",
+        "button",
+        "square",
+        "depth",
+        "flat"
+      ]
+    },
+    {
+      "id": "yellow/button_square_depth_gloss",
+      "name": "Button Square Depth Gloss",
+      "originalName": "button_square_depth_gloss",
+      "category": "Buttons",
+      "color": "yellow",
+      "file": "Vector/Yellow/button_square_depth_gloss.svg",
+      "robloxAssetId": "78584536046301",
+      "tags": [
+        "yellow",
+        "button",
+        "square",
+        "depth",
+        "gloss"
+      ]
+    },
+    {
+      "id": "yellow/button_square_depth_gradient",
+      "name": "Button Square Depth Gradient",
+      "originalName": "button_square_depth_gradient",
+      "category": "Buttons",
+      "color": "yellow",
+      "file": "Vector/Yellow/button_square_depth_gradient.svg",
+      "robloxAssetId": "89515873582024",
+      "tags": [
+        "yellow",
+        "button",
+        "square",
+        "depth",
+        "gradient"
+      ]
+    },
+    {
+      "id": "yellow/button_square_depth_line",
+      "name": "Button Square Depth Line",
+      "originalName": "button_square_depth_line",
+      "category": "Buttons",
+      "color": "yellow",
+      "file": "Vector/Yellow/button_square_depth_line.svg",
+      "robloxAssetId": "112622515959440",
+      "tags": [
+        "yellow",
+        "button",
+        "square",
+        "depth",
+        "line"
+      ]
+    },
+    {
+      "id": "yellow/button_square_flat",
+      "name": "Button Square Flat",
+      "originalName": "button_square_flat",
+      "category": "Buttons",
+      "color": "yellow",
+      "file": "Vector/Yellow/button_square_flat.svg",
+      "robloxAssetId": "119871189350077",
+      "tags": [
+        "yellow",
+        "button",
+        "square",
+        "flat"
+      ]
+    },
+    {
+      "id": "yellow/button_square_gloss",
+      "name": "Button Square Gloss",
+      "originalName": "button_square_gloss",
+      "category": "Buttons",
+      "color": "yellow",
+      "file": "Vector/Yellow/button_square_gloss.svg",
+      "robloxAssetId": "115691654875996",
+      "tags": [
+        "yellow",
+        "button",
+        "square",
+        "gloss"
+      ]
+    },
+    {
+      "id": "yellow/button_square_gradient",
+      "name": "Button Square Gradient",
+      "originalName": "button_square_gradient",
+      "category": "Buttons",
+      "color": "yellow",
+      "file": "Vector/Yellow/button_square_gradient.svg",
+      "robloxAssetId": "129838604889321",
+      "tags": [
+        "yellow",
+        "button",
+        "square",
+        "gradient"
+      ]
+    },
+    {
+      "id": "yellow/button_square_line",
+      "name": "Button Square Line",
+      "originalName": "button_square_line",
+      "category": "Buttons",
+      "color": "yellow",
+      "file": "Vector/Yellow/button_square_line.svg",
+      "robloxAssetId": "131106223892748",
+      "tags": [
+        "yellow",
+        "button",
+        "square",
+        "line"
+      ]
+    },
+    {
+      "id": "yellow/check_round_color",
+      "name": "Check Round Color",
+      "originalName": "check_round_color",
+      "category": "Checkboxes & Radio",
+      "color": "yellow",
+      "file": "Vector/Yellow/check_round_color.svg",
+      "robloxAssetId": "93861569872508",
+      "tags": [
+        "yellow",
+        "check",
+        "round",
+        "color"
+      ]
+    },
+    {
+      "id": "yellow/check_round_grey_circle",
+      "name": "Check Round Grey Circle",
+      "originalName": "check_round_grey_circle",
+      "category": "Checkboxes & Radio",
+      "color": "yellow",
+      "file": "Vector/Yellow/check_round_grey_circle.svg",
+      "robloxAssetId": "84474314103516",
+      "tags": [
+        "yellow",
+        "check",
+        "round",
+        "grey",
+        "circle"
+      ]
+    },
+    {
+      "id": "yellow/check_round_round_circle",
+      "name": "Check Round Round Circle",
+      "originalName": "check_round_round_circle",
+      "category": "Checkboxes & Radio",
+      "color": "yellow",
+      "file": "Vector/Yellow/check_round_round_circle.svg",
+      "robloxAssetId": "72985617384783",
+      "tags": [
+        "yellow",
+        "check",
+        "round",
+        "circle"
+      ]
+    },
+    {
+      "id": "yellow/check_square_color",
+      "name": "Check Square Color",
+      "originalName": "check_square_color",
+      "category": "Checkboxes & Radio",
+      "color": "yellow",
+      "file": "Vector/Yellow/check_square_color.svg",
+      "robloxAssetId": "91330934371673",
+      "tags": [
+        "yellow",
+        "check",
+        "square",
+        "color"
+      ]
+    },
+    {
+      "id": "yellow/check_square_color_checkmark",
+      "name": "Check Square Color Checkmark",
+      "originalName": "check_square_color_checkmark",
+      "category": "Checkboxes & Radio",
+      "color": "yellow",
+      "file": "Vector/Yellow/check_square_color_checkmark.svg",
+      "robloxAssetId": "105609466865417",
+      "tags": [
+        "yellow",
+        "check",
+        "square",
+        "color",
+        "checkmark"
+      ]
+    },
+    {
+      "id": "yellow/check_square_color_cross",
+      "name": "Check Square Color Cross",
+      "originalName": "check_square_color_cross",
+      "category": "Checkboxes & Radio",
+      "color": "yellow",
+      "file": "Vector/Yellow/check_square_color_cross.svg",
+      "robloxAssetId": "113432111455010",
+      "tags": [
+        "yellow",
+        "check",
+        "square",
+        "color",
+        "cross"
+      ]
+    },
+    {
+      "id": "yellow/check_square_color_square",
+      "name": "Check Square Color Square",
+      "originalName": "check_square_color_square",
+      "category": "Checkboxes & Radio",
+      "color": "yellow",
+      "file": "Vector/Yellow/check_square_color_square.svg",
+      "robloxAssetId": "95493865871915",
+      "tags": [
+        "yellow",
+        "check",
+        "square",
+        "color"
+      ]
+    },
+    {
+      "id": "yellow/check_square_grey_checkmark",
+      "name": "Check Square Grey Checkmark",
+      "originalName": "check_square_grey_checkmark",
+      "category": "Checkboxes & Radio",
+      "color": "yellow",
+      "file": "Vector/Yellow/check_square_grey_checkmark.svg",
+      "robloxAssetId": "117993607013944",
+      "tags": [
+        "yellow",
+        "check",
+        "square",
+        "grey",
+        "checkmark"
+      ]
+    },
+    {
+      "id": "yellow/check_square_grey_cross",
+      "name": "Check Square Grey Cross",
+      "originalName": "check_square_grey_cross",
+      "category": "Checkboxes & Radio",
+      "color": "yellow",
+      "file": "Vector/Yellow/check_square_grey_cross.svg",
+      "robloxAssetId": "80041675067751",
+      "tags": [
+        "yellow",
+        "check",
+        "square",
+        "grey",
+        "cross"
+      ]
+    },
+    {
+      "id": "yellow/check_square_grey_square",
+      "name": "Check Square Grey Square",
+      "originalName": "check_square_grey_square",
+      "category": "Checkboxes & Radio",
+      "color": "yellow",
+      "file": "Vector/Yellow/check_square_grey_square.svg",
+      "robloxAssetId": "93666369971433",
+      "tags": [
+        "yellow",
+        "check",
+        "square",
+        "grey"
+      ]
+    },
+    {
+      "id": "yellow/icon_checkmark",
+      "name": "Icon Checkmark",
+      "originalName": "icon_checkmark",
+      "category": "Icons",
+      "color": "yellow",
+      "file": "Vector/Yellow/icon_checkmark.svg",
+      "robloxAssetId": "115860168443751",
+      "tags": [
+        "yellow",
+        "icon",
+        "checkmark"
+      ]
+    },
+    {
+      "id": "yellow/icon_circle",
+      "name": "Icon Circle",
+      "originalName": "icon_circle",
+      "category": "Icons",
+      "color": "yellow",
+      "file": "Vector/Yellow/icon_circle.svg",
+      "robloxAssetId": "103761395922119",
+      "tags": [
+        "yellow",
+        "icon",
+        "circle"
+      ]
+    },
+    {
+      "id": "yellow/icon_cross",
+      "name": "Icon Cross",
+      "originalName": "icon_cross",
+      "category": "Icons",
+      "color": "yellow",
+      "file": "Vector/Yellow/icon_cross.svg",
+      "robloxAssetId": "82008673599903",
+      "tags": [
+        "yellow",
+        "icon",
+        "cross"
+      ]
+    },
+    {
+      "id": "yellow/icon_outline_checkmark",
+      "name": "Icon Outline Checkmark",
+      "originalName": "icon_outline_checkmark",
+      "category": "Icons",
+      "color": "yellow",
+      "file": "Vector/Yellow/icon_outline_checkmark.svg",
+      "robloxAssetId": "117291273331887",
+      "tags": [
+        "yellow",
+        "icon",
+        "outline",
+        "checkmark"
+      ]
+    },
+    {
+      "id": "yellow/icon_outline_circle",
+      "name": "Icon Outline Circle",
+      "originalName": "icon_outline_circle",
+      "category": "Icons",
+      "color": "yellow",
+      "file": "Vector/Yellow/icon_outline_circle.svg",
+      "robloxAssetId": "70445067287961",
+      "tags": [
+        "yellow",
+        "icon",
+        "outline",
+        "circle"
+      ]
+    },
+    {
+      "id": "yellow/icon_outline_cross",
+      "name": "Icon Outline Cross",
+      "originalName": "icon_outline_cross",
+      "category": "Icons",
+      "color": "yellow",
+      "file": "Vector/Yellow/icon_outline_cross.svg",
+      "robloxAssetId": "79772563771925",
+      "tags": [
+        "yellow",
+        "icon",
+        "outline",
+        "cross"
+      ]
+    },
+    {
+      "id": "yellow/icon_outline_square",
+      "name": "Icon Outline Square",
+      "originalName": "icon_outline_square",
+      "category": "Icons",
+      "color": "yellow",
+      "file": "Vector/Yellow/icon_outline_square.svg",
+      "robloxAssetId": "134065986985407",
+      "tags": [
+        "yellow",
+        "icon",
+        "outline",
+        "square"
+      ]
+    },
+    {
+      "id": "yellow/icon_square",
+      "name": "Icon Square",
+      "originalName": "icon_square",
+      "category": "Icons",
+      "color": "yellow",
+      "file": "Vector/Yellow/icon_square.svg",
+      "robloxAssetId": "101715696262333",
+      "tags": [
+        "yellow",
+        "icon",
+        "square"
+      ]
+    },
+    {
+      "id": "yellow/slide_hangle",
+      "name": "Slide Handle",
+      "originalName": "slide_hangle",
+      "category": "Sliders",
+      "color": "yellow",
+      "file": "Vector/Yellow/slide_hangle.svg",
+      "robloxAssetId": "118429602712398",
+      "tags": [
+        "yellow",
+        "slide",
+        "hangle",
+        "handle"
+      ]
+    },
+    {
+      "id": "yellow/slide_horizontal_color",
+      "name": "Slide Horizontal Color",
+      "originalName": "slide_horizontal_color",
+      "category": "Sliders",
+      "color": "yellow",
+      "file": "Vector/Yellow/slide_horizontal_color.svg",
+      "robloxAssetId": "133650370247580",
+      "tags": [
+        "yellow",
+        "slide",
+        "horizontal",
+        "color"
+      ]
+    },
+    {
+      "id": "yellow/slide_horizontal_color_section",
+      "name": "Slide Horizontal Color Section",
+      "originalName": "slide_horizontal_color_section",
+      "category": "Sliders",
+      "color": "yellow",
+      "file": "Vector/Yellow/slide_horizontal_color_section.svg",
+      "robloxAssetId": "125787493390101",
+      "tags": [
+        "yellow",
+        "slide",
+        "horizontal",
+        "color",
+        "section"
+      ]
+    },
+    {
+      "id": "yellow/slide_horizontal_color_section_wide",
+      "name": "Slide Horizontal Color Section Wide",
+      "originalName": "slide_horizontal_color_section_wide",
+      "category": "Sliders",
+      "color": "yellow",
+      "file": "Vector/Yellow/slide_horizontal_color_section_wide.svg",
+      "robloxAssetId": "98683672987602",
+      "tags": [
+        "yellow",
+        "slide",
+        "horizontal",
+        "color",
+        "section",
+        "wide"
+      ]
+    },
+    {
+      "id": "yellow/slide_vertical_color",
+      "name": "Slide Vertical Color",
+      "originalName": "slide_vertical_color",
+      "category": "Sliders",
+      "color": "yellow",
+      "file": "Vector/Yellow/slide_vertical_color.svg",
+      "robloxAssetId": "77602538876148",
+      "tags": [
+        "yellow",
+        "slide",
+        "vertical",
+        "color"
+      ]
+    },
+    {
+      "id": "yellow/slide_vertical_color_section",
+      "name": "Slide Vertical Color Section",
+      "originalName": "slide_vertical_color_section",
+      "category": "Sliders",
+      "color": "yellow",
+      "file": "Vector/Yellow/slide_vertical_color_section.svg",
+      "robloxAssetId": "118945626508436",
+      "tags": [
+        "yellow",
+        "slide",
+        "vertical",
+        "color",
+        "section"
+      ]
+    },
+    {
+      "id": "yellow/slide_vertical_color_section_wide",
+      "name": "Slide Vertical Color Section Wide",
+      "originalName": "slide_vertical_color_section_wide",
+      "category": "Sliders",
+      "color": "yellow",
+      "file": "Vector/Yellow/slide_vertical_color_section_wide.svg",
+      "robloxAssetId": "102413505109700",
+      "tags": [
+        "yellow",
+        "slide",
+        "vertical",
+        "color",
+        "section",
+        "wide"
+      ]
+    },
+    {
+      "id": "yellow/star",
+      "name": "Star",
+      "originalName": "star",
+      "category": "Stars",
+      "color": "yellow",
+      "file": "Vector/Yellow/star.svg",
+      "robloxAssetId": "132273170058937",
+      "tags": [
+        "yellow",
+        "star"
+      ]
+    }
+  ],
+  "description": "Buttons, controls, icons and other interface artwork in six color groups."
+}

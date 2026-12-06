@@ -238,3 +238,8 @@ Studio reports ScreenGui.AbsoluteSize 1270 × 830 and 401 × 778 with CoreUISafe
 
 ## Project capacity review
 The shared capacity configuration covers 500 GUI objects, 2,000 project instances, 5 MiB imports, and 20 local projects. Larger workspaces use IndexedDB once the workspace snapshot crosses the localStorage threshold or a synchronous write fails. The previous snapshot remains available. The editor batches high-frequency property painting and keeps Explorer rows on selection-only updates. Static fixtures exercise 50, 100, 250 and 500 GUI objects and verify RPUI and Luau round trips. The browser stress scenario imports 2,000 instances and verifies persistence, status counts and atomic rejection of an overflowing file.
+
+## Workspace library candidate
+- Registered one confirmed Kenney UI Pack manifest with 394 exact-case local SVG paths and unique supplied Roblox IDs. Roblox Studio asset permissions in unrelated experiences have not been verified.
+- Added a separate library entry to Insert and the toolbar, with indexed packs, local previews, search and filters, favorites and recents. Saved GUI objects still use the Roblox Image ID. Added a separate Canvas selection outline and expanded pointer cancellation handling.
+- Remaining acceptance includes broader visual review, offline pack image availability, full design system migration and edge cases for navigation and overlays.

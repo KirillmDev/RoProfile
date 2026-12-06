@@ -171,6 +171,14 @@ try{
  await templates.locator(".ui-editor-template-cards button").first().dragTo(page.locator("#ui-editor-stage"),{targetPosition:{x:100,y:40}});
  assert.ok(await tree.locator("[data-node]").count()>beforeTemplateDrag);
  await close("Object templates");
+ await menu("Insert","RoProfile Assets Library");
+ const assets=dialog("RoProfile Assets Library");
+ await assets.getByRole("button",{name:/Kenney UI Pack/}).click();
+ await assets.getByRole("searchbox").fill("arrow_basic_e");
+ await assets.getByRole("button",{name:"Arrow Basic Right",exact:true}).first().click();
+ await assets.getByRole("button",{name:"Insert ImageLabel",exact:true}).click();
+ assert.match(await code(),/rbxassetid:\/\/129881610753906/);
+ await page.locator('#ui-editor-stage img[src*="Vector/Blue/arrow_basic_e.svg"]').waitFor({state:"attached"});
  await menu("Insert","Roblox Toolbox");await capture("RoProfile-Toolbox-1366");await close("Roblox Toolbox");
  await toolbarAction("Responsive UI Toolkit");
  await capture("RoProfile-Responsive-Toolkit-1366");

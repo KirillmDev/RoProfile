@@ -24,6 +24,7 @@ jobs:
         with:
           node-version: '22'
       - run: node --check docs/assets/app.js && node --check docs/assets/preferences.js && node --check docs/assets/playground.mjs
+      - run: node scripts/validate-editor-library.mjs
       - run: node --test scripts/audit-site.test.mjs
   browser:
     if: github.event_name == 'pull_request'
