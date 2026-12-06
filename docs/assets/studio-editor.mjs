@@ -1,3 +1,4 @@
+import {openLayoutSettings} from "./studio-editor-layout-settings.mjs?v=1";
 import {createEditorNotices} from "./studio-editor-notices.mjs?v=2";
 import {createEditorControls} from "./studio-editor-controls.mjs?v=1";
 import {createAssetLibrary,loadEditorLibrary,packagedImage} from "./studio-editor-library.mjs?v=5";
@@ -10,7 +11,7 @@ import {builtinTemplates} from "./studio-editor-templates.mjs?v=11";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=12";
-import {tr as translate} from "./locales.mjs?v=2.4.61";
+import {tr as translate} from "./locales.mjs?v=2.4.62";
 import {automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=15";
 
 const $=selector=>document.querySelector(selector);
@@ -426,12 +427,16 @@ function addProject(title,content,palette=[],screen){
  projects.push({name:title,nodes:migrated,palette,screen});openProject(projects.length-1);persist();return true;
 }
 projectChoice.onchange=()=>{openProject(Number(projectChoice.value));persist();};
-projectName.onchange=()=>{
- projectTools.hidden=true;
- const label=projectName.value.trim();
- if(label)projects[current].name=label;
- renderProjects();persist();
-};
+function commitProjectName(value){
+ const label=value.trim();
+ if(!label||label===projects[current].name)return;
+ projects[current].name=label;renderProjects();persist();
+}
+projectName.onchange=()=>{projectTools.hidden=true;commitProjectName(projectName.value);projectName.value=projects[current].name;};
+projectName.addEventListener("keydown",event=>{
+ if(event.key==="Escape"){event.preventDefault();event.stopPropagation();projectName.value=projects[current].name;projectTools.hidden=true;}
+ if(event.key==="Enter"){event.preventDefault();projectName.onchange();}
+});
 openFile.onchange=async()=>{
  const file=openFile.files[0];openFile.value="";
  if(!file)return;
@@ -659,9 +664,22 @@ function placeSelectionOutlines(){
  }
  stage.append(host);
 }
+function placeAnchorIndicator(node,layer){
+ stage.querySelector(".ui-editor-anchor-marker")?.remove();
+ if(!editorPrefs.anchorIndicator||previewMode||!node||!layer?.getClientRects().length)return;
+ const geometry=renderedGeometry.get(layer),canvas=stage.getBoundingClientRect(),box=layer.getBoundingClientRect();
+ const zoom=canvas.width/dimensions()[0],scale=zoom*geometry.ancestorScale*geometry.ownScale;
+ const [dx,dy]=rotateVector(geometry.size.map((size,index)=>size*scale*([node.anchorX,node.anchorY][index]-.5)),node.rotation+parentRotation(node));
+ const marker=document.createElement("span");
+ marker.className="ui-editor-anchor-marker";marker.setAttribute("aria-hidden","true");
+ marker.style.left=box.left+box.width/2-canvas.left+dx+"px";
+ marker.style.top=box.top+box.height/2-canvas.top+dy+"px";
+ stage.append(marker);
+}
 function placeGizmo(){
  placeSelectionOutlines();
  const node=selected(),layer=stage.querySelector(`[data-node="${active}"]`);
+ placeAnchorIndicator(node,layer);
  let gizmo=stage.querySelector(".ui-editor-gizmo");
  if(previewMode||!node||layoutManaged(node)||!layer?.getClientRects().length||isLocked(node.id)){gizmo?.remove();return;}
  const groupItems=groupTargets(node),guis=projectGui(nodes);
@@ -1392,6 +1410,25 @@ const inspectorProperties=fields.map(field=>{
  label.title=api;
  return {field,row,label,api,searchText:`${label.textContent.trim()} ${api}`.toLocaleLowerCase()};
 });
+const propertyVisibilityKey="roprofile.editor.property-visibility.v1";
+let propertyLayout=[];
+function customizeProperties(){
+ const groups=[["0","Properties"]];
+ const items=inspectorProperties.map(({field,label})=>({id:field.name,group:"0",label:label.querySelector("span")?.textContent??field.name}));
+ openLayoutSettings({host:workbench,title:"Customize Properties",tr,action,control,groups,items,current:propertyLayout,apply(layout){
+  propertyLayout=layout;
+  try{localStorage.setItem(propertyVisibilityKey,JSON.stringify(layout));}catch{}
+  applyPropertyOrder();inspectSearch();
+ }});
+}
+const originalPropertyRows=inspectorProperties.map(({field,row})=>({id:field.name,row,parent:row.parentElement}));
+function applyPropertyOrder(){
+ if(!propertyLayout.length)return;
+ for(const entry of propertyLayout){
+  const original=originalPropertyRows.find(item=>item.id===entry.id);
+  if(original)original.parent.append(original.row);
+ }
+}
 const favoritesKey="roprofile.ui-editor.property-favorites.v1";
 let favoriteProperties=new Set();
 try{
@@ -1410,8 +1447,9 @@ function inspectSearch(){
  let count=0;
  for(const {field,row,searchText} of inspectorProperties){
   const applicable=!modifierFields.has(field.name)&&!row.closest("[hidden]");
-  const shown=applicable&&(!basic||query||simpleProperties.has(field.name))&&(!query||searchText.includes(query))&&(!favorites||favoriteProperties.has(field.name))&&(!modified||node?.[field.name]!==defaults?.[field.name]);
+  const shown=applicable&&(query||!propertyLayout.some(item=>item.id===field.name&&item.hidden))&&(!basic||query||simpleProperties.has(field.name))&&(!query||searchText.includes(query))&&(!favorites||favoriteProperties.has(field.name))&&(!modified||node?.[field.name]!==defaults?.[field.name]);
   row.classList.toggle("is-filtered-property",!shown);
+  row.classList.toggle("is-modified-property",node?.[field.name]!==defaults?.[field.name]);
   if(!shown||row.closest("[hidden]"))continue;
   count++;
   if(query||modified||favorites){
@@ -2997,7 +3035,7 @@ document.addEventListener("pointerdown",event=>{
  if(!menus.contains(event.target))for(const menu of menus.children)menu.open=false;
 });
 const togglePanel=key=>{arrangement[key]=!arrangement[key];placePanels();};
-menu("File",[newButton,["Rename project","Edit",()=>{projectTools.hidden=false;projectName.focus();}],importButton,saveProject,saveBranch,xmlModel,branchLua,["Export Luau","Code",()=>lua.click()],deleteButton]);
+menu("File",[newButton,["Rename project","Edit",openProjectRename],importButton,saveProject,saveBranch,xmlModel,branchLua,["Export Luau","Code",()=>lua.click()],deleteButton]);
 menu("Edit",[["Undo","ArrowLeft",()=>undo.click()],["Redo","ArrowRight",()=>redo.click()],["Rename object","Edit",renameObject],["Duplicate branch","Copy",duplicateObject],["Align and distribute","EditorMove",[["Align left","Grid",()=>alignSelection(0,0)],["Center horizontally","Grid",()=>alignSelection(0,.5)],["Align right","Grid",()=>alignSelection(0,1)],["Align top","Grid",()=>alignSelection(1,0)],["Center vertically","Grid",()=>alignSelection(1,.5)],["Align bottom","Grid",()=>alignSelection(1,1)],["Distribute horizontally","Grid",()=>distributeSelection(0)],["Distribute vertically","Grid",()=>distributeSelection(1)]]],["Delete selected element","Trash",deleteObject]]);
 menu("Insert",[["RoProfile Assets Library","Layers",openAssetLibrary],["Object templates","EditorTemplates",openTemplates],["Insert object","Plus",openInsert],["Roblox Toolbox","Image",openImageToolbox]]);
 menu("View",[["Launch workspace","Maximize",()=>launchWorkspace(true)],["Fullscreen","Monitor",()=>fullscreen.click()],["Preview mode","Eye",()=>previewButton.click()],["Toggle rulers","Grid",toggleRulers],["Show grid","Grid",()=>toggleCheckbox(grid)],["Snap to grid","Grid",()=>toggleCheckbox(snapping)],
@@ -3158,6 +3196,39 @@ function arrangeToolbar(){
   if(open||!toolbarOverflow.contains(focused))focused.focus({preventScroll:true});
   else moreTools.focus({preventScroll:true});
  }
+}
+const toolbarLayoutKey="roprofile.editor.toolbar-layout.v1";
+const toolbarLayoutGroups=[["0","Editing"],["1","Snapping"],["2","Canvas"],["3","History"],["4","Preview mode"],["5","Workspace"]];
+const toolbarLayoutNodes=new Map();
+for(const [index,group] of toolbarGroups.entries()){
+ const commands=[...group.querySelectorAll("button")];
+ const ids=[
+  ["select","move","resize","rotate","pan"],["grid","grid-snap","object-snap","grid-settings"],
+  ["zoom-out","zoom-in","fit"],["undo","redo"],["preview","responsive"],["assets","toolbox","templates","explorer","properties","fullscreen"]
+ ][index];
+ commands.forEach((button,i)=>toolbarLayoutNodes.set(ids[i],{button,group:String(index),label:button.getAttribute("aria-label")}));
+}
+const toolbarLayoutItems=[...toolbarLayoutNodes].map(([id,{group,label}])=>({id,group,label}));
+function readLayout(key){
+ try{const value=JSON.parse(localStorage.getItem(key));if(Array.isArray(value))return value;}catch{}
+ return [];
+}
+function applyToolbarLayout(layout){
+ for(const entry of [...layout,...toolbarLayoutItems.filter(item=>!layout.some(entry=>entry.id===item.id))]){
+  const item=toolbarLayoutNodes.get(entry.id),group=toolbarGroups[Number(entry.group)];
+  if(!item||!group)continue;
+  item.button.hidden=Boolean(entry.hidden);group.append(item.button);
+ }
+ const zoomGroup=zoomOut.parentElement;
+ zoomGroup.insertBefore(zoomBadge,zoomOut.nextSibling);
+ arrangeToolbar();
+}
+function customizeToolbar(){
+ openLayoutSettings({host:workbench,title:"Customize Toolbar",tr,action,control,groups:toolbarLayoutGroups,items:toolbarLayoutItems,
+  current:readLayout(toolbarLayoutKey),preview:applyToolbarLayout,apply(layout){
+   try{localStorage.setItem(toolbarLayoutKey,JSON.stringify(layout));}catch{}
+   applyToolbarLayout(layout);
+  }});
 }
 const toolbarObserver=new ResizeObserver(arrangeToolbar);
 toolbarObserver.observe(toolbar);
@@ -3320,7 +3391,7 @@ function renderStatus(){
 function resetPropertyColumn(){setColumnWidth(50,true);}
 const settingsKey="roprofile.ui-editor.workspace.v1";
 const editorDefaults={scale:100,text:13,density:"Comfortable",icons:17,buttons:36,toolbarMode:"Classic",tips:true,
- animation:true,lines:true,branches:true,zoomSpeed:10,floatPanels:true,rememberPanels:true,restore:true,menus:true,thumbnails:true,thumbnailNotice:true};
+ animation:true,lines:true,branches:true,zoomSpeed:10,floatPanels:true,rememberPanels:true,restore:true,menus:true,thumbnails:true,thumbnailNotice:true,anchorIndicator:true,dimensionsOverlay:true,resizeHandles:true,rotationHandle:true,alignmentGuides:true,propertyDensity:"Comfortable",propertyTypes:false,propertyTips:true,propertyModified:false};
 const editorPrefs={...editorDefaults};
 let launchSaved=false;
 try{
@@ -3397,7 +3468,19 @@ feedbackLink.textContent=tr("Report a bug");feedbackLink.setAttribute("aria-labe
 const projectHeader=document.createElement("div"),headerSave=document.createElement("output");
 projectHeader.className="ui-editor-project-header";
 headerSave.className="ui-editor-header-save";headerSave.setAttribute("role","status");
-const renameProject=action("Rename project","Edit",()=>{projectTools.hidden=false;projectName.focus();projectName.select();});
+function openProjectRename(){
+ const dialog=document.createElement("dialog");dialog.className="rp-color-dialog";
+ const title=document.createElement("h2");title.textContent=tr("Rename project");dialog.setAttribute("aria-label",title.textContent);
+ const form=document.createElement("form");
+ const [row,input]=control("rename-project","Project name","text");input.maxLength=80;input.value=projects[current].name;
+ const apply=action("Apply","Check",()=>{});apply.type="submit";apply.onclick=null;
+ form.append(row,apply,action("Cancel","Close",()=>dialog.close()));
+ form.onsubmit=event=>{event.preventDefault();commitProjectName(input.value);dialog.close();};
+ dialog.append(title,form);workbench.append(dialog);
+ dialog.addEventListener("close",()=>dialog.remove(),{once:true});
+ dialog.showModal();input.select();
+}
+const renameProject=action("Rename project","Edit",openProjectRename);
 compactAction(renameProject);renameProject.title=tr("Rename project");
 projectHeader.append(projectLabel,renameProject,headerSave);
 titleActions.append(feedbackLink,settingsButton,workspaceExit);titleBar.append(projectHeader,titleActions);
@@ -3410,8 +3493,17 @@ function applyEditorPrefs(){
  style.setProperty("--editor-icon-size",icons+"px");
  style.setProperty("--editor-button-size",buttons+"px");
  Object.assign(workbench.dataset,{density,toolbarMode,tips:String(tips),animation:String(animation),treeLines:String(lines)});
+ Object.assign(workbench.dataset,{
+  resizeHandles:String(editorPrefs.resizeHandles),rotationHandle:String(editorPrefs.rotationHandle),
+  alignmentGuides:String(editorPrefs.alignmentGuides),dimensionsOverlay:String(editorPrefs.dimensionsOverlay),
+  propertyDensity:editorPrefs.propertyDensity,propertyTypes:String(editorPrefs.propertyTypes),propertyModified:String(editorPrefs.propertyModified)
+ });
+ for(const {field,label,api} of inspectorProperties){
+  label.dataset.propertyType=field.type==="number"?"number":field.type==="checkbox"?"boolean":field.tagName==="SELECT"?"enum":"string";
+  label.title=editorPrefs.propertyTips?api:"";
+ }
  arrangeToolbar();
- persistWorkspace();
+ placeGizmo();persistWorkspace();
 }
 function settingCategory(label,iconName){
  const section=document.createElement("section"),heading=document.createElement("h3");
@@ -3459,6 +3551,7 @@ setting(workspaceSettings,"floatPanels","Floating panels");
 setting(workspaceSettings,"rememberPanels","Remember panel positions");
 setting(workspaceSettings,"thumbnailNotice","Show approximate thumbnail labels",undefined,()=>editorPrefs.thumbnailNotice,value=>{editorPrefs.thumbnailNotice=value;renderStage();});
 const toolbarSettings=settingCategory("Toolbar","List");
+toolbarSettings.append(action("Customize Toolbar","Settings",customizeToolbar));
 setting(toolbarSettings,"buttons","Toolbar button size",[28,50]);
 setting(toolbarSettings,"toolbarMode","Toolbar mode",["Classic","Compact","Large"]);
 setting(toolbarSettings,"tips","Show tooltips");
@@ -3466,6 +3559,12 @@ const explorerSettings=settingCategory("UI Explorer","Layers");
 setting(explorerSettings,"lines","Hierarchy guides");
 setting(explorerSettings,"branches","Remember expanded branches",undefined,()=>editorPrefs.branches,value=>{editorPrefs.branches=value;storeTreeState();});
 const propertiesSettings=settingCategory("Properties","Settings");
+propertiesSettings.append(action("Customize Properties","Settings",customizeProperties));
+setting(propertiesSettings,"propertyDensity","Property row density",["Compact","Comfortable","Spacious"]);
+setting(propertiesSettings,"propertyColumn","Property label column (%)",[25,75],()=>columnWidth,value=>setColumnWidth(value,true));
+setting(propertiesSettings,"propertyTypes","Show property types");
+setting(propertiesSettings,"propertyTips","Show property tooltips");
+setting(propertiesSettings,"propertyModified","Highlight modified properties");
 propertiesSettings.append(action("Reset property column","Refresh",()=>resetPropertyColumn()));
 const canvasSettings=settingCategory("Canvas","Grid");
 for(const [key,label,field,range] of [["grid","Show grid",grid],["snap","Snap to grid",snapping],["objectSnap","Snap to objects",objectSnap],["gridSize","Grid size (px)",gridSize,[4,128]]]){
@@ -3474,6 +3573,10 @@ for(const [key,label,field,range] of [["grid","Show grid",grid],["snap","Snap to
   field.dispatchEvent(new Event("change",{bubbles:true}));
  });
 }
+for(const [key,label] of [["anchorIndicator","Show AnchorPoint Indicator"],["dimensionsOverlay","Show Object Dimensions"],
+ ["resizeHandles","Show Resize Handles"],["rotationHandle","Show Rotation Handle"],["alignmentGuides","Show Alignment Guides"]])
+ setting(canvasSettings,key,label);
+setting(canvasSettings,"thumbnailNotice","Show Image Preview Labels",undefined,()=>editorPrefs.thumbnailNotice,value=>{editorPrefs.thumbnailNotice=value;renderStage();});
 setting(canvasSettings,"zoomSpeed","Zoom step (%)",[2,30]);
 const interactions=settingCategory("Interaction","EditorSelect");
 setting(interactions,"menus","Editor context menus");
@@ -3491,6 +3594,8 @@ const settingContent=document.createElement("div");settingContent.className="ui-
 editorSettings.append(editorSettingsTitle,settingContent,settingActions);workbench.append(editorSettings);
 settingsButton.addEventListener("click",()=>settingFields.forEach(refresh=>refresh()));
 applyEditorPrefs();
+if(readLayout(toolbarLayoutKey).length)applyToolbarLayout(readLayout(toolbarLayoutKey));
+propertyLayout=readLayout(propertyVisibilityKey);applyPropertyOrder();
 restoreTreeState();
 if(new URLSearchParams(location.search).get("workspace")==="1"||editorPrefs.restore&&launchSaved)launchWorkspace(true);
 placePanels(false);

@@ -274,3 +274,7 @@ Publication approved on 2026-12-06. Release notes and Changelog use the same loc
 - Editor strings and delayed release rendering use one immutable URL-derived locale. Previously the dialog header and asynchronously fetched content sampled the mutable document language at different times. A specific browser translation, cached script, or preferences event on the reported device has not been confirmed.
 - Release ID and date retained. Release notes use localized UTC date formatting, a compact close control, history when multiple entries exist, and an offline workspace screenshot. Mobile chrome and notice were revised. Approximation labels are optional and supplied local previews omit them.
 - Open: native Roblox stroke parity, full design-system migration, advanced Properties and Toolbar customization, and real-device acceptance of the new build.
+
+## PR 63 checklist and customization
+
+[UI_EDITOR_MASTER_CHECKLIST.md](UI_EDITOR_MASTER_CHECKLIST.md) tracks published and outstanding editor acceptance criteria by stable ID. The current batch adds draft layout controls for the toolbar and inspector, inspector density and type settings, Canvas overlay settings and a compact project rename dialog. Use the checklist for current verification limits and remaining implementation.

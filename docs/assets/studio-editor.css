@@ -972,3 +972,22 @@ body.roprofile-workspace-open{overflow:hidden;overscroll-behavior:none}
  #ui-editor-workbench .ui-editor-footer .button{min-height:40px;white-space:normal}
  #ui-editor-workbench .ui-editor-footer .ui-editor-usage-trigger{grid-column:1/-1;margin:0}
 }
+
+.ui-editor-anchor-marker{
+ position:absolute;z-index:111;pointer-events:none;inline-size:9px;block-size:9px;
+ transform:translate(-50%,-50%) rotate(45deg);border:2px solid #ffd27a;
+ background:#172339;box-shadow:0 0 0 1px #172339;
+}
+[data-resize-handles=false] .ui-editor-gizmo .ui-editor-resize,
+[data-rotation-handle=false] .ui-editor-gizmo .ui-editor-rotate,
+[data-alignment-guides=false] .ui-editor-guide,
+[data-dimensions-overlay=false] .ui-editor-coordinates{display:none}
+[data-property-density=Compact] #ui-editor-inspector .ui-editor-fields>label{padding-block:0}
+[data-property-density=Spacious] #ui-editor-inspector .ui-editor-fields>label{padding-block:6px}
+[data-property-types=true] #ui-editor-inspector label[data-property-type]>span::after{content:" · " attr(data-property-type);color:var(--muted);font-size:.8em}
+[data-property-modified=true] #ui-editor-inspector .is-modified-property{box-shadow:inset 2px 0 var(--accent)}
+#ui-editor-workbench .ui-editor-layout-settings{width:min(620px,calc(100vw - 20px));padding:14px}
+.ui-editor-layout-settings fieldset{border:1px solid var(--panel-border);margin:8px 0;min-width:0}
+.ui-editor-layout-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;cursor:grab}
+.ui-editor-layout-row:hover{background:var(--editor-hover)}
+.ui-editor-layout-row select{max-width:130px}

@@ -1,0 +1,40 @@
+# UI Editor 2.0 master checklist
+
+IDs are stable. Keep released and blocked items. A green workflow is evidence only for scenarios it exercises.
+
+| ID | Requirement | Status | Implementation, evidence and limits |
+|---|---|---|---|
+| CORE-01 | Local projects, migration, branch files, templates, IndexedDB | Completed and tested | studio-editor.mjs, studio-editor-projects.mjs; Chromium components and workspace tests |
+| CORE-02 | Capacity 500 GUI / 2,000 instances / 5 MiB / 20 projects | Completed and tested | studio-editor-core.mjs and audit-site; higher combined mobile load remains unmeasured |
+| CORE-03 | RPUI, RBXMX and Luau round trip | Completed and tested | studio-editor-projects.mjs, studio-editor-rbxmx.mjs; Chromium component fixtures |
+| EXP-01 | Explorer hierarchy, search, range and marquee selection, branch commands, keyboard, nesting and drag | Completed and tested | studio-editor.mjs; audit-editor-workspace.mjs |
+| EXP-02 | Quick insert, tooltips, class icons and alignment | Partially implemented | studio-editor.mjs and CSS; full visual sweep remains |
+| GUI-01 | Properties groups, search, favorites, modified and mixed values, reset and clipboard, column resize | Completed and tested | studio-editor.mjs; Chromium workspace/components |
+| GUI-02 | Customize Properties reorder and visibility, persisted stable keys, draft Apply/Cancel | Implemented but unverified | studio-editor-layout-settings.mjs; ordering stays within original semantic container |
+| GUI-03 | Property category ordering, cross-category move, create/rename/delete custom categories, layout preview | Not implemented | preserve applicability, nested fieldsets and class-specific capabilities |
+| GUI-04 | Inspector density, label width, types, hints and change highlights | Implemented but unverified | studio-editor.mjs and CSS |
+| GUI-05 | Advanced/read-only visibility, persisted category expansion, number scrubbing and extended keyboard navigation | Partially implemented | existing focus and number inputs; remaining settings open |
+| API-01 | Interactable, Selectable, SelectionOrder, BorderMode, BorderSizePixel | Completed and tested | core and RBXMX codec; existing static and browser round trip coverage |
+| API-02 | TextStrokeColor3/Transparency, RichText, LineHeight, MaxVisibleGraphemes, TextTruncate, TextDirection, AutoButtonColor | Not implemented | requires per-field schema, safe preview and format compatibility |
+| API-03 | NextSelectionUp/Down/Left/Right, AutomaticCanvasSize, CanvasSize, CanvasPosition, ScrollBarThickness, ScrollBarImageColor3/Transparency | Partially implemented | existing scrolling height only; references and remaining fields open |
+| API-04 | StrokeSizingMode, BorderStrokePosition, BorderOffset and full Roblox class capability audit | Not implemented | check official API and add format fixtures |
+| BAR-01 | Classic, Compact, Large, shortcuts, groups and overflow | Completed and tested | audit-editor-workspace.mjs |
+| BAR-02 | Drag commands, move across groups, visibility, live preview, apply/cancel and persistent stable keys | Implemented but unverified | studio-editor-layout-settings.mjs |
+| BAR-03 | Group reorder and configurable separators | Not implemented | existing fixed groups and separators |
+| VIEW-01 | Cursor zoom, pointer pan, fit/reset, focus, snap, rulers, marquee and object editing | Completed and tested | workspace and components Chromium regressions |
+| VIEW-02 | Independent selection outline and transformed nested asset placement | Completed and tested | workspace Chromium geometry fixture; dispatched drag events |
+| VIEW-03 | AnchorPoint marker, handles, guides and image labels settings | Implemented but unverified | studio-editor.mjs and CSS; pure Preview hides overlays |
+| VIEW-04 | Distance indicators | Not implemented | alignment guides are available |
+| WIN-01 | Shared window chrome, move, resize, maximize/restore/reset and bounds | Partially implemented | shared showPanel; exhaustive manual window audit remains |
+| UI-01 | Common design components, themes, density, contrast and every floating tool audit | Partially implemented | studio-editor-controls.mjs and CSS; specialized controls remain |
+| UI-02 | Rename project and object with cancellation, unchanged and empty input, and no workspace shift | Partially implemented | project rename dialog added; object workflow remains |
+| UI-03 | Context menus, native behavior on text inputs | Partially implemented | Canvas, tree and property menus; wide interaction audit remains |
+| TOOL-01 | Color, gradients, fonts, templates, responsive toolkit, device compare, insert and usage tools | Completed and tested | workspace/component smoke and screenshots |
+| ART-01 | Pack catalog, Kenney 394 IDs, case-sensitive files, license, filtering, variants, favorites/recent, inspector, insertion and offline | Completed and tested | editor-library manifests and validator; PWA test |
+| ART-02 | External Roblox permissions, moderation status and exact appearance | Blocked | no moderation ID list or native third-party Studio test |
+| REND-01 | Fixed/scaled text, safe insets, layout simulation and rendering round trips | Partially implemented | rendering regression and prior Nova acceptance; browser metrics remain approximate |
+| REND-02 | Contextual strokes, opacity, multiple strokes, UIGradient, sizing and native parity | Partially implemented | solid outlines behind fill; fixture RoProfile-TextStroke-Comparison.rbxmx; native comparison and contextual gradient open |
+| L10N-01 | EN/RU/UK by URL, What’s New history, dated release notes and one-time startup | Completed and tested | audit-editor-workspace.mjs, previous PR #63 CI |
+| L10N-02 | Mobile notice, adaptive chrome, preferences and sequential notices | Partially implemented | Chromium mobile context; fresh physical-device acceptance remains |
+| SEO-01 | Canonical, hreflang, static localized pages, internal links, Sitemap and IndexNow | Partially implemented | locale release and site audit; full technical audit remains |
+| QA-01 | Real screenshots, offline and stress regression, and native project comparison | Partially implemented | Chromium artifacts and stress fixture; original Nova/Upgrades files and native Studio comparison remain unavailable |
