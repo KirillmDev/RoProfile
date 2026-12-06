@@ -227,3 +227,8 @@ Use the original brief for exact expectations. This checklist records remaining 
 
 ## UI hotfix
 Gradient handles use independent positioning with space for both endpoints. Shared floating controls and compact icon buttons use square footprints. The Chromium regression compares marker bounds across pointer states, drags color and transparency points, and checks floating header alignment across scale and density settings.
+
+## Rendering accuracy review build
+- Browser text fitting now uses the padded text area, with Roblox-style implicit wrapping for TextScaled and a shared logical measurement for fixed size, scaled text, automatic sizing and diagnostics. Static font variants are selected by weight within the available style. Browser glyph metrics and line breaks remain approximate.
+- Responsive UI Check now includes the current logical resolution and flags measured text overflow, limited height, small interactive controls, and potential overlaps among visible sibling text and interactive controls. Bounding-box overlap is advisory.
+- Nova screenshots show different viewport ratios and a fixed three-column mobile arrangement. The source project and exact Studio viewport, ScreenGui and typography properties were unavailable. Verify matching desktop and phone logical dimensions, ScreenInsets, AbsoluteSize, TextBounds, TextFits, FontFace, and constraint values in Studio before any public release.

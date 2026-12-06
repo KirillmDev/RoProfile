@@ -152,3 +152,6 @@ The Public Beta toolbar work starts from 33e9df0. Settings, responsive overflow 
 
 ### UI hotfix
 The branch starts from 5a0b8f3. Gradient and floating panel regression coverage is in the two targeted editor browser suites.
+
+### Rendering accuracy review
+The review branch tracks browser typography and Responsive UI Check changes. See UI_EDITOR_2_PROGRESS.md for the Nova Supply Shop comparison limits and the native Studio verification still needed.
