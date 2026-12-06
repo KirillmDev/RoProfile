@@ -1,5 +1,8 @@
 # Changelog
 
+## RoProfile UI Editor 2.0 — UI hotfix — 2026-12-06
+- Stabilized gradient keypoints and icon buttons, aligned floating panel headers, and improved transparency controls in narrow panels.
+
 ## RoProfile UI Editor 2.0 — Toolbar 2.0 — 2026-12-06
 - Added labeled toolbar groups, Classic, Compact and Large modes, keyboard shortcut tooltips, and a menu for tools that do not fit.
 
