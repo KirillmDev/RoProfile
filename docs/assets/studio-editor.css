@@ -1001,3 +1001,11 @@ body.roprofile-workspace-open{overflow:hidden;overscroll-behavior:none}
 .ui-editor-measure-distance[data-axis=x]{border-top-width:1px}
 .ui-editor-measure-distance[data-axis=y]{border-left-width:1px}
 .ui-editor-measure-distance>span{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%)}
+
+.ui-editor-scroll::-webkit-scrollbar{width:var(--editor-scrollbar);height:var(--editor-scrollbar)}
+.ui-editor-scroll::-webkit-scrollbar-thumb{background:var(--editor-scrollbar-color);border-radius:3px}
+.ui-editor-layer-content.is-truncated{display:block;white-space:pre;overflow:hidden;text-overflow:ellipsis;align-content:center}
+
+[data-property-scrub=true] .ui-editor-property-scroll label:has(input[type=number]:enabled)>span{cursor:ew-resize;touch-action:none}
+.ui-editor-property-scroll dl{display:grid;grid-template-columns:1fr 1fr;gap:4px 8px}
+.ui-editor-property-scroll dd{margin:0;color:var(--muted)}

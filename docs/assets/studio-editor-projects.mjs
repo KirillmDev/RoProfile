@@ -1,6 +1,6 @@
-import {paddedSize,restoreScreenGui,bounds,clamp,canContain,capacityError,fileLimit,makeNode,restoreNodes,removeNode,exportLayout,logicalNodeSize,isComponent,canParent,kinds} from "./studio-editor-core.mjs?v=16";
+import {paddedSize,restoreScreenGui,bounds,clamp,canContain,capacityError,fileLimit,makeNode,restoreNodes,removeNode,exportLayout,logicalNodeSize,isComponent,canParent,kinds} from "./studio-editor-core.mjs?v=17";
 
-export {projectLimit,fileLimit} from "./studio-editor-core.mjs?v=16";
+export {projectLimit,fileLimit} from "./studio-editor-core.mjs?v=17";
 const format="roprofile.ui-editor";
 const version=10;
 const addedInV8=new Set(["paddingLeftScale","paddingRightScale","paddingTopScale","paddingBottomScale","flexEnabled","flexMode","flexGrow","flexShrink","flexAlignment"]);

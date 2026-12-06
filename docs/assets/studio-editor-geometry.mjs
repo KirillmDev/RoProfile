@@ -1,4 +1,4 @@
-import {clamp,logicalNodeSize} from "./studio-editor-core.mjs?v=16";
+import {clamp,logicalNodeSize} from "./studio-editor-core.mjs?v=17";
 
 export function rotateVector([x,y],degrees){
  const angle=degrees*Math.PI/180,cos=Math.cos(angle),sin=Math.sin(angle);

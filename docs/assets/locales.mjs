@@ -2209,3 +2209,6 @@ dictionaries.uk["Show Distance Indicators"]="Показувати відстан
 
 Object.assign(dictionaries.ru,{"Button behavior":"Поведение кнопки","RichText · Roblox export only":"RichText · только экспорт в Roblox","AutoButtonColor · Roblox export only":"AutoButtonColor · только экспорт в Roblox"});
 Object.assign(dictionaries.uk,{"Button behavior":"Поведінка кнопки","RichText · Roblox export only":"RichText · лише експорт у Roblox","AutoButtonColor · Roblox export only":"AutoButtonColor · лише експорт у Roblox"});
+
+Object.assign(dictionaries.ru,{"Read-only properties":"Свойства только для чтения","Show read-only properties":"Показывать свойства только для чтения","Remember expanded property categories":"Запоминать раскрытые категории свойств","Drag property labels to adjust numbers":"Менять числа перетаскиванием подписей","Show advanced properties":"Показывать расширенные свойства"});
+Object.assign(dictionaries.uk,{"Read-only properties":"Властивості лише для читання","Show read-only properties":"Показувати властивості лише для читання","Remember expanded property categories":"Запам’ятовувати розгорнуті категорії властивостей","Drag property labels to adjust numbers":"Змінювати числа перетягуванням підписів","Show advanced properties":"Показувати розширені властивості"});

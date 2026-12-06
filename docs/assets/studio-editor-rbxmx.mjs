@@ -1,5 +1,5 @@
 import {layoutSchemas,nodeLayout,normalizeLayout} from "./studio-editor-layouts.mjs?v=5";
-import {automaticSizes,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,fileLimit,capacityError,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp,isComponent,componentSchemas,makeComponent,canParent,guiCount} from "./studio-editor-core.mjs?v=16";
+import {automaticSizes,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,fileLimit,capacityError,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp,isComponent,componentSchemas,makeComponent,canParent,guiCount} from "./studio-editor-core.mjs?v=17";
 
 const escapeXml=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"})[char]);
 const tag=(name,value)=>`<${name}>${value}</${name}>`;
@@ -15,12 +15,17 @@ const common=[
  ["float","BackgroundTransparency","transparency"],["Color3","BackgroundColor3","color"],
  ["int","BorderSizePixel","borderSize"],["Color3","BorderColor3","borderColor"]
 ];
-const textFields=[["string","Text","text"],["float","TextSize","textSize"],["bool","TextScaled","textScaled"],["bool","TextWrapped","wrapped"],["float","TextTransparency","textTransparency"],["Color3","TextColor3","textColor"],["Color3","TextStrokeColor3","textStrokeColor"],["float","TextStrokeTransparency","textStrokeTransparency"],["int","MaxVisibleGraphemes","maxVisibleGraphemes"],["bool","RichText","richText"]];
+const textFields=[["string","Text","text"],["float","TextSize","textSize"],["bool","TextScaled","textScaled"],["bool","TextWrapped","wrapped"],["float","TextTransparency","textTransparency"],["Color3","TextColor3","textColor"],["Color3","TextStrokeColor3","textStrokeColor"],["float","TextStrokeTransparency","textStrokeTransparency"],["int","MaxVisibleGraphemes","maxVisibleGraphemes"],["bool","RichText","richText"],["float","LineHeight","lineHeight"]];
 const imageFields=[["Content","Image","image"],["float","ImageTransparency","imageTransparency"],["Color3","ImageColor3","imageColor"],["float","SliceScale","sliceScale"]];
 const textBox=[["string","PlaceholderText","placeholder"],["Color3","PlaceholderColor3","placeholderColor"],["bool","ClearTextOnFocus","clearText"],["bool","MultiLine","multiLine"],["bool","TextEditable","textEditable"]];
+const scrollFields=[["int","ScrollBarThickness","scrollBarThickness"],["Color3","ScrollBarImageColor3","scrollBarColor"],["float","ScrollBarImageTransparency","scrollBarTransparency"]];
 const group=[["Color3","GroupColor3","groupColor"],["float","GroupTransparency","groupTransparency"]];
 const tokens=[
  ["AutomaticSize","automaticSize",automaticSizes],
+ ["AutomaticCanvasSize","automaticCanvasSize",automaticSizes],
+ ["ScrollingDirection","scrollDirection",["X","Y","XY"]],
+ ["TextDirection","textDirection",["Auto","LeftToRight","RightToLeft"]],
+ ["TextTruncate","textTruncate",["None","AtEnd","SplitWord"]],
  ["TextXAlignment","horizontal",["Left","Right","Center"]],
  ["TextYAlignment","vertical",["Top","Center","Bottom"]],
  ["ResampleMode","resampleMode",["Default","Pixelated"]],
@@ -29,10 +34,10 @@ const tokens=[
 ];
 function fields(kind){
  return [...common,...(isText(kind)?textFields:[]),...(isImage(kind)?imageFields:[]),
-  ...(["TextButton","ImageButton"].includes(kind)?[["bool","AutoButtonColor","autoButtonColor"]]:[]),...(kind==="TextBox"?textBox:[]),...(kind==="CanvasGroup"?group:[])];
+  ...(["TextButton","ImageButton"].includes(kind)?[["bool","AutoButtonColor","autoButtonColor"]]:[]),...(kind==="TextBox"?textBox:[]),...(kind==="CanvasGroup"?group:[]),...(kind==="ScrollingFrame"?scrollFields:[])];
 }
 function enumFields(kind){
- return tokens.filter(([name])=>name==="BorderMode"||name==="AutomaticSize"||(["ScaleType","ResampleMode"].includes(name)?isImage(kind):isText(kind)));
+ return tokens.filter(([name])=>name==="BorderMode"||name==="AutomaticSize"||(["AutomaticCanvasSize","ScrollingDirection"].includes(name)?kind==="ScrollingFrame":["ScaleType","ResampleMode"].includes(name)?isImage(kind):isText(kind)));
 }
 const encode=(type,value)=>type==="Color3"?rgb(value):type==="Content"?tag(value?"url":"null",value?"rbxassetid://"+value:""):escapeXml(value);
 const pair=(name,x,y)=>property("Vector2",name,vector(["X","Y"],[x,y]));
@@ -62,7 +67,7 @@ export function exportRbxmx(nodes,screen){
     pair("ImageRectSize",node.rectSizeX,node.rectSizeY)+dim("TileSize",node.tileScaleX,node.tileOffsetX,node.tileScaleY,node.tileOffsetY)+
     property("Rect2D","SliceCenter",tag("min",vector(["X","Y"],[node.sliceLeft,node.sliceTop]))+
      tag("max",vector(["X","Y"],[node.sliceRight,node.sliceBottom])));
-   if(node.kind==="ScrollingFrame")properties+=dim("CanvasSize",0,0,0,node.canvasHeight);
+   if(node.kind==="ScrollingFrame")properties+=dim("CanvasSize",node.canvasScaleX,node.canvasWidth,node.canvasScaleY,node.canvasHeight)+pair("CanvasPosition",node.canvasPositionX,node.canvasPositionY);
    const gradients=gradientSequences(node);
    const gradient=item("UIGradient",property("ColorSequence","Color",gradients.colors.map(([time,color])=>[time,...components(color),0].join(" ")).join(" ")+" ")+
     property("NumberSequence","Transparency",gradients.alpha.map(([time,alpha])=>[time,alpha,0].join(" ")).join(" ")+" ")+
@@ -187,7 +192,10 @@ export function importRbxmx(source,{objects=false,report=()=>{}}={}){
     node.fontWeight=["Thin","ExtraLight","Light","Regular","Medium","SemiBold","Bold","ExtraBold","Heavy"][number(direct(font,"Weight"))/100-1];
     node.fontStyle=direct(font,"Style")?.textContent??"Normal";
    }else if(legacy)node.font=({1:"Arial",3:"SourceSans",4:"SourceSansBold",10:"Code",17:"Gotham",19:"GothamBold"})[number(legacy)]??"SourceSans";
-   if(kind==="ScrollingFrame"&&read(props,"CanvasSize"))node.canvasHeight=number(direct(read(props,"CanvasSize"),"YO"));
+   if(kind==="ScrollingFrame"){
+    assign("CanvasSize",["canvasScaleX","canvasWidth","canvasScaleY","canvasHeight"],["XS","XO","YS","YO"]);
+    assign("CanvasPosition",["canvasPositionX","canvasPositionY"],["X","Y"]);
+   }
    if(objects)node.radius=0;
    nodes.push(node);
    function modifier(child,target="object"){

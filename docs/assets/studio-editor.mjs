@@ -4,15 +4,15 @@ import {createEditorControls} from "./studio-editor-controls.mjs?v=1";
 import {createAssetLibrary,loadEditorLibrary,packagedImage} from "./studio-editor-library.mjs?v=5";
 import {parseImageAsset,thumbnailLoader,readAssetCatalog,imageApiOrigin} from "./studio-editor-images.mjs?v=3";
 import {layoutSchemas,nodeLayout,layoutBoxes} from "./studio-editor-layouts.mjs?v=5";
-import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=11";
-import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment,screenPreviewRegions} from "./studio-editor-geometry.mjs?v=12";
-import {createSequenceEditor,reverseSequence} from "./studio-editor-sequence.mjs?v=11";
-import {builtinTemplates} from "./studio-editor-templates.mjs?v=12";
+import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=12";
+import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment,screenPreviewRegions} from "./studio-editor-geometry.mjs?v=13";
+import {createSequenceEditor,reverseSequence} from "./studio-editor-sequence.mjs?v=12";
+import {builtinTemplates} from "./studio-editor-templates.mjs?v=13";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
-import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=13";
-import {tr as translate} from "./locales.mjs?v=2.4.66";
-import {automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=16";
+import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=14";
+import {tr as translate} from "./locales.mjs?v=2.4.67";
+import {automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=17";
 
 const $=selector=>document.querySelector(selector);
 const editorLocale=location.pathname.startsWith("/ru/")?"ru":location.pathname.startsWith("/uk/")?"uk":"en";
@@ -76,13 +76,13 @@ const [, [fontFamilyInput]]=section("FontFace", [["fontFamily","Font family","se
 fontFamilyInput.add(new Option(tr("Legacy font"),""));
 for(const [family,record] of Object.entries(fontFamilies))fontFamilyInput.add(new Option(record.name+(record.files.length?"":" · "+tr("Roblox export only")),family));
 const fontFaceSection=fontFamilyInput.closest("details");
-const [typography]=section("Typography", [["font","Font","select",fonts],["horizontal","Horizontal alignment","select",["Left","Center","Right"]],["vertical","Vertical alignment","select",["Top","Center","Bottom"]],["textTransparency","Text transparency","number"],["wrapped","Wrap text","checkbox"],["textScaled","Scale text","checkbox"],["textStrokeColor","TextStrokeColor3","color"],["textStrokeTransparency","TextStrokeTransparency","number"],["maxVisibleGraphemes","MaxVisibleGraphemes","number"],["richText","RichText · Roblox export only","checkbox"]]);
+const [typography]=section("Typography", [["font","Font","select",fonts],["horizontal","Horizontal alignment","select",["Left","Center","Right"]],["vertical","Vertical alignment","select",["Top","Center","Bottom"]],["textTransparency","Text transparency","number"],["wrapped","Wrap text","checkbox"],["textScaled","Scale text","checkbox"],["textStrokeColor","TextStrokeColor3","color"],["textStrokeTransparency","TextStrokeTransparency","number"],["maxVisibleGraphemes","MaxVisibleGraphemes","number"],["richText","RichText · Roblox export only","checkbox"],["lineHeight","LineHeight","number"],["textDirection","TextDirection","select",["Auto","LeftToRight","RightToLeft"]],["textTruncate","TextTruncate","select",["None","AtEnd","SplitWord"]]]);
 const [buttonSettings]=section("Button behavior",[["autoButtonColor","AutoButtonColor · Roblox export only","checkbox"]]);
 const [textBoxSettings,[placeholder]]=section("Text input",[["placeholder","Placeholder text","text"],["placeholderColor","Placeholder color","color"],["clearText","Clear on focus","checkbox"],["multiLine","Multiline","checkbox"],["textEditable","Text editable","checkbox"]]);
 placeholder.maxLength=120;
 const [imageSettings,[image]]=section("Image", [["image","Image asset ID","text"],["imageTransparency","Image transparency","number"],["imageColor","Image tint","color"],["scaleType","Scale type","select",["Stretch","Slice","Tile","Fit","Crop"]],["resampleMode","ResampleMode","select",["Default","Pixelated"]],["rectOffsetX","ImageRectOffset X","number"],["rectOffsetY","ImageRectOffset Y","number"],["rectSizeX","ImageRectSize X","number"],["rectSizeY","ImageRectSize Y","number"],["sliceLeft","SliceCenter Min X","number"],["sliceTop","SliceCenter Min Y","number"],["sliceRight","SliceCenter Max X","number"],["sliceBottom","SliceCenter Max Y","number"],["tileOffsetX","TileSize X Offset","number"],["tileOffsetY","TileSize Y Offset","number"],["tileScaleX","TileSize X Scale","number"],["tileScaleY","TileSize Y Scale","number"],["sliceScale","SliceScale","number"]]);
 image.inputMode="numeric";image.maxLength=18;
-const [scrollSettings]=section("Scrolling", [["canvasHeight","Canvas height","number"]]);
+const [scrollSettings]=section("Scrolling", [["canvasWidth","CanvasSize.X.Offset","number"],["canvasHeight","Canvas height","number"],["canvasScaleX","CanvasSize.X.Scale","number"],["canvasScaleY","CanvasSize.Y.Scale","number"],["canvasPositionX","CanvasPosition.X","number"],["canvasPositionY","CanvasPosition.Y","number"],["automaticCanvasSize","AutomaticCanvasSize","select",automaticSizes],["scrollDirection","ScrollingDirection","select",["X","Y","XY"]],["scrollBarThickness","ScrollBarThickness","number"],["scrollBarColor","ScrollBarImageColor3","color"],["scrollBarTransparency","ScrollBarImageTransparency","number"]]);
 const [groupSettings]=section("Canvas group",[["groupColor","Group tint","color"],["groupTransparency","Group transparency","number"]]);
 section("Behavior",[["interactable","Interactable","checkbox"],["selectable","Selectable","checkbox"],["selectionOrder","Selection order","number"],["layoutOrder","Layout order","number"],["borderMode","Border mode","select",["Outline","Middle","Inset"]]]);
 const listNotice=document.createElement("p");listNotice.className="st-help";listNotice.textContent=tr("Position is controlled by the parent layout.");
@@ -745,6 +745,7 @@ function renderStage(){
  renderLayers(stage,w,h,nodes,previewMode,true);
  placeGizmo();
  if(showRulers&&!previewMode)stage.append(rulerOverlay);
+ updateComputedProperties();
 }
 const textMetrics=document.createElement("canvas").getContext("2d");
 const textClusters=new Intl.Segmenter(undefined,{granularity:"grapheme"});
@@ -782,7 +783,10 @@ function textAppearance(node){
   style:node.fontFamily&&node.fontStyle==="Italic"?"italic":"normal"};
 }
 function layoutText(node,text,width,height,{family,weight,style}){
- const measure=size=>measureTextLayout(text,width,size,family,weight,style,node.wrapped||node.textScaled);
+ const measure=size=>{
+  const result=measureTextLayout(text,width,size,family,weight,style,node.wrapped||node.textScaled||node.textTruncate==="SplitWord");
+  return {...result,height:result.height*node.lineHeight,lineHeight:result.lineHeight*node.lineHeight};
+ };
  let size=node.textSize;
  if(node.textScaled&&text){
   let low=node.textConstraint?node.minText:1,high=node.textConstraint?node.maxText:100;
@@ -923,10 +927,17 @@ function renderLayers(surface,w,h,items,preview,editing=false){
   const ancestorScale=scales.get(node.parent)??1;
   scales.set(node.id,ancestorScale*node.uiScale);
   renderedGeometry.set(element,{size:[nw,nh],parent:[innerWidth,innerHeight],outer:[pw,ph],padding,ancestorScale,ownScale:node.uiScale});
-  const scrolling=node.kind==="ScrollingFrame",canvasHeight=scrolling?Math.max(nh,node.canvasHeight):nh;
-  sizes.set(node.id,[nw,canvasHeight]);
-  insets.set(node.id,paddingInsets(node,nw,canvasHeight));
-  for(const [id,point] of layoutBoxes(nodeLayout(node),children.get(node.id)??[],...paddedSize(node,nw,canvasHeight),measure,pageIndex.get(node.id),id=>children.get(id)??[]))positions.set(id,point);
+  const scrolling=node.kind==="ScrollingFrame";
+  let canvasWidth=scrolling?Math.max(nw,nw*node.canvasScaleX+node.canvasWidth):nw;
+  let canvasHeight=scrolling?Math.max(nh,nh*node.canvasScaleY+node.canvasHeight):nh;
+  if(scrolling&&node.automaticCanvasSize!=="None"){
+   const childrenBounds=measureAutomaticSize({...node,automaticSize:node.automaticCanvasSize},pw,ph,children,measure);
+   if(node.automaticCanvasSize.includes("X"))canvasWidth=Math.max(canvasWidth,childrenBounds[0]);
+   if(node.automaticCanvasSize.includes("Y"))canvasHeight=Math.max(canvasHeight,childrenBounds[1]);
+  }
+  sizes.set(node.id,[canvasWidth,canvasHeight]);
+  insets.set(node.id,paddingInsets(node,canvasWidth,canvasHeight));
+  for(const [id,point] of layoutBoxes(nodeLayout(node),children.get(node.id)??[],...paddedSize(node,canvasWidth,canvasHeight),measure,pageIndex.get(node.id),id=>children.get(id)??[]))positions.set(id,point);
   element.className="ui-editor-layer";element.dataset.node=String(node.id);
   element.classList.toggle("is-selected",editing&&!preview&&(node.id===active||selection.has(node.id)));
   element.hidden=Boolean(assigned?.hidden)||!node.visible||hiddenInEditor.has(node.id)||preview&&projects[current].screen?.Enabled===false;
@@ -952,6 +963,11 @@ function renderLayers(surface,w,h,items,preview,editing=false){
   if(isText(node.kind)||isImage(node.kind)||["ViewportFrame","VideoFrame"].includes(node.kind)){
    const content=document.createElement("span"),align={Left:"start",Center:"center",Right:"end",Top:"start",Bottom:"end"};
    content.className="ui-editor-layer-content";
+   if(isText(node.kind)){
+    content.dir={Auto:"auto",LeftToRight:"ltr",RightToLeft:"rtl"}[node.textDirection];
+    content.classList.toggle("is-truncated",node.textTruncate==="AtEnd"&&!node.textScaled);
+    if(node.textTruncate==="SplitWord")content.style.overflowWrap="anywhere";
+   }
    const appearance=isText(node.kind)?textAppearance(node):{family:"system-ui",weight:400,style:"normal"};
    const displayText=node.text||(node.kind==="TextBox"?node.placeholder:"");
    const [tw,th]=paddedSize(node,nw,nh);
@@ -966,7 +982,7 @@ function renderLayers(surface,w,h,items,preview,editing=false){
    Object.assign(content.style,{fontSize:textSize/w*100+"cqw",color:node.textColor,
     opacity:1-(isImage(node.kind)?node.imageTransparency:node.textTransparency),
     justifyItems:align[node.horizontal],alignItems:align[node.vertical],textAlign:node.horizontal.toLowerCase(),
-    whiteSpace:node.wrapped||node.textScaled?"pre-wrap":"pre",overflowWrap:node.wrapped||node.textScaled?"anywhere":"normal",fontWeight:appearance.weight,
+    whiteSpace:node.wrapped||node.textScaled?"pre-wrap":"pre",overflowWrap:node.wrapped||node.textScaled||node.textTruncate==="SplitWord"?"anywhere":"normal",fontWeight:appearance.weight,
     fontStyle:appearance.style,fontFamily:appearance.family});
    if(objectGradient(node)&&isText(node.kind))Object.assign(content.style,{
     backgroundImage:gradientPaint(node,node.textColor,0,node.gradientRotation,gradientGeometry),
@@ -990,6 +1006,9 @@ function renderLayers(surface,w,h,items,preview,editing=false){
   }
   if(node.strokes)for(const stroke of [...node.strokes].sort((a,b)=>a.ZIndex-b.ZIndex)){
    if(!stroke.Enabled||!stroke.Thickness)continue;
+   const contextual=stroke.ApplyStrokeMode==="Contextual"&&isText(node.kind);
+   const strokeBasis=contextual?renderedGeometry.get(element).text?.size??node.textSize:Math.min(nw,nh);
+   const thickness=stroke.StrokeSizingMode==="ScaledSize"?stroke.Thickness*strokeBasis:stroke.Thickness;
    const color=`color-mix(in srgb, ${stroke.Color} ${(1-stroke.Transparency)*100}%, transparent)`;
    if(stroke.ApplyStrokeMode==="Contextual"&&isText(node.kind)&&!stroke.gradient){
     const content=element.querySelector(".ui-editor-layer-content:not(.ui-editor-text-outline)");
@@ -997,24 +1016,27 @@ function renderLayers(surface,w,h,items,preview,editing=false){
      const outline=content.cloneNode(true);
      outline.classList.add("ui-editor-text-outline");outline.setAttribute("aria-hidden","true");
      Object.assign(outline.style,{color:"transparent",backgroundImage:"none",opacity:"1",
-      webkitTextStroke:stroke.Thickness/w*100+"cqw "+color});
+      webkitTextStroke:thickness/w*100+"cqw "+color});
      element.insertBefore(outline,content);
     }
     continue;
    }
    const ring=document.createElement("span");ring.className="ui-editor-gradient-ring";
-   const width=stroke.Thickness/w*100+"cqw";
-   const border=radius?(radius+stroke.Thickness)/w*100+"cqw":"0";
+   const width=thickness/w*100+"cqw";
+   const border=radius?(radius+thickness)/w*100+"cqw":"0";
    let paint=color;
    if(stroke.gradient){
     const gradient=stroke.gradient,radians=gradient.Rotation*Math.PI/180;
     const x=Math.cos(radians),y=Math.sin(radians);
-    const length=Math.abs((nw+2*stroke.Thickness)*x)+Math.abs((nh+2*stroke.Thickness)*y);
+    const length=Math.abs((nw+2*thickness)*x)+Math.abs((nh+2*thickness)*y);
     paint=gradientPaint({gradientColors:gradient.Color,gradientTransparency:gradient.Transparency},stroke.Color,
      stroke.Transparency,gradient.Rotation,{span:Math.min(nw/Math.abs(x),nh/Math.abs(y))/length,
       offset:(gradient.Offset[0]*nw*x+gradient.Offset[1]*nh*y)/length*100});
    }
-   Object.assign(ring.style,{inset:`calc(-1 * ${width})`,padding:width,borderRadius:border,background:paint});
+   const [offsetScale,offsetPixels]=stroke.BorderOffset??[0,0];
+   const outerFraction={Outer:1,Center:.5,Inner:0}[stroke.BorderStrokePosition]??1;
+   const inset=-(thickness*outerFraction+offsetScale*Math.min(nw,nh)+offsetPixels)/w*100;
+   Object.assign(ring.style,{inset:inset+"cqw",padding:width,borderRadius:border,background:paint});
    element.append(ring);
   }
   if(!node.strokes&&strokeGradient(node)){
@@ -1032,7 +1054,17 @@ function renderLayers(surface,w,h,items,preview,editing=false){
   if(scrolling){
    const scroll=document.createElement("div"),canvas=document.createElement("div");
    scroll.className="ui-editor-scroll";scroll.dataset.scroll=String(node.id);
-   canvas.style.height=canvasHeight/nh*100+"%";canvas.style.position="relative";
+   canvas.style.width=canvasWidth/Math.max(1,nw)*100+"%";
+   canvas.style.height=canvasHeight/Math.max(1,nh)*100+"%";canvas.style.position="relative";
+   scroll.style.overflowX=node.scrollDirection.includes("X")?"auto":"hidden";
+   scroll.style.overflowY=node.scrollDirection.includes("Y")?"auto":"hidden";
+   scroll.style.setProperty("--editor-scrollbar",node.scrollBarThickness/w*100+"cqw");
+   scroll.style.setProperty("--editor-scrollbar-color",`color-mix(in srgb, ${node.scrollBarColor} ${100*(1-node.scrollBarTransparency)}%, transparent)`);
+   requestAnimationFrame(()=>{
+    if(!scroll.isConnected)return;
+    const unit=scroll.clientWidth/Math.max(1,nw);
+    scroll.scrollTo(node.canvasPositionX*unit,node.canvasPositionY*unit);
+   });
    scroll.append(canvas);element.prepend(scroll);layers.set(node.id,canvas);
   }else if(node.clip&&!node.rotation){
    // Clip descendants independently so this GuiObject's own stroke stays visible.
@@ -1305,6 +1337,70 @@ propertyScroll.className="ui-editor-property-scroll";
 form.before(propertyScroll);
 propertyScroll.append(form,componentInspector,remove);
 let componentDraft=null;
+const inspectorOpenKey="roprofile.editor.inspector-open.v1";
+const inspectorOpen=new Map();
+try{for(const [id,open] of JSON.parse(localStorage.getItem(inspectorOpenKey)??"[]"))inspectorOpen.set(id,Boolean(open));}catch{}
+const computedProperties=document.createElement("details");
+const computedSummary=document.createElement("summary");
+computedSummary.textContent=tr("Read-only properties");
+const computedValues=document.createElement("dl");
+computedProperties.append(computedSummary,computedValues);
+computedProperties.hidden=true;form.append(computedProperties);
+function restoreInspectorCategory(section,id){
+ if(section.dataset.inspectorCategory)return;
+ section.dataset.inspectorCategory=id;
+ if(editorPrefs.propertyRememberOpen&&inspectorOpen.has(id))section.open=inspectorOpen.get(id);
+}
+function updateComputedProperties(){
+ const node=selected();
+ const layer=stage.querySelector(`[data-node="${active}"]`);
+ const geometry=layer&&renderedGeometry.get(layer);
+ computedProperties.hidden=!editorPrefs.propertyReadOnly||!node||!geometry;
+ if(computedProperties.hidden)return;
+ const values=[["ClassName",node.kind],["AbsoluteSize",geometry.size.map(value=>Math.round(value*geometry.ancestorScale*geometry.ownScale)).join(" × ")]];
+ if(geometry.text)values.push(["TextBounds",[geometry.text.width,geometry.text.height].map(Math.round).join(" × ")]);
+ computedValues.replaceChildren();
+ for(const [key,value] of values){
+  const dt=document.createElement("dt"),dd=document.createElement("dd");
+  dt.textContent=key;dd.textContent=value;
+  computedValues.append(dt,dd);
+ }
+}
+function installInspectorInputNavigation(){
+ propertyScroll.addEventListener("click",event=>{
+  const summary=event.target.closest("summary");
+  const section=summary?.parentElement,id=section?.dataset.inspectorCategory;
+  if(!id||event.defaultPrevented||!editorPrefs.propertyRememberOpen)return;
+  queueMicrotask(()=>{
+   inspectorOpen.set(id,section.open);
+   try{localStorage.setItem(inspectorOpenKey,JSON.stringify([...inspectorOpen]));}catch{}
+  });
+ });
+ propertyScroll.addEventListener("keydown",event=>{
+  if(!event.altKey||!["ArrowUp","ArrowDown"].includes(event.key)||!event.target.matches("input,select,button,summary"))return;
+  const fields=[...propertyScroll.querySelectorAll("input,select,button,summary")].filter(field=>!field.disabled&&field.getClientRects().length);
+  const next=fields[fields.indexOf(event.target)+(event.key==="ArrowUp"?-1:1)];
+  if(next){event.preventDefault();next.focus();}
+ });
+ let drag=null;
+ propertyScroll.addEventListener("pointerdown",event=>{
+  const caption=event.target.closest("label>span"),input=caption?.parentElement.querySelector('input[type="number"]');
+  if(!editorPrefs.propertyScrub||event.button!==0||!input||input.disabled||!Number.isFinite(input.valueAsNumber))return;
+  drag={input,caption,id:event.pointerId,x:event.clientX,start:input.valueAsNumber};caption.setPointerCapture(event.pointerId);event.preventDefault();
+ });
+ propertyScroll.addEventListener("pointermove",event=>{
+  if(drag?.id!==event.pointerId)return;
+  const {input,start,x}=drag,delta=Math.trunc((event.clientX-x)/5);
+  input.value=String(Number((start+delta*(Number(input.step)||1)).toFixed(6)));
+ });
+ for(const type of ["pointerup","pointercancel"])propertyScroll.addEventListener(type,event=>{
+  if(drag?.id!==event.pointerId)return;
+  const {input,start}=drag;drag=null;
+  if(type==="pointercancel"){input.value=String(start);return;}
+  if(input.valueAsNumber===start)return;
+  input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));
+ });
+}
 function showComponentProperties(node){
  componentInspector.replaceChildren();
  const group=document.createElement("section"),title=document.createElement("h3");
@@ -1496,6 +1592,7 @@ function applyPropertyOrder(){
     customPropertySections.set(id,section);
    }
    section.firstElementChild.textContent=entry.name;
+   restoreInspectorCategory(section,id);
    groups.set(id,{parent:section.lastElementChild,section});
   }
   const section=groups.get(id)?.section;
@@ -1527,7 +1624,7 @@ function inspectSearch(){
  for(const {field,row,searchText} of inspectorProperties){
   const applicable=!modifierFields.has(field.name)&&!row.closest("[hidden]")&&!restrictedPropertySections.get(originalPropertyById.get(field.name)?.section);
   const shown=applicable&&(query||!propertyLayout.some(item=>item.id===field.name&&item.hidden))&&(!basic||query||simpleProperties.has(field.name))&&(!query||searchText.includes(query))&&(!favorites||favoriteProperties.has(field.name))&&(!modified||node?.[field.name]!==defaults?.[field.name]);
-  row.classList.toggle("is-filtered-property",!shown);
+  row.classList.toggle("is-filtered-property",!shown||(!editorPrefs.propertyAdvanced&&!query&&!simpleProperties.has(field.name)));
   row.classList.toggle("is-modified-property",node?.[field.name]!==defaults?.[field.name]);
   if(!shown||row.closest("[hidden]"))continue;
   count++;
@@ -3480,7 +3577,7 @@ function renderStatus(){
 function resetPropertyColumn(){setColumnWidth(50,true);}
 const settingsKey="roprofile.ui-editor.workspace.v1";
 const editorDefaults={scale:100,text:13,density:"Comfortable",icons:17,buttons:36,toolbarMode:"Classic",tips:true,
- animation:true,lines:true,branches:true,zoomSpeed:10,floatPanels:true,rememberPanels:true,restore:true,menus:true,thumbnails:true,thumbnailNotice:true,anchorIndicator:true,dimensionsOverlay:true,distanceIndicators:false,resizeHandles:true,rotationHandle:true,alignmentGuides:true,propertyDensity:"Comfortable",propertyTypes:false,propertyTips:true,propertyModified:false};
+ animation:true,lines:true,branches:true,zoomSpeed:10,floatPanels:true,rememberPanels:true,restore:true,menus:true,thumbnails:true,thumbnailNotice:true,anchorIndicator:true,dimensionsOverlay:true,distanceIndicators:false,resizeHandles:true,rotationHandle:true,alignmentGuides:true,propertyDensity:"Comfortable",propertyTypes:false,propertyTips:true,propertyModified:false,propertyReadOnly:false,propertyRememberOpen:true,propertyScrub:true,propertyAdvanced:true};
 const editorPrefs={...editorDefaults};
 let launchSaved=false;
 try{
@@ -3586,14 +3683,14 @@ function applyEditorPrefs(){
  Object.assign(workbench.dataset,{
   resizeHandles:String(editorPrefs.resizeHandles),rotationHandle:String(editorPrefs.rotationHandle),
   alignmentGuides:String(editorPrefs.alignmentGuides),dimensionsOverlay:String(editorPrefs.dimensionsOverlay),
-  propertyDensity:editorPrefs.propertyDensity,propertyTypes:String(editorPrefs.propertyTypes),propertyModified:String(editorPrefs.propertyModified)
+  propertyScrub:String(editorPrefs.propertyScrub),propertyDensity:editorPrefs.propertyDensity,propertyTypes:String(editorPrefs.propertyTypes),propertyModified:String(editorPrefs.propertyModified)
  });
  for(const {field,label,api} of inspectorProperties){
   label.dataset.propertyType=field.type==="number"?"number":field.type==="checkbox"?"boolean":field.tagName==="SELECT"?"enum":"string";
   label.title=editorPrefs.propertyTips?api:"";
  }
  arrangeToolbar();
- placeGizmo();persistWorkspace();
+ inspectSearch();updateComputedProperties();placeGizmo();persistWorkspace();
 }
 function settingCategory(label,iconName){
  const section=document.createElement("section"),heading=document.createElement("h3");
@@ -3655,6 +3752,10 @@ setting(propertiesSettings,"propertyColumn","Property label column (%)",[25,75],
 setting(propertiesSettings,"propertyTypes","Show property types");
 setting(propertiesSettings,"propertyTips","Show property tooltips");
 setting(propertiesSettings,"propertyModified","Highlight modified properties");
+setting(propertiesSettings,"propertyReadOnly","Show read-only properties");
+setting(propertiesSettings,"propertyRememberOpen","Remember expanded property categories");
+setting(propertiesSettings,"propertyScrub","Drag property labels to adjust numbers");
+setting(propertiesSettings,"propertyAdvanced","Show advanced properties");
 propertiesSettings.append(action("Reset property column","Refresh",()=>resetPropertyColumn()));
 const canvasSettings=settingCategory("Canvas","Grid");
 for(const [key,label,field,range] of [["grid","Show grid",grid],["snap","Snap to grid",snapping],["objectSnap","Snap to objects",objectSnap],["gridSize","Grid size (px)",gridSize,[4,128]]]){
@@ -3686,6 +3787,10 @@ settingsButton.addEventListener("click",()=>settingFields.forEach(refresh=>refre
 applyEditorPrefs();
 if(readLayout(toolbarLayoutKey).length)applyToolbarLayout(readLayout(toolbarLayoutKey));
 propertyLayout=readLayout(propertyVisibilityKey);applyPropertyOrder();
+for(const [id,host] of propertyHosts)if(host.section)restoreInspectorCategory(host.section,id);
+for(const [id,section] of customPropertySections)restoreInspectorCategory(section,id);
+restoreInspectorCategory(computedProperties,"computed");
+installInspectorInputNavigation();
 restoreTreeState();
 if(new URLSearchParams(location.search).get("workspace")==="1"||editorPrefs.restore&&launchSaved)launchWorkspace(true);
 placePanels(false);
