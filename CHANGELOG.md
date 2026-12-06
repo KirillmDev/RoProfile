@@ -1,5 +1,10 @@
 # Changelog
 
+## RoProfile UI Editor 2.0 — Workspace & Assets Library — 2026-12-06
+- Browse 394 Kenney UI assets, including color variants.
+- Resize floating tools and zoom around the canvas cursor.
+- Property fields scroll independently of the inspector header.
+
 ## RoProfile UI Editor 2.0 — Project capacity — 2026-12-06
 - Expanded project capacity to 500 GUI objects and 2,000 instances, with larger imports, browser storage for large workspaces and a Project Usage panel.
 

@@ -1,4 +1,20 @@
 {
+  "RoProfile UI Editor 2.0 — Workspace & Assets Library — 2026-12-06": {
+    "ru": "RoProfile UI Editor 2.0 — Рабочее пространство и библиотека ресурсов — 2026-12-06",
+    "uk": "RoProfile UI Editor 2.0 — Робочий простір і бібліотека ресурсів — 2026-12-06"
+  },
+  "Browse 394 Kenney UI assets, including color variants.": {
+    "ru": "Просматривайте 394 ресурса Kenney и их цветовые варианты.",
+    "uk": "Переглядайте 394 ресурси Kenney та їхні колірні варіанти."
+  },
+  "Resize floating tools and zoom around the canvas cursor.": {
+    "ru": "Меняйте размеры окон и масштабируйте холст относительно курсора.",
+    "uk": "Змінюйте розміри вікон і масштабуйте полотно відносно курсора."
+  },
+  "Property fields scroll independently of the inspector header.": {
+    "ru": "Поля свойств прокручиваются отдельно от заголовка.",
+    "uk": "Поля властивостей прокручуються окремо від заголовка."
+  },
   "RoProfile UI Editor 2.0 — Project capacity — 2026-12-06": {
     "ru": "RoProfile UI Editor 2.0 — вместимость проектов — 2026-12-06",
     "uk": "RoProfile UI Editor 2.0 — місткість проєктів — 2026-12-06"

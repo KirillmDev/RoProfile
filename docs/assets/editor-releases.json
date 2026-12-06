@@ -4,8 +4,8 @@
     {
       "id": "workspace-assets",
       "version": "2.0 Public Beta",
-      "status": "draft",
-      "date": null,
+      "status": "published",
+      "date": "2026-12-06",
       "announce": true,
       "changelog": "/changelog/",
       "locales": {

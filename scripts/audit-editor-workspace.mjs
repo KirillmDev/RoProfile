@@ -21,6 +21,7 @@ try{
  const context=await browser.newContext({viewport:{width:1366,height:768}});
  await context.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
  const page=await context.newPage();
+ await page.addInitScript(()=>localStorage.setItem("roprofile.editor.release.seen","workspace-assets"));
  page.setDefaultTimeout(8500);
  const errors=[];page.on("pageerror",error=>errors.push(error.message));
  const button=(name,scope=page)=>scope.getByRole("button",{name,exact:true});
@@ -352,7 +353,7 @@ try{
  await row(102).click();
  await capture("RoProfile-Rotated-Selection-1366");
  await menu("Help","What's New");
- await dialog("What's New").getByText("Release notes will appear here after publication.").waitFor();
+ await dialog("What's New").getByText("Workspace & Assets Library",{exact:true}).waitFor();
  await close("What's New");
  const phone=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try{

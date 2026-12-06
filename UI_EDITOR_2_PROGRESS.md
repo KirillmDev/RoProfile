@@ -266,3 +266,6 @@ The shared capacity configuration covers 500 GUI objects, 2,000 project instance
 ### Editor startup notices
 - Help → What's New loads localized release notes from the offline catalog. The Workspace & Assets Library entry is a draft. At publication, synchronize the Changelog, set the actual release date and change the entry to published.
 - A small coarse-pointer touch workspace receives the optional desktop recommendation. Workspace settings can reset the device preference. Automatic release notes wait for this notice to close and are skipped if editing starts.
+
+### Workspace & Assets Library release
+Publication approved on 2026-12-06. Release notes and Changelog use the same localized feature summaries. Open limitations include native text-stroke and gradient parity, third-party Roblox asset permissions, real-device mobile validation, and original Nova/Upgrades comparison for the new workspace.
