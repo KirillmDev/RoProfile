@@ -262,3 +262,7 @@ The shared capacity configuration covers 500 GUI objects, 2,000 project instance
 ### Final RC polish
 - Added a dedicated pack-card layout and variant counts, shared floating window resize handles and maximize/restore, and a compact project header with persistence status. Solid contextual text strokes are composited behind the glyph fill, with distinct stroke and fill opacity. Export properties are untouched.
 - Native verification fixture: scripts/fixtures/RoProfile-TextStroke-Comparison.rbxmx. Import it in Studio and use an 800 × 450 logical viewport with ScreenInsets=None. Check the three text classes at 12, 18, 24, 35 and the scaled 48 sample. Contextual gradient strokes and native antialiasing parity still require verification.
+
+### Editor startup notices
+- Help → What's New loads localized release notes from the offline catalog. The Workspace & Assets Library entry is a draft. At publication, synchronize the Changelog, set the actual release date and change the entry to published.
+- A small coarse-pointer touch workspace receives the optional desktop recommendation. Workspace settings can reset the device preference. Automatic release notes wait for this notice to close and are skipped if editing starts.

@@ -1,3 +1,4 @@
+import {createEditorNotices} from "./studio-editor-notices.mjs?v=1";
 import {createEditorControls} from "./studio-editor-controls.mjs?v=1";
 import {createAssetLibrary,loadEditorLibrary,packagedImage} from "./studio-editor-library.mjs?v=5";
 import {parseImageAsset,thumbnailLoader,readAssetCatalog,imageApiOrigin} from "./studio-editor-images.mjs?v=3";
@@ -9,7 +10,7 @@ import {builtinTemplates} from "./studio-editor-templates.mjs?v=11";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=12";
-import {tr as translate} from "./locales.mjs?v=2.4.59";
+import {tr as translate} from "./locales.mjs?v=2.4.60";
 import {automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=15";
 
 const $=selector=>document.querySelector(selector);
@@ -3003,7 +3004,7 @@ menu("View",[["Launch workspace","Maximize",()=>launchWorkspace(true)],["Fullscr
  ["UI Explorer","Layers",()=>togglePanel("hideExplorer")],["Properties","Settings",()=>togglePanel("hideProperties")],
  ["Zoom in","Plus",()=>zoomBy(editorPrefs.zoomSpeed/100)],["Zoom out","Minus",()=>zoomBy(-editorPrefs.zoomSpeed/100)],["Fit view","Monitor",fitView],
  ["Reset canvas view","Refresh",fitView],["Zoom to selection","Monitor",()=>fitObjects(true)],["Fit all objects","Monitor",()=>fitObjects(false)],["Reset layout","Refresh",()=>resetWorkspace()],["Desktop shortcuts","Help",()=>showPanel(keys,"shortcuts")]]);
-menu("Help",[["Desktop shortcuts","Help",()=>showPanel(keys,"shortcuts")],["Editor settings","Settings",()=>settingsButton.click()]]);
+menu("Help",[["What's New","Help",()=>void notices.openNews()],["Desktop shortcuts","Help",()=>showPanel(keys,"shortcuts")],["Editor settings","Settings",()=>settingsButton.click()]]);
 const footer=document.createElement("div"),state=document.createElement("span");footer.className="ui-editor-footer";state.setAttribute("role","status");
 footer.append(state,action("Open project or branch","Package",()=>importButton.click()),action("Save project file","Download",()=>saveProject.click()),lua);
 lua.classList.replace("button-outline","button-primary");
@@ -3346,7 +3347,8 @@ function launchWorkspace(open){
  }
  workspaceExit.hidden=!open;
  persistWorkspace();
- if(open)workspaceExit.focus({preventScroll:true});else workspaceLaunch.focus({preventScroll:true});
+ if(open){workspaceExit.focus({preventScroll:true});notices.enter();}
+ else{notices.leave();workspaceLaunch.focus({preventScroll:true});}
 }
 function resetWorkspace(){
  arrangement={...defaults};placePanels();fitView();
@@ -3440,7 +3442,13 @@ setting(appearanceSettings,"text","Interface text size",[11,18]);
 setting(appearanceSettings,"density","Density",["Compact","Comfortable","Spacious"]);
 setting(appearanceSettings,"icons","Icon size",[14,24]);
 setting(appearanceSettings,"animation","Interface animations");
+const localePrefix=["ru","uk"].includes(document.documentElement.lang)?"/"+document.documentElement.lang:"";
+const notices=createEditorNotices({workbench,tr,action,control,addIcon,home:localePrefix+"/"});
 const workspaceSettings=settingCategory("Workspace","Layers");
+workspaceSettings.append(action("Show mobile notice next time","Refresh",event=>{
+ notices.resetMobile();event.currentTarget.disabled=true;
+}));
+settingsButton.addEventListener("click",()=>workspaceSettings.querySelector("button").disabled=false);
 setting(workspaceSettings,"left","Explorer width",[170,420],()=>arrangement.left,value=>{arrangement.left=value;placePanels();});
 setting(workspaceSettings,"right","Properties width",[170,420],()=>arrangement.right,value=>{arrangement.right=value;placePanels();});
 setting(workspaceSettings,"restore","Restore workspace on launch");

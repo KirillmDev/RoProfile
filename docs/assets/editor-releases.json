@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "releases": [
+    {
+      "id": "workspace-assets",
+      "version": "2.0 Public Beta",
+      "status": "draft",
+      "date": null,
+      "announce": true,
+      "changelog": "/changelog/",
+      "locales": {
+        "en": {
+          "title": "Workspace & Assets Library",
+          "description": "A more flexible editing workspace and a local library of Roblox UI artwork.",
+          "highlights": [
+            "Browse 394 Kenney UI assets, including color variants."
+          ],
+          "features": [
+            "Browse 394 Kenney UI assets, including color variants."
+          ],
+          "improvements": [
+            "Resize floating tools and zoom around the canvas cursor."
+          ],
+          "fixes": [
+            "Property fields scroll independently of the inspector header."
+          ]
+        },
+        "ru": {
+          "title": "Рабочее пространство и библиотека ресурсов",
+          "description": "Более гибкое рабочее пространство и локальная библиотека графики для Roblox UI.",
+          "highlights": [
+            "Просматривайте 394 ресурса Kenney и их цветовые варианты."
+          ],
+          "features": [
+            "Просматривайте 394 ресурса Kenney и их цветовые варианты."
+          ],
+          "improvements": [
+            "Меняйте размеры окон и масштабируйте холст относительно курсора."
+          ],
+          "fixes": [
+            "Поля свойств прокручиваются отдельно от заголовка."
+          ]
+        },
+        "uk": {
+          "title": "Робочий простір і бібліотека ресурсів",
+          "description": "Гнучкіший робочий простір і локальна бібліотека графіки для Roblox UI.",
+          "highlights": [
+            "Переглядайте 394 ресурси Kenney та їхні колірні варіанти."
+          ],
+          "features": [
+            "Переглядайте 394 ресурси Kenney та їхні колірні варіанти."
+          ],
+          "improvements": [
+            "Змінюйте розміри вікон і масштабуйте полотно відносно курсора."
+          ],
+          "fixes": [
+            "Поля властивостей прокручуються окремо від заголовка."
+          ]
+        }
+      }
+    }
+  ]
+}

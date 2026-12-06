@@ -351,6 +351,31 @@ try{
  assert.ok(Math.abs(inserted.x-80)<=1&&Math.abs(inserted.y-50)<=1,"DragEvent rounds client coordinates to CSS pixels");
  await row(102).click();
  await capture("RoProfile-Rotated-Selection-1366");
+ await menu("Help","What's New");
+ await dialog("What's New").getByText("Release notes will appear here after publication.").waitFor();
+ await close("What's New");
+ const phone=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ try{
+  const mobile=await phone.newPage();
+  await mobile.route("**/assets/editor-releases.json",async route=>{
+   const response=await route.fetch();
+   const data=await response.json();
+   Object.assign(data.releases[0],{status:"published",date:"2026-01-01"});
+   await route.fulfill({json:data});
+  });
+  await mobile.goto(origin+"/studio/ui-editor/?workspace=1");
+  const warning=mobile.getByRole("dialog",{name:"Best experienced on desktop"});
+  await warning.getByRole("checkbox").check();
+  assert.equal(await mobile.getByRole("dialog",{name:"What's New"}).count(),0);
+  await warning.getByRole("button",{name:"Continue anyway"}).click();
+  const news=mobile.getByRole("dialog",{name:"What's New"});
+  await news.getByText("Workspace & Assets Library",{exact:true}).waitFor();
+  await news.getByRole("button",{name:"Continue",exact:true}).click();
+  await mobile.reload();
+  await mobile.locator(".is-launched .ui-editor-toolbar").waitFor();
+  assert.equal(await warning.count(),0);
+  assert.equal(await news.count(),0);
+ }finally{await phone.close();}
  assert.deepEqual(errors,[]);
  console.log("Editor workspace: hierarchy, grouped drops, Undo/Redo, settings persistence, templates, panels, marquee and six viewport sizes passed.");
 }finally{
