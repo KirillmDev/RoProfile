@@ -328,13 +328,37 @@ try{
  await page.reload();
  await page.waitForFunction(()=>document.querySelectorAll("#ui-editor-stage .ui-editor-layer").length===500,{},{timeout:30000});
  assert.match(await page.locator(".ui-editor-usage-trigger").innerText(),/500 \/ 500 GUI objects.*2,000 \/ 2,000 Instances/);
+ const editStart=performance.now();
+ await row(5).click({modifiers:["Control"]});
+ const editMs=performance.now()-editStart;
+ await page.getByRole("button",{name:/Project Usage/}).click();
+ await page.getByRole("dialog",{name:"Project Usage"}).getByText("Capacity warning · 100%").first().waitFor();
+ await exact("Close",page.getByRole("dialog",{name:"Project Usage"})).click();
+ const model=await page.evaluate(async()=>{
+  const {importRbxmx,exportRbxmx}=await import("/assets/studio-editor-rbxmx.mjs");
+  const database=await new Promise((resolve,reject)=>{
+   const request=indexedDB.open("roprofile-ui-editor",1);
+   request.onsuccess=()=>resolve(request.result);request.onerror=()=>reject(request.error);
+  });
+  try{
+   const saved=await new Promise((resolve,reject)=>{
+    const request=database.transaction("workspace").objectStore("workspace").get("roprofile.ui-editor.projects.v2");
+    request.onsuccess=()=>resolve(JSON.parse(request.result));request.onerror=()=>reject(request.error);
+   });
+   const start=performance.now();
+   const xml=exportRbxmx(saved.projects[saved.current].nodes);
+   const restored=importRbxmx(xml,{objects:true});
+   return {instances:restored?.nodes.length,ms:Math.round(performance.now()-start)};
+  }finally{database.close();}
+ });
+ assert.equal(model.instances,2000);
  const previousCode=await code();
  const overflow=JSON.parse(stress);
  overflow.nodes.push({...overflow.nodes[0],id:2001});
  await page.locator('.ui-projects input[type="file"]').setInputFiles({name:"overflow.rpui",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(overflow))});
  await page.getByText("Instance limit exceeded: 2,001 / 2,000",{exact:true}).waitFor();
  assert.equal(await code(),previousCode);
- console.log("Capacity stress: 500 GUI / 2,000 instances imported in "+Math.round(opened)+" ms and restored after reload.");
+ console.log("Capacity stress: 500 GUI / 2,000 instances imported in "+Math.round(opened)+" ms and restored after reload. Selection "+Math.round(editMs)+" ms; RBXMX round trip "+model.ms+" ms.");
  assert.deepEqual(errors,[]);
  console.log("Components: legacy migration, Shop authoring, modifier subtree drag, physical shortcuts, group resize/rotation, typed export round-trips and fullscreen context.");
 }finally{

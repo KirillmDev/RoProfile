@@ -507,7 +507,7 @@ function renameObject(){
 }
 function duplicateObject(){
  const result=duplicateBranch(nodes,active);
- if(!result){treeFeedback.textContent=tr("Cannot insert branch here");return;}
+ if(!result){treeFeedback.textContent=usageMessage(capacityError(nodes,branchNodes(nodes,active))??["Cannot insert branch here"]);return;}
  nodes=result.nodes;
  search.value="";
  select(result.id);
@@ -1486,12 +1486,21 @@ function sync(){renderTree();syncFields();renderStage();renderOutput();}
 let pendingPropertyPaint=0;
 function change(){
  diagnostics.replaceChildren();
- if(!pendingPropertyPaint)pendingPropertyPaint=requestAnimationFrame(()=>{
-  pendingPropertyPaint=0;renderStage();renderOutput();
+ if(nodes.length<100)renderStage();
+ else if(!pendingPropertyPaint)pendingPropertyPaint=requestAnimationFrame(()=>{
+  pendingPropertyPaint=0;renderStage();
  });
- save();
+ renderOutput();save();
 }
-function select(id,keep=false){
+function updateSelection(){
+ renderTree();syncFields();
+ for(const layer of stage.querySelectorAll(".ui-editor-layer[data-node]")){
+  const id=Number(layer.dataset.node);
+  layer.classList.toggle("is-selected",!previewMode&&(id===active||selection.has(id)));
+ }
+ placeGizmo();
+}
+function select(id,keep=false,selectionOnly=false){
  if(id!==active){
   if(gradientDialog.open)gradientDialog.close();
   form.closest(".ui-editor-panel").scrollTop=0;
@@ -1499,7 +1508,7 @@ function select(id,keep=false){
  if(!keep){selection.clear();selectionAnchor=id;}
  active=id;
  for(let node=selected();node?.parent!=null;node=nodes.find(item=>item.id===node.parent))collapsed.delete(node.parent);
- sync();
+ if(selectionOnly)updateSelection();else sync();
 }
 for(const field of fields){
  if(bounds[field.name]){const [min,max,step=1]=bounds[field.name];Object.assign(field,{min,max,step});}
@@ -1549,13 +1558,13 @@ tree.addEventListener("click",event=>{
  if(event.shiftKey&&ordered.includes(selectionAnchor)){
   const [start,end]=[ordered.indexOf(selectionAnchor),ordered.indexOf(id)].sort((a,b)=>a-b);
   selection.clear();for(const key of ordered.slice(start,end+1))selection.add(key);
-  select(id,true);
+  select(id,true,true);
  }else if(event.ctrlKey||event.metaKey){
   if(active!==null&&!selection.size)selection.add(active);
   if(!selection.delete(id))selection.add(id);
   selectionAnchor=id;
-  select(selection.has(id)?id:[...selection].at(-1)??null,true);
- }else select(id);
+  select(selection.has(id)?id:[...selection].at(-1)??null,true,true);
+ }else select(id,false,true);
  tree.querySelector(`[data-node="${active}"]`)?.focus();
 });
 tree.addEventListener("keydown",event=>{
@@ -2116,9 +2125,10 @@ templateFile.onchange=async()=>{
  const file=templateFile.files[0];templateFile.value="";
  if(!file)return;
  if(localTemplates.length>=maxTemplates){templateSummary.textContent=tr("The local template limit is 12.");return;}
- let data;
- try{if(file.size<=fileLimit&&file.name.toLowerCase().endsWith(".rpui"))data=decodeProject(await file.text());}catch{}
- if(data?.kind!=="branch"){templateSummary.textContent=tr("Choose a valid RoProfile branch file.");return;}
+ let data,failure;
+ if(file.size>fileLimit)failure=["File size limit exceeded (bytes)",file.size,fileLimit];
+ else try{if(file.name.toLowerCase().endsWith(".rpui"))data=decodeProject(await file.text(),error=>{failure=error;});}catch{}
+ if(data?.kind!=="branch"){templateSummary.textContent=usageMessage(failure??["Choose a valid RoProfile branch file."]);return;}
  if(storeTemplates([...localTemplates,data])){
   templateSearch.value="";categoryChoice.value="Local templates";renderTemplates();
   templateChoice.value=String(matches.length-1);showTemplate();
@@ -2886,7 +2896,7 @@ menu("View",[["Launch workspace","Maximize",()=>launchWorkspace(true)],["Fullscr
  ["Zoom in","Plus",()=>zoomBy(editorPrefs.zoomSpeed/100)],["Zoom out","Minus",()=>zoomBy(-editorPrefs.zoomSpeed/100)],["Fit view","Monitor",fitView],
  ["Reset layout","Refresh",()=>resetWorkspace()],["Desktop shortcuts","Help",()=>showPanel(keys,"shortcuts")]]);
 menu("Help",[["Desktop shortcuts","Help",()=>showPanel(keys,"shortcuts")],["Editor settings","Settings",()=>settingsButton.click()]]);
-const footer=document.createElement("div"),state=document.createElement("p");footer.className="ui-editor-footer";state.setAttribute("role","status");
+const footer=document.createElement("div"),state=document.createElement("span");footer.className="ui-editor-footer";state.setAttribute("role","status");
 footer.append(state,action("Open project or branch","Package",()=>importButton.click()),action("Save project file","Download",()=>saveProject.click()),lua);
 lua.classList.replace("button-outline","button-primary");
 workbench.append(footer,projectStatus,keys);

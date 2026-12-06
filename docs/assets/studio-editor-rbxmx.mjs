@@ -120,7 +120,8 @@ function sequence(element,size,convert){
 export function importRbxmx(source,{objects=false,report=()=>{}}={}){
  if(typeof source!=="string"||source.length>fileLimit||/<!\s*(?:DOCTYPE|ENTITY)/i.test(source))return null;
  const doc=new DOMParser().parseFromString(source,"application/xml"),root=doc.documentElement;
- if(root.tagName!=="roblox"||root.getAttribute("version")!=="4"||doc.querySelector("parsererror"))return null;
+ if(root.tagName!=="roblox"||doc.querySelector("parsererror"))return null;
+ if(root.getAttribute("version")!=="4"){report(["Unsupported project format version",root.getAttribute("version")??"?"]);return null;}
  const nodes=[],omitted=new Set();let screen;
  if(objects){
   const raw=[...root.querySelectorAll("Item")];

@@ -1,5 +1,8 @@
 # Changelog
 
+## RoProfile UI Editor 2.0 — Project capacity — 2026-12-06
+- Expanded project capacity to 500 GUI objects and 2,000 instances, with larger imports, browser storage for large workspaces and a Project Usage panel.
+
 ## RoProfile UI Editor 2.0 — Rendering accuracy — 2026-12-06
 - Improved scaled text fitting and responsive checks for clipping, overlaps and small touch targets.
 
