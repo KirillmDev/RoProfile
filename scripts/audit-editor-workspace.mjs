@@ -292,6 +292,15 @@ try{
  assert.ok((await assets.boundingBox()).width>1000);
  await assets.locator(".ui-editor-panel-options summary").click();
  await assets.getByRole("button",{name:"Restore window"}).click();
+ await assets.locator(".ui-editor-panel-options summary").click();
+ await assets.getByRole("button",{name:"Maximize window"}).click();
+ await assets.locator(".ui-editor-panel-options summary").click();
+ await assets.getByRole("button",{name:"Reset panel position"}).click();
+ assert.equal(await assets.evaluate(panel=>panel.classList.contains("is-window-maximized")),false);
+ assert.equal(await assets.evaluate(panel=>panel.style.width),"");
+ await assets.locator(".ui-editor-panel-options summary").click();
+ await assets.getByRole("button",{name:"Maximize window"}).waitFor();
+ await assets.locator(".ui-editor-panel-options summary").click();
  await packCard.click();
  await capture("RoProfile-Assets-Library-1366");
  await assets.getByRole("searchbox").fill("arrow_basic_e");

@@ -1957,12 +1957,20 @@ function showPanel(dialog,title,focus){
   tools.className="ui-editor-panel-options";
   const options=document.createElement("summary");
   options.textContent="…";options.setAttribute("aria-label",tr("Panel options"));
+  let restoreBox;
   const reset=action("Reset panel position","Refresh",()=>{
    try{localStorage.removeItem(key);}catch{}
-   dialog.style.removeProperty("width");dialog.style.removeProperty("height");
-   tools.open=false;if(!dialog.matches(":modal"))place();
+   resetGeometry();
+   tools.open=false;
   });
-  let restoreBox;
+  function resetGeometry(){
+   restoreBox=null;
+   dialog.classList.remove("is-window-maximized");
+   maximize.setAttribute("aria-pressed","false");
+   maximize.lastChild.textContent=tr("Maximize window");
+   dialog.style.removeProperty("width");dialog.style.removeProperty("height");
+   if(dialog.open&&!dialog.matches(":modal"))place();
+  }
   const maximize=action("Maximize window","Maximize",()=>{
    if(dialog.matches(":modal"))return;
    if(restoreBox){
@@ -1980,7 +1988,6 @@ function showPanel(dialog,title,focus){
    tools.open=false;
   });
   dialog.addEventListener("close",()=>{if(restoreBox)maximize.click();});
-  reset.addEventListener("click",()=>{restoreBox=null;dialog.classList.remove("is-window-maximized");maximize.setAttribute("aria-pressed","false");maximize.lastChild.textContent=tr("Maximize window");});
   tools.append(options,maximize,reset);
   const close=action("Close","Close",()=>{
    const dismiss=[...dialog.querySelectorAll("button")].find(button=>button!==close&&button.textContent.trim()===tr("Close"));
@@ -1996,17 +2003,14 @@ function showPanel(dialog,title,focus){
    if(button!==close&&button.textContent.trim()===tr("Close")){button.dataset.panelDismiss="true";button.hidden=true;}
   }
   dialog.dataset.panelKey=key;dialog.classList.add("ui-editor-floating");
-  dialog.addEventListener("editor-reset-panel",()=>{
-   dialog.style.removeProperty("width");dialog.style.removeProperty("height");
-   if(dialog.open&&!dialog.matches(":modal"))place();
-  });
+  dialog.addEventListener("editor-reset-panel",resetGeometry);
   dialog.addEventListener("close",()=>{tools.open=false;});
   const raise=()=>{dialog.style.zIndex=String(++panelLayer);};
   dialog.addEventListener("pointerdown",raise);
   dialog.addEventListener("focusin",raise);
   let drag;
   heading.addEventListener("pointerdown",event=>{
-   if(event.button!==0||dialog.matches(":modal"))return;
+   if(event.button!==0||restoreBox||dialog.matches(":modal"))return;
    event.preventDefault();
    const box=dialog.getBoundingClientRect();
    drag=[event.clientX-box.left,event.clientY-box.top];heading.setPointerCapture(event.pointerId);
