@@ -22,6 +22,11 @@ try{
  const errors=[];page.on("pageerror",error=>errors.push(error.message));page.setDefaultTimeout(8500);
  const exact=(name,scope=page)=>scope.getByRole("button",{name,exact:true});
  const tree=page.locator("#ui-editor-tree"),stage=page.locator("#ui-editor-stage"),tools=page.locator(".ui-editor-toolbar");
+ async function toolbarAction(name){
+  const target=tools.locator('button[aria-label="'+name+'"]');
+  if(!await target.isVisible())await exact("More tools",tools).click();
+  await target.click();
+ }
  const form=page.locator("#ui-editor-inspector"),properties=page.locator(".ui-editor-component-inspector");
  const row=id=>tree.locator(`[data-node="${id}"]`);
  const fixture=()=>page.evaluate(()=>{
@@ -194,7 +199,7 @@ try{
  await viewport.selectOption("390x720");
  assert.equal(await stage.evaluate(node=>node.style.aspectRatio),"390 / 720");
  await viewport.selectOption("800x450");
- await exact("Grid settings",tools).click();
+ await toolbarAction("Grid settings");
  const grid=page.getByRole("dialog",{name:"Grid settings"});
  await exact("32",grid).click();
  assert.equal(await grid.getByLabel("Grid size (px)").inputValue(),"32");
@@ -217,12 +222,12 @@ try{
  assert.equal(xml.find(node=>node.kind==="UICorner").props.CornerRadius[1],22);
  await page.reload();
  assert.equal((await fixture()).filter(node=>node.kind==="UIStroke").length,1);
- await exact("Fullscreen",tools).click();
- await exact("Exit fullscreen",tools).waitFor();
+ await toolbarAction("Fullscreen");
+ await tools.locator('button[aria-label="Exit fullscreen"]').waitFor({state:"attached"});
  await tools.click({button:"right",position:{x:480,y:12}});
  assert.equal(await page.locator(".ui-editor-context:popover-open").count(),1);
  await page.keyboard.press("Escape");
- await exact("Exit fullscreen",tools).click();
+ await toolbarAction("Exit fullscreen");
  await page.setViewportSize({width:390,height:844});
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.setViewportSize({width:1366,height:768});

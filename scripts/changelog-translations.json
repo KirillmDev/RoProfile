@@ -1,4 +1,12 @@
 {
+  "RoProfile UI Editor 2.0 — Toolbar 2.0 — 2026-12-06": {
+    "ru": "RoProfile UI Editor 2.0 — панель инструментов 2.0 — 2026-12-06",
+    "uk": "RoProfile UI Editor 2.0 — панель інструментів 2.0 — 2026-12-06"
+  },
+  "Added labeled toolbar groups, Classic, Compact and Large modes, keyboard shortcut tooltips, and a menu for tools that do not fit.": {
+    "ru": "Добавили подписи и группы на панели, классический, компактный и крупный режимы, подсказки с горячими клавишами и меню для команд, которые не помещаются.",
+    "uk": "Додали підписи й групи на панелі, класичний, компактний і великий режими, підказки з гарячими клавішами та меню для команд, які не вміщуються."
+  },
   "RoProfile UI Editor 2.0 — Interface polish — 2026-12-06": {
     "ru": "RoProfile UI Editor 2.0 — полировка интерфейса — 2026-12-06",
     "uk": "RoProfile UI Editor 2.0 — покращення інтерфейсу — 2026-12-06"

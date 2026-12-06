@@ -218,3 +218,9 @@ Use the original brief for exact expectations. This checklist records remaining 
 - Gradient Editor uses the existing Roblox sequence schema with independent color and transparency tracks, direct stop controls, a rendered preview, preset cards, rotation/offset, contextual sequence operations and one save per completed pointer gesture. Properties spacing and workspace context-menu routing were tightened.
 - Local Chromium verified sequence input, gradient editing under UIStroke, Color Picker, dragging, transparency point insertion, contextual isolation, rotation Undo/Redo, export and project compatibility. Workspace checks covered six viewport sizes. Live Roblox Studio parity remains open.
 - The public Creator Store endpoint returned HTTP 503 while the Roblox endpoint returned HTTP 200 from the test environment. The Worker records the upstream HTTP status or exception type, duration, attempt and unexpected payload shape. Redirects stay disabled. Cloudflare production logs are required to confirm the failure category if search still fails.
+
+## Toolbar 2.0
+
+- Classic is the default with labels under icons. Compact preserves an icon-only strip, Large increases type and icon size. Previous toolbar-label values migrate to Classic. Mode and existing scale/density settings stay in local workspace preferences.
+- Commands keep their original handlers and are grouped by task. A width-aware More tools popover moves existing command groups without duplicating handlers or state. Tooltip text includes the command, its purpose, and a shortcut when available.
+- Chromium coverage checks six viewport sizes, mode switching and persistence, reset, overflow bounds and its Toolbox and Responsive UI Toolkit commands, tooltips, and project and keyboard regressions. Native Roblox Studio parity remains open.

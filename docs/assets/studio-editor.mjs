@@ -7,7 +7,7 @@ import {builtinTemplates} from "./studio-editor-templates.mjs?v=10";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=11";
-import {tr as translate} from "./locales.mjs?v=2.4.53";
+import {tr as translate} from "./locales.mjs?v=2.4.54";
 import {automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=14";
 
 const $=selector=>document.querySelector(selector);
@@ -107,7 +107,7 @@ const [snapLabel,snapping]=control("snap","Snap to grid","checkbox");
 const [objectSnapLabel,objectSnap]=control("object-snap","Snap to objects","checkbox");
 const [sizeLabel,gridSize]=control("size","Grid size (px)","number");
 Object.assign(gridSize,{min:4,max:128,step:1});
-const fullscreen=document.createElement("button");fullscreen.type="button";fullscreen.className="button button-outline ui-editor-fullscreen";
+const fullscreen=document.createElement("button");fullscreen.type="button";fullscreen.className="button button-outline ui-editor-fullscreen ui-editor-icon-action";
 toolbar.append(gridLabel,snapLabel,objectSnapLabel,sizeLabel,fullscreen);
 const preferenceKey="roprofile.ui-editor.settings.v1";
 let prefs;
@@ -126,7 +126,7 @@ function updateFullscreen(){
  fullscreen.textContent=tr(on?"Exit fullscreen":"Fullscreen");
  fullscreen.setAttribute("aria-label",fullscreen.textContent);
  fullscreen.dataset.caption=fullscreen.textContent;
- const caption=document.createElement("span");caption.className="ui-editor-action-label";caption.textContent=fullscreen.textContent;fullscreen.replaceChildren(caption);
+ const caption=document.createElement("span");caption.className="ui-editor-action-label";caption.textContent=tr(on?"Exit":"Fullscreen");fullscreen.replaceChildren(caption);
  addIcon(fullscreen,on?"Close":"Maximize");
  fullscreen.setAttribute("aria-pressed",String(on));
 }
@@ -2194,7 +2194,7 @@ function editText(){
  const field=form.elements.text;field.focus();field.select();
 }
 workbench.addEventListener("keydown",event=>{
- if(event.defaultPrevented||event.isComposing||event.keyCode===229||event.target.closest("dialog,input,textarea,select,[contenteditable],.ui-editor-context"))return;
+ if(event.defaultPrevented||event.isComposing||event.keyCode===229||event.target.closest("dialog,input,textarea,select,[contenteditable],.ui-editor-context,.ui-editor-toolbar-overflow"))return;
  const key=/^Key[A-Z]$/.test(event.code)?event.code.slice(3).toLowerCase():event.key.toLowerCase(),mod=event.ctrlKey||event.metaKey;
  if(event.altKey)return;
  const toolKey={v:"select",g:"move",s:"resize",r:"rotate"}[key];
@@ -2785,7 +2785,7 @@ const toolButtons=[["select","Select tool","EditorSelect"],["move","Move tool","
   editorTool=tool;stage.dataset.tool=tool;
   for(const item of toolButtons)item.setAttribute("aria-pressed",String(item.dataset.tool===tool));
  });
- button.dataset.tool=tool;button.setAttribute("aria-pressed",String(tool===editorTool));compactAction(button);button.dataset.caption+=" · "+({select:"V",move:"G",resize:"S",rotate:"R",pan:"Space + Drag"}[tool]??"");return button;
+ button.dataset.tool=tool;button.setAttribute("aria-pressed",String(tool===editorTool));compactAction(button);return button;
 });
 function toggleCheckbox(field){
  field.checked=!field.checked;
@@ -2815,22 +2815,148 @@ gridSize.addEventListener("change",syncGridPresets);
 gridSettings.append(gridTitle,sizeLabel,gridPresets);workbench.append(gridSettings);
 const configureGrid=action("Grid settings","Settings",()=>{
  if(gridSettings.matches(":popover-open")){gridSettings.hidePopover();return;}
- const box=configureGrid.getBoundingClientRect();
+ const anchor=toolbarOverflow.contains(configureGrid)?moreTools:configureGrid;
+ const box=anchor.getBoundingClientRect();
  gridSettings.style.left=Math.max(8,Math.min(box.left,innerWidth-248))+"px";
  gridSettings.style.top=Math.max(8,Math.min(box.bottom+6,innerHeight-150))+"px";
  syncGridPresets();gridSettings.showPopover();gridSize.focus({preventScroll:true});
 });
 compactAction(configureGrid);
 gridSettings.addEventListener("toggle",()=>configureGrid.setAttribute("aria-expanded",String(gridSettings.matches(":popover-open"))));
-toolbar.replaceChildren(toolbarGroup(...toolButtons),toolbarGroup(
- toggleToolbar("Show grid","Grid",grid),toggleToolbar("Snap to grid","Maximize",snapping),
- toggleToolbar("Snap to objects","EditorSnap",objectSnap),configureGrid),
- toolbarGroup(zoomOut,zoomBadge,zoomIn,fit),toolbarGroup(undo,redo),toolbarGroup(previewButton,action("Responsive UI Toolkit","EditorResponsive",()=>showPanel(toolkitDialog,"responsive"))),toolbarGroup(...[action("Roblox Toolbox","Image",openImageToolbox),
-  action("Object templates","EditorTemplates",openTemplates),
-  action("UI Explorer","Layers",()=>togglePanel("hideExplorer")),
-  action("Properties","List",()=>togglePanel("hideProperties"))].map(button=>{compactAction(button);return button;}),fullscreen));
-fullscreen.classList.add("ui-editor-icon-action");
-fullscreen.setAttribute("aria-label",fullscreen.textContent.trim());
+function toolbarButton(button,caption,description,shortcut){
+ if(!button.classList.contains("ui-editor-icon-action"))compactAction(button);
+ button.querySelector(".ui-editor-action-label").textContent=tr(caption);
+ button.dataset.toolbarDescription=tr(description);
+ if(shortcut)button.dataset.toolbarShortcut=shortcut;
+ button.setAttribute("aria-description",[button.dataset.toolbarDescription,shortcut].filter(Boolean).join(" "));
+ return button;
+}
+const transformLabels=[
+ ["Select","Select and marquee-select objects.","V"],["Move","Move selected objects.","G"],
+ ["Resize","Resize selected objects.","S"],["Rotate","Rotate selected objects.","R"],
+ ["Pan","Drag to pan around the canvas.",tr("Space and drag")]
+];
+toolButtons.forEach((button,index)=>toolbarButton(button,...transformLabels[index]));
+const toolbarGroups=[
+ toolbarGroup(...toolButtons),
+ toolbarGroup(
+  toolbarButton(toggleToolbar("Show grid","Grid",grid),"Grid","Show or hide the canvas grid."),
+  toolbarButton(toggleToolbar("Snap to grid","Maximize",snapping),"Grid snap","Align objects to the grid while editing."),
+  toolbarButton(toggleToolbar("Snap to objects","EditorSnap",objectSnap),"Object snap","Snap to nearby object guides."),
+  toolbarButton(configureGrid,"Grid settings","Set grid spacing and presets.")
+ ),
+ toolbarGroup(
+  toolbarButton(zoomOut,"Zoom out","Reduce canvas magnification."),zoomBadge,
+  toolbarButton(zoomIn,"Zoom in","Increase canvas magnification."),
+  toolbarButton(fit,"Fit view","Fit the canvas in the available area.","Ctrl / ⌘ + 0")
+ ),
+ toolbarGroup(
+  toolbarButton(undo,"Undo","Undo the last project change.","Ctrl / ⌘ + Z"),
+  toolbarButton(redo,"Redo","Redo the last undone change.","Ctrl / ⌘ + Shift + Z")
+ ),
+ toolbarGroup(
+  toolbarButton(previewButton,"Preview","Preview the GUI without editing controls."),
+  toolbarButton(action("Responsive UI Toolkit","EditorResponsive",()=>showPanel(toolkitDialog,"responsive")),"Responsive","Adjust layout and compare device previews.")
+ ),
+ toolbarGroup(
+  toolbarButton(action("Roblox Toolbox","Image",openImageToolbox),"Toolbox","Find Roblox images and insert them into the project."),
+  toolbarButton(action("Object templates","EditorTemplates",openTemplates),"Templates","Browse and reuse object templates."),
+  toolbarButton(action("UI Explorer","Layers",()=>togglePanel("hideExplorer")),"Explorer","Show or hide the object tree."),
+  toolbarButton(action("Properties","List",()=>togglePanel("hideProperties")),"Properties","Show or hide selected object properties."),
+  toolbarButton(fullscreen,"Fullscreen","Enter or leave fullscreen editing.")
+ )
+];
+for(const [index,group] of toolbarGroups.entries()){
+ group.setAttribute("role","group");
+ group.setAttribute("aria-label",tr(["Transform","Grid and snapping","Canvas zoom","History","Preview tools","Panels and assets"][index]));
+}
+const toolbarOverflow=document.createElement("div");
+toolbarOverflow.className="ui-editor-toolbar-overflow";
+toolbarOverflow.id="ui-editor-toolbar-overflow";toolbarOverflow.popover="auto";
+function positionToolbarOverflow(){
+ const anchor=moreTools.getBoundingClientRect();
+ const top=Math.max(8,Math.min(anchor.bottom+6,innerHeight-80));
+ toolbarOverflow.style.insetBlockStart=top+"px";
+ const panelWidth=Math.min(380,innerWidth-16);
+ toolbarOverflow.style.insetInlineEnd=Math.max(8,Math.min(innerWidth-anchor.right,innerWidth-panelWidth-8))+"px";
+ toolbarOverflow.style.maxHeight=Math.max(0,innerHeight-top-8)+"px";
+}
+const moreTools=toolbarButton(action("More tools","List",()=>{
+ if(toolbarOverflow.matches(":popover-open")){toolbarOverflow.hidePopover();return;}
+ positionToolbarOverflow();
+ toolbarOverflow.showPopover();
+ toolbarOverflow.querySelector("button:not(:disabled)")?.focus({preventScroll:true});
+ hideToolbarTip();
+}),"More tools","Open the remaining toolbar commands.");
+moreTools.setAttribute("aria-controls",toolbarOverflow.id);
+moreTools.setAttribute("aria-expanded","false");
+toolbarOverflow.addEventListener("toggle",()=>moreTools.setAttribute("aria-expanded",String(toolbarOverflow.matches(":popover-open"))));
+toolbarOverflow.addEventListener("click",event=>{
+ if(!event.target.closest("button")||!toolbarOverflow.matches(":popover-open"))return;
+ toolbarOverflow.hidePopover();
+ if(document.activeElement===document.body)moreTools.focus({preventScroll:true});
+});
+toolbar.replaceChildren(...toolbarGroups,moreTools,toolbarOverflow);
+function arrangeToolbar(){
+ const focused=toolbar.contains(document.activeElement)?document.activeElement:null;
+ const open=toolbarOverflow.matches(":popover-open");
+ toolbar.dataset.measuring="";
+ moreTools.hidden=true;
+ for(const group of toolbarGroups)toolbar.insertBefore(group,moreTools);
+ if(toolbar.scrollWidth>toolbar.clientWidth){
+  moreTools.hidden=false;
+  for(const group of [...toolbarGroups].reverse()){
+   if(toolbar.scrollWidth<=toolbar.clientWidth)break;
+   toolbarOverflow.prepend(group);
+  }
+ }
+ delete toolbar.dataset.measuring;
+ if(open){
+  if(moreTools.hidden)toolbarOverflow.hidePopover();
+  else positionToolbarOverflow();
+ }
+ if(focused&&!focused.hidden){
+  if(open||!toolbarOverflow.contains(focused))focused.focus({preventScroll:true});
+  else moreTools.focus({preventScroll:true});
+ }
+}
+const toolbarObserver=new ResizeObserver(arrangeToolbar);
+toolbarObserver.observe(toolbar);
+document.addEventListener("fullscreenchange",arrangeToolbar);
+window.addEventListener("resize",()=>{if(toolbarOverflow.matches(":popover-open"))positionToolbarOverflow();});
+const toolbarTip=document.createElement("div");
+toolbarTip.className="ui-editor-dock-tooltip ui-editor-toolbar-tip";
+toolbarTip.popover="manual";toolbarTip.setAttribute("aria-hidden","true");
+workbench.append(toolbarTip);
+let tooltipTimer;
+function hideToolbarTip(){
+ clearTimeout(tooltipTimer);
+ if(toolbarTip.matches(":popover-open"))toolbarTip.hidePopover();
+}
+function showToolbarTip(event){
+ const button=event.target.closest("[data-toolbar-description]");
+ if(!button||button.contains(event.relatedTarget)||!editorPrefs.tips)return;
+ hideToolbarTip();
+ tooltipTimer=setTimeout(()=>{
+  if(!button.getClientRects().length)return;
+  const heading=document.createElement("strong"),detail=document.createElement("span"),key=document.createElement("kbd");
+  heading.textContent=button.getAttribute("aria-label");detail.textContent=button.dataset.toolbarDescription;
+  key.textContent=button.dataset.toolbarShortcut??"";
+  toolbarTip.replaceChildren(heading,detail,...(key.textContent?[key]:[]));
+  toolbarTip.showPopover();
+  const box=button.getBoundingClientRect(),tip=toolbarTip.getBoundingClientRect();
+  toolbarTip.style.left=Math.max(6,Math.min(box.left,innerWidth-tip.width-6))+"px";
+  toolbarTip.style.top=(box.bottom+tip.height+6>innerHeight?Math.max(6,box.top-tip.height-6):box.bottom+6)+"px";
+ },event.type==="focusin"?0:420);
+}
+for(const type of ["pointerover","focusin"])toolbar.addEventListener(type,showToolbarTip);
+for(const type of ["pointerout","focusout","pointerdown"])toolbar.addEventListener(type,event=>{
+ if(type==="pointerdown"||!event.target.closest("[data-toolbar-description]")?.contains(event.relatedTarget))hideToolbarTip();
+});
+toolbar.addEventListener("keydown",event=>{
+ if(event.key!=="Escape"||!toolbarOverflow.matches(":popover-open"))return;
+ event.preventDefault();event.stopPropagation();hideToolbarTip();toolbarOverflow.hidePopover();moreTools.focus();
+});
 const fontDialog=document.createElement("dialog");fontDialog.className="rp-color-dialog ui-editor-font-dialog";
 fontDialog.setAttribute("aria-label",tr("Font picker"));
 const fontTitle=document.createElement("h2");fontTitle.textContent=tr("Font picker");
@@ -2923,7 +3049,7 @@ function renderStatus(){
 }
 function resetPropertyColumn(){setColumnWidth(50,true);}
 const settingsKey="roprofile.ui-editor.workspace.v1";
-const editorDefaults={scale:100,text:13,density:"Comfortable",icons:17,buttons:36,toolbarMode:"Icons",tips:true,
+const editorDefaults={scale:100,text:13,density:"Comfortable",icons:17,buttons:36,toolbarMode:"Classic",tips:true,
  animation:true,lines:true,branches:true,zoomSpeed:10,floatPanels:true,rememberPanels:true,restore:true,menus:true,thumbnails:true};
 const editorPrefs={...editorDefaults};
 let launchSaved=false;
@@ -2932,6 +3058,7 @@ try{
  for(const [key,value] of Object.entries(editorDefaults)){
   if(typeof saved?.[key]===typeof value)editorPrefs[key]=saved[key];
  }
+ if(!["Classic","Compact","Large"].includes(editorPrefs.toolbarMode))editorPrefs.toolbarMode="Classic";
  launchSaved=saved?.launched===true;
 }catch{}
 const persistWorkspace=()=>{try{
@@ -3006,6 +3133,7 @@ function applyEditorPrefs(){
  style.setProperty("--editor-icon-size",icons+"px");
  style.setProperty("--editor-button-size",buttons+"px");
  Object.assign(workbench.dataset,{density,toolbarMode,tips:String(tips),animation:String(animation),treeLines:String(lines)});
+ arrangeToolbar();
  persistWorkspace();
 }
 function settingCategory(label,iconName){
@@ -3048,7 +3176,7 @@ setting(workspaceSettings,"floatPanels","Floating panels");
 setting(workspaceSettings,"rememberPanels","Remember panel positions");
 const toolbarSettings=settingCategory("Toolbar","List");
 setting(toolbarSettings,"buttons","Toolbar button size",[28,50]);
-setting(toolbarSettings,"toolbarMode","Toolbar labels",["Icons","Icons and text","Text"]);
+setting(toolbarSettings,"toolbarMode","Toolbar mode",["Classic","Compact","Large"]);
 setting(toolbarSettings,"tips","Show tooltips");
 const explorerSettings=settingCategory("UI Explorer","Layers");
 setting(explorerSettings,"lines","Hierarchy guides");

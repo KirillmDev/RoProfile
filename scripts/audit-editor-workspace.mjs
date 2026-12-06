@@ -27,6 +27,13 @@ try{
  const code=()=>page.locator("#ui-editor-code").inputValue();
  const tree=page.locator("#ui-editor-tree");
  const row=id=>tree.locator('[data-node="'+id+'"]');
+ const toolbar=page.locator(".ui-editor-toolbar");
+ const workspace=page.locator("#ui-editor-workbench");
+ async function toolbarAction(name){
+  const target=toolbar.locator('button[aria-label="'+name+'"]');
+  if(!await target.isVisible())await button("More tools",toolbar).click();
+  await target.click();
+ }
  const dialog=name=>page.getByRole("dialog",{name,exact:true});
  async function menu(title,command){
   const trigger=page.locator(".ui-editor-menus summary").filter({hasText:new RegExp("^"+title+"$")});
@@ -123,8 +130,12 @@ try{
  await settings.getByLabel("Interface scale (%)").fill("115");
  await settings.getByLabel("Interface scale (%)").blur();
  await button("Toolbar",settings).click();
- await settings.getByLabel("Toolbar labels").selectOption("Icons and text");
- assert.equal(await page.locator("#ui-editor-workbench").getAttribute("data-toolbar-mode"),"Icons and text");
+ assert.equal(await settings.getByLabel("Toolbar mode").inputValue(),"Classic");
+ await settings.getByLabel("Toolbar mode").selectOption("Compact");
+ assert.equal(await workspace.getAttribute("data-toolbar-mode"),"Compact");
+ assert.equal(await toolbar.locator('[data-tool="move"] .ui-editor-action-label').isVisible(),false);
+ await settings.getByLabel("Toolbar mode").selectOption("Large");
+ assert.equal(await workspace.getAttribute("data-toolbar-mode"),"Large");
  await capture("RoProfile-Editor-Settings-1366");
  await close("Editor settings");
  const edit=page.locator(".ui-editor-menus details").nth(1);
@@ -136,12 +147,16 @@ try{
  await page.reload();await button("Editor settings").click();
  assert.equal(await settings.getByLabel("Density").inputValue(),"Compact");
  assert.equal(await settings.getByLabel("Interface scale (%)").inputValue(),"115");
+ await button("Toolbar",settings).click();
+ assert.equal(await settings.getByLabel("Toolbar mode").inputValue(),"Large");
  await button("Workspace",settings).click();
  await settings.getByLabel("Explorer width").fill("305");await settings.getByLabel("Explorer width").blur();
  assert.equal(await page.getByRole("separator",{name:"Resize Explorer"}).getAttribute("aria-valuenow"),"305");
  await button("Reset workspace layout",settings).click();
  assert.equal(await page.getByRole("separator",{name:"Resize Explorer"}).getAttribute("aria-valuenow"),"248");
- await button("Reset to defaults",settings).click();await close("Editor settings");
+ await button("Reset to defaults",settings).click();
+ assert.equal(await workspace.getAttribute("data-toolbar-mode"),"Classic");
+ await close("Editor settings");
  await menu("Insert","Insert object");
  const library=dialog("Insert object");
  await library.getByRole("searchbox").fill("imagebutton");await button("ImageButton",library).click();
@@ -157,14 +172,14 @@ try{
  assert.ok(await tree.locator("[data-node]").count()>beforeTemplateDrag);
  await close("Object templates");
  await menu("Insert","Roblox Toolbox");await capture("RoProfile-Toolbox-1366");await close("Roblox Toolbox");
- await button("Responsive UI Toolkit",page.locator(".ui-editor-toolbar")).click();
+ await toolbarAction("Responsive UI Toolkit");
  await capture("RoProfile-Responsive-Toolkit-1366");
  await button("Compare device previews",dialog("Responsive UI Toolkit")).click();
  assert.equal(await dialog("Compare device previews").locator("figure").count(),3);
  await capture("RoProfile-Device-Comparison-1366");
  await close("Compare device previews");
  await dialog("Responsive UI Toolkit").getByRole("button",{name:"Close",exact:true}).click();
- await button("Grid settings",page.locator(".ui-editor-toolbar")).click();
+ await toolbarAction("Grid settings");
  await page.keyboard.press("Escape");
  await tree.getByRole("button",{name:"ScreenGui",exact:true}).click();await close("ScreenGui");
  await menu("Help","Desktop shortcuts");await close("Desktop shortcuts");
@@ -205,24 +220,46 @@ try{
  assert.equal(await row(1).getAttribute("aria-pressed"),"true");
  assert.equal(await row(2).getAttribute("aria-pressed"),"true");
  await setup();
- await button("Fullscreen",page.locator(".ui-editor-toolbar")).click();
- await page.getByRole("button",{name:"Exit fullscreen",exact:true}).waitFor();
- await page.getByRole("button",{name:"Exit fullscreen",exact:true}).click();
+ await toolbarAction("Fullscreen");
+ await toolbarAction("Exit fullscreen");
  for(const [width,height] of [[1920,1080],[1366,768],[1280,720],[768,1024],[390,844],[360,800]]){
   await page.setViewportSize({width,height});
   const bounds=await page.locator("#ui-editor-workbench").boundingBox();
   assert.ok(bounds.x===0&&bounds.width===width&&bounds.height===height);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+  await page.waitForFunction(()=>{const bar=document.querySelector(".ui-editor-toolbar");return bar.scrollWidth<=bar.clientWidth+1;});
+  if(width===390){
+   await button("More tools",toolbar).click();
+   const overflow=await toolbar.locator("#ui-editor-toolbar-overflow").boundingBox();
+   assert.ok(overflow.x>=0&&overflow.x+overflow.width<=width);
+   await capture("RoProfile-Toolbar-Overflow-Mobile");
+   await page.setViewportSize({width:360,height:740});
+   await page.waitForFunction(()=>{
+    const box=document.querySelector("#ui-editor-toolbar-overflow").getBoundingClientRect();
+    return box.width>0&&box.left>=0&&box.right<=innerWidth&&box.bottom<=innerHeight;
+   });
+   await page.setViewportSize({width,height});
+   await page.keyboard.press("Escape");
+   await toolbarAction("Roblox Toolbox");await close("Roblox Toolbox");
+   await toolbarAction("Responsive UI Toolkit");await close("Responsive UI Toolkit");
+  }
   if(width!==360)await capture("RoProfile-Workspace-"+width+"x"+height);
  }
  await page.evaluate(()=>localStorage.setItem("roprofile.appearance.v1",JSON.stringify({theme:"light"})));
  await page.setViewportSize({width:1366,height:768});await page.reload();
  assert.equal(await page.locator("html").getAttribute("data-theme"),"light");
  await capture("RoProfile-Workspace-Light-1366");
- for(const [lang,label] of [["ru","Настройки редактора"],["uk","Налаштування редактора"]]){
+ const move=toolbar.locator('[data-tool="move"]');
+ await move.hover();
+ const tooltip=page.locator(".ui-editor-toolbar-tip:popover-open");
+ await tooltip.waitFor();
+ assert.match(await tooltip.innerText(),/Move tool[\s\S]*Move selected objects\.[\s\S]*G/);
+ for(const [lang,label,mode,moveLabel] of [["ru","Настройки редактора","Режим панели","Перемещение"],["uk","Налаштування редактора","Режим панелі","Переміщення"]]){
   await page.goto(origin+"/"+lang+"/studio/ui-editor/");
   await page.locator("#ui-editor-workbench .ui-editor-title-actions").getByRole("button",{name:label,exact:true}).click();
   await dialog(label).waitFor();
+  assert.equal(await dialog(label).getByLabel(mode).inputValue(),"Classic");
+  assert.equal(await toolbar.locator('[data-tool="move"] .ui-editor-action-label').textContent(),moveLabel);
  }
  assert.deepEqual(errors,[]);
  console.log("Editor workspace: hierarchy, grouped drops, Undo/Redo, settings persistence, templates, panels, marquee and six viewport sizes passed.");
