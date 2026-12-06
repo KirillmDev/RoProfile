@@ -38,8 +38,15 @@ export function clamp(key,value){
  return Math.min(max,Math.max(min,Number((Math.round(value/step)*step).toFixed(6))));
 }
 
+export const navigationLinks=["NextSelectionUp","NextSelectionDown","NextSelectionLeft","NextSelectionRight"];
+export function remapNavigation(node,resolve){
+ if(isComponent(node.kind))return node;
+ const links=navigationLinks.map(key=>[key,resolve(node[key])??null]);
+ return links.every(([key,value])=>node[key]===value)?node:{...node,...Object.fromEntries(links)};
+}
+
 export function makeNode(id,kind,parent){
- return {id,kind,parent,name:kind+" "+id,x:24,y:24,width:canContain(kind)?320:180,height:canContain(kind)?220:48,
+ return {id,kind,parent,...Object.fromEntries(navigationLinks.map(key=>[key,null])),name:kind+" "+id,x:24,y:24,width:canContain(kind)?320:180,height:canContain(kind)?220:48,
   radius:kind==="ScrollingFrame"?0:12,color:canContain(kind)?"#233557":"#4569d8",textColor:"#ffffff",text:canContain(kind)?"":kind,textSize:18,xScale:0,yScale:0,widthScale:0,heightScale:0,anchorX:0,anchorY:0,rotation:0,zIndex:Math.min(id,100),
   transparency:0,textTransparency:0,textStrokeTransparency:1,textStrokeColor:"#000000",maxVisibleGraphemes:-1,autoButtonColor:true,richText:false,imageTransparency:0,visible:true,clip:false,wrapped:true,
   horizontal:"Center",vertical:"Center",font:"SourceSans",fontFamily:"",fontWeight:"Regular",fontStyle:"Normal",
@@ -88,7 +95,7 @@ export function restoreNodes(raw,{detached=false}={}){
   if(!automaticSizes.includes(node.automaticSize)||typeof node.strokeEnabled!=="boolean")return null;
   known.set(node.id,node);result.push(node);
  }
- return result;
+ return result.map(node=>remapNavigation(node,id=>id!==node.id&&known.has(id)&&!isComponent(known.get(id).kind)?id:null));
 }
 
 export function removeNode(nodes,id){
@@ -123,7 +130,7 @@ export function duplicateBranch(nodes,id){
  do{label=root.name.slice(0,72)+" ("+(suffix++)+")";}while(names.has(label));
  const copies=branch.map(node=>({...node,id:ids.get(node.id),parent:ids.get(node.parent)??node.parent,
   ...(node.id===id?{name:label,...(!isComponent(node.kind)?{x:clamp("x",node.x+16),y:clamp("y",node.y+16)}:{})}:{})}));
- return {nodes:[...nodes,...copies],id:ids.get(id)};
+ return {nodes:[...nodes,...copies.map(node=>remapNavigation(node,target=>ids.get(target)??target))],id:ids.get(id)};
 }
 
 const numeric=(value,min,max,type="float")=>({type,default:value,min,max});
@@ -472,5 +479,9 @@ export function exportLayout(nodes,screen){
    `${corner}.CornerRadius = UDim.new(0, ${item.radius})`,`${corner}.Parent = ${node}`);
   lines.push(`${node}.Parent = ${item.parent===null?"screenGui":"element"+item.parent}`);
  });
+ const guiIds=new Set(nodes.filter(node=>!isComponent(node.kind)).map(node=>node.id));
+ for(const node of nodes)for(const key of navigationLinks){
+  if(guiIds.has(node.id)&&guiIds.has(node[key])&&node.id!==node[key])lines.push(`element${node.id}.${key} = element${node[key]}`);
+ }
  return [...lines,"","screenGui.Parent = playerGui"].join("\n");
 }

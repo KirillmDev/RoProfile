@@ -876,3 +876,16 @@ test("text and button properties survive editor project formats",async()=>{
  assert.deepEqual(decodeLuauProject(source).nodes,[button]);
  assert.deepEqual(decodeProject(encodeProject("project","Typography",[button])).nodes,[button]);
 });
+
+test("directional navigation references survive project and export round trips",async()=>{
+ const {makeNode,exportLayout,restoreNodes}=await import("../docs/assets/studio-editor-core.mjs");
+ const {exportRbxmx}=await import("../docs/assets/studio-editor-rbxmx.mjs");
+ const nodes=[{...makeNode(3,"TextButton",null),NextSelectionRight:9},makeNode(9,"TextButton",null)];
+ assert.equal(decodeProject(encodeProject("project","Links",nodes)).nodes[0].NextSelectionRight,9);
+ assert.equal(decodeLuauProject(encodeLuauProject("Links",nodes)).nodes[0].NextSelectionRight,9);
+ const code=exportLayout(nodes);
+ assert.ok(code.indexOf("element3.NextSelectionRight = element9")>code.indexOf("local element9"));
+ assert.match(exportRbxmx(nodes),/<Ref name="NextSelectionRight">GUI9<\/Ref>/);
+ assert.equal(restoreNodes(nodes.slice(0,1))[0].NextSelectionRight,null);
+ assert.equal(insertBranch(nodes,nodes,null).nodes.at(-2).NextSelectionRight,2);
+});

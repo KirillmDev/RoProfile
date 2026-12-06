@@ -1,6 +1,6 @@
-import {paddedSize,restoreScreenGui,bounds,clamp,canContain,capacityError,fileLimit,makeNode,restoreNodes,removeNode,exportLayout,logicalNodeSize,isComponent,canParent,kinds} from "./studio-editor-core.mjs?v=17";
+import {remapNavigation,paddedSize,restoreScreenGui,bounds,clamp,canContain,capacityError,fileLimit,makeNode,restoreNodes,removeNode,exportLayout,logicalNodeSize,isComponent,canParent,kinds} from "./studio-editor-core.mjs?v=18";
 
-export {projectLimit,fileLimit} from "./studio-editor-core.mjs?v=17";
+export {projectLimit,fileLimit} from "./studio-editor-core.mjs?v=18";
 const format="roprofile.ui-editor";
 const version=10;
 const addedInV8=new Set(["paddingLeftScale","paddingRightScale","paddingTopScale","paddingBottomScale","flexEnabled","flexMode","flexGrow","flexShrink","flexAlignment"]);
@@ -55,7 +55,7 @@ export function insertBranch(nodes,branch,parent){
   const id=next++;ids.set(node.id,id);
   return {...node,id,parent:node.parent===null?parent:ids.get(node.parent)};
  });
- return {nodes:[...nodes,...copies],id:copies[0].id};
+ return {nodes:[...nodes,...copies.map(node=>remapNavigation(node,id=>ids.get(id)))],id:copies[0].id};
 }
 export function dropBranch(nodes,id,target,placement,reposition){
  const selected=new Set(Array.isArray(id)?id:[id]),byId=new Map(nodes.map(node=>[node.id,node]));

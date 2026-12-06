@@ -4,15 +4,15 @@ import {createEditorControls} from "./studio-editor-controls.mjs?v=1";
 import {createAssetLibrary,loadEditorLibrary,packagedImage} from "./studio-editor-library.mjs?v=5";
 import {parseImageAsset,thumbnailLoader,readAssetCatalog,imageApiOrigin} from "./studio-editor-images.mjs?v=3";
 import {layoutSchemas,nodeLayout,layoutBoxes} from "./studio-editor-layouts.mjs?v=5";
-import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=12";
-import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment,screenPreviewRegions} from "./studio-editor-geometry.mjs?v=13";
-import {createSequenceEditor,reverseSequence} from "./studio-editor-sequence.mjs?v=12";
-import {builtinTemplates} from "./studio-editor-templates.mjs?v=13";
+import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=13";
+import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment,screenPreviewRegions} from "./studio-editor-geometry.mjs?v=14";
+import {createSequenceEditor,reverseSequence} from "./studio-editor-sequence.mjs?v=13";
+import {builtinTemplates} from "./studio-editor-templates.mjs?v=14";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
-import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=14";
+import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=15";
 import {tr as translate} from "./locales.mjs?v=2.4.67";
-import {automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=17";
+import {navigationLinks,remapNavigation,automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=18";
 
 const $=selector=>document.querySelector(selector);
 const editorLocale=location.pathname.startsWith("/ru/")?"ru":location.pathname.startsWith("/uk/")?"uk":"en";
@@ -85,6 +85,7 @@ image.inputMode="numeric";image.maxLength=18;
 const [scrollSettings]=section("Scrolling", [["canvasWidth","CanvasSize.X.Offset","number"],["canvasHeight","Canvas height","number"],["canvasScaleX","CanvasSize.X.Scale","number"],["canvasScaleY","CanvasSize.Y.Scale","number"],["canvasPositionX","CanvasPosition.X","number"],["canvasPositionY","CanvasPosition.Y","number"],["automaticCanvasSize","AutomaticCanvasSize","select",automaticSizes],["scrollDirection","ScrollingDirection","select",["X","Y","XY"]],["scrollBarThickness","ScrollBarThickness","number"],["scrollBarColor","ScrollBarImageColor3","color"],["scrollBarTransparency","ScrollBarImageTransparency","number"]]);
 const [groupSettings]=section("Canvas group",[["groupColor","Group tint","color"],["groupTransparency","Group transparency","number"]]);
 section("Behavior",[["interactable","Interactable","checkbox"],["selectable","Selectable","checkbox"],["selectionOrder","Selection order","number"],["layoutOrder","Layout order","number"],["borderMode","Border mode","select",["Outline","Middle","Inset"]]]);
+section("Selection navigation",navigationLinks.map(key=>[key,key,"select"]));
 const listNotice=document.createElement("p");listNotice.className="st-help";listNotice.textContent=tr("Position is controlled by the parent layout.");
 transformSection.before(listNotice);
 const pageIndex=new Map();
@@ -957,6 +958,16 @@ function renderLayers(surface,w,h,items,preview,editing=false){
  items.forEach(item=>{
   const node=editing&&item.id===colorDraft?.id?{...item,...colorDraft.values}:item;
   const element=document.createElement("div");
+  if(preview&&node.visible&&node.selectable&&node.interactable){
+   element.tabIndex=0;
+   element.addEventListener("keydown",event=>{
+    const direction={ArrowUp:"Up",ArrowDown:"Down",ArrowLeft:"Left",ArrowRight:"Right"}[event.key];
+    if(!direction||event.target!==element)return;
+    const id=node["NextSelection"+direction];
+    const target=id&&surface.querySelector(`.ui-editor-layer[data-node="${id}"][tabindex]`);
+    if(target?.getClientRects().length){event.preventDefault();target.focus({preventScroll:true});}
+   });
+  }
   const [pw,ph]=sizes.get(node.parent)??[w,h];
   const assigned=positions.get(node.id),padding=insets.get(node.parent)??[safeX+rootPadding[0],w-safeX-safeWidth+rootPadding[1],safeY+rootPadding[2],h-safeY-safeHeight+rootPadding[3]];
   const innerWidth=Math.max(1,pw-padding[0]-padding[1]),innerHeight=Math.max(1,ph-padding[2]-padding[3]);
@@ -1780,9 +1791,13 @@ function syncFields(){
   if(section.hidden&&originalPropertyRows.some(item=>item.section!==section&&section.contains(item.row)))section.hidden=false;
  }
  for(const field of fields){
+  if(navigationLinks.includes(field.name)){
+   field.replaceChildren(new Option(tr("None"),""),...nodes.filter(candidate=>candidate.id!==node.id&&!isComponent(candidate.kind))
+    .map(candidate=>new Option(candidate.name+" · #"+candidate.id,candidate.id)));
+  }
   const mixed=propertyTargets(node,field).some(item=>item[field.name]!==node[field.name]);
   if(field.type==="checkbox"){field.checked=node[field.name];field.indeterminate=mixed;}
-  else field.value=mixed&&field.type==="number"?"":node[field.name];
+  else field.value=mixed&&field.type==="number"?"":node[field.name]??"";
   const row=field.closest("label").closest(".ui-editor-color-field")??field.closest("label");
   row.classList.toggle("is-mixed-property",mixed);
   if(mixed)row.dataset.mixed=tr("Mixed values");else delete row.dataset.mixed;
@@ -1827,7 +1842,7 @@ for(const field of fields){
   const node=selected();
   if(field.type==="number"&&!Number.isFinite(field.valueAsNumber))return;
   if(!node||isComponent(node.kind)||(field===name&&!field.value.trim())||field===image)return;
-  const value=field.type==="number"?clamp(field.name,field.valueAsNumber):field.type==="checkbox"?field.checked:field.value;
+  const value=navigationLinks.includes(field.name)?Number(field.value)||null:field.type==="number"?clamp(field.name,field.valueAsNumber):field.type==="checkbox"?field.checked:field.value;
   const atMost={sliceLeft:"sliceRight",sliceTop:"sliceBottom",minWidth:"maxWidth",minHeight:"maxHeight",minText:"maxText"}[field.name];
   const atLeast={sliceRight:"sliceLeft",sliceBottom:"sliceTop",maxWidth:"minWidth",maxHeight:"minHeight",maxText:"minText"}[field.name];
   if((atMost&&value>node[atMost])||(atLeast&&value<node[atLeast]))return;
@@ -2531,6 +2546,7 @@ function deleteObject(){
   return !removed.has(node.id);
  });
  const remaining=new Set(nodes.map(node=>node.id));
+ nodes=nodes.map(node=>remapNavigation(node,id=>remaining.has(id)?id:null));
  for(const flags of [hiddenInEditor,lockedInEditor])for(const id of flags)if(!remaining.has(id))flags.delete(id);
  select(remaining.has(parent)?parent:nodes[0]?.id??null);save();
 }

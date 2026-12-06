@@ -1,5 +1,5 @@
 import {layoutSchemas,nodeLayout,normalizeLayout} from "./studio-editor-layouts.mjs?v=5";
-import {automaticSizes,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,fileLimit,capacityError,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp,isComponent,componentSchemas,makeComponent,canParent,guiCount} from "./studio-editor-core.mjs?v=17";
+import {navigationLinks,remapNavigation,automaticSizes,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,fileLimit,capacityError,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp,isComponent,componentSchemas,makeComponent,canParent,guiCount} from "./studio-editor-core.mjs?v=18";
 
 const escapeXml=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"})[char]);
 const tag=(name,value)=>`<${name}>${value}</${name}>`;
@@ -7,7 +7,7 @@ const property=(type,name,value)=>`<${type} name="${name}">${value}</${type}>`;
 const vector=(names,values)=>names.map((name,index)=>tag(name,values[index])).join("");
 const components=hex=>[1,3,5].map(index=>parseInt(hex.slice(index,index+2),16)/255);
 const rgb=hex=>vector(["R","G","B"],components(hex));
-const item=(kind,properties,children="")=>`<Item class="${kind}"><Properties>${properties}</Properties>${children}</Item>`;
+const item=(kind,properties,children="",ref="")=>`<Item class="${kind}"${ref?' referent="'+ref+'"':""}><Properties>${properties}</Properties>${children}</Item>`;
 const common=[
  ["bool","Visible","visible"],["bool","Active","active"],["bool","Interactable","interactable"],
  ["bool","Selectable","selectable"],["bool","ClipsDescendants","clip"],["int","LayoutOrder","layoutOrder"],
@@ -43,6 +43,7 @@ const encode=(type,value)=>type==="Color3"?rgb(value):type==="Content"?tag(value
 const pair=(name,x,y)=>property("Vector2",name,vector(["X","Y"],[x,y]));
 const dim=(name,xs,xo,ys,yo)=>property("UDim2",name,vector(["XS","XO","YS","YO"],[xs,xo,ys,yo]));
 export function exportRbxmx(nodes,screen){
+ const guiIds=new Set(nodes.filter(node=>!isComponent(node.kind)).map(node=>node.id));
  function render(parent){
   return nodes.filter(node=>node.parent===parent).map(node=>{
    if(isComponent(node.kind)){
@@ -58,6 +59,7 @@ export function exportRbxmx(nodes,screen){
    }
    let properties=property("string","Name",escapeXml(node.name))+dim("Position",node.xScale,node.x,node.yScale,node.y)+
     dim("Size",node.widthScale,node.width,node.heightScale,node.height)+pair("AnchorPoint",node.anchorX,node.anchorY);
+   for(const key of navigationLinks)if(guiIds.has(node[key])&&node[key]!==node.id)properties+=property("Ref",key,"GUI"+node[key]);
    properties+=fields(node.kind).map(([type,name,key])=>property(type,name,encode(type,node[key]))).join("");
    properties+=enumFields(node.kind).map(([name,key,values])=>property("token",name,values.indexOf(node[key]))).join("");
    if(isText(node.kind)&&node.fontFamily)properties+=property("Font","FontFace",
@@ -92,7 +94,7 @@ export function exportRbxmx(nodes,screen){
    if(node.aspectConstraint)modifiers+=item("UIAspectRatioConstraint",property("float","AspectRatio",node.ratio)+property("token","AspectType",0));
    if(node.sizeConstraint)modifiers+=item("UISizeConstraint",pair("MinSize",node.minWidth,node.minHeight)+pair("MaxSize",node.maxWidth,node.maxHeight));
    if(node.textConstraint)modifiers+=item("UITextSizeConstraint",property("int","MinTextSize",node.minText)+property("int","MaxTextSize",node.maxText));
-   return item(node.kind,properties,modifiers+render(node.id));
+   return item(node.kind,properties,modifiers+render(node.id),"GUI"+node.id);
   }).join("");
  }
  let id=0;
@@ -127,7 +129,7 @@ export function importRbxmx(source,{objects=false,report=()=>{}}={}){
  const doc=new DOMParser().parseFromString(source,"application/xml"),root=doc.documentElement;
  if(root.tagName!=="roblox"||doc.querySelector("parsererror"))return null;
  if(root.getAttribute("version")!=="4"){report(["Unsupported project format version",root.getAttribute("version")??"?"]);return null;}
- const nodes=[],omitted=new Set();let screen;
+ const nodes=[],omitted=new Set(),refs=new Map();let screen;
  if(objects){
   const raw=[...root.querySelectorAll("Item")];
   const supported=raw.flatMap(item=>{
@@ -183,6 +185,8 @@ export function importRbxmx(source,{objects=false,report=()=>{}}={}){
      [node.sliceRight,node.sliceBottom]=values(direct(rect,"max"),["X","Y"]);
     }
    }
+   const ref=entry.getAttribute("referent");if(ref)refs.set(ref,node.id);
+   for(const key of navigationLinks)node[key]=read(props,key)?.textContent.trim()??null;
    const name=read(props,"Name");if(name)node.name=name.textContent;
    for(const [type,key,field] of fields(kind)){const el=read(props,key);if(el)node[field]=decode(type,el);}
    for(const [key,field,list] of enumFields(kind)){const el=read(props,key);if(el)node[field]=list[number(el)];}
@@ -268,5 +272,5 @@ export function importRbxmx(source,{objects=false,report=()=>{}}={}){
 
   }
  }
- try{scan(root);const valid=restoreNodes(nodes);return valid&&(valid.length||screen)?{nodes:valid,omitted:[...omitted],screen}:null;}catch{return null;}
+ try{scan(root);const valid=restoreNodes(nodes.map(node=>remapNavigation(node,id=>refs.get(id))));return valid&&(valid.length||screen)?{nodes:valid,omitted:[...omitted],screen}:null;}catch{return null;}
 }
