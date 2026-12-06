@@ -308,6 +308,40 @@ try{
   assert.equal(await dialog(label).getByLabel(mode).inputValue(),"Classic");
   assert.equal(await toolbar.locator('[data-tool="move"] .ui-editor-action-label').textContent(),moveLabel);
  }
+ await page.goto(origin+"/studio/ui-editor/?workspace=1");
+ await page.evaluate(async()=>{
+  const {makeNode,makeComponent}=await import("/assets/studio-editor-core.mjs");
+  const key="roprofile.ui-editor.projects.v2";
+  const nodes=[
+   {...makeNode(101,"Frame",null),x:50,y:50,rotation:17,clip:true},
+   {...makeNode(102,"CanvasGroup",101),x:60,y:40,width:160,height:100,rotation:-28,anchorX:.25,anchorY:.5},
+   makeComponent(103,"UIScale",102,{Scale:1.25})
+  ];
+  localStorage.setItem(key,JSON.stringify({current:0,projects:[{name:"Nested transform regression",nodes}]}));
+ });
+ await page.reload();
+ await row(102).click();
+ const transformed=page.locator('#ui-editor-stage [data-node="102"]');
+ const mark=page.locator(".ui-editor-selection-outlines .is-primary");
+ const a=await transformed.boundingBox(),b=await mark.boundingBox();
+ for(const key of ["x","y","width","height"])assert.ok(Math.abs(a[key]-b[key])<1,key);
+ await menu("Insert","RoProfile Assets Library");
+ const packDialog=dialog("RoProfile Assets Library");
+ await packDialog.getByRole("button",{name:/Kenney UI Pack/}).click();
+ await packDialog.getByRole("searchbox").fill("129881610753906");
+ const card=packDialog.getByRole("button",{name:"Arrow Basic Right",exact:true});
+ const transfer=await page.evaluateHandle(()=>new DataTransfer());
+ await card.dispatchEvent("dragstart",{dataTransfer:transfer});
+ await transformed.dispatchEvent("dragover",{dataTransfer:transfer,clientX:a.x+a.width/2,clientY:a.y+a.height/2});
+ assert.ok(await transformed.evaluate(el=>el.classList.contains("is-library-drop-target")));
+ await transformed.dispatchEvent("drop",{dataTransfer:transfer,clientX:a.x+a.width/2,clientY:a.y+a.height/2});
+ const inserted=await page.evaluate(()=>{
+  const data=JSON.parse(localStorage.getItem("roprofile.ui-editor.projects.v2"));
+  return data.projects[0].nodes.find(node=>node.image==="129881610753906");
+ });
+ assert.deepEqual([inserted.parent,inserted.x,inserted.y],[102,80,50]);
+ await row(102).click();
+ await capture("RoProfile-Rotated-Selection-1366");
  assert.deepEqual(errors,[]);
  console.log("Editor workspace: hierarchy, grouped drops, Undo/Redo, settings persistence, templates, panels, marquee and six viewport sizes passed.");
 }finally{

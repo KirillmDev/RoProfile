@@ -61,7 +61,7 @@ export function createAssetLibrary({tr,action,control,show,apply,dragType}){
   query.value="";for(const field of fields.values())field.selectedIndex=0;
   count=48;render();
  }));
- function picture(url){const img=document.createElement("img");img.alt="";img.loading="lazy";img.src=url;return img;}
+ function picture(url){const img=document.createElement("img");img.alt="";img.draggable=false;img.loading="lazy";img.src=url;return img;}
  function filterValue(key){return fields.get(key).value;}
  function renderDetail(){
   detail.replaceChildren();detail.hidden=!selected;

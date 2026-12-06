@@ -1,5 +1,5 @@
 import {createEditorControls} from "./studio-editor-controls.mjs?v=1";
-import {createAssetLibrary,loadEditorLibrary,packagedImage} from "./studio-editor-library.mjs?v=3";
+import {createAssetLibrary,loadEditorLibrary,packagedImage} from "./studio-editor-library.mjs?v=4";
 import {parseImageAsset,thumbnailLoader,readAssetCatalog,imageApiOrigin} from "./studio-editor-images.mjs?v=3";
 import {layoutSchemas,nodeLayout,layoutBoxes} from "./studio-editor-layouts.mjs?v=5";
 import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=10";
@@ -648,6 +648,7 @@ function placeSelectionOutlines(){
   const node=byId.get(Number(layer.dataset.node)),box=layer.getBoundingClientRect();
   const [width,height]=geometry.size.map(value=>value*geometry.ownScale*geometry.ancestorScale*zoom);
   const mark=document.createElement("span");
+  mark.classList.toggle("is-primary",node.id===active);
   Object.assign(mark.style,{left:box.left+box.width/2-canvas.left+"px",top:box.top+box.height/2-canvas.top+"px",
    width:width+"px",height:height+"px",transform:`translate(-50%,-50%) rotate(${parentRotation(node)+node.rotation}deg)`});
   host.append(mark);
@@ -1774,7 +1775,7 @@ function applyToolbox(kind,position,asset=toolboxImage()){
   select(id);save();
  }
  rememberToolbox("Recent",asset.id);
- imageToolbox.close();
+ imageToolbox.close();return true;
 }
 const toolboxHeader=document.createElement("header");
 toolboxHeader.append(imageToolboxTitle,action("Close","Close",()=>imageToolbox.close()));
@@ -1923,37 +1924,52 @@ async function openImageToolbox(){
 }
 const imageDragType="application/x-roprofile-image-id";
 const libraryDragType="application/x-roprofile-library-image";
+function libraryDropTarget(event){
+ const ratio=stage.getBoundingClientRect().width/dimensions()[0];
+ const guis=new Map(projectGui(nodes).map(node=>[node.id,node]));
+ for(let layer=event.target.closest(".ui-editor-layer");layer;layer=layer.parentElement.closest(".ui-editor-layer")){
+  const id=Number(layer.dataset.node),host=guis.get(id),geometry=renderedGeometry.get(layer);
+  if(!host||!geometry||!canContain(host.kind)||isLocked(id)||host.kind==="ScrollingFrame"||nodeLayout(host))continue;
+  const box=layer.getBoundingClientRect(),scale=ratio*geometry.ownScale*geometry.ancestorScale;
+  if(!scale)continue;
+  const [w,h]=geometry.size;
+  const [x,y]=rotateVector([(event.clientX-box.left-box.width/2)/scale,(event.clientY-box.top-box.height/2)/scale],
+   -parentRotation(host)-host.rotation);
+  const [left,,top]=paddingInsets(host,w,h);
+  return {layer,position:{parent:id,x:clamp("x",x+w/2-left),y:clamp("y",y+h/2-top)}};
+ }
+ return null;
+}
+function clearLibraryDrop(){stage.querySelector(".is-library-drop-target")?.classList.remove("is-library-drop-target");}
 stage.addEventListener("dragover",event=>{
- if(!previewMode&&(event.dataTransfer.types.includes(imageDragType)||event.dataTransfer.types.includes(libraryDragType)))event.preventDefault();
+ const packaged=event.dataTransfer.types.includes(libraryDragType);
+ if(previewMode||!packaged&&!event.dataTransfer.types.includes(imageDragType))return;
+ event.preventDefault();
+ if(packaged){clearLibraryDrop();libraryDropTarget(event)?.layer.classList.add("is-library-drop-target");}
 });
+stage.addEventListener("dragleave",event=>{if(!stage.contains(event.relatedTarget))clearLibraryDrop();});
+workbench.addEventListener("dragend",clearLibraryDrop);
 stage.addEventListener("drop",event=>{
+ clearLibraryDrop();
  const packaged=event.dataTransfer.types.includes(libraryDragType);
  if(previewMode||!packaged&&!event.dataTransfer.types.includes(imageDragType))return;
  event.preventDefault();
  const asset=parseImageAsset(event.dataTransfer.getData(packaged?libraryDragType:imageDragType));
  if(!asset||asset.store||packaged&&!packagedImage(asset.id))return;
  if(packaged){
-  const ratio=stage.getBoundingClientRect().width/dimensions()[0];
-  for(let layer=event.target.closest(".ui-editor-layer");layer;layer=layer.parentElement.closest(".ui-editor-layer")){
-   const id=Number(layer.dataset.node),host=nodes.find(node=>node.id===id);
-   const geometry=renderedGeometry.get(layer);
-   if(!host||!geometry||!canContain(host.kind)||isLocked(id)||host.kind==="ScrollingFrame"||parentRotation(host)+host.rotation!==0||nodeLayout(host))continue;
-   const bounds=layer.getBoundingClientRect(),scale=ratio*geometry.ownScale*geometry.ancestorScale;
-   const rendered=projectGui(nodes).find(node=>node.id===id);
-   if(nodeLayout(rendered))continue;
-   const [left,,top]=paddingInsets(rendered,...geometry.size);
-   applyToolbox("ImageLabel",{parent:id,x:clamp("x",(event.clientX-bounds.left)/scale-left),
-    y:clamp("y",(event.clientY-bounds.top)/scale-top)},asset);
-   assetLibrary.dropped(asset.id);return;
+  const target=libraryDropTarget(event);
+  if(target){
+   if(applyToolbox("ImageLabel",target.position,asset))assetLibrary.dropped(asset.id);
+   return;
   }
  }
  const rect=stage.getBoundingClientRect(),[width,height]=dimensions();
  const [left,top]=screenPreviewRegions(width,height,currentScreen().ScreenInsets).layout;
- applyToolbox("ImageLabel",{
+ const inserted=applyToolbox("ImageLabel",{
   x:clamp("x",(event.clientX-rect.left)/rect.width*width-left),
   y:clamp("y",(event.clientY-rect.top)/rect.height*height-top)
  },asset);
- if(packaged)assetLibrary.dropped(asset.id);
+ if(packaged&&inserted)assetLibrary.dropped(asset.id);
 });
 let insertTarget;
 const canInsertChild=kind=>[...kinds,...Object.keys(componentSchemas)].some(child=>canParent(child,kind));
@@ -2729,7 +2745,8 @@ function updateRulers(width,height,zoom){
  for(const [axis,length] of [["x",width],["y",height]]){
   const ruler=document.createElement("div");ruler.dataset.axis=axis;
   for(let value=0;value<length;value+=interval){
-   const mark=document.createElement("span");mark.textContent=value;
+   const mark=document.createElement("span");
+  mark.classList.toggle("is-primary",node.id===active);mark.textContent=value;
    mark.style[axis==="x"?"left":"top"]=100*value/length+"%";ruler.append(mark);
   }
   rulerOverlay.append(ruler);

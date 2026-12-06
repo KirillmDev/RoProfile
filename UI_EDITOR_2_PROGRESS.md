@@ -253,3 +253,8 @@ The shared capacity configuration covers 500 GUI objects, 2,000 project instance
 - Inspector controls are outside the scrollable property rows. The Assets Library has a dedicated results scroller, an asset inspector, color family grouping with explicit manifest keys, automatic batch expansion and separate filter defaults. The supplied Roblox IDs are unchanged.
 - Canvas View includes fit-to-selection, fit-all and reset commands. These change only the view.
 - Remaining acceptance: full floating tool visual audit, exhaustive selection overlay and rotated-container drop checks, and direct comparison with the original project files.
+
+### Final workspace review
+- Nested pack drops map browser coordinates into the destination's local axes using combined rotation and scale, then account for padding. Layout-managed and scrolling containers retain the fallback policy. Drop targets highlight during a drag.
+- Added regression coverage for transformed overlay geometry and drag event data on a nested CanvasGroup within a clipping parent. Original Nova and Upgrades project files are still unavailable.
+- Shared field sizing, focus styling, scrollbar behavior and overflow guards apply across panels and tool dialogs. Multi-selection uses secondary dashed outlines.
