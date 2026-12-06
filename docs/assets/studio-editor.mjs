@@ -1,4 +1,4 @@
-import {openLayoutSettings} from "./studio-editor-layout-settings.mjs?v=3";
+import {openLayoutSettings} from "./studio-editor-layout-settings.mjs?v=4";
 import {createEditorNotices} from "./studio-editor-notices.mjs?v=2";
 import {createEditorControls} from "./studio-editor-controls.mjs?v=1";
 import {createAssetLibrary,loadEditorLibrary,packagedImage} from "./studio-editor-library.mjs?v=5";

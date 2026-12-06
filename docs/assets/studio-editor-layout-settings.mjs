@@ -109,7 +109,7 @@ export function openLayoutSettings({host,title,tr,action,control,groups,items,cu
   }
  }
  dialog.append(heading,body,action("Reset to defaults","Refresh",()=>{reset(null);refresh();}),
-  action("Cancel","Close",()=>dialog.close()),action("Apply","Check",()=>{committed=true;apply(snapshot());dialog.close();}));
+  action("Cancel","Close",()=>{preview?.(current);committed=true;dialog.close();}),action("Apply","Check",()=>{committed=true;apply(snapshot());dialog.close();}));
  dialog.addEventListener("close",()=>{if(!committed)preview?.(current);dialog.remove();},{once:true});
  host.append(dialog);render();dialog.showModal();
 }
