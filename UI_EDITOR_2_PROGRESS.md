@@ -238,3 +238,5 @@ Studio reports ScreenGui.AbsoluteSize 1270 × 830 and 401 × 778 with CoreUISafe
 
 ## Project capacity review
 The shared capacity configuration covers 500 GUI objects, 2,000 project instances, 5 MiB imports, and 20 local projects. Larger workspaces use IndexedDB once the workspace snapshot crosses the localStorage threshold or a synchronous write fails. The previous snapshot remains available. The editor batches high-frequency property painting and keeps Explorer rows on selection-only updates. Static fixtures exercise 50, 100, 250 and 500 GUI objects and verify RPUI and Luau round trips. The browser stress scenario imports 2,000 instances and verifies persistence, status counts and atomic rejection of an overflowing file.
+
+Chromium CI run 47593334296 measured 847 ms to import and render a 500-GUI/2,000-instance fixture, 290 ms for the Playwright selection action, and 212 ms for the RBXMX round trip. The full browser and offline suites passed. These are single-run CI measurements. Maximum-capacity editing latency on mobile, multi-device preview at that size, and real storage quota exhaustion remain open. PR #61 merged at fd77dc4.
