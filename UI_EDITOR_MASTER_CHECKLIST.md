@@ -20,7 +20,7 @@ IDs are stable. Keep released and blocked items. A green workflow is evidence on
 | API-04 | StrokeSizingMode, BorderStrokePosition, BorderOffset and full Roblox class capability audit | Not implemented | check official API and add format fixtures |
 | BAR-01 | Classic, Compact, Large, shortcuts, groups and overflow | Completed and tested | audit-editor-workspace.mjs |
 | BAR-02 | Drag commands, move across groups, visibility, live preview, apply/cancel and persistent stable keys | Implemented but unverified | studio-editor-layout-settings.mjs |
-| BAR-03 | Group reorder and configurable separators | Not implemented | existing fixed groups and separators |
+| BAR-03 | Group reorder and configurable separators | Implemented but unverified | toolbar layout settings with drag and keyboard controls |
 | VIEW-01 | Cursor zoom, pointer pan, fit/reset, focus, snap, rulers, marquee and object editing | Completed and tested | workspace and components Chromium regressions |
 | VIEW-02 | Independent selection outline and transformed nested asset placement | Completed and tested | workspace Chromium geometry fixture; dispatched drag events |
 | VIEW-03 | AnchorPoint marker, handles, guides and image labels settings | Implemented but unverified | studio-editor.mjs and CSS; pure Preview hides overlays |

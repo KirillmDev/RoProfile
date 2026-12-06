@@ -991,3 +991,5 @@ body.roprofile-workspace-open{overflow:hidden;overscroll-behavior:none}
 .ui-editor-layout-row{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:4px 0;cursor:grab}
 .ui-editor-layout-row:hover{background:var(--editor-hover)}
 .ui-editor-layout-row select{max-width:130px}
+
+#ui-editor-workbench .ui-editor-toolbar-group.no-group-separator{border-inline-start-color:transparent}

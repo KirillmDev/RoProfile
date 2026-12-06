@@ -1,4 +1,4 @@
-import {openLayoutSettings} from "./studio-editor-layout-settings.mjs?v=1";
+import {openLayoutSettings} from "./studio-editor-layout-settings.mjs?v=2";
 import {createEditorNotices} from "./studio-editor-notices.mjs?v=2";
 import {createEditorControls} from "./studio-editor-controls.mjs?v=1";
 import {createAssetLibrary,loadEditorLibrary,packagedImage} from "./studio-editor-library.mjs?v=5";
@@ -11,7 +11,7 @@ import {builtinTemplates} from "./studio-editor-templates.mjs?v=11";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=12";
-import {tr as translate} from "./locales.mjs?v=2.4.62";
+import {tr as translate} from "./locales.mjs?v=2.4.63";
 import {automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=15";
 
 const $=selector=>document.querySelector(selector);
@@ -3174,15 +3174,16 @@ toolbarOverflow.addEventListener("click",event=>{
  if(document.activeElement===document.body)moreTools.focus({preventScroll:true});
 });
 toolbar.replaceChildren(...toolbarGroups,moreTools,toolbarOverflow);
+let toolbarGroupOrder=[...toolbarGroups];
 function arrangeToolbar(){
  const focused=toolbar.contains(document.activeElement)?document.activeElement:null;
  const open=toolbarOverflow.matches(":popover-open");
  toolbar.dataset.measuring="";
  moreTools.hidden=true;
- for(const group of toolbarGroups)toolbar.insertBefore(group,moreTools);
+ for(const group of toolbarGroupOrder)toolbar.insertBefore(group,moreTools);
  if(toolbar.scrollWidth>toolbar.clientWidth){
   moreTools.hidden=false;
-  for(const group of [...toolbarGroups].reverse()){
+  for(const group of [...toolbarGroupOrder].reverse()){
    if(toolbar.scrollWidth<=toolbar.clientWidth)break;
    toolbarOverflow.prepend(group);
   }
@@ -3214,6 +3215,10 @@ function readLayout(key){
  return [];
 }
 function applyToolbarLayout(layout){
+ const configuredGroups=new Map(layout.filter(({id})=>id.startsWith("$group:")).map(entry=>[entry.id.slice(7),entry.separator]));
+ const order=[...configuredGroups.keys(),...toolbarLayoutGroups.map(([id])=>id).filter(id=>!configuredGroups.has(id))];
+ toolbarGroupOrder=order.map(id=>toolbarGroups[Number(id)]).filter(Boolean);
+ for(const [id,group] of toolbarGroups.entries())group.classList.toggle("no-group-separator",configuredGroups.get(String(id))===false);
  for(const entry of [...layout,...toolbarLayoutItems.filter(item=>!layout.some(entry=>entry.id===item.id))]){
   const item=toolbarLayoutNodes.get(entry.id),group=toolbarGroups[Number(entry.group)];
   if(!item||!group)continue;
@@ -3225,7 +3230,7 @@ function applyToolbarLayout(layout){
 }
 function customizeToolbar(){
  openLayoutSettings({host:workbench,title:"Customize Toolbar",tr,action,control,groups:toolbarLayoutGroups,items:toolbarLayoutItems,
-  current:readLayout(toolbarLayoutKey),preview:applyToolbarLayout,apply(layout){
+  current:readLayout(toolbarLayoutKey),groupControls:true,preview:applyToolbarLayout,apply(layout){
    try{localStorage.setItem(toolbarLayoutKey,JSON.stringify(layout));}catch{}
    applyToolbarLayout(layout);
   }});

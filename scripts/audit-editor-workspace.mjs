@@ -141,7 +141,7 @@ try{
  await button("Customize Toolbar",settings).click();
  const toolbarCustomizer=dialog("Customize Toolbar");
  await capture("RoProfile-Customize-Toolbar");
- const showMove=toolbarCustomizer.getByRole("checkbox",{name:"Move",exact:true});
+ const showMove=toolbarCustomizer.getByRole("checkbox",{name:"Move tool",exact:true});
  await showMove.uncheck();
  assert.equal(await toolbar.locator('[data-tool="move"]').getAttribute("hidden"),"");
  await button("Cancel",toolbarCustomizer).click();
