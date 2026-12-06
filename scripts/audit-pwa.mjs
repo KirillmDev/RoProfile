@@ -57,6 +57,11 @@ try{
  await page.goto(base+"/studio/ui-editor/",{waitUntil:"domcontentloaded"});
  await page.locator("#ui-editor-stage .ui-editor-layer").first().waitFor();
  assert.match(await page.locator("#ui-editor-code").inputValue(),/screenGui.Parent = playerGui/);
+ const packaged=await page.evaluate(async()=>{
+  const asset=await fetch("/assets/editor-library/kenney_ui-pack/Vector/Blue/arrow_basic_e.svg");
+  return asset.ok&&(await asset.text()).includes("<svg");
+ });
+ assert.ok(packaged,"Packaged SVG must be available offline");
  await page.goto(base+"/tools/",{waitUntil:"domcontentloaded"});
  await page.locator("[data-offline-status]").filter({hasText:"Offline tools ready."}).waitFor();
  assert.deepEqual(errors,[]);

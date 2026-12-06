@@ -21,6 +21,7 @@ try{
  const context=await browser.newContext({viewport:{width:1366,height:768}});
  await context.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
  const page=await context.newPage();
+ await page.addInitScript(()=>localStorage.setItem("roprofile.editor.release.seen","workspace-assets"));
  page.setDefaultTimeout(8500);
  const errors=[];page.on("pageerror",error=>errors.push(error.message));
  const button=(name,scope=page)=>scope.getByRole("button",{name,exact:true});
@@ -171,6 +172,44 @@ try{
  await templates.locator(".ui-editor-template-cards button").first().dragTo(page.locator("#ui-editor-stage"),{targetPosition:{x:100,y:40}});
  assert.ok(await tree.locator("[data-node]").count()>beforeTemplateDrag);
  await close("Object templates");
+ await menu("Insert","RoProfile Assets Library");
+ const assets=dialog("RoProfile Assets Library");
+ const packCard=assets.getByRole("button",{name:/Kenney UI Pack/});
+ assert.ok((await packCard.boundingBox()).width>=280);
+ await capture("RoProfile-Pack-Cards-1366");
+ await assets.locator(".ui-editor-panel-options summary").click();
+ await assets.getByRole("button",{name:"Maximize window"}).click();
+ assert.ok((await assets.boundingBox()).width>1000);
+ await assets.locator(".ui-editor-panel-options summary").click();
+ await assets.getByRole("button",{name:"Restore window"}).click();
+ await packCard.click();
+ await capture("RoProfile-Assets-Library-1366");
+ await assets.getByRole("searchbox").fill("arrow_basic_e");
+ await assets.getByRole("button",{name:"Arrow Basic Right",exact:true}).first().click();
+ await assets.getByRole("button",{name:"Insert ImageLabel",exact:true}).click();
+ assert.match(await code(),/rbxassetid:\/\/129881610753906/);
+ await page.locator('#ui-editor-stage img[src*="Vector/Blue/arrow_basic_e.svg"]').waitFor({state:"attached"});
+ const canvasStage=page.locator("#ui-editor-stage");
+ const before=await canvasStage.boundingBox();
+ const point={x:before.x+before.width*.4,y:before.y+before.height*.4};
+ const unchanged=await code();
+ await page.mouse.move(point.x,point.y);
+ await page.keyboard.down("Control");
+ await page.mouse.wheel(0,-100);
+ await page.keyboard.up("Control");
+ await page.waitForFunction(width=>document.querySelector("#ui-editor-stage").getBoundingClientRect().width>width,before.width);
+ const zoomed=await canvasStage.boundingBox();
+ assert.ok(Math.abs(zoomed.x+zoomed.width*.4-point.x)<2);
+ assert.ok(Math.abs(zoomed.y+zoomed.height*.4-point.y)<2);
+ await page.mouse.down({button:"middle"});
+ await page.mouse.move(point.x+35,point.y+25,{steps:4});
+ await page.mouse.up({button:"middle"});
+ const panned=await canvasStage.boundingBox();
+ assert.ok(Math.abs(panned.x-zoomed.x-35)<2);
+ assert.equal(await code(),unchanged);
+ await toolbarAction("Fit view");
+ await canvasStage.locator(".ui-editor-selection-outlines span").first().waitFor();
+ await capture("RoProfile-Explorer-Properties-1366");
  await menu("Insert","Roblox Toolbox");await capture("RoProfile-Toolbox-1366");await close("Roblox Toolbox");
  await toolbarAction("Responsive UI Toolkit");
  await capture("RoProfile-Responsive-Toolkit-1366");
@@ -278,6 +317,66 @@ try{
   assert.equal(await dialog(label).getByLabel(mode).inputValue(),"Classic");
   assert.equal(await toolbar.locator('[data-tool="move"] .ui-editor-action-label').textContent(),moveLabel);
  }
+ await page.goto(origin+"/studio/ui-editor/?workspace=1");
+ await page.evaluate(async()=>{
+  const {makeNode,makeComponent}=await import("/assets/studio-editor-core.mjs");
+  const key="roprofile.ui-editor.projects.v2";
+  const nodes=[
+   {...makeNode(101,"Frame",null),x:50,y:50,rotation:17,clip:true},
+   {...makeNode(102,"CanvasGroup",101),x:60,y:40,width:160,height:100,rotation:-28,anchorX:.25,anchorY:.5},
+   makeComponent(103,"UIScale",102,{Scale:1.25})
+  ];
+  localStorage.setItem(key,JSON.stringify({current:0,projects:[{name:"Nested transform regression",nodes}]}));
+ });
+ await page.reload();
+ await row(102).click();
+ const transformed=page.locator('#ui-editor-stage [data-node="102"]');
+ const mark=page.locator(".ui-editor-selection-outlines .is-primary");
+ const a=await transformed.boundingBox(),b=await mark.boundingBox();
+ for(const key of ["x","y","width","height"])assert.ok(Math.abs(a[key]-b[key])<1,key);
+ await menu("Insert","RoProfile Assets Library");
+ const packDialog=dialog("RoProfile Assets Library");
+ await packDialog.getByRole("button",{name:/Kenney UI Pack/}).click();
+ await packDialog.getByRole("searchbox").fill("129881610753906");
+ const card=packDialog.getByRole("button",{name:"Arrow Basic Right",exact:true});
+ const transfer=await page.evaluateHandle(()=>new DataTransfer());
+ await card.dispatchEvent("dragstart",{dataTransfer:transfer});
+ await transformed.dispatchEvent("dragover",{dataTransfer:transfer,clientX:a.x+a.width/2,clientY:a.y+a.height/2});
+ assert.ok(await transformed.evaluate(el=>el.classList.contains("is-library-drop-target")));
+ await transformed.dispatchEvent("drop",{dataTransfer:transfer,clientX:a.x+a.width/2,clientY:a.y+a.height/2});
+ const inserted=await page.evaluate(()=>{
+  const data=JSON.parse(localStorage.getItem("roprofile.ui-editor.projects.v2"));
+  return data.projects[0].nodes.find(node=>node.image==="129881610753906");
+ });
+ assert.equal(inserted.parent,102);
+ assert.ok(Math.abs(inserted.x-80)<=1&&Math.abs(inserted.y-50)<=1,"DragEvent rounds client coordinates to CSS pixels");
+ await row(102).click();
+ await capture("RoProfile-Rotated-Selection-1366");
+ await menu("Help","What's New");
+ await dialog("What's New").getByText("Workspace & Assets Library",{exact:true}).waitFor();
+ await close("What's New");
+ const phone=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
+ try{
+  const mobile=await phone.newPage();
+  await mobile.route("**/assets/editor-releases.json",async route=>{
+   const response=await route.fetch();
+   const data=await response.json();
+   Object.assign(data.releases[0],{status:"published",date:"2026-01-01"});
+   await route.fulfill({json:data});
+  });
+  await mobile.goto(origin+"/studio/ui-editor/?workspace=1");
+  const warning=mobile.getByRole("dialog",{name:"Best experienced on desktop"});
+  await warning.getByRole("checkbox").check();
+  assert.equal(await mobile.getByRole("dialog",{name:"What's New"}).count(),0);
+  await warning.getByRole("button",{name:"Continue anyway"}).click();
+  const news=mobile.getByRole("dialog",{name:"What's New"});
+  await news.getByText("Workspace & Assets Library",{exact:true}).waitFor();
+  await news.getByRole("button",{name:"Continue",exact:true}).click();
+  await mobile.reload();
+  await mobile.locator(".is-launched .ui-editor-toolbar").waitFor();
+  assert.equal(await warning.count(),0);
+  assert.equal(await news.count(),0);
+ }finally{await phone.close();}
  assert.deepEqual(errors,[]);
  console.log("Editor workspace: hierarchy, grouped drops, Undo/Redo, settings persistence, templates, panels, marquee and six viewport sizes passed.");
 }finally{
