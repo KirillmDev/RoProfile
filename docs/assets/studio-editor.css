@@ -797,3 +797,8 @@ body.roprofile-workspace-open{overflow:hidden;overscroll-behavior:none}
 }
 .ui-editor-gradient-dialog .ui-sequence:has(.is-transparency) .ui-sequence-controls .button{grid-column:auto}
 .ui-editor-gradient-dialog .ui-sequence-controls label{overflow-wrap:normal;hyphens:auto}
+
+#ui-editor-workbench .ui-editor-usage-trigger{max-width:100%;min-width:0;white-space:normal;text-align:start}
+.ui-editor-usage-trigger p{margin:0}
+.ui-editor-usage-body p{display:grid;gap:4px;margin-block:10px}
+.ui-editor-usage-body progress{width:100%;accent-color:var(--accent)}

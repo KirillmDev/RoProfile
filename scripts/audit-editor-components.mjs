@@ -307,6 +307,34 @@ try{
  const warnings=await responsive.locator(".ui-editor-diagnostics").textContent();
  assert.match(warnings,/Touch target below 44 px/);
  assert.match(warnings,/Possible overlap with sibling text or control/);
+ // Import through the real file picker, then reload after IndexedDB commits.
+ const stress=await page.evaluate(async()=>{
+  const {makeNode,makeComponent}=await import("/assets/studio-editor-core.mjs");
+  const {encodeProject}=await import("/assets/studio-editor-projects.mjs");
+  const nodes=[];
+  for(let i=0;i<500;i++){
+   const id=i*4+1,kind=i%5===0?"Frame":i%5===1?"ImageLabel":"TextLabel";
+   const parent=i%5===0?null:(i-i%5)*4+1;
+   nodes.push({...makeNode(id,kind,parent),name:"Upgrade "+i,radius:0},
+    makeComponent(id+1,"UICorner",id),makeComponent(id+2,"UIStroke",id),makeComponent(id+3,"UIGradient",id+2));
+  }
+  return encodeProject("project","Capacity stress",nodes);
+ });
+ const start=performance.now();
+ await page.locator('.ui-projects input[type="file"]').setInputFiles({name:"capacity.rpui",mimeType:"application/json",buffer:Buffer.from(stress)});
+ await page.waitForFunction(()=>document.querySelectorAll("#ui-editor-stage .ui-editor-layer").length===500,{},{timeout:30000});
+ const opened=performance.now()-start;
+ await page.waitForFunction(()=>localStorage.getItem("roprofile.ui-editor.projects.v2.indexed")==="1",{},{timeout:30000});
+ await page.reload();
+ await page.waitForFunction(()=>document.querySelectorAll("#ui-editor-stage .ui-editor-layer").length===500,{},{timeout:30000});
+ assert.match(await page.locator(".ui-editor-usage-trigger").innerText(),/500 \/ 500 GUI objects.*2,000 \/ 2,000 Instances/);
+ const previousCode=await code();
+ const overflow=JSON.parse(stress);
+ overflow.nodes.push({...overflow.nodes[0],id:2001});
+ await page.locator('.ui-projects input[type="file"]').setInputFiles({name:"overflow.rpui",mimeType:"application/json",buffer:Buffer.from(JSON.stringify(overflow))});
+ await page.getByText("Instance limit exceeded: 2,001 / 2,000",{exact:true}).waitFor();
+ assert.equal(await code(),previousCode);
+ console.log("Capacity stress: 500 GUI / 2,000 instances imported in "+Math.round(opened)+" ms and restored after reload.");
  assert.deepEqual(errors,[]);
  console.log("Components: legacy migration, Shop authoring, modifier subtree drag, physical shortcuts, group resize/rotation, typed export round-trips and fullscreen context.");
 }finally{
