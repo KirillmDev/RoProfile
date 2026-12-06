@@ -24,7 +24,8 @@
         "basic",
         "e",
         "right"
-      ]
+      ],
+      "family": "arrows/arrow_basic_e"
     },
     {
       "id": "blue/arrow_basic_e_small",
@@ -41,7 +42,8 @@
         "e",
         "small",
         "right"
-      ]
+      ],
+      "family": "arrows/arrow_basic_e_small"
     },
     {
       "id": "blue/arrow_basic_n",
@@ -57,7 +59,8 @@
         "basic",
         "n",
         "up"
-      ]
+      ],
+      "family": "arrows/arrow_basic_n"
     },
     {
       "id": "blue/arrow_basic_n_small",
@@ -74,7 +77,8 @@
         "n",
         "small",
         "up"
-      ]
+      ],
+      "family": "arrows/arrow_basic_n_small"
     },
     {
       "id": "blue/arrow_basic_s",
@@ -90,7 +94,8 @@
         "basic",
         "s",
         "down"
-      ]
+      ],
+      "family": "arrows/arrow_basic_s"
     },
     {
       "id": "blue/arrow_basic_s_small",
@@ -107,7 +112,8 @@
         "s",
         "small",
         "down"
-      ]
+      ],
+      "family": "arrows/arrow_basic_s_small"
     },
     {
       "id": "blue/arrow_basic_w",
@@ -123,7 +129,8 @@
         "basic",
         "w",
         "left"
-      ]
+      ],
+      "family": "arrows/arrow_basic_w"
     },
     {
       "id": "blue/arrow_basic_w_small",
@@ -140,7 +147,8 @@
         "w",
         "small",
         "left"
-      ]
+      ],
+      "family": "arrows/arrow_basic_w_small"
     },
     {
       "id": "blue/arrow_decorative_e",
@@ -156,7 +164,8 @@
         "decorative",
         "e",
         "right"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_e"
     },
     {
       "id": "blue/arrow_decorative_e_small",
@@ -173,7 +182,8 @@
         "e",
         "small",
         "right"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_e_small"
     },
     {
       "id": "blue/arrow_decorative_n",
@@ -189,7 +199,8 @@
         "decorative",
         "n",
         "up"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_n"
     },
     {
       "id": "blue/arrow_decorative_n_small",
@@ -206,7 +217,8 @@
         "n",
         "small",
         "up"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_n_small"
     },
     {
       "id": "blue/arrow_decorative_s",
@@ -222,7 +234,8 @@
         "decorative",
         "s",
         "down"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_s"
     },
     {
       "id": "blue/arrow_decorative_s_small",
@@ -239,7 +252,8 @@
         "s",
         "small",
         "down"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_s_small"
     },
     {
       "id": "blue/arrow_decorative_w",
@@ -255,7 +269,8 @@
         "decorative",
         "w",
         "left"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_w"
     },
     {
       "id": "blue/arrow_decorative_w_small",
@@ -272,7 +287,8 @@
         "w",
         "small",
         "left"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_w_small"
     },
     {
       "id": "blue/button_rectangle_border",
@@ -287,7 +303,8 @@
         "button",
         "rectangle",
         "border"
-      ]
+      ],
+      "family": "buttons/button_rectangle_border"
     },
     {
       "id": "blue/button_rectangle_depth_border",
@@ -303,7 +320,8 @@
         "rectangle",
         "depth",
         "border"
-      ]
+      ],
+      "family": "buttons/button_rectangle_depth_border"
     },
     {
       "id": "blue/button_rectangle_depth_flat",
@@ -319,7 +337,8 @@
         "rectangle",
         "depth",
         "flat"
-      ]
+      ],
+      "family": "buttons/button_rectangle_depth_flat"
     },
     {
       "id": "blue/button_rectangle_depth_gloss",
@@ -335,7 +354,8 @@
         "rectangle",
         "depth",
         "gloss"
-      ]
+      ],
+      "family": "buttons/button_rectangle_depth_gloss"
     },
     {
       "id": "blue/button_rectangle_depth_gradient",
@@ -351,7 +371,8 @@
         "rectangle",
         "depth",
         "gradient"
-      ]
+      ],
+      "family": "buttons/button_rectangle_depth_gradient"
     },
     {
       "id": "blue/button_rectangle_depth_line",
@@ -367,7 +388,8 @@
         "rectangle",
         "depth",
         "line"
-      ]
+      ],
+      "family": "buttons/button_rectangle_depth_line"
     },
     {
       "id": "blue/button_rectangle_flat",
@@ -382,7 +404,8 @@
         "button",
         "rectangle",
         "flat"
-      ]
+      ],
+      "family": "buttons/button_rectangle_flat"
     },
     {
       "id": "blue/button_rectangle_gloss",
@@ -397,7 +420,8 @@
         "button",
         "rectangle",
         "gloss"
-      ]
+      ],
+      "family": "buttons/button_rectangle_gloss"
     },
     {
       "id": "blue/button_rectangle_gradient",
@@ -412,7 +436,8 @@
         "button",
         "rectangle",
         "gradient"
-      ]
+      ],
+      "family": "buttons/button_rectangle_gradient"
     },
     {
       "id": "blue/button_rectangle_line",
@@ -427,7 +452,8 @@
         "button",
         "rectangle",
         "line"
-      ]
+      ],
+      "family": "buttons/button_rectangle_line"
     },
     {
       "id": "blue/button_round_border",
@@ -442,7 +468,8 @@
         "button",
         "round",
         "border"
-      ]
+      ],
+      "family": "buttons/button_round_border"
     },
     {
       "id": "blue/button_round_depth_border",
@@ -458,7 +485,8 @@
         "round",
         "depth",
         "border"
-      ]
+      ],
+      "family": "buttons/button_round_depth_border"
     },
     {
       "id": "blue/button_round_depth_flat",
@@ -474,7 +502,8 @@
         "round",
         "depth",
         "flat"
-      ]
+      ],
+      "family": "buttons/button_round_depth_flat"
     },
     {
       "id": "blue/button_round_depth_gloss",
@@ -490,7 +519,8 @@
         "round",
         "depth",
         "gloss"
-      ]
+      ],
+      "family": "buttons/button_round_depth_gloss"
     },
     {
       "id": "blue/button_round_depth_gradient",
@@ -506,7 +536,8 @@
         "round",
         "depth",
         "gradient"
-      ]
+      ],
+      "family": "buttons/button_round_depth_gradient"
     },
     {
       "id": "blue/button_round_depth_line",
@@ -522,7 +553,8 @@
         "round",
         "depth",
         "line"
-      ]
+      ],
+      "family": "buttons/button_round_depth_line"
     },
     {
       "id": "blue/button_round_flat",
@@ -537,7 +569,8 @@
         "button",
         "round",
         "flat"
-      ]
+      ],
+      "family": "buttons/button_round_flat"
     },
     {
       "id": "blue/button_round_gloss",
@@ -552,7 +585,8 @@
         "button",
         "round",
         "gloss"
-      ]
+      ],
+      "family": "buttons/button_round_gloss"
     },
     {
       "id": "blue/button_round_gradient",
@@ -567,7 +601,8 @@
         "button",
         "round",
         "gradient"
-      ]
+      ],
+      "family": "buttons/button_round_gradient"
     },
     {
       "id": "blue/button_round_line",
@@ -582,7 +617,8 @@
         "button",
         "round",
         "line"
-      ]
+      ],
+      "family": "buttons/button_round_line"
     },
     {
       "id": "blue/button_square_border",
@@ -597,7 +633,8 @@
         "button",
         "square",
         "border"
-      ]
+      ],
+      "family": "buttons/button_square_border"
     },
     {
       "id": "blue/button_square_depth_border",
@@ -613,7 +650,8 @@
         "square",
         "depth",
         "border"
-      ]
+      ],
+      "family": "buttons/button_square_depth_border"
     },
     {
       "id": "blue/button_square_depth_flat",
@@ -629,7 +667,8 @@
         "square",
         "depth",
         "flat"
-      ]
+      ],
+      "family": "buttons/button_square_depth_flat"
     },
     {
       "id": "blue/button_square_depth_gloss",
@@ -645,7 +684,8 @@
         "square",
         "depth",
         "gloss"
-      ]
+      ],
+      "family": "buttons/button_square_depth_gloss"
     },
     {
       "id": "blue/button_square_depth_gradient",
@@ -661,7 +701,8 @@
         "square",
         "depth",
         "gradient"
-      ]
+      ],
+      "family": "buttons/button_square_depth_gradient"
     },
     {
       "id": "blue/button_square_depth_line",
@@ -677,7 +718,8 @@
         "square",
         "depth",
         "line"
-      ]
+      ],
+      "family": "buttons/button_square_depth_line"
     },
     {
       "id": "blue/button_square_flat",
@@ -692,7 +734,8 @@
         "button",
         "square",
         "flat"
-      ]
+      ],
+      "family": "buttons/button_square_flat"
     },
     {
       "id": "blue/button_square_gloss",
@@ -707,7 +750,8 @@
         "button",
         "square",
         "gloss"
-      ]
+      ],
+      "family": "buttons/button_square_gloss"
     },
     {
       "id": "blue/button_square_gradient",
@@ -722,7 +766,8 @@
         "button",
         "square",
         "gradient"
-      ]
+      ],
+      "family": "buttons/button_square_gradient"
     },
     {
       "id": "blue/button_square_line",
@@ -737,7 +782,8 @@
         "button",
         "square",
         "line"
-      ]
+      ],
+      "family": "buttons/button_square_line"
     },
     {
       "id": "blue/check_round_color",
@@ -752,7 +798,8 @@
         "check",
         "round",
         "color"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_round_color"
     },
     {
       "id": "blue/check_round_grey_circle",
@@ -768,7 +815,8 @@
         "round",
         "grey",
         "circle"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_round_grey_circle"
     },
     {
       "id": "blue/check_round_round_circle",
@@ -783,7 +831,8 @@
         "check",
         "round",
         "circle"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_round_round_circle"
     },
     {
       "id": "blue/check_square_color",
@@ -798,7 +847,8 @@
         "check",
         "square",
         "color"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_color"
     },
     {
       "id": "blue/check_square_color_checkmark",
@@ -814,7 +864,8 @@
         "square",
         "color",
         "checkmark"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_color_checkmark"
     },
     {
       "id": "blue/check_square_color_cross",
@@ -830,7 +881,8 @@
         "square",
         "color",
         "cross"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_color_cross"
     },
     {
       "id": "blue/check_square_color_square",
@@ -845,7 +897,8 @@
         "check",
         "square",
         "color"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_color_square"
     },
     {
       "id": "blue/check_square_grey_checkmark",
@@ -861,7 +914,8 @@
         "square",
         "grey",
         "checkmark"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_grey_checkmark"
     },
     {
       "id": "blue/check_square_grey_cross",
@@ -877,7 +931,8 @@
         "square",
         "grey",
         "cross"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_grey_cross"
     },
     {
       "id": "blue/check_square_grey_square",
@@ -892,7 +947,8 @@
         "check",
         "square",
         "grey"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_grey_square"
     },
     {
       "id": "blue/icon_checkmark",
@@ -906,7 +962,8 @@
         "blue",
         "icon",
         "checkmark"
-      ]
+      ],
+      "family": "icons/icon_checkmark"
     },
     {
       "id": "blue/icon_circle",
@@ -920,7 +977,8 @@
         "blue",
         "icon",
         "circle"
-      ]
+      ],
+      "family": "icons/icon_circle"
     },
     {
       "id": "blue/icon_cross",
@@ -934,7 +992,8 @@
         "blue",
         "icon",
         "cross"
-      ]
+      ],
+      "family": "icons/icon_cross"
     },
     {
       "id": "blue/icon_outline_checkmark",
@@ -949,7 +1008,8 @@
         "icon",
         "outline",
         "checkmark"
-      ]
+      ],
+      "family": "icons/icon_outline_checkmark"
     },
     {
       "id": "blue/icon_outline_circle",
@@ -964,7 +1024,8 @@
         "icon",
         "outline",
         "circle"
-      ]
+      ],
+      "family": "icons/icon_outline_circle"
     },
     {
       "id": "blue/icon_outline_cross",
@@ -979,7 +1040,8 @@
         "icon",
         "outline",
         "cross"
-      ]
+      ],
+      "family": "icons/icon_outline_cross"
     },
     {
       "id": "blue/icon_outline_square",
@@ -994,7 +1056,8 @@
         "icon",
         "outline",
         "square"
-      ]
+      ],
+      "family": "icons/icon_outline_square"
     },
     {
       "id": "blue/icon_square",
@@ -1008,7 +1071,8 @@
         "blue",
         "icon",
         "square"
-      ]
+      ],
+      "family": "icons/icon_square"
     },
     {
       "id": "blue/slide_hangle",
@@ -1023,7 +1087,8 @@
         "slide",
         "hangle",
         "handle"
-      ]
+      ],
+      "family": "sliders/slide_hangle"
     },
     {
       "id": "blue/slide_horizontal_color",
@@ -1038,7 +1103,8 @@
         "slide",
         "horizontal",
         "color"
-      ]
+      ],
+      "family": "sliders/slide_horizontal_color"
     },
     {
       "id": "blue/slide_horizontal_color_section",
@@ -1054,7 +1120,8 @@
         "horizontal",
         "color",
         "section"
-      ]
+      ],
+      "family": "sliders/slide_horizontal_color_section"
     },
     {
       "id": "blue/slide_horizontal_color_section_wide",
@@ -1071,7 +1138,8 @@
         "color",
         "section",
         "wide"
-      ]
+      ],
+      "family": "sliders/slide_horizontal_color_section_wide"
     },
     {
       "id": "blue/slide_vertical_color",
@@ -1086,7 +1154,8 @@
         "slide",
         "vertical",
         "color"
-      ]
+      ],
+      "family": "sliders/slide_vertical_color"
     },
     {
       "id": "blue/slide_vertical_color_section",
@@ -1102,7 +1171,8 @@
         "vertical",
         "color",
         "section"
-      ]
+      ],
+      "family": "sliders/slide_vertical_color_section"
     },
     {
       "id": "blue/slide_vertical_color_section_wide",
@@ -1119,7 +1189,8 @@
         "color",
         "section",
         "wide"
-      ]
+      ],
+      "family": "sliders/slide_vertical_color_section_wide"
     },
     {
       "id": "blue/star",
@@ -1132,7 +1203,8 @@
       "tags": [
         "blue",
         "star"
-      ]
+      ],
+      "family": "stars/star"
     },
     {
       "id": "extra/button_rectangle_depth_line",
@@ -1148,7 +1220,8 @@
         "rectangle",
         "depth",
         "line"
-      ]
+      ],
+      "family": "buttons/button_rectangle_depth_line"
     },
     {
       "id": "extra/button_rectangle_line",
@@ -1163,7 +1236,8 @@
         "button",
         "rectangle",
         "line"
-      ]
+      ],
+      "family": "buttons/button_rectangle_line"
     },
     {
       "id": "extra/button_round_depth_line",
@@ -1179,7 +1253,8 @@
         "round",
         "depth",
         "line"
-      ]
+      ],
+      "family": "buttons/button_round_depth_line"
     },
     {
       "id": "extra/button_round_line",
@@ -1194,7 +1269,8 @@
         "button",
         "round",
         "line"
-      ]
+      ],
+      "family": "buttons/button_round_line"
     },
     {
       "id": "extra/button_square_depth_line",
@@ -1210,7 +1286,8 @@
         "square",
         "depth",
         "line"
-      ]
+      ],
+      "family": "buttons/button_square_depth_line"
     },
     {
       "id": "extra/button_square_line",
@@ -1225,7 +1302,8 @@
         "button",
         "square",
         "line"
-      ]
+      ],
+      "family": "buttons/button_square_line"
     },
     {
       "id": "extra/divider",
@@ -1238,7 +1316,8 @@
       "tags": [
         "extra",
         "divider"
-      ]
+      ],
+      "family": "dividers/divider"
     },
     {
       "id": "extra/divider_edges",
@@ -1252,7 +1331,8 @@
         "extra",
         "divider",
         "edges"
-      ]
+      ],
+      "family": "dividers/divider_edges"
     },
     {
       "id": "extra/icon_arrow_down_dark",
@@ -1268,7 +1348,8 @@
         "arrow",
         "down",
         "dark"
-      ]
+      ],
+      "family": "icons/icon_arrow_down_dark"
     },
     {
       "id": "extra/icon_arrow_down_light",
@@ -1284,7 +1365,8 @@
         "arrow",
         "down",
         "light"
-      ]
+      ],
+      "family": "icons/icon_arrow_down_light"
     },
     {
       "id": "extra/icon_arrow_down_outline",
@@ -1300,7 +1382,8 @@
         "arrow",
         "down",
         "outline"
-      ]
+      ],
+      "family": "icons/icon_arrow_down_outline"
     },
     {
       "id": "extra/icon_arrow_up_dark",
@@ -1316,7 +1399,8 @@
         "arrow",
         "up",
         "dark"
-      ]
+      ],
+      "family": "icons/icon_arrow_up_dark"
     },
     {
       "id": "extra/icon_arrow_up_light",
@@ -1332,7 +1416,8 @@
         "arrow",
         "up",
         "light"
-      ]
+      ],
+      "family": "icons/icon_arrow_up_light"
     },
     {
       "id": "extra/icon_arrow_up_outline",
@@ -1348,7 +1433,8 @@
         "arrow",
         "up",
         "outline"
-      ]
+      ],
+      "family": "icons/icon_arrow_up_outline"
     },
     {
       "id": "extra/icon_play_dark",
@@ -1363,7 +1449,8 @@
         "icon",
         "play",
         "dark"
-      ]
+      ],
+      "family": "icons/icon_play_dark"
     },
     {
       "id": "extra/icon_play_light",
@@ -1378,7 +1465,8 @@
         "icon",
         "play",
         "light"
-      ]
+      ],
+      "family": "icons/icon_play_light"
     },
     {
       "id": "extra/icon_play_outline",
@@ -1393,7 +1481,8 @@
         "icon",
         "play",
         "outline"
-      ]
+      ],
+      "family": "icons/icon_play_outline"
     },
     {
       "id": "extra/icon_repeat_dark",
@@ -1408,7 +1497,8 @@
         "icon",
         "repeat",
         "dark"
-      ]
+      ],
+      "family": "icons/icon_repeat_dark"
     },
     {
       "id": "extra/icon_repeat_light",
@@ -1423,7 +1513,8 @@
         "icon",
         "repeat",
         "light"
-      ]
+      ],
+      "family": "icons/icon_repeat_light"
     },
     {
       "id": "extra/icon_repeat_outline",
@@ -1438,7 +1529,8 @@
         "icon",
         "repeat",
         "outline"
-      ]
+      ],
+      "family": "icons/icon_repeat_outline"
     },
     {
       "id": "extra/input_outline_rectangle",
@@ -1453,7 +1545,8 @@
         "input",
         "outline",
         "rectangle"
-      ]
+      ],
+      "family": "inputs/input_outline_rectangle"
     },
     {
       "id": "extra/input_outline_square",
@@ -1468,7 +1561,8 @@
         "input",
         "outline",
         "square"
-      ]
+      ],
+      "family": "inputs/input_outline_square"
     },
     {
       "id": "extra/input_rectangle",
@@ -1482,7 +1576,8 @@
         "extra",
         "input",
         "rectangle"
-      ]
+      ],
+      "family": "inputs/input_rectangle"
     },
     {
       "id": "extra/input_square",
@@ -1496,7 +1591,8 @@
         "extra",
         "input",
         "square"
-      ]
+      ],
+      "family": "inputs/input_square"
     },
     {
       "id": "green/arrow_basic_e",
@@ -1512,7 +1608,8 @@
         "basic",
         "e",
         "right"
-      ]
+      ],
+      "family": "arrows/arrow_basic_e"
     },
     {
       "id": "green/arrow_basic_e_small",
@@ -1529,7 +1626,8 @@
         "e",
         "small",
         "right"
-      ]
+      ],
+      "family": "arrows/arrow_basic_e_small"
     },
     {
       "id": "green/arrow_basic_n",
@@ -1545,7 +1643,8 @@
         "basic",
         "n",
         "up"
-      ]
+      ],
+      "family": "arrows/arrow_basic_n"
     },
     {
       "id": "green/arrow_basic_n_small",
@@ -1562,7 +1661,8 @@
         "n",
         "small",
         "up"
-      ]
+      ],
+      "family": "arrows/arrow_basic_n_small"
     },
     {
       "id": "green/arrow_basic_s",
@@ -1578,7 +1678,8 @@
         "basic",
         "s",
         "down"
-      ]
+      ],
+      "family": "arrows/arrow_basic_s"
     },
     {
       "id": "green/arrow_basic_s_small",
@@ -1595,7 +1696,8 @@
         "s",
         "small",
         "down"
-      ]
+      ],
+      "family": "arrows/arrow_basic_s_small"
     },
     {
       "id": "green/arrow_basic_w",
@@ -1611,7 +1713,8 @@
         "basic",
         "w",
         "left"
-      ]
+      ],
+      "family": "arrows/arrow_basic_w"
     },
     {
       "id": "green/arrow_basic_w_small",
@@ -1628,7 +1731,8 @@
         "w",
         "small",
         "left"
-      ]
+      ],
+      "family": "arrows/arrow_basic_w_small"
     },
     {
       "id": "green/arrow_decorative_e",
@@ -1644,7 +1748,8 @@
         "decorative",
         "e",
         "right"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_e"
     },
     {
       "id": "green/arrow_decorative_e_small",
@@ -1661,7 +1766,8 @@
         "e",
         "small",
         "right"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_e_small"
     },
     {
       "id": "green/arrow_decorative_n",
@@ -1677,7 +1783,8 @@
         "decorative",
         "n",
         "up"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_n"
     },
     {
       "id": "green/arrow_decorative_n_small",
@@ -1694,7 +1801,8 @@
         "n",
         "small",
         "up"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_n_small"
     },
     {
       "id": "green/arrow_decorative_s",
@@ -1710,7 +1818,8 @@
         "decorative",
         "s",
         "down"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_s"
     },
     {
       "id": "green/arrow_decorative_s_small",
@@ -1727,7 +1836,8 @@
         "s",
         "small",
         "down"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_s_small"
     },
     {
       "id": "green/arrow_decorative_w",
@@ -1743,7 +1853,8 @@
         "decorative",
         "w",
         "left"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_w"
     },
     {
       "id": "green/arrow_decorative_w_small",
@@ -1760,7 +1871,8 @@
         "w",
         "small",
         "left"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_w_small"
     },
     {
       "id": "green/button_rectangle_border",
@@ -1775,7 +1887,8 @@
         "button",
         "rectangle",
         "border"
-      ]
+      ],
+      "family": "buttons/button_rectangle_border"
     },
     {
       "id": "green/button_rectangle_depth_border",
@@ -1791,7 +1904,8 @@
         "rectangle",
         "depth",
         "border"
-      ]
+      ],
+      "family": "buttons/button_rectangle_depth_border"
     },
     {
       "id": "green/button_rectangle_depth_flat",
@@ -1807,7 +1921,8 @@
         "rectangle",
         "depth",
         "flat"
-      ]
+      ],
+      "family": "buttons/button_rectangle_depth_flat"
     },
     {
       "id": "green/button_rectangle_depth_gloss",
@@ -1823,7 +1938,8 @@
         "rectangle",
         "depth",
         "gloss"
-      ]
+      ],
+      "family": "buttons/button_rectangle_depth_gloss"
     },
     {
       "id": "green/button_rectangle_depth_gradient",
@@ -1839,7 +1955,8 @@
         "rectangle",
         "depth",
         "gradient"
-      ]
+      ],
+      "family": "buttons/button_rectangle_depth_gradient"
     },
     {
       "id": "green/button_rectangle_depth_line",
@@ -1855,7 +1972,8 @@
         "rectangle",
         "depth",
         "line"
-      ]
+      ],
+      "family": "buttons/button_rectangle_depth_line"
     },
     {
       "id": "green/button_rectangle_flat",
@@ -1870,7 +1988,8 @@
         "button",
         "rectangle",
         "flat"
-      ]
+      ],
+      "family": "buttons/button_rectangle_flat"
     },
     {
       "id": "green/button_rectangle_gloss",
@@ -1885,7 +2004,8 @@
         "button",
         "rectangle",
         "gloss"
-      ]
+      ],
+      "family": "buttons/button_rectangle_gloss"
     },
     {
       "id": "green/button_rectangle_gradient",
@@ -1900,7 +2020,8 @@
         "button",
         "rectangle",
         "gradient"
-      ]
+      ],
+      "family": "buttons/button_rectangle_gradient"
     },
     {
       "id": "green/button_rectangle_line",
@@ -1915,7 +2036,8 @@
         "button",
         "rectangle",
         "line"
-      ]
+      ],
+      "family": "buttons/button_rectangle_line"
     },
     {
       "id": "green/button_round_border",
@@ -1930,7 +2052,8 @@
         "button",
         "round",
         "border"
-      ]
+      ],
+      "family": "buttons/button_round_border"
     },
     {
       "id": "green/button_round_depth_border",
@@ -1946,7 +2069,8 @@
         "round",
         "depth",
         "border"
-      ]
+      ],
+      "family": "buttons/button_round_depth_border"
     },
     {
       "id": "green/button_round_depth_flat",
@@ -1962,7 +2086,8 @@
         "round",
         "depth",
         "flat"
-      ]
+      ],
+      "family": "buttons/button_round_depth_flat"
     },
     {
       "id": "green/button_round_depth_gloss",
@@ -1978,7 +2103,8 @@
         "round",
         "depth",
         "gloss"
-      ]
+      ],
+      "family": "buttons/button_round_depth_gloss"
     },
     {
       "id": "green/button_round_depth_gradient",
@@ -1994,7 +2120,8 @@
         "round",
         "depth",
         "gradient"
-      ]
+      ],
+      "family": "buttons/button_round_depth_gradient"
     },
     {
       "id": "green/button_round_depth_line",
@@ -2010,7 +2137,8 @@
         "round",
         "depth",
         "line"
-      ]
+      ],
+      "family": "buttons/button_round_depth_line"
     },
     {
       "id": "green/button_round_flat",
@@ -2025,7 +2153,8 @@
         "button",
         "round",
         "flat"
-      ]
+      ],
+      "family": "buttons/button_round_flat"
     },
     {
       "id": "green/button_round_gloss",
@@ -2040,7 +2169,8 @@
         "button",
         "round",
         "gloss"
-      ]
+      ],
+      "family": "buttons/button_round_gloss"
     },
     {
       "id": "green/button_round_gradient",
@@ -2055,7 +2185,8 @@
         "button",
         "round",
         "gradient"
-      ]
+      ],
+      "family": "buttons/button_round_gradient"
     },
     {
       "id": "green/button_round_line",
@@ -2070,7 +2201,8 @@
         "button",
         "round",
         "line"
-      ]
+      ],
+      "family": "buttons/button_round_line"
     },
     {
       "id": "green/button_square_border",
@@ -2085,7 +2217,8 @@
         "button",
         "square",
         "border"
-      ]
+      ],
+      "family": "buttons/button_square_border"
     },
     {
       "id": "green/button_square_depth_border",
@@ -2101,7 +2234,8 @@
         "square",
         "depth",
         "border"
-      ]
+      ],
+      "family": "buttons/button_square_depth_border"
     },
     {
       "id": "green/button_square_depth_flat",
@@ -2117,7 +2251,8 @@
         "square",
         "depth",
         "flat"
-      ]
+      ],
+      "family": "buttons/button_square_depth_flat"
     },
     {
       "id": "green/button_square_depth_gloss",
@@ -2133,7 +2268,8 @@
         "square",
         "depth",
         "gloss"
-      ]
+      ],
+      "family": "buttons/button_square_depth_gloss"
     },
     {
       "id": "green/button_square_depth_gradient",
@@ -2149,7 +2285,8 @@
         "square",
         "depth",
         "gradient"
-      ]
+      ],
+      "family": "buttons/button_square_depth_gradient"
     },
     {
       "id": "green/button_square_depth_line",
@@ -2165,7 +2302,8 @@
         "square",
         "depth",
         "line"
-      ]
+      ],
+      "family": "buttons/button_square_depth_line"
     },
     {
       "id": "green/button_square_flat",
@@ -2180,7 +2318,8 @@
         "button",
         "square",
         "flat"
-      ]
+      ],
+      "family": "buttons/button_square_flat"
     },
     {
       "id": "green/button_square_gloss",
@@ -2195,7 +2334,8 @@
         "button",
         "square",
         "gloss"
-      ]
+      ],
+      "family": "buttons/button_square_gloss"
     },
     {
       "id": "green/button_square_gradient",
@@ -2210,7 +2350,8 @@
         "button",
         "square",
         "gradient"
-      ]
+      ],
+      "family": "buttons/button_square_gradient"
     },
     {
       "id": "green/button_square_line",
@@ -2225,7 +2366,8 @@
         "button",
         "square",
         "line"
-      ]
+      ],
+      "family": "buttons/button_square_line"
     },
     {
       "id": "green/check_round_color",
@@ -2240,7 +2382,8 @@
         "check",
         "round",
         "color"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_round_color"
     },
     {
       "id": "green/check_round_grey_circle",
@@ -2256,7 +2399,8 @@
         "round",
         "grey",
         "circle"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_round_grey_circle"
     },
     {
       "id": "green/check_round_round_circle",
@@ -2271,7 +2415,8 @@
         "check",
         "round",
         "circle"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_round_round_circle"
     },
     {
       "id": "green/check_square_color",
@@ -2286,7 +2431,8 @@
         "check",
         "square",
         "color"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_color"
     },
     {
       "id": "green/check_square_color_checkmark",
@@ -2302,7 +2448,8 @@
         "square",
         "color",
         "checkmark"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_color_checkmark"
     },
     {
       "id": "green/check_square_color_cross",
@@ -2318,7 +2465,8 @@
         "square",
         "color",
         "cross"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_color_cross"
     },
     {
       "id": "green/check_square_color_square",
@@ -2333,7 +2481,8 @@
         "check",
         "square",
         "color"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_color_square"
     },
     {
       "id": "green/check_square_grey_checkmark",
@@ -2349,7 +2498,8 @@
         "square",
         "grey",
         "checkmark"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_grey_checkmark"
     },
     {
       "id": "green/check_square_grey_cross",
@@ -2365,7 +2515,8 @@
         "square",
         "grey",
         "cross"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_grey_cross"
     },
     {
       "id": "green/check_square_grey_square",
@@ -2380,7 +2531,8 @@
         "check",
         "square",
         "grey"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_grey_square"
     },
     {
       "id": "green/icon_checkmark",
@@ -2394,7 +2546,8 @@
         "green",
         "icon",
         "checkmark"
-      ]
+      ],
+      "family": "icons/icon_checkmark"
     },
     {
       "id": "green/icon_circle",
@@ -2408,7 +2561,8 @@
         "green",
         "icon",
         "circle"
-      ]
+      ],
+      "family": "icons/icon_circle"
     },
     {
       "id": "green/icon_cross",
@@ -2422,7 +2576,8 @@
         "green",
         "icon",
         "cross"
-      ]
+      ],
+      "family": "icons/icon_cross"
     },
     {
       "id": "green/icon_outline_checkmark",
@@ -2437,7 +2592,8 @@
         "icon",
         "outline",
         "checkmark"
-      ]
+      ],
+      "family": "icons/icon_outline_checkmark"
     },
     {
       "id": "green/icon_outline_circle",
@@ -2452,7 +2608,8 @@
         "icon",
         "outline",
         "circle"
-      ]
+      ],
+      "family": "icons/icon_outline_circle"
     },
     {
       "id": "green/icon_outline_cross",
@@ -2467,7 +2624,8 @@
         "icon",
         "outline",
         "cross"
-      ]
+      ],
+      "family": "icons/icon_outline_cross"
     },
     {
       "id": "green/icon_outline_square",
@@ -2482,7 +2640,8 @@
         "icon",
         "outline",
         "square"
-      ]
+      ],
+      "family": "icons/icon_outline_square"
     },
     {
       "id": "green/icon_square",
@@ -2496,7 +2655,8 @@
         "green",
         "icon",
         "square"
-      ]
+      ],
+      "family": "icons/icon_square"
     },
     {
       "id": "green/slide_hangle",
@@ -2511,7 +2671,8 @@
         "slide",
         "hangle",
         "handle"
-      ]
+      ],
+      "family": "sliders/slide_hangle"
     },
     {
       "id": "green/slide_horizontal_color",
@@ -2526,7 +2687,8 @@
         "slide",
         "horizontal",
         "color"
-      ]
+      ],
+      "family": "sliders/slide_horizontal_color"
     },
     {
       "id": "green/slide_horizontal_color_section",
@@ -2542,7 +2704,8 @@
         "horizontal",
         "color",
         "section"
-      ]
+      ],
+      "family": "sliders/slide_horizontal_color_section"
     },
     {
       "id": "green/slide_horizontal_color_section_wide",
@@ -2559,7 +2722,8 @@
         "color",
         "section",
         "wide"
-      ]
+      ],
+      "family": "sliders/slide_horizontal_color_section_wide"
     },
     {
       "id": "green/slide_vertical_color",
@@ -2574,7 +2738,8 @@
         "slide",
         "vertical",
         "color"
-      ]
+      ],
+      "family": "sliders/slide_vertical_color"
     },
     {
       "id": "green/slide_vertical_color_section",
@@ -2590,7 +2755,8 @@
         "vertical",
         "color",
         "section"
-      ]
+      ],
+      "family": "sliders/slide_vertical_color_section"
     },
     {
       "id": "green/slide_vertical_color_section_wide",
@@ -2607,7 +2773,8 @@
         "color",
         "section",
         "wide"
-      ]
+      ],
+      "family": "sliders/slide_vertical_color_section_wide"
     },
     {
       "id": "green/star",
@@ -2620,7 +2787,8 @@
       "tags": [
         "green",
         "star"
-      ]
+      ],
+      "family": "stars/star"
     },
     {
       "id": "grey/arrow_basic_e",
@@ -2636,7 +2804,8 @@
         "basic",
         "e",
         "right"
-      ]
+      ],
+      "family": "arrows/arrow_basic_e"
     },
     {
       "id": "grey/arrow_basic_e_small",
@@ -2653,7 +2822,8 @@
         "e",
         "small",
         "right"
-      ]
+      ],
+      "family": "arrows/arrow_basic_e_small"
     },
     {
       "id": "grey/arrow_basic_n",
@@ -2669,7 +2839,8 @@
         "basic",
         "n",
         "up"
-      ]
+      ],
+      "family": "arrows/arrow_basic_n"
     },
     {
       "id": "grey/arrow_basic_n_small",
@@ -2686,7 +2857,8 @@
         "n",
         "small",
         "up"
-      ]
+      ],
+      "family": "arrows/arrow_basic_n_small"
     },
     {
       "id": "grey/arrow_basic_s",
@@ -2702,7 +2874,8 @@
         "basic",
         "s",
         "down"
-      ]
+      ],
+      "family": "arrows/arrow_basic_s"
     },
     {
       "id": "grey/arrow_basic_s_small",
@@ -2719,7 +2892,8 @@
         "s",
         "small",
         "down"
-      ]
+      ],
+      "family": "arrows/arrow_basic_s_small"
     },
     {
       "id": "grey/arrow_basic_w",
@@ -2735,7 +2909,8 @@
         "basic",
         "w",
         "left"
-      ]
+      ],
+      "family": "arrows/arrow_basic_w"
     },
     {
       "id": "grey/arrow_basic_w_small",
@@ -2752,7 +2927,8 @@
         "w",
         "small",
         "left"
-      ]
+      ],
+      "family": "arrows/arrow_basic_w_small"
     },
     {
       "id": "grey/arrow_decorative_e",
@@ -2768,7 +2944,8 @@
         "decorative",
         "e",
         "right"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_e"
     },
     {
       "id": "grey/arrow_decorative_e_small",
@@ -2785,7 +2962,8 @@
         "e",
         "small",
         "right"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_e_small"
     },
     {
       "id": "grey/arrow_decorative_n",
@@ -2801,7 +2979,8 @@
         "decorative",
         "n",
         "up"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_n"
     },
     {
       "id": "grey/arrow_decorative_n_small",
@@ -2818,7 +2997,8 @@
         "n",
         "small",
         "up"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_n_small"
     },
     {
       "id": "grey/arrow_decorative_s",
@@ -2834,7 +3014,8 @@
         "decorative",
         "s",
         "down"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_s"
     },
     {
       "id": "grey/arrow_decorative_s_small",
@@ -2851,7 +3032,8 @@
         "s",
         "small",
         "down"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_s_small"
     },
     {
       "id": "grey/arrow_decorative_w",
@@ -2867,7 +3049,8 @@
         "decorative",
         "w",
         "left"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_w"
     },
     {
       "id": "grey/arrow_decorative_w_small",
@@ -2884,7 +3067,8 @@
         "w",
         "small",
         "left"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_w_small"
     },
     {
       "id": "grey/button_rectangle_border",
@@ -2899,7 +3083,8 @@
         "button",
         "rectangle",
         "border"
-      ]
+      ],
+      "family": "buttons/button_rectangle_border"
     },
     {
       "id": "grey/button_rectangle_depth_border",
@@ -2915,7 +3100,8 @@
         "rectangle",
         "depth",
         "border"
-      ]
+      ],
+      "family": "buttons/button_rectangle_depth_border"
     },
     {
       "id": "grey/button_rectangle_depth_flat",
@@ -2931,7 +3117,8 @@
         "rectangle",
         "depth",
         "flat"
-      ]
+      ],
+      "family": "buttons/button_rectangle_depth_flat"
     },
     {
       "id": "grey/button_rectangle_depth_gloss",
@@ -2947,7 +3134,8 @@
         "rectangle",
         "depth",
         "gloss"
-      ]
+      ],
+      "family": "buttons/button_rectangle_depth_gloss"
     },
     {
       "id": "grey/button_rectangle_depth_gradient",
@@ -2963,7 +3151,8 @@
         "rectangle",
         "depth",
         "gradient"
-      ]
+      ],
+      "family": "buttons/button_rectangle_depth_gradient"
     },
     {
       "id": "grey/button_rectangle_depth_line",
@@ -2979,7 +3168,8 @@
         "rectangle",
         "depth",
         "line"
-      ]
+      ],
+      "family": "buttons/button_rectangle_depth_line"
     },
     {
       "id": "grey/button_rectangle_flat",
@@ -2994,7 +3184,8 @@
         "button",
         "rectangle",
         "flat"
-      ]
+      ],
+      "family": "buttons/button_rectangle_flat"
     },
     {
       "id": "grey/button_rectangle_gloss",
@@ -3009,7 +3200,8 @@
         "button",
         "rectangle",
         "gloss"
-      ]
+      ],
+      "family": "buttons/button_rectangle_gloss"
     },
     {
       "id": "grey/button_rectangle_gradient",
@@ -3024,7 +3216,8 @@
         "button",
         "rectangle",
         "gradient"
-      ]
+      ],
+      "family": "buttons/button_rectangle_gradient"
     },
     {
       "id": "grey/button_rectangle_line",
@@ -3039,7 +3232,8 @@
         "button",
         "rectangle",
         "line"
-      ]
+      ],
+      "family": "buttons/button_rectangle_line"
     },
     {
       "id": "grey/button_round_border",
@@ -3054,7 +3248,8 @@
         "button",
         "round",
         "border"
-      ]
+      ],
+      "family": "buttons/button_round_border"
     },
     {
       "id": "grey/button_round_depth_border",
@@ -3070,7 +3265,8 @@
         "round",
         "depth",
         "border"
-      ]
+      ],
+      "family": "buttons/button_round_depth_border"
     },
     {
       "id": "grey/button_round_depth_flat",
@@ -3086,7 +3282,8 @@
         "round",
         "depth",
         "flat"
-      ]
+      ],
+      "family": "buttons/button_round_depth_flat"
     },
     {
       "id": "grey/button_round_depth_gloss",
@@ -3102,7 +3299,8 @@
         "round",
         "depth",
         "gloss"
-      ]
+      ],
+      "family": "buttons/button_round_depth_gloss"
     },
     {
       "id": "grey/button_round_depth_gradient",
@@ -3118,7 +3316,8 @@
         "round",
         "depth",
         "gradient"
-      ]
+      ],
+      "family": "buttons/button_round_depth_gradient"
     },
     {
       "id": "grey/button_round_depth_line",
@@ -3134,7 +3333,8 @@
         "round",
         "depth",
         "line"
-      ]
+      ],
+      "family": "buttons/button_round_depth_line"
     },
     {
       "id": "grey/button_round_flat",
@@ -3149,7 +3349,8 @@
         "button",
         "round",
         "flat"
-      ]
+      ],
+      "family": "buttons/button_round_flat"
     },
     {
       "id": "grey/button_round_gloss",
@@ -3164,7 +3365,8 @@
         "button",
         "round",
         "gloss"
-      ]
+      ],
+      "family": "buttons/button_round_gloss"
     },
     {
       "id": "grey/button_round_gradient",
@@ -3179,7 +3381,8 @@
         "button",
         "round",
         "gradient"
-      ]
+      ],
+      "family": "buttons/button_round_gradient"
     },
     {
       "id": "grey/button_round_line",
@@ -3194,7 +3397,8 @@
         "button",
         "round",
         "line"
-      ]
+      ],
+      "family": "buttons/button_round_line"
     },
     {
       "id": "grey/button_square_border",
@@ -3209,7 +3413,8 @@
         "button",
         "square",
         "border"
-      ]
+      ],
+      "family": "buttons/button_square_border"
     },
     {
       "id": "grey/button_square_depth_border",
@@ -3225,7 +3430,8 @@
         "square",
         "depth",
         "border"
-      ]
+      ],
+      "family": "buttons/button_square_depth_border"
     },
     {
       "id": "grey/button_square_depth_flat",
@@ -3241,7 +3447,8 @@
         "square",
         "depth",
         "flat"
-      ]
+      ],
+      "family": "buttons/button_square_depth_flat"
     },
     {
       "id": "grey/button_square_depth_gloss",
@@ -3257,7 +3464,8 @@
         "square",
         "depth",
         "gloss"
-      ]
+      ],
+      "family": "buttons/button_square_depth_gloss"
     },
     {
       "id": "grey/button_square_depth_gradient",
@@ -3273,7 +3481,8 @@
         "square",
         "depth",
         "gradient"
-      ]
+      ],
+      "family": "buttons/button_square_depth_gradient"
     },
     {
       "id": "grey/button_square_depth_line",
@@ -3289,7 +3498,8 @@
         "square",
         "depth",
         "line"
-      ]
+      ],
+      "family": "buttons/button_square_depth_line"
     },
     {
       "id": "grey/button_square_flat",
@@ -3304,7 +3514,8 @@
         "button",
         "square",
         "flat"
-      ]
+      ],
+      "family": "buttons/button_square_flat"
     },
     {
       "id": "grey/button_square_gloss",
@@ -3319,7 +3530,8 @@
         "button",
         "square",
         "gloss"
-      ]
+      ],
+      "family": "buttons/button_square_gloss"
     },
     {
       "id": "grey/button_square_gradient",
@@ -3334,7 +3546,8 @@
         "button",
         "square",
         "gradient"
-      ]
+      ],
+      "family": "buttons/button_square_gradient"
     },
     {
       "id": "grey/button_square_line",
@@ -3349,7 +3562,8 @@
         "button",
         "square",
         "line"
-      ]
+      ],
+      "family": "buttons/button_square_line"
     },
     {
       "id": "grey/check_round_color",
@@ -3364,7 +3578,8 @@
         "check",
         "round",
         "color"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_round_color"
     },
     {
       "id": "grey/check_round_grey",
@@ -3378,7 +3593,8 @@
         "grey",
         "check",
         "round"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_round_grey"
     },
     {
       "id": "grey/check_round_grey_circle",
@@ -3393,7 +3609,8 @@
         "check",
         "round",
         "circle"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_round_grey_circle"
     },
     {
       "id": "grey/check_round_round_circle",
@@ -3408,7 +3625,8 @@
         "check",
         "round",
         "circle"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_round_round_circle"
     },
     {
       "id": "grey/check_square_color",
@@ -3423,7 +3641,8 @@
         "check",
         "square",
         "color"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_color"
     },
     {
       "id": "grey/check_square_color_checkmark",
@@ -3439,7 +3658,8 @@
         "square",
         "color",
         "checkmark"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_color_checkmark"
     },
     {
       "id": "grey/check_square_color_cross",
@@ -3455,7 +3675,8 @@
         "square",
         "color",
         "cross"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_color_cross"
     },
     {
       "id": "grey/check_square_color_square",
@@ -3470,7 +3691,8 @@
         "check",
         "square",
         "color"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_color_square"
     },
     {
       "id": "grey/check_square_grey",
@@ -3484,7 +3706,8 @@
         "grey",
         "check",
         "square"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_grey"
     },
     {
       "id": "grey/check_square_grey_checkmark",
@@ -3499,7 +3722,8 @@
         "check",
         "square",
         "checkmark"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_grey_checkmark"
     },
     {
       "id": "grey/check_square_grey_cross",
@@ -3514,7 +3738,8 @@
         "check",
         "square",
         "cross"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_grey_cross"
     },
     {
       "id": "grey/check_square_grey_square",
@@ -3528,7 +3753,8 @@
         "grey",
         "check",
         "square"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_grey_square"
     },
     {
       "id": "grey/icon_checkmark",
@@ -3542,7 +3768,8 @@
         "grey",
         "icon",
         "checkmark"
-      ]
+      ],
+      "family": "icons/icon_checkmark"
     },
     {
       "id": "grey/icon_circle",
@@ -3556,7 +3783,8 @@
         "grey",
         "icon",
         "circle"
-      ]
+      ],
+      "family": "icons/icon_circle"
     },
     {
       "id": "grey/icon_cross",
@@ -3570,7 +3798,8 @@
         "grey",
         "icon",
         "cross"
-      ]
+      ],
+      "family": "icons/icon_cross"
     },
     {
       "id": "grey/icon_outline_checkmark",
@@ -3585,7 +3814,8 @@
         "icon",
         "outline",
         "checkmark"
-      ]
+      ],
+      "family": "icons/icon_outline_checkmark"
     },
     {
       "id": "grey/icon_outline_circle",
@@ -3600,7 +3830,8 @@
         "icon",
         "outline",
         "circle"
-      ]
+      ],
+      "family": "icons/icon_outline_circle"
     },
     {
       "id": "grey/icon_outline_cross",
@@ -3615,7 +3846,8 @@
         "icon",
         "outline",
         "cross"
-      ]
+      ],
+      "family": "icons/icon_outline_cross"
     },
     {
       "id": "grey/icon_outline_square",
@@ -3630,7 +3862,8 @@
         "icon",
         "outline",
         "square"
-      ]
+      ],
+      "family": "icons/icon_outline_square"
     },
     {
       "id": "grey/icon_square",
@@ -3644,7 +3877,8 @@
         "grey",
         "icon",
         "square"
-      ]
+      ],
+      "family": "icons/icon_square"
     },
     {
       "id": "grey/slide_hangle",
@@ -3659,7 +3893,8 @@
         "slide",
         "hangle",
         "handle"
-      ]
+      ],
+      "family": "sliders/slide_hangle"
     },
     {
       "id": "grey/slide_horizontal_color",
@@ -3674,7 +3909,8 @@
         "slide",
         "horizontal",
         "color"
-      ]
+      ],
+      "family": "sliders/slide_horizontal_color"
     },
     {
       "id": "grey/slide_horizontal_color_section",
@@ -3690,7 +3926,8 @@
         "horizontal",
         "color",
         "section"
-      ]
+      ],
+      "family": "sliders/slide_horizontal_color_section"
     },
     {
       "id": "grey/slide_horizontal_color_section_wide",
@@ -3707,7 +3944,8 @@
         "color",
         "section",
         "wide"
-      ]
+      ],
+      "family": "sliders/slide_horizontal_color_section_wide"
     },
     {
       "id": "grey/slide_horizontal_grey",
@@ -3721,7 +3959,8 @@
         "grey",
         "slide",
         "horizontal"
-      ]
+      ],
+      "family": "sliders/slide_horizontal_grey"
     },
     {
       "id": "grey/slide_horizontal_grey_section",
@@ -3736,7 +3975,8 @@
         "slide",
         "horizontal",
         "section"
-      ]
+      ],
+      "family": "sliders/slide_horizontal_grey_section"
     },
     {
       "id": "grey/slide_horizontal_grey_section_wide",
@@ -3752,7 +3992,8 @@
         "horizontal",
         "section",
         "wide"
-      ]
+      ],
+      "family": "sliders/slide_horizontal_grey_section_wide"
     },
     {
       "id": "grey/slide_vertical_color",
@@ -3767,7 +4008,8 @@
         "slide",
         "vertical",
         "color"
-      ]
+      ],
+      "family": "sliders/slide_vertical_color"
     },
     {
       "id": "grey/slide_vertical_color_section",
@@ -3783,7 +4025,8 @@
         "vertical",
         "color",
         "section"
-      ]
+      ],
+      "family": "sliders/slide_vertical_color_section"
     },
     {
       "id": "grey/slide_vertical_color_section_wide",
@@ -3800,7 +4043,8 @@
         "color",
         "section",
         "wide"
-      ]
+      ],
+      "family": "sliders/slide_vertical_color_section_wide"
     },
     {
       "id": "grey/slide_vertical_grey",
@@ -3814,7 +4058,8 @@
         "grey",
         "slide",
         "vertical"
-      ]
+      ],
+      "family": "sliders/slide_vertical_grey"
     },
     {
       "id": "grey/slide_vertical_grey_section",
@@ -3829,7 +4074,8 @@
         "slide",
         "vertical",
         "section"
-      ]
+      ],
+      "family": "sliders/slide_vertical_grey_section"
     },
     {
       "id": "grey/slide_vertical_grey_section_wide",
@@ -3845,7 +4091,8 @@
         "vertical",
         "section",
         "wide"
-      ]
+      ],
+      "family": "sliders/slide_vertical_grey_section_wide"
     },
     {
       "id": "grey/star",
@@ -3858,7 +4105,8 @@
       "tags": [
         "grey",
         "star"
-      ]
+      ],
+      "family": "stars/star"
     },
     {
       "id": "grey/star_outline",
@@ -3872,7 +4120,8 @@
         "grey",
         "star",
         "outline"
-      ]
+      ],
+      "family": "stars/star_outline"
     },
     {
       "id": "grey/star_outline_depth",
@@ -3887,7 +4136,8 @@
         "star",
         "outline",
         "depth"
-      ]
+      ],
+      "family": "stars/star_outline_depth"
     },
     {
       "id": "red/arrow_basic_e",
@@ -3903,7 +4153,8 @@
         "basic",
         "e",
         "right"
-      ]
+      ],
+      "family": "arrows/arrow_basic_e"
     },
     {
       "id": "red/arrow_basic_e_small",
@@ -3920,7 +4171,8 @@
         "e",
         "small",
         "right"
-      ]
+      ],
+      "family": "arrows/arrow_basic_e_small"
     },
     {
       "id": "red/arrow_basic_n",
@@ -3936,7 +4188,8 @@
         "basic",
         "n",
         "up"
-      ]
+      ],
+      "family": "arrows/arrow_basic_n"
     },
     {
       "id": "red/arrow_basic_n_small",
@@ -3953,7 +4206,8 @@
         "n",
         "small",
         "up"
-      ]
+      ],
+      "family": "arrows/arrow_basic_n_small"
     },
     {
       "id": "red/arrow_basic_s",
@@ -3969,7 +4223,8 @@
         "basic",
         "s",
         "down"
-      ]
+      ],
+      "family": "arrows/arrow_basic_s"
     },
     {
       "id": "red/arrow_basic_s_small",
@@ -3986,7 +4241,8 @@
         "s",
         "small",
         "down"
-      ]
+      ],
+      "family": "arrows/arrow_basic_s_small"
     },
     {
       "id": "red/arrow_basic_w",
@@ -4002,7 +4258,8 @@
         "basic",
         "w",
         "left"
-      ]
+      ],
+      "family": "arrows/arrow_basic_w"
     },
     {
       "id": "red/arrow_basic_w_small",
@@ -4019,7 +4276,8 @@
         "w",
         "small",
         "left"
-      ]
+      ],
+      "family": "arrows/arrow_basic_w_small"
     },
     {
       "id": "red/arrow_decorative_e",
@@ -4035,7 +4293,8 @@
         "decorative",
         "e",
         "right"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_e"
     },
     {
       "id": "red/arrow_decorative_e_small",
@@ -4052,7 +4311,8 @@
         "e",
         "small",
         "right"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_e_small"
     },
     {
       "id": "red/arrow_decorative_n",
@@ -4068,7 +4328,8 @@
         "decorative",
         "n",
         "up"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_n"
     },
     {
       "id": "red/arrow_decorative_n_small",
@@ -4085,7 +4346,8 @@
         "n",
         "small",
         "up"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_n_small"
     },
     {
       "id": "red/arrow_decorative_s",
@@ -4101,7 +4363,8 @@
         "decorative",
         "s",
         "down"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_s"
     },
     {
       "id": "red/arrow_decorative_s_small",
@@ -4118,7 +4381,8 @@
         "s",
         "small",
         "down"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_s_small"
     },
     {
       "id": "red/arrow_decorative_w",
@@ -4134,7 +4398,8 @@
         "decorative",
         "w",
         "left"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_w"
     },
     {
       "id": "red/arrow_decorative_w_small",
@@ -4151,7 +4416,8 @@
         "w",
         "small",
         "left"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_w_small"
     },
     {
       "id": "red/button_rectangle_border",
@@ -4166,7 +4432,8 @@
         "button",
         "rectangle",
         "border"
-      ]
+      ],
+      "family": "buttons/button_rectangle_border"
     },
     {
       "id": "red/button_rectangle_depth_border",
@@ -4182,7 +4449,8 @@
         "rectangle",
         "depth",
         "border"
-      ]
+      ],
+      "family": "buttons/button_rectangle_depth_border"
     },
     {
       "id": "red/button_rectangle_depth_flat",
@@ -4198,7 +4466,8 @@
         "rectangle",
         "depth",
         "flat"
-      ]
+      ],
+      "family": "buttons/button_rectangle_depth_flat"
     },
     {
       "id": "red/button_rectangle_depth_gloss",
@@ -4214,7 +4483,8 @@
         "rectangle",
         "depth",
         "gloss"
-      ]
+      ],
+      "family": "buttons/button_rectangle_depth_gloss"
     },
     {
       "id": "red/button_rectangle_depth_gradient",
@@ -4230,7 +4500,8 @@
         "rectangle",
         "depth",
         "gradient"
-      ]
+      ],
+      "family": "buttons/button_rectangle_depth_gradient"
     },
     {
       "id": "red/button_rectangle_depth_line",
@@ -4246,7 +4517,8 @@
         "rectangle",
         "depth",
         "line"
-      ]
+      ],
+      "family": "buttons/button_rectangle_depth_line"
     },
     {
       "id": "red/button_rectangle_flat",
@@ -4261,7 +4533,8 @@
         "button",
         "rectangle",
         "flat"
-      ]
+      ],
+      "family": "buttons/button_rectangle_flat"
     },
     {
       "id": "red/button_rectangle_gloss",
@@ -4276,7 +4549,8 @@
         "button",
         "rectangle",
         "gloss"
-      ]
+      ],
+      "family": "buttons/button_rectangle_gloss"
     },
     {
       "id": "red/button_rectangle_gradient",
@@ -4291,7 +4565,8 @@
         "button",
         "rectangle",
         "gradient"
-      ]
+      ],
+      "family": "buttons/button_rectangle_gradient"
     },
     {
       "id": "red/button_rectangle_line",
@@ -4306,7 +4581,8 @@
         "button",
         "rectangle",
         "line"
-      ]
+      ],
+      "family": "buttons/button_rectangle_line"
     },
     {
       "id": "red/button_round_border",
@@ -4321,7 +4597,8 @@
         "button",
         "round",
         "border"
-      ]
+      ],
+      "family": "buttons/button_round_border"
     },
     {
       "id": "red/button_round_depth_border",
@@ -4337,7 +4614,8 @@
         "round",
         "depth",
         "border"
-      ]
+      ],
+      "family": "buttons/button_round_depth_border"
     },
     {
       "id": "red/button_round_depth_flat",
@@ -4353,7 +4631,8 @@
         "round",
         "depth",
         "flat"
-      ]
+      ],
+      "family": "buttons/button_round_depth_flat"
     },
     {
       "id": "red/button_round_depth_gloss",
@@ -4369,7 +4648,8 @@
         "round",
         "depth",
         "gloss"
-      ]
+      ],
+      "family": "buttons/button_round_depth_gloss"
     },
     {
       "id": "red/button_round_depth_gradient",
@@ -4385,7 +4665,8 @@
         "round",
         "depth",
         "gradient"
-      ]
+      ],
+      "family": "buttons/button_round_depth_gradient"
     },
     {
       "id": "red/button_round_depth_line",
@@ -4401,7 +4682,8 @@
         "round",
         "depth",
         "line"
-      ]
+      ],
+      "family": "buttons/button_round_depth_line"
     },
     {
       "id": "red/button_round_flat",
@@ -4416,7 +4698,8 @@
         "button",
         "round",
         "flat"
-      ]
+      ],
+      "family": "buttons/button_round_flat"
     },
     {
       "id": "red/button_round_gloss",
@@ -4431,7 +4714,8 @@
         "button",
         "round",
         "gloss"
-      ]
+      ],
+      "family": "buttons/button_round_gloss"
     },
     {
       "id": "red/button_round_gradient",
@@ -4446,7 +4730,8 @@
         "button",
         "round",
         "gradient"
-      ]
+      ],
+      "family": "buttons/button_round_gradient"
     },
     {
       "id": "red/button_round_line",
@@ -4461,7 +4746,8 @@
         "button",
         "round",
         "line"
-      ]
+      ],
+      "family": "buttons/button_round_line"
     },
     {
       "id": "red/button_square_border",
@@ -4476,7 +4762,8 @@
         "button",
         "square",
         "border"
-      ]
+      ],
+      "family": "buttons/button_square_border"
     },
     {
       "id": "red/button_square_depth_border",
@@ -4492,7 +4779,8 @@
         "square",
         "depth",
         "border"
-      ]
+      ],
+      "family": "buttons/button_square_depth_border"
     },
     {
       "id": "red/button_square_depth_flat",
@@ -4508,7 +4796,8 @@
         "square",
         "depth",
         "flat"
-      ]
+      ],
+      "family": "buttons/button_square_depth_flat"
     },
     {
       "id": "red/button_square_depth_gloss",
@@ -4524,7 +4813,8 @@
         "square",
         "depth",
         "gloss"
-      ]
+      ],
+      "family": "buttons/button_square_depth_gloss"
     },
     {
       "id": "red/button_square_depth_gradient",
@@ -4540,7 +4830,8 @@
         "square",
         "depth",
         "gradient"
-      ]
+      ],
+      "family": "buttons/button_square_depth_gradient"
     },
     {
       "id": "red/button_square_depth_line",
@@ -4556,7 +4847,8 @@
         "square",
         "depth",
         "line"
-      ]
+      ],
+      "family": "buttons/button_square_depth_line"
     },
     {
       "id": "red/button_square_flat",
@@ -4571,7 +4863,8 @@
         "button",
         "square",
         "flat"
-      ]
+      ],
+      "family": "buttons/button_square_flat"
     },
     {
       "id": "red/button_square_gloss",
@@ -4586,7 +4879,8 @@
         "button",
         "square",
         "gloss"
-      ]
+      ],
+      "family": "buttons/button_square_gloss"
     },
     {
       "id": "red/button_square_gradient",
@@ -4601,7 +4895,8 @@
         "button",
         "square",
         "gradient"
-      ]
+      ],
+      "family": "buttons/button_square_gradient"
     },
     {
       "id": "red/button_square_line",
@@ -4616,7 +4911,8 @@
         "button",
         "square",
         "line"
-      ]
+      ],
+      "family": "buttons/button_square_line"
     },
     {
       "id": "red/check_round_color",
@@ -4631,7 +4927,8 @@
         "check",
         "round",
         "color"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_round_color"
     },
     {
       "id": "red/check_round_grey_circle",
@@ -4647,7 +4944,8 @@
         "round",
         "grey",
         "circle"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_round_grey_circle"
     },
     {
       "id": "red/check_round_round_circle",
@@ -4662,7 +4960,8 @@
         "check",
         "round",
         "circle"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_round_round_circle"
     },
     {
       "id": "red/check_square_color",
@@ -4677,7 +4976,8 @@
         "check",
         "square",
         "color"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_color"
     },
     {
       "id": "red/check_square_color_checkmark",
@@ -4693,7 +4993,8 @@
         "square",
         "color",
         "checkmark"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_color_checkmark"
     },
     {
       "id": "red/check_square_color_cross",
@@ -4709,7 +5010,8 @@
         "square",
         "color",
         "cross"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_color_cross"
     },
     {
       "id": "red/check_square_color_square",
@@ -4724,7 +5026,8 @@
         "check",
         "square",
         "color"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_color_square"
     },
     {
       "id": "red/check_square_grey_checkmark",
@@ -4740,7 +5043,8 @@
         "square",
         "grey",
         "checkmark"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_grey_checkmark"
     },
     {
       "id": "red/check_square_grey_cross",
@@ -4756,7 +5060,8 @@
         "square",
         "grey",
         "cross"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_grey_cross"
     },
     {
       "id": "red/check_square_grey_square",
@@ -4771,7 +5076,8 @@
         "check",
         "square",
         "grey"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_grey_square"
     },
     {
       "id": "red/icon_checkmark",
@@ -4785,7 +5091,8 @@
         "red",
         "icon",
         "checkmark"
-      ]
+      ],
+      "family": "icons/icon_checkmark"
     },
     {
       "id": "red/icon_circle",
@@ -4799,7 +5106,8 @@
         "red",
         "icon",
         "circle"
-      ]
+      ],
+      "family": "icons/icon_circle"
     },
     {
       "id": "red/icon_cross",
@@ -4813,7 +5121,8 @@
         "red",
         "icon",
         "cross"
-      ]
+      ],
+      "family": "icons/icon_cross"
     },
     {
       "id": "red/icon_outline_checkmark",
@@ -4828,7 +5137,8 @@
         "icon",
         "outline",
         "checkmark"
-      ]
+      ],
+      "family": "icons/icon_outline_checkmark"
     },
     {
       "id": "red/icon_outline_circle",
@@ -4843,7 +5153,8 @@
         "icon",
         "outline",
         "circle"
-      ]
+      ],
+      "family": "icons/icon_outline_circle"
     },
     {
       "id": "red/icon_outline_cross",
@@ -4858,7 +5169,8 @@
         "icon",
         "outline",
         "cross"
-      ]
+      ],
+      "family": "icons/icon_outline_cross"
     },
     {
       "id": "red/icon_outline_square",
@@ -4873,7 +5185,8 @@
         "icon",
         "outline",
         "square"
-      ]
+      ],
+      "family": "icons/icon_outline_square"
     },
     {
       "id": "red/icon_square",
@@ -4887,7 +5200,8 @@
         "red",
         "icon",
         "square"
-      ]
+      ],
+      "family": "icons/icon_square"
     },
     {
       "id": "red/slide_hangle",
@@ -4902,7 +5216,8 @@
         "slide",
         "hangle",
         "handle"
-      ]
+      ],
+      "family": "sliders/slide_hangle"
     },
     {
       "id": "red/slide_horizontal_color",
@@ -4917,7 +5232,8 @@
         "slide",
         "horizontal",
         "color"
-      ]
+      ],
+      "family": "sliders/slide_horizontal_color"
     },
     {
       "id": "red/slide_horizontal_color_section",
@@ -4933,7 +5249,8 @@
         "horizontal",
         "color",
         "section"
-      ]
+      ],
+      "family": "sliders/slide_horizontal_color_section"
     },
     {
       "id": "red/slide_horizontal_color_section_wide",
@@ -4950,7 +5267,8 @@
         "color",
         "section",
         "wide"
-      ]
+      ],
+      "family": "sliders/slide_horizontal_color_section_wide"
     },
     {
       "id": "red/slide_vertical_color",
@@ -4965,7 +5283,8 @@
         "slide",
         "vertical",
         "color"
-      ]
+      ],
+      "family": "sliders/slide_vertical_color"
     },
     {
       "id": "red/slide_vertical_color_section",
@@ -4981,7 +5300,8 @@
         "vertical",
         "color",
         "section"
-      ]
+      ],
+      "family": "sliders/slide_vertical_color_section"
     },
     {
       "id": "red/slide_vertical_color_section_wide",
@@ -4998,7 +5318,8 @@
         "color",
         "section",
         "wide"
-      ]
+      ],
+      "family": "sliders/slide_vertical_color_section_wide"
     },
     {
       "id": "red/star",
@@ -5011,7 +5332,8 @@
       "tags": [
         "red",
         "star"
-      ]
+      ],
+      "family": "stars/star"
     },
     {
       "id": "yellow/arrow_basic_e",
@@ -5027,7 +5349,8 @@
         "basic",
         "e",
         "right"
-      ]
+      ],
+      "family": "arrows/arrow_basic_e"
     },
     {
       "id": "yellow/arrow_basic_e_small",
@@ -5044,7 +5367,8 @@
         "e",
         "small",
         "right"
-      ]
+      ],
+      "family": "arrows/arrow_basic_e_small"
     },
     {
       "id": "yellow/arrow_basic_n",
@@ -5060,7 +5384,8 @@
         "basic",
         "n",
         "up"
-      ]
+      ],
+      "family": "arrows/arrow_basic_n"
     },
     {
       "id": "yellow/arrow_basic_n_small",
@@ -5077,7 +5402,8 @@
         "n",
         "small",
         "up"
-      ]
+      ],
+      "family": "arrows/arrow_basic_n_small"
     },
     {
       "id": "yellow/arrow_basic_s",
@@ -5093,7 +5419,8 @@
         "basic",
         "s",
         "down"
-      ]
+      ],
+      "family": "arrows/arrow_basic_s"
     },
     {
       "id": "yellow/arrow_basic_s_small",
@@ -5110,7 +5437,8 @@
         "s",
         "small",
         "down"
-      ]
+      ],
+      "family": "arrows/arrow_basic_s_small"
     },
     {
       "id": "yellow/arrow_basic_w",
@@ -5126,7 +5454,8 @@
         "basic",
         "w",
         "left"
-      ]
+      ],
+      "family": "arrows/arrow_basic_w"
     },
     {
       "id": "yellow/arrow_basic_w_small",
@@ -5143,7 +5472,8 @@
         "w",
         "small",
         "left"
-      ]
+      ],
+      "family": "arrows/arrow_basic_w_small"
     },
     {
       "id": "yellow/arrow_decorative_e",
@@ -5159,7 +5489,8 @@
         "decorative",
         "e",
         "right"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_e"
     },
     {
       "id": "yellow/arrow_decorative_e_small",
@@ -5176,7 +5507,8 @@
         "e",
         "small",
         "right"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_e_small"
     },
     {
       "id": "yellow/arrow_decorative_n",
@@ -5192,7 +5524,8 @@
         "decorative",
         "n",
         "up"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_n"
     },
     {
       "id": "yellow/arrow_decorative_n_small",
@@ -5209,7 +5542,8 @@
         "n",
         "small",
         "up"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_n_small"
     },
     {
       "id": "yellow/arrow_decorative_s",
@@ -5225,7 +5559,8 @@
         "decorative",
         "s",
         "down"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_s"
     },
     {
       "id": "yellow/arrow_decorative_s_small",
@@ -5242,7 +5577,8 @@
         "s",
         "small",
         "down"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_s_small"
     },
     {
       "id": "yellow/arrow_decorative_w",
@@ -5258,7 +5594,8 @@
         "decorative",
         "w",
         "left"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_w"
     },
     {
       "id": "yellow/arrow_decorative_w_small",
@@ -5275,7 +5612,8 @@
         "w",
         "small",
         "left"
-      ]
+      ],
+      "family": "arrows/arrow_decorative_w_small"
     },
     {
       "id": "yellow/button_rectangle_border",
@@ -5290,7 +5628,8 @@
         "button",
         "rectangle",
         "border"
-      ]
+      ],
+      "family": "buttons/button_rectangle_border"
     },
     {
       "id": "yellow/button_rectangle_depth_border",
@@ -5306,7 +5645,8 @@
         "rectangle",
         "depth",
         "border"
-      ]
+      ],
+      "family": "buttons/button_rectangle_depth_border"
     },
     {
       "id": "yellow/button_rectangle_depth_flat",
@@ -5322,7 +5662,8 @@
         "rectangle",
         "depth",
         "flat"
-      ]
+      ],
+      "family": "buttons/button_rectangle_depth_flat"
     },
     {
       "id": "yellow/button_rectangle_depth_gloss",
@@ -5338,7 +5679,8 @@
         "rectangle",
         "depth",
         "gloss"
-      ]
+      ],
+      "family": "buttons/button_rectangle_depth_gloss"
     },
     {
       "id": "yellow/button_rectangle_depth_gradient",
@@ -5354,7 +5696,8 @@
         "rectangle",
         "depth",
         "gradient"
-      ]
+      ],
+      "family": "buttons/button_rectangle_depth_gradient"
     },
     {
       "id": "yellow/button_rectangle_depth_line",
@@ -5370,7 +5713,8 @@
         "rectangle",
         "depth",
         "line"
-      ]
+      ],
+      "family": "buttons/button_rectangle_depth_line"
     },
     {
       "id": "yellow/button_rectangle_flat",
@@ -5385,7 +5729,8 @@
         "button",
         "rectangle",
         "flat"
-      ]
+      ],
+      "family": "buttons/button_rectangle_flat"
     },
     {
       "id": "yellow/button_rectangle_gloss",
@@ -5400,7 +5745,8 @@
         "button",
         "rectangle",
         "gloss"
-      ]
+      ],
+      "family": "buttons/button_rectangle_gloss"
     },
     {
       "id": "yellow/button_rectangle_gradient",
@@ -5415,7 +5761,8 @@
         "button",
         "rectangle",
         "gradient"
-      ]
+      ],
+      "family": "buttons/button_rectangle_gradient"
     },
     {
       "id": "yellow/button_rectangle_line",
@@ -5430,7 +5777,8 @@
         "button",
         "rectangle",
         "line"
-      ]
+      ],
+      "family": "buttons/button_rectangle_line"
     },
     {
       "id": "yellow/button_round_border",
@@ -5445,7 +5793,8 @@
         "button",
         "round",
         "border"
-      ]
+      ],
+      "family": "buttons/button_round_border"
     },
     {
       "id": "yellow/button_round_depth_border",
@@ -5461,7 +5810,8 @@
         "round",
         "depth",
         "border"
-      ]
+      ],
+      "family": "buttons/button_round_depth_border"
     },
     {
       "id": "yellow/button_round_depth_flat",
@@ -5477,7 +5827,8 @@
         "round",
         "depth",
         "flat"
-      ]
+      ],
+      "family": "buttons/button_round_depth_flat"
     },
     {
       "id": "yellow/button_round_depth_gloss",
@@ -5493,7 +5844,8 @@
         "round",
         "depth",
         "gloss"
-      ]
+      ],
+      "family": "buttons/button_round_depth_gloss"
     },
     {
       "id": "yellow/button_round_depth_gradient",
@@ -5509,7 +5861,8 @@
         "round",
         "depth",
         "gradient"
-      ]
+      ],
+      "family": "buttons/button_round_depth_gradient"
     },
     {
       "id": "yellow/button_round_depth_line",
@@ -5525,7 +5878,8 @@
         "round",
         "depth",
         "line"
-      ]
+      ],
+      "family": "buttons/button_round_depth_line"
     },
     {
       "id": "yellow/button_round_flat",
@@ -5540,7 +5894,8 @@
         "button",
         "round",
         "flat"
-      ]
+      ],
+      "family": "buttons/button_round_flat"
     },
     {
       "id": "yellow/button_round_gloss",
@@ -5555,7 +5910,8 @@
         "button",
         "round",
         "gloss"
-      ]
+      ],
+      "family": "buttons/button_round_gloss"
     },
     {
       "id": "yellow/button_round_gradient",
@@ -5570,7 +5926,8 @@
         "button",
         "round",
         "gradient"
-      ]
+      ],
+      "family": "buttons/button_round_gradient"
     },
     {
       "id": "yellow/button_round_line",
@@ -5585,7 +5942,8 @@
         "button",
         "round",
         "line"
-      ]
+      ],
+      "family": "buttons/button_round_line"
     },
     {
       "id": "yellow/button_square_border",
@@ -5600,7 +5958,8 @@
         "button",
         "square",
         "border"
-      ]
+      ],
+      "family": "buttons/button_square_border"
     },
     {
       "id": "yellow/button_square_depth_border",
@@ -5616,7 +5975,8 @@
         "square",
         "depth",
         "border"
-      ]
+      ],
+      "family": "buttons/button_square_depth_border"
     },
     {
       "id": "yellow/button_square_depth_flat",
@@ -5632,7 +5992,8 @@
         "square",
         "depth",
         "flat"
-      ]
+      ],
+      "family": "buttons/button_square_depth_flat"
     },
     {
       "id": "yellow/button_square_depth_gloss",
@@ -5648,7 +6009,8 @@
         "square",
         "depth",
         "gloss"
-      ]
+      ],
+      "family": "buttons/button_square_depth_gloss"
     },
     {
       "id": "yellow/button_square_depth_gradient",
@@ -5664,7 +6026,8 @@
         "square",
         "depth",
         "gradient"
-      ]
+      ],
+      "family": "buttons/button_square_depth_gradient"
     },
     {
       "id": "yellow/button_square_depth_line",
@@ -5680,7 +6043,8 @@
         "square",
         "depth",
         "line"
-      ]
+      ],
+      "family": "buttons/button_square_depth_line"
     },
     {
       "id": "yellow/button_square_flat",
@@ -5695,7 +6059,8 @@
         "button",
         "square",
         "flat"
-      ]
+      ],
+      "family": "buttons/button_square_flat"
     },
     {
       "id": "yellow/button_square_gloss",
@@ -5710,7 +6075,8 @@
         "button",
         "square",
         "gloss"
-      ]
+      ],
+      "family": "buttons/button_square_gloss"
     },
     {
       "id": "yellow/button_square_gradient",
@@ -5725,7 +6091,8 @@
         "button",
         "square",
         "gradient"
-      ]
+      ],
+      "family": "buttons/button_square_gradient"
     },
     {
       "id": "yellow/button_square_line",
@@ -5740,7 +6107,8 @@
         "button",
         "square",
         "line"
-      ]
+      ],
+      "family": "buttons/button_square_line"
     },
     {
       "id": "yellow/check_round_color",
@@ -5755,7 +6123,8 @@
         "check",
         "round",
         "color"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_round_color"
     },
     {
       "id": "yellow/check_round_grey_circle",
@@ -5771,7 +6140,8 @@
         "round",
         "grey",
         "circle"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_round_grey_circle"
     },
     {
       "id": "yellow/check_round_round_circle",
@@ -5786,7 +6156,8 @@
         "check",
         "round",
         "circle"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_round_round_circle"
     },
     {
       "id": "yellow/check_square_color",
@@ -5801,7 +6172,8 @@
         "check",
         "square",
         "color"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_color"
     },
     {
       "id": "yellow/check_square_color_checkmark",
@@ -5817,7 +6189,8 @@
         "square",
         "color",
         "checkmark"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_color_checkmark"
     },
     {
       "id": "yellow/check_square_color_cross",
@@ -5833,7 +6206,8 @@
         "square",
         "color",
         "cross"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_color_cross"
     },
     {
       "id": "yellow/check_square_color_square",
@@ -5848,7 +6222,8 @@
         "check",
         "square",
         "color"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_color_square"
     },
     {
       "id": "yellow/check_square_grey_checkmark",
@@ -5864,7 +6239,8 @@
         "square",
         "grey",
         "checkmark"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_grey_checkmark"
     },
     {
       "id": "yellow/check_square_grey_cross",
@@ -5880,7 +6256,8 @@
         "square",
         "grey",
         "cross"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_grey_cross"
     },
     {
       "id": "yellow/check_square_grey_square",
@@ -5895,7 +6272,8 @@
         "check",
         "square",
         "grey"
-      ]
+      ],
+      "family": "checkboxes-&-radio/check_square_grey_square"
     },
     {
       "id": "yellow/icon_checkmark",
@@ -5909,7 +6287,8 @@
         "yellow",
         "icon",
         "checkmark"
-      ]
+      ],
+      "family": "icons/icon_checkmark"
     },
     {
       "id": "yellow/icon_circle",
@@ -5923,7 +6302,8 @@
         "yellow",
         "icon",
         "circle"
-      ]
+      ],
+      "family": "icons/icon_circle"
     },
     {
       "id": "yellow/icon_cross",
@@ -5937,7 +6317,8 @@
         "yellow",
         "icon",
         "cross"
-      ]
+      ],
+      "family": "icons/icon_cross"
     },
     {
       "id": "yellow/icon_outline_checkmark",
@@ -5952,7 +6333,8 @@
         "icon",
         "outline",
         "checkmark"
-      ]
+      ],
+      "family": "icons/icon_outline_checkmark"
     },
     {
       "id": "yellow/icon_outline_circle",
@@ -5967,7 +6349,8 @@
         "icon",
         "outline",
         "circle"
-      ]
+      ],
+      "family": "icons/icon_outline_circle"
     },
     {
       "id": "yellow/icon_outline_cross",
@@ -5982,7 +6365,8 @@
         "icon",
         "outline",
         "cross"
-      ]
+      ],
+      "family": "icons/icon_outline_cross"
     },
     {
       "id": "yellow/icon_outline_square",
@@ -5997,7 +6381,8 @@
         "icon",
         "outline",
         "square"
-      ]
+      ],
+      "family": "icons/icon_outline_square"
     },
     {
       "id": "yellow/icon_square",
@@ -6011,7 +6396,8 @@
         "yellow",
         "icon",
         "square"
-      ]
+      ],
+      "family": "icons/icon_square"
     },
     {
       "id": "yellow/slide_hangle",
@@ -6026,7 +6412,8 @@
         "slide",
         "hangle",
         "handle"
-      ]
+      ],
+      "family": "sliders/slide_hangle"
     },
     {
       "id": "yellow/slide_horizontal_color",
@@ -6041,7 +6428,8 @@
         "slide",
         "horizontal",
         "color"
-      ]
+      ],
+      "family": "sliders/slide_horizontal_color"
     },
     {
       "id": "yellow/slide_horizontal_color_section",
@@ -6057,7 +6445,8 @@
         "horizontal",
         "color",
         "section"
-      ]
+      ],
+      "family": "sliders/slide_horizontal_color_section"
     },
     {
       "id": "yellow/slide_horizontal_color_section_wide",
@@ -6074,7 +6463,8 @@
         "color",
         "section",
         "wide"
-      ]
+      ],
+      "family": "sliders/slide_horizontal_color_section_wide"
     },
     {
       "id": "yellow/slide_vertical_color",
@@ -6089,7 +6479,8 @@
         "slide",
         "vertical",
         "color"
-      ]
+      ],
+      "family": "sliders/slide_vertical_color"
     },
     {
       "id": "yellow/slide_vertical_color_section",
@@ -6105,7 +6496,8 @@
         "vertical",
         "color",
         "section"
-      ]
+      ],
+      "family": "sliders/slide_vertical_color_section"
     },
     {
       "id": "yellow/slide_vertical_color_section_wide",
@@ -6122,7 +6514,8 @@
         "color",
         "section",
         "wide"
-      ]
+      ],
+      "family": "sliders/slide_vertical_color_section_wide"
     },
     {
       "id": "yellow/star",
@@ -6135,7 +6528,8 @@
       "tags": [
         "yellow",
         "star"
-      ]
+      ],
+      "family": "stars/star"
     }
   ],
   "description": "Buttons, controls, icons and other interface artwork in six color groups."

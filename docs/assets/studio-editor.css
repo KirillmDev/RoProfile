@@ -856,3 +856,31 @@ body.roprofile-workspace-open{overflow:hidden;overscroll-behavior:none}
  border-radius:var(--editor-corner);
  padding:6px;
 }
+
+#ui-editor-workbench .ui-editor-panel:has(.ui-editor-property-scroll){
+ display:flex;flex-direction:column;overflow:hidden;min-height:0;
+}
+#ui-editor-workbench .ui-editor-property-controls{position:static;flex:none;padding-block:2px 6px}
+.ui-editor-property-scroll{min-height:0;overflow:auto;overscroll-behavior:contain;scrollbar-width:thin}
+.ui-editor-property-scroll #ui-editor-inspector .ui-editor-fields>label,
+.ui-editor-property-scroll #ui-editor-inspector .ui-editor-fields>.ui-editor-color-field{border-bottom-color:transparent}
+.ui-editor-property-scroll #ui-editor-inspector .ui-editor-fields>label:hover{background:var(--editor-hover)}
+.ui-editor-property-scroll #ui-editor-inspector details>summary{border-bottom:0;color:var(--text)}
+#ui-editor-workbench .ui-editor-asset-library{
+ width:min(900px,calc(100vw - 20px));max-height:min(740px,calc(100dvh - 24px));overflow:hidden
+}
+#ui-editor-workbench .ui-editor-asset-library[open]{
+ display:grid;grid-template-rows:auto auto auto minmax(0,1fr) auto;height:min(680px,calc(100dvh - 24px))
+}
+.ui-library-content{display:flex;min-height:0;gap:var(--editor-gap)}
+.ui-library-grid{min-width:0;flex:1;overflow:auto;scrollbar-width:thin;overscroll-behavior:contain}
+.ui-library-filters{gap:6px;align-items:end}
+.ui-library-filters strong{flex:1;min-width:12em}
+.ui-library-filters label{font-size:.85em}
+.ui-library-detail{display:grid;align-content:start;align-items:start;width:min(32%,220px);overflow:auto;margin:0;padding:8px;border-inline-start:1px solid var(--editor-divider)}
+.ui-library-detail[hidden]{display:none}
+.ui-library-detail img{width:100%;height:96px}
+.ui-library-status{padding-top:5px;color:var(--muted)}
+#ui-editor-workbench .ui-library-results .ui-library-card{height:112px;grid-template-rows:62px 2.7em;gap:4px;overflow:hidden}
+.ui-library-card span:not(.rp-tool-icon){display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden}
+@media(max-width:600px){.ui-library-content{flex-direction:column}.ui-library-detail{width:auto;max-height:42%;border-inline:0;border-top:1px solid var(--editor-divider)}}

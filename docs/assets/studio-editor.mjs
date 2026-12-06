@@ -1,5 +1,5 @@
 import {createEditorControls} from "./studio-editor-controls.mjs?v=1";
-import {createAssetLibrary,loadEditorLibrary,packagedImage} from "./studio-editor-library.mjs?v=2";
+import {createAssetLibrary,loadEditorLibrary,packagedImage} from "./studio-editor-library.mjs?v=3";
 import {parseImageAsset,thumbnailLoader,readAssetCatalog,imageApiOrigin} from "./studio-editor-images.mjs?v=3";
 import {layoutSchemas,nodeLayout,layoutBoxes} from "./studio-editor-layouts.mjs?v=5";
 import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=10";
@@ -9,7 +9,7 @@ import {builtinTemplates} from "./studio-editor-templates.mjs?v=11";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=12";
-import {tr as translate} from "./locales.mjs?v=2.4.57";
+import {tr as translate} from "./locales.mjs?v=2.4.58";
 import {automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=15";
 
 const $=selector=>document.querySelector(selector);
@@ -1226,7 +1226,10 @@ const apiNames={name:"Name",x:"Position.X.Offset",y:"Position.Y.Offset",xScale:"
 const componentInspector=document.createElement("div");
 componentInspector.className="ui-editor-component-inspector";
 componentInspector.hidden=true;
-form.after(componentInspector);
+const propertyScroll=document.createElement("div");
+propertyScroll.className="ui-editor-property-scroll";
+form.before(propertyScroll);
+propertyScroll.append(form,componentInspector,remove);
 let componentDraft=null;
 function showComponentProperties(node){
  componentInspector.replaceChildren();
@@ -1505,7 +1508,7 @@ function updateSelection(){
 function select(id,keep=false,selectionOnly=false){
  if(id!==active){
   if(gradientDialog.open)gradientDialog.close();
-  form.closest(".ui-editor-panel").scrollTop=0;
+  propertyScroll.scrollTop=0;
  }
  if(!keep){selection.clear();selectionAnchor=id;}
  active=id;
@@ -2831,6 +2834,22 @@ for(const type of ["pointerup","pointercancel","lostpointercapture"])canvasViewp
 });
 canvasViewport.addEventListener("auxclick",event=>{if(event.button===1)event.preventDefault();});
 function fitView(){zoom=null;offsetCanvas(0,0);canvasViewport.scrollTop=canvasViewport.scrollLeft=0;updateZoom();placeGizmo();}
+function fitObjects(selectionOnly){
+ const items=[...stage.querySelectorAll(".ui-editor-layer[data-node]")].filter(layer=>
+  layer.getClientRects().length&&(!selectionOnly||layer.classList.contains("is-selected")));
+ if(!items.length)return;
+ const boxes=items.map(layer=>layer.getBoundingClientRect());
+ const left=Math.min(...boxes.map(box=>box.left)),right=Math.max(...boxes.map(box=>box.right));
+ const top=Math.min(...boxes.map(box=>box.top)),bottom=Math.max(...boxes.map(box=>box.bottom));
+ const before=stage.getBoundingClientRect(),viewport=canvasViewport.getBoundingClientRect();
+ const factor=Math.min((canvasViewport.clientWidth-32)/Math.max(1,right-left),(canvasViewport.clientHeight-32)/Math.max(1,bottom-top));
+ zoom=Math.max(.1,Math.min(2,before.width/dimensions()[0]*factor));
+ updateZoom();
+ const after=stage.getBoundingClientRect();
+ offsetCanvas(viewX+viewport.left+canvasViewport.clientWidth/2-after.left-((left+right)/2-before.left)*after.width/before.width,
+  viewY+viewport.top+canvasViewport.clientHeight/2-after.top-((top+bottom)/2-before.top)*after.height/before.height);
+ placeGizmo();
+}
 function focusLayer(){
  const item=stage.querySelector(`[data-node="${active}"]`);
  if(!item)return;
@@ -2929,7 +2948,7 @@ menu("View",[["Launch workspace","Maximize",()=>launchWorkspace(true)],["Fullscr
  ["Expand selected branch","Layers",()=>{if(selected())for(const node of branchNodes(nodes,active))collapsed.delete(node.id);select(active,true);}],
  ["UI Explorer","Layers",()=>togglePanel("hideExplorer")],["Properties","Settings",()=>togglePanel("hideProperties")],
  ["Zoom in","Plus",()=>zoomBy(editorPrefs.zoomSpeed/100)],["Zoom out","Minus",()=>zoomBy(-editorPrefs.zoomSpeed/100)],["Fit view","Monitor",fitView],
- ["Reset layout","Refresh",()=>resetWorkspace()],["Desktop shortcuts","Help",()=>showPanel(keys,"shortcuts")]]);
+ ["Reset canvas view","Refresh",fitView],["Zoom to selection","Monitor",()=>fitObjects(true)],["Fit all objects","Monitor",()=>fitObjects(false)],["Reset layout","Refresh",()=>resetWorkspace()],["Desktop shortcuts","Help",()=>showPanel(keys,"shortcuts")]]);
 menu("Help",[["Desktop shortcuts","Help",()=>showPanel(keys,"shortcuts")],["Editor settings","Settings",()=>settingsButton.click()]]);
 const footer=document.createElement("div"),state=document.createElement("span");footer.className="ui-editor-footer";state.setAttribute("role","status");
 footer.append(state,action("Open project or branch","Package",()=>importButton.click()),action("Save project file","Download",()=>saveProject.click()),lua);

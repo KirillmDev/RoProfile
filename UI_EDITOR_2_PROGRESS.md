@@ -248,3 +248,8 @@ The shared capacity configuration covers 500 GUI objects, 2,000 project instance
 - Extracted the shared button, icon-button and field constructors. Updated workspace surfaces, headings, inspector search, footer alignment, floating headers and asset previews while retaining existing menu styling.
 - Added cursor-anchored zoom and independent view translation for middle-button and temporary pan. Pack assets can be dragged to the Canvas, with an eligible unrotated container used where coordinates can be resolved and root insertion otherwise.
 - The catalog validator generates the exact offline list for registered package manifests, cover, license and SVGs. Browser regression now captures the Assets Library and Explorer/Properties, verifies cursor zoom and pan, and checks an SVG with networking disabled.
+
+### Professional workspace refinement
+- Inspector controls are outside the scrollable property rows. The Assets Library has a dedicated results scroller, an asset inspector, color family grouping with explicit manifest keys, automatic batch expansion and separate filter defaults. The supplied Roblox IDs are unchanged.
+- Canvas View includes fit-to-selection, fit-all and reset commands. These change only the view.
+- Remaining acceptance: full floating tool visual audit, exhaustive selection overlay and rotated-container drop checks, and direct comparison with the original project files.

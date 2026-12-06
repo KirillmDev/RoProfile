@@ -31,9 +31,13 @@ export function createAssetLibrary({tr,action,control,show,apply,dragType}){
  dialog.className="rp-color-dialog ui-editor-asset-library";
  title.textContent=tr("RoProfile Assets Library");dialog.setAttribute("aria-label",title.textContent);
  const [queryLabel,query]=control("library-search","Search assets","search");
+ const status=document.createElement("output"),grid=document.createElement("div"),content=document.createElement("div");
  const filters=document.createElement("div"),results=document.createElement("div"),detail=document.createElement("div");
  filters.className="ui-library-filters";results.className="ui-library-results";detail.className="ui-library-detail";
- dialog.append(title,queryLabel,filters,results,detail,action("Close","Close",()=>dialog.close()));
+ content.className="ui-library-content";grid.className="ui-library-grid";grid.append(results);
+ status.className="ui-library-status";status.setAttribute("aria-live","polite");
+ content.append(grid,detail);
+ dialog.append(title,queryLabel,filters,content,status,action("Close","Close",()=>dialog.close()));
  let packs=[],pack=null,selected=null,count=48;
  const storageKey="roprofile.ui-editor.asset-library.v1";
  let saved={favorites:[],recent:[]};
@@ -45,23 +49,42 @@ export function createAssetLibrary({tr,action,control,show,apply,dragType}){
  }
  const fields=new Map();
  for(const [key,label,options] of [["category","Category",[]],["color","Color",[]],["sort","Sort",["Name","Original order"]],
-  ["size","Thumbnail size",["Small","Medium","Large"]],["list","Show",["All assets","Favorites","Recently used"]]]){
+  ["size","Thumbnail size",["Small","Medium","Large"]],["list","Show",["All assets","Favorites","Recently used"]],["variants","Variants",["Grouped variants","Individual assets"]]]){
   const [row,field]=control("library-"+key,label,"select",options);
   filters.append(row);fields.set(key,field);
   field.onchange=()=>{count=48;render();};
  }
  const back=action("All packs","ArrowLeft",()=>{pack=null;selected=null;query.value="";render();});
- filters.prepend(back);
+ const packInfo=document.createElement("strong");
+ filters.prepend(back,packInfo);
+ filters.append(action("Reset filters","Refresh",()=>{
+  query.value="";for(const field of fields.values())field.selectedIndex=0;
+  count=48;render();
+ }));
  function picture(url){const img=document.createElement("img");img.alt="";img.loading="lazy";img.src=url;return img;}
  function filterValue(key){return fields.get(key).value;}
  function renderDetail(){
-  detail.replaceChildren();
+  detail.replaceChildren();detail.hidden=!selected;
   if(!selected)return;
   const asset=selected,meta=document.createElement("p"),link=document.createElement("a");
   link.href=pack.licenseFile;link.textContent=pack.license;
   meta.append(asset.originalName+" · "+pack.author+" · ",link);
-  detail.append(picture(asset.preview),meta,action("Favorites","Star",()=>{remember("favorites",asset.robloxAssetId);render();}));
-  detail.querySelector("button").setAttribute("aria-pressed",String(saved.favorites.includes(asset.robloxAssetId)));
+  const heading=document.createElement("strong"),id=document.createElement("code"),source=document.createElement("a");
+  heading.textContent=asset.name;id.textContent=asset.robloxAssetId;
+  source.href=pack.source;source.textContent=tr("Original source");
+  meta.prepend(tr(asset.category)+" · "+tr(asset.color)+" · ");
+  detail.append(heading,picture(asset.preview),meta,id,source,action("Copy Asset ID","Copy",async()=>{
+   try{await navigator.clipboard.writeText(asset.robloxAssetId);status.textContent=tr("Copied!");}catch{}
+  }),action("Favorites","Star",()=>{remember("favorites",asset.robloxAssetId);render();}));
+  detail.querySelectorAll("button")[1].setAttribute("aria-pressed",String(saved.favorites.includes(asset.robloxAssetId)));
+  const variants=pack.assets.filter(item=>item.family&&item.family===asset.family);
+  if(variants.length>1){
+   const [row,input]=control("library-variant","Color","select");
+   input.replaceChildren(...variants.map(item=>new Option(tr(item.color),item.robloxAssetId)));
+   input.value=asset.robloxAssetId;
+   input.onchange=()=>{selected=variants.find(item=>item.robloxAssetId===input.value);renderDetail();};
+   detail.append(row);
+  }
   for(const [label,kind] of [["Insert ImageLabel","ImageLabel"],["Insert ImageButton","ImageButton"],["Apply to selected object",null]]){
    detail.append(action(label,"Image",()=>{if(apply(kind,asset)){remember("recent",asset.robloxAssetId);dialog.close();}}));
   }
@@ -70,21 +93,25 @@ export function createAssetLibrary({tr,action,control,show,apply,dragType}){
   pack=next;selected=asset;count=48;
   for(const key of ["category","color"]){
    const field=fields.get(key);
-   field.replaceChildren(new Option(tr("All assets"),""),...[...new Set(pack.assets.map(item=>item[key]))].sort().map(value=>new Option(tr(value),value)));
+   field.replaceChildren(new Option(tr(key==="category"?"All categories":"All colors"),""),...[...new Set(pack.assets.map(item=>item[key]))].sort().map(value=>new Option(tr(value),value)));
   }
   query.value="";render();
  }
  function render(){
   results.replaceChildren();
   filters.hidden=!pack;
+  packInfo.textContent=pack?pack.name+" · "+pack.author+" · "+pack.license:"";
   const term=query.value.trim().toLocaleLowerCase();
-  const match=asset=>[asset.name,asset.originalName,...asset.tags].join(" ").toLocaleLowerCase().includes(term);
+  const match=asset=>[asset.name,asset.originalName,asset.category,asset.robloxAssetId,...asset.tags].join(" ").toLocaleLowerCase().includes(term);
   const assets=pack?pack.assets.filter(asset=>(!filterValue("category")||asset.category===filterValue("category"))&&
    (!filterValue("color")||asset.color===filterValue("color"))&&match(asset)&&
    (filterValue("list")==="Favorites"?saved.favorites.includes(asset.robloxAssetId):
     filterValue("list")==="Recently used"?saved.recent.includes(asset.robloxAssetId):true)):
    packs.flatMap(item=>term?item.assets.filter(match).map(asset=>({...asset,pack:item})):[]);
   if(pack&&filterValue("sort")==="Name")assets.sort((a,b)=>a.name.localeCompare(b.name));
+  const entries=pack&&filterValue("variants")==="Grouped variants"?[...new Map(
+   [...assets].reverse().map(asset=>[asset.family??asset.id,asset])).values()].reverse():assets;
+  status.textContent=(pack||term)?entries.length+" "+tr("Results"):"";
   results.dataset.size=filterValue("size");
   if(!pack&&!term){
    for(const item of packs){
@@ -93,8 +120,12 @@ export function createAssetLibrary({tr,action,control,show,apply,dragType}){
     card.prepend(picture(item.cover));card.append(meta);results.append(card);
    }
   }else{
-   for(const asset of assets.slice(0,count)){
+   for(const asset of entries.slice(0,count)){
     const card=action(asset.name,"Image",()=>{if(pack){selected=asset;renderDetail();}else openPack(asset.pack,asset);});
+    const caption=document.createElement("span");caption.textContent=asset.name;
+    for(const node of [...card.childNodes])if(node.nodeType===Node.TEXT_NODE)node.remove();
+    card.append(caption);card.title=asset.name;card.setAttribute("aria-label",asset.name);
+    card.classList.add("ui-library-card");
     card.draggable=true;
     card.addEventListener("dragstart",event=>{
      event.dataTransfer.effectAllowed="copy";
@@ -103,11 +134,16 @@ export function createAssetLibrary({tr,action,control,show,apply,dragType}){
     card.prepend(picture(asset.preview));results.append(card);
    }
    if(!assets.length)results.textContent=tr("No matching assets.");
-   if(assets.length>count)results.append(action("Show more","Plus",()=>{count+=48;render();}));
+   grid.dataset.more=String(entries.length>count);
+
   }
   renderDetail();
  }
- query.oninput=()=>{count=48;render();};
+ grid.addEventListener("scroll",()=>{
+  if(grid.dataset.more!=="true"||grid.scrollHeight-grid.clientHeight-grid.scrollTop>180)return;
+  const position=grid.scrollTop;count+=48;render();grid.scrollTop=position;
+ });
+ query.oninput=()=>{count=48;grid.scrollTop=0;render();};
  return {dialog,dropped(id){remember("recent",id);dialog.close();},async open(){
   if(!dialog.open)show(dialog,"asset-library",query);
   if(packs.length){render();return;}
