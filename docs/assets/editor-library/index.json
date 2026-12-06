@@ -1,0 +1,6 @@
+{
+  "schemaVersion": 1,
+  "packages": [
+    "kenney_ui-pack/manifest.json"
+  ]
+}

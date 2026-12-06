@@ -238,3 +238,27 @@ Studio reports ScreenGui.AbsoluteSize 1270 × 830 and 401 × 778 with CoreUISafe
 
 ## Project capacity review
 The shared capacity configuration covers 500 GUI objects, 2,000 project instances, 5 MiB imports, and 20 local projects. Larger workspaces use IndexedDB once the workspace snapshot crosses the localStorage threshold or a synchronous write fails. The previous snapshot remains available. The editor batches high-frequency property painting and keeps Explorer rows on selection-only updates. Static fixtures exercise 50, 100, 250 and 500 GUI objects and verify RPUI and Luau round trips. The browser stress scenario imports 2,000 instances and verifies persistence, status counts and atomic rejection of an overflowing file.
+
+## Workspace library candidate
+- Registered one confirmed Kenney UI Pack manifest with 394 exact-case local SVG paths and unique supplied Roblox IDs. Roblox Studio asset permissions in unrelated experiences have not been verified.
+- Added a separate library entry to Insert and the toolbar, with indexed packs, local previews, search and filters, favorites and recents. Saved GUI objects still use the Roblox Image ID. Added a separate Canvas selection outline and expanded pointer cancellation handling.
+- Remaining acceptance includes broader visual review, offline pack image availability, full design system migration and edge cases for navigation and overlays.
+
+### Workspace RC follow-up
+- Extracted the shared button, icon-button and field constructors. Updated workspace surfaces, headings, inspector search, footer alignment, floating headers and asset previews while retaining existing menu styling.
+- Added cursor-anchored zoom and independent view translation for middle-button and temporary pan. Pack assets can be dragged to the Canvas, with an eligible unrotated container used where coordinates can be resolved and root insertion otherwise.
+- The catalog validator generates the exact offline list for registered package manifests, cover, license and SVGs. Browser regression now captures the Assets Library and Explorer/Properties, verifies cursor zoom and pan, and checks an SVG with networking disabled.
+
+### Professional workspace refinement
+- Inspector controls are outside the scrollable property rows. The Assets Library has a dedicated results scroller, an asset inspector, color family grouping with explicit manifest keys, automatic batch expansion and separate filter defaults. The supplied Roblox IDs are unchanged.
+- Canvas View includes fit-to-selection, fit-all and reset commands. These change only the view.
+- Remaining acceptance: full floating tool visual audit, exhaustive selection overlay and rotated-container drop checks, and direct comparison with the original project files.
+
+### Final workspace review
+- Nested pack drops map browser coordinates into the destination's local axes using combined rotation and scale, then account for padding. Layout-managed and scrolling containers retain the fallback policy. Drop targets highlight during a drag.
+- Added regression coverage for transformed overlay geometry and drag event data on a nested CanvasGroup within a clipping parent. Original Nova and Upgrades project files are still unavailable.
+- Shared field sizing, focus styling, scrollbar behavior and overflow guards apply across panels and tool dialogs. Multi-selection uses secondary dashed outlines.
+
+### Final RC polish
+- Added a dedicated pack-card layout and variant counts, shared floating window resize handles and maximize/restore, and a compact project header with persistence status. Solid contextual text strokes are composited behind the glyph fill, with distinct stroke and fill opacity. Export properties are untouched.
+- Native verification fixture: scripts/fixtures/RoProfile-TextStroke-Comparison.rbxmx. Import it in Studio and use an 800 × 450 logical viewport with ScreenInsets=None. Check the three text classes at 12, 18, 24, 35 and the scaled 48 sample. Contextual gradient strokes and native antialiasing parity still require verification.
