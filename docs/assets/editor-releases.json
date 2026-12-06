@@ -12,49 +12,58 @@
         "en": {
           "title": "Workspace & Assets Library",
           "description": "A more flexible editing workspace and a local library of Roblox UI artwork.",
-          "highlights": [
-            "Browse 394 Kenney UI assets, including color variants."
-          ],
           "features": [
-            "Browse 394 Kenney UI assets, including color variants."
+            "A dedicated library for 394 Kenney assets with color variants, search, favorites and offline previews. Drag artwork onto the Canvas or apply it to an existing image."
           ],
           "improvements": [
-            "Resize floating tools and zoom around the canvas cursor."
+            "Pan freely, zoom around the cursor or fit the selected objects. Resize and maximize floating tools and keep project controls in the workspace header."
           ],
           "fixes": [
-            "Property fields scroll independently of the inspector header."
+            "Properties scroll independently of the header. Selection outlines render above neighboring objects, and solid contextual text strokes sit behind the glyph fill."
+          ],
+          "screenshots": [
+            {
+              "src": "/assets/banners/RoProfile-UI-Editor-Beta.webp",
+              "alt": "RoProfile UI Editor workspace"
+            }
           ]
         },
         "ru": {
           "title": "Рабочее пространство и библиотека ресурсов",
           "description": "Более гибкое рабочее пространство и локальная библиотека графики для Roblox UI.",
-          "highlights": [
-            "Просматривайте 394 ресурса Kenney и их цветовые варианты."
-          ],
           "features": [
-            "Просматривайте 394 ресурса Kenney и их цветовые варианты."
+            "В отдельной библиотеке доступны 394 ресурса Kenney с цветовыми вариантами, поиском, избранным и офлайн-просмотром. Перетаскивайте графику на холст или применяйте её к существующему изображению."
           ],
           "improvements": [
-            "Меняйте размеры окон и масштабируйте холст относительно курсора."
+            "Перемещайте холст, масштабируйте его относительно курсора или приближайте выделение. Меняйте размеры плавающих окон и управляйте проектом из шапки."
           ],
           "fixes": [
-            "Поля свойств прокручиваются отдельно от заголовка."
+            "Поля свойств прокручиваются отдельно от заголовка. Рамка выделения видна поверх соседних объектов, а одноцветная обводка текста рисуется под заливкой символов."
+          ],
+          "screenshots": [
+            {
+              "src": "/assets/banners/RoProfile-UI-Editor-Beta.webp",
+              "alt": "Рабочее пространство RoProfile UI Editor"
+            }
           ]
         },
         "uk": {
           "title": "Робочий простір і бібліотека ресурсів",
           "description": "Гнучкіший робочий простір і локальна бібліотека графіки для Roblox UI.",
-          "highlights": [
-            "Переглядайте 394 ресурси Kenney та їхні колірні варіанти."
-          ],
           "features": [
-            "Переглядайте 394 ресурси Kenney та їхні колірні варіанти."
+            "В окремій бібліотеці доступні 394 ресурси Kenney з колірними варіантами, пошуком, обраним і офлайн-переглядом. Перетягуйте графіку на полотно або застосовуйте до наявного зображення."
           ],
           "improvements": [
-            "Змінюйте розміри вікон і масштабуйте полотно відносно курсора."
+            "Пересувайте полотно, масштабуйте відносно курсора або наближайте виділене. Змінюйте розміри плаваючих вікон і керуйте проєктом із верхньої панелі."
           ],
           "fixes": [
-            "Поля властивостей прокручуються окремо від заголовка."
+            "Поля властивостей прокручуються окремо від заголовка. Рамка виділення видима поверх сусідніх об’єктів, а одноколірна обводка тексту розташована під заливкою символів."
+          ],
+          "screenshots": [
+            {
+              "src": "/assets/banners/RoProfile-UI-Editor-Beta.webp",
+              "alt": "Робочий простір RoProfile UI Editor"
+            }
           ]
         }
       }

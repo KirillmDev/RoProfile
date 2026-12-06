@@ -355,6 +355,20 @@ try{
  await menu("Help","What's New");
  await dialog("What's New").getByText("Workspace & Assets Library",{exact:true}).waitFor();
  await close("What's New");
+ for(const [prefix,help,label,title] of [
+  ["","Help","What's New","Workspace & Assets Library"],
+  ["/ru","Помощь","Что нового","Рабочее пространство и библиотека ресурсов"],
+  ["/uk","Довідка","Що нового","Робочий простір і бібліотека ресурсів"]
+ ]){
+  await page.goto(origin+prefix+"/studio/ui-editor/?workspace=1");
+  const helpMenu=page.locator(".ui-editor-menus details").last();
+  await helpMenu.locator("summary").click();
+  await page.evaluate(lang=>{document.documentElement.lang=lang;} ,prefix==="/ru"?"en":"ru");
+  await button(label,helpMenu).click();
+  await dialog(label).getByText(title,{exact:true}).waitFor();
+  await capture("RoProfile-Whats-New-"+(prefix.slice(1)||"en"));
+  await page.keyboard.press("Escape");
+ }
  const phone=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try{
   const mobile=await phone.newPage();
@@ -367,11 +381,12 @@ try{
   await mobile.goto(origin+"/studio/ui-editor/?workspace=1");
   const warning=mobile.getByRole("dialog",{name:"Best experienced on desktop"});
   await warning.getByRole("checkbox").check();
+  await mobile.screenshot({path:resolve(output,"RoProfile-Mobile-Notice.png")});
   assert.equal(await mobile.getByRole("dialog",{name:"What's New"}).count(),0);
   await warning.getByRole("button",{name:"Continue anyway"}).click();
   const news=mobile.getByRole("dialog",{name:"What's New"});
   await news.getByText("Workspace & Assets Library",{exact:true}).waitFor();
-  await news.getByRole("button",{name:"Continue",exact:true}).click();
+  await news.getByRole("button",{name:"Start creating",exact:true}).click();
   await mobile.reload();
   await mobile.locator(".is-launched .ui-editor-toolbar").waitFor();
   assert.equal(await warning.count(),0);

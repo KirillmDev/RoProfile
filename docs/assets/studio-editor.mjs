@@ -1,4 +1,4 @@
-import {createEditorNotices} from "./studio-editor-notices.mjs?v=1";
+import {createEditorNotices} from "./studio-editor-notices.mjs?v=2";
 import {createEditorControls} from "./studio-editor-controls.mjs?v=1";
 import {createAssetLibrary,loadEditorLibrary,packagedImage} from "./studio-editor-library.mjs?v=5";
 import {parseImageAsset,thumbnailLoader,readAssetCatalog,imageApiOrigin} from "./studio-editor-images.mjs?v=3";
@@ -10,12 +10,13 @@ import {builtinTemplates} from "./studio-editor-templates.mjs?v=11";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=12";
-import {tr as translate} from "./locales.mjs?v=2.4.60";
+import {tr as translate} from "./locales.mjs?v=2.4.61";
 import {automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=15";
 
 const $=selector=>document.querySelector(selector);
+const editorLocale=location.pathname.startsWith("/ru/")?"ru":location.pathname.startsWith("/uk/")?"uk":"en";
 const tr=label=>{
- const localized=translate(document.documentElement.lang,label);
+ const localized=translate(editorLocale,label);
  return localized===label?label.replace(/^UI editor /,""):localized;
 };
 const legacyKey="roprofile.ui-editor.v1",legacyProjectsKey="roprofile.ui-editor.projects.v1",key="roprofile.ui-editor.projects.v2";
@@ -416,7 +417,7 @@ function openProject(index){
 }
 function usageMessage(error){
  const [message,...numbers]=error;
- return tr(message)+(numbers.length?": "+numbers.map(value=>value.toLocaleString(document.documentElement.lang)).join(" / "):"");
+ return tr(message)+(numbers.length?": "+numbers.map(value=>value.toLocaleString(editorLocale)).join(" / "):"");
 }
 function addProject(title,content,palette=[],screen){
  const migrated=migrateComponents(content);
@@ -525,7 +526,7 @@ function renderTree(){
   if(visible.has(node.id))visible.add(node.parent);
  }
  rename.disabled=duplicate.disabled=!selected();
- treeFeedback.textContent=query?(matches.size?Intl.NumberFormat(document.documentElement.lang).format(matches.size)+" · "+tr("Matching objects"):tr("No matching objects.")):"";
+ treeFeedback.textContent=query?(matches.size?Intl.NumberFormat(editorLocale).format(matches.size)+" · "+tr("Matching objects"):tr("No matching objects.")):"";
  const children=new Map();
  for(const node of nodes){
   if(query&&!visible.has(node.id))continue;
@@ -813,8 +814,9 @@ function showImageThumbnail(container,node,compact=false){
   picture.src=url;container.replaceChildren(picture);
   if(tint)container.append(tint);
   if(card)container.removeAttribute("title");
-  picture.title=tr("Approximate thumbnail");
-  if(!compact){
+  const approximate=!packagedImage(node.image);
+  if(approximate&&editorPrefs.thumbnailNotice)picture.title=tr("Approximate thumbnail");
+  if(approximate&&editorPrefs.thumbnailNotice&&!compact){
    const badge=document.createElement("small");
    badge.textContent=picture.title;
    badge.className="ui-editor-image-badge";
@@ -1654,12 +1656,13 @@ function showPanel(dialog,title,focus){
     dialog.style.height="var(--floating-max-height)";
     place(0,0);
    }
+   dialog.classList.toggle("is-window-maximized",Boolean(restoreBox));
    maximize.setAttribute("aria-pressed",String(Boolean(restoreBox)));
    maximize.lastChild.textContent=tr(restoreBox?"Restore window":"Maximize window");
    tools.open=false;
   });
   dialog.addEventListener("close",()=>{if(restoreBox)maximize.click();});
-  reset.addEventListener("click",()=>{restoreBox=null;maximize.setAttribute("aria-pressed","false");maximize.lastChild.textContent=tr("Maximize window");});
+  reset.addEventListener("click",()=>{restoreBox=null;dialog.classList.remove("is-window-maximized");maximize.setAttribute("aria-pressed","false");maximize.lastChild.textContent=tr("Maximize window");});
   tools.append(options,maximize,reset);
   const close=action("Close","Close",()=>{
    const dismiss=[...dialog.querySelectorAll("button")].find(button=>button!==close&&button.textContent.trim()===tr("Close"));
@@ -3295,7 +3298,7 @@ function renderUsage(){
   ["Project size (bytes)",bytes,fileLimit],["Local projects",projects.length,projectLimit]];
  usageBody.replaceChildren(...rows.map(([name,count,max])=>{
   const row=document.createElement("p"),label=document.createElement("span");
-  label.textContent=tr(name)+" · "+[count,...(max?[max]:[])].map(value=>value.toLocaleString(document.documentElement.lang)).join(" / ");
+  label.textContent=tr(name)+" · "+[count,...(max?[max]:[])].map(value=>value.toLocaleString(editorLocale)).join(" / ");
   row.append(label);
   if(max){
    const meter=document.createElement("progress");meter.max=max;meter.value=count;meter.setAttribute("aria-label",tr(name));
@@ -3308,7 +3311,7 @@ function renderUsage(){
  }));
 }
 function renderStatus(){
- const number=value=>value.toLocaleString(document.documentElement.lang);
+ const number=value=>value.toLocaleString(editorLocale);
  state.textContent=number(guiCount(nodes))+" / "+number(limit)+" "+tr("GUI objects")+" · "+
   number(nodes.length)+" / "+number(instanceLimit)+" "+tr("Instances")+" · "+tr(saved?"Project saved":"Project in memory");
  headerSave.textContent=tr(saved?"Saved":saveFailed||storageReadFailed?"Save failed":writing||queuedSnapshot?"Saving":"Unsaved");
@@ -3317,7 +3320,7 @@ function renderStatus(){
 function resetPropertyColumn(){setColumnWidth(50,true);}
 const settingsKey="roprofile.ui-editor.workspace.v1";
 const editorDefaults={scale:100,text:13,density:"Comfortable",icons:17,buttons:36,toolbarMode:"Classic",tips:true,
- animation:true,lines:true,branches:true,zoomSpeed:10,floatPanels:true,rememberPanels:true,restore:true,menus:true,thumbnails:true};
+ animation:true,lines:true,branches:true,zoomSpeed:10,floatPanels:true,rememberPanels:true,restore:true,menus:true,thumbnails:true,thumbnailNotice:true};
 const editorPrefs={...editorDefaults};
 let launchSaved=false;
 try{
@@ -3390,7 +3393,7 @@ const feedbackLink=document.createElement("a");
 feedbackLink.className="button button-outline ui-editor-feedback";
 feedbackLink.href="https://github.com/KirillmDev/RoProfile/issues";
 feedbackLink.target="_blank";feedbackLink.rel="noopener noreferrer";
-feedbackLink.textContent=tr("Report a bug");addIcon(feedbackLink,"Bug");
+feedbackLink.textContent=tr("Report a bug");feedbackLink.setAttribute("aria-label",feedbackLink.textContent);addIcon(feedbackLink,"Bug");
 const projectHeader=document.createElement("div"),headerSave=document.createElement("output");
 projectHeader.className="ui-editor-project-header";
 headerSave.className="ui-editor-header-save";headerSave.setAttribute("role","status");
@@ -3442,8 +3445,8 @@ setting(appearanceSettings,"text","Interface text size",[11,18]);
 setting(appearanceSettings,"density","Density",["Compact","Comfortable","Spacious"]);
 setting(appearanceSettings,"icons","Icon size",[14,24]);
 setting(appearanceSettings,"animation","Interface animations");
-const localePrefix=["ru","uk"].includes(document.documentElement.lang)?"/"+document.documentElement.lang:"";
-const notices=createEditorNotices({workbench,tr,action,control,addIcon,home:localePrefix+"/"});
+const localePrefix=["ru","uk"].includes(editorLocale)?"/"+editorLocale:"";
+const notices=createEditorNotices({workbench,locale:editorLocale,tr,action,control,addIcon,home:localePrefix+"/"});
 const workspaceSettings=settingCategory("Workspace","Layers");
 workspaceSettings.append(action("Show mobile notice next time","Refresh",event=>{
  notices.resetMobile();event.currentTarget.disabled=true;
@@ -3454,6 +3457,7 @@ setting(workspaceSettings,"right","Properties width",[170,420],()=>arrangement.r
 setting(workspaceSettings,"restore","Restore workspace on launch");
 setting(workspaceSettings,"floatPanels","Floating panels");
 setting(workspaceSettings,"rememberPanels","Remember panel positions");
+setting(workspaceSettings,"thumbnailNotice","Show approximate thumbnail labels",undefined,()=>editorPrefs.thumbnailNotice,value=>{editorPrefs.thumbnailNotice=value;renderStage();});
 const toolbarSettings=settingCategory("Toolbar","List");
 setting(toolbarSettings,"buttons","Toolbar button size",[28,50]);
 setting(toolbarSettings,"toolbarMode","Toolbar mode",["Classic","Compact","Large"]);

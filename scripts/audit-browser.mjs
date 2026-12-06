@@ -416,7 +416,7 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  assert.match(await page.locator("#studio-tool .st-output").textContent(),/label\.TextSize = 32/);
  await page.getByRole("link",{name:"Launch UI Editor",exact:true}).click();
  await page.locator("#ui-editor-workbench.is-launched").waitFor();
- await page.getByRole("dialog",{name:"What's New",exact:true}).getByRole("button",{name:"Continue",exact:true}).click();
+ await page.getByRole("dialog",{name:"What's New",exact:true}).getByRole("button",{name:"Start creating",exact:true}).click();
  assert.equal(await page.locator(".ui-editor-titlebar .rp-beta-label").innerText(),"Beta");
  const feedback=page.getByRole("link",{name:"Report a bug",exact:true}).last();
  assert.equal(await feedback.getAttribute("href"),"https://github.com/KirillmDev/RoProfile/issues");

@@ -1,4 +1,4 @@
-export function createEditorNotices({workbench,tr,action,control,addIcon,home}){
+export function createEditorNotices({workbench,locale,tr,action,control,addIcon,home}){
  const releaseKey="roprofile.editor.release.seen",mobileKey="roprofile.editor.mobile.dismissed";
  const get=key=>{try{return localStorage.getItem(key);}catch{return null;}};
  const set=(key,value)=>{try{localStorage.setItem(key,value);}catch{}};
@@ -13,7 +13,7 @@ export function createEditorNotices({workbench,tr,action,control,addIcon,home}){
  }
  const news=modal("What's New"),mobile=modal("Best experienced on desktop");
  const art=document.createElement("div");art.className="ui-editor-notice-devices";art.setAttribute("aria-hidden","true");
- addIcon(art,"Monitor");art.append(document.createElement("span"));
+ const illustration=document.createElement("img");illustration.src="/assets/editor-mobile-notice.svg";illustration.alt="";art.append(illustration);
  const copy=document.createElement("p");
  copy.textContent=tr("A mouse, keyboard and larger display give you more room and precision. A tablet may offer a more comfortable touch workspace.");
  const [preference,never]=control("mobile-notice-skip","Don't show this again on this device","checkbox");
@@ -29,36 +29,48 @@ export function createEditorNotices({workbench,tr,action,control,addIcon,home}){
   if(automatic)for(const type of ["pointerdown","keydown","wheel"])document.addEventListener(type,mark,true);
   const data=await catalog;
   if(automatic)for(const type of ["pointerdown","keydown","wheel"])document.removeEventListener(type,mark,true);
-  const release=data?.releases?.find(item=>item.status==="published"&&item.date<=new Date().toISOString().slice(0,10));
+  const releases=(data?.releases??[]).filter(item=>item.status==="published"&&item.date<=new Date().toISOString().slice(0,10)&&item.locales[locale])
+   .sort((a,b)=>b.date.localeCompare(a.date));
+  const release=releases[0];
   if(automatic&&(!release?.announce||interrupted||ticket!==entry||!workbench.classList.contains("is-launched")||
    workbench.querySelector("dialog[open]")||release.id===(seenRelease??get(releaseKey))))return;
   if(news.open||mobile.open)return;
-  news.replaceChildren(news.firstElementChild);
-  const body=document.createElement("div");
-  const locale=document.documentElement.lang;
-  const localized=release&&(release.locales[locale]??release.locales.en);
-  function add(tag,value){const element=document.createElement(tag);element.textContent=value;body.append(element);}
-  if(localized){
-   add("p",release.version+" · "+release.date);add("h3",localized.title);add("p",localized.description);
-   for(const highlight of localized.highlights??[]){add("p",highlight);addIcon(body.lastChild,"Check");}
-   for(const [key,label] of [["features","New Features"],["improvements","Improvements"],["fixes","Bug Fixes"]]){
-    if(!localized[key]?.length)continue;
-    add("h3",tr(label));
-    const list=document.createElement("ul");
-    for(const line of localized[key]){const item=document.createElement("li");item.textContent=line;list.append(item);}
-    body.append(list);
+  const heading=news.firstElementChild;
+  const header=document.createElement("header");header.className="ui-editor-news-header";
+  const close=action("Close","Close",()=>news.close());
+  close.classList.add("ui-editor-news-close");close.setAttribute("aria-label",tr("Close"));
+  header.append(heading,close);
+  const body=document.createElement("div");body.className="ui-editor-news-body";
+  const buttons=document.createElement("footer");buttons.className="ui-editor-notice-actions";
+  const link=document.createElement("a");link.href=home+"changelog/";link.textContent=tr("Full release notes");
+  const start=action("Start creating","Check",()=>news.close());start.classList.replace("button-outline","button-primary");
+  buttons.append(link,start);
+  news.replaceChildren(header,body,buttons);
+  const date=new Intl.DateTimeFormat(locale,{dateStyle:"long",timeZone:"UTC"});
+  function render(item){
+   body.replaceChildren();
+   function add(tag,value){const element=document.createElement(tag);element.textContent=value;body.append(element);return element;}
+   if(!item){add("p",tr("Release notes will appear here after publication."));return;}
+   const copy=item.locales[locale];
+   if(!automatic&&releases.length>1){
+    const [row,choose]=control("editor-release","Release history","select");
+    choose.replaceChildren(...releases.map(candidate=>new Option(candidate.locales[locale].title,candidate.id)));
+    choose.value=item.id;choose.onchange=()=>{render(releases.find(candidate=>candidate.id===choose.value));body.querySelector("select").focus();};
+    body.append(row);
    }
-   for(const screenshot of localized.screenshots??[]){
-    if(!screenshot.src.startsWith("/assets/")||screenshot.src.startsWith("//"))continue;
-    const img=document.createElement("img");img.src=screenshot.src;img.alt=screenshot.alt;img.loading="lazy";body.append(img);
+   add("p",item.version+" · "+date.format(new Date(item.date+"T00:00:00Z"))).className="ui-editor-news-meta";
+   add("h3",copy.title);add("p",copy.description);
+   for(const [key,icon] of [["features","Layers"],["improvements","Settings"],["fixes","Check"]]){
+    for(const line of copy[key]??[]){const row=add("p",line);row.className="ui-editor-news-point";addIcon(row,icon);}
    }
-  }else add("p",tr("Release notes will appear here after publication."));
-  const buttons=document.createElement("div");buttons.className="ui-editor-notice-actions";
-  const link=document.createElement("a");link.className="button button-outline";
-  link.href=/^\/(?:ru\/|uk\/)?changelog\/$/.test(release?.changelog??"")?release.changelog:home+"changelog/";
-  link.textContent=tr("Changelog");
-  buttons.append(link,action("Continue","Check",()=>news.close()),action("Close","Close",()=>news.close()));
-  news.append(body,buttons);news.showModal();
+   for(const image of copy.screenshots??[]){
+    if(!image.src.startsWith("/assets/"))continue;
+    const img=document.createElement("img");img.src=image.src;img.alt=image.alt;img.loading="lazy";body.append(img);
+   }
+   link.href=home+"changelog/"+(item.changelog?.split("#")[1]?"#"+item.changelog.split("#")[1]:"");
+  }
+  render(release);news.showModal();
+  news.addEventListener("close",()=>{news.replaceChildren(heading);},{once:true});
   if(release){seenRelease=release.id;set(releaseKey,release.id);}
  }
  mobile.addEventListener("close",()=>{
