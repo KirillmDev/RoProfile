@@ -465,6 +465,27 @@ try{
  await page.locator(".ui-editor-measure-size").waitFor();
  await capture("RoProfile-AnchorPoint-Indicator");
  await capture("RoProfile-Rotated-Selection-1366");
+ const roundTrip=await page.evaluate(async()=>{
+  const {makeNode,navigationLinks}=await import("/assets/studio-editor-core.mjs");
+  const {exportRbxmx,importRbxmx}=await import("/assets/studio-editor-rbxmx.mjs");
+  const source=[makeNode(20,"TextButton",null),makeNode(33,"TextButton",null)];
+  for(const node of source)node.radius=0;
+  for(const key of navigationLinks){source[0][key]=33;source[1][key]=20;}
+  const imported=importRbxmx(exportRbxmx(source),{objects:true}).nodes.filter(node=>node.kind==="TextButton");
+  localStorage.setItem("roprofile.ui-editor.projects.v2",JSON.stringify({current:0,projects:[{name:"Navigation round trip",nodes:imported}]}));
+  return imported.map(node=>navigationLinks.map(key=>node[key]));
+ });
+ assert.deepEqual(roundTrip,[[2,2,2,2],[1,1,1,1]]);
+ await page.reload();
+ await menu("View","Preview mode");
+ const firstPreview=page.locator('#ui-editor-stage [data-node="1"]');
+ const secondPreview=page.locator('#ui-editor-stage [data-node="2"]');
+ for(const direction of ["Up","Down","Left","Right"]){
+  await firstPreview.focus();await firstPreview.press("Arrow"+direction);
+  assert.equal(await secondPreview.evaluate(element=>document.activeElement===element),true,direction);
+ }
+ await capture("RoProfile-NextSelection-Preview");
+ await menu("View","Preview mode");
  await menu("Help","What's New");
  await dialog("What's New").getByText("Workspace & Assets Library",{exact:true}).waitFor();
  await close("What's New");

@@ -670,13 +670,16 @@ function placeSelectionOutlines(){
 function placeAnchorIndicator(node,layer){
  stage.querySelector(".ui-editor-anchor-marker")?.remove();
  if(!editorPrefs.anchorIndicator||previewMode||!node||!layer?.getClientRects().length)return;
- const geometry=renderedGeometry.get(layer),canvas=stage.getBoundingClientRect(),box=layer.getBoundingClientRect();
- const zoom=canvas.width/dimensions()[0],scale=zoom*geometry.ancestorScale*geometry.ownScale;
- const [dx,dy]=rotateVector(geometry.size.map((size,index)=>size*scale*([node.anchorX,node.anchorY][index]-.5)),node.rotation+parentRotation(node));
+ const canvas=stage.getBoundingClientRect();
+ const probe=document.createElement("span");
+ Object.assign(probe.style,{position:"absolute",left:node.anchorX*100+"%",top:node.anchorY*100+"%",width:"0",height:"0",pointerEvents:"none"});
+ layer.append(probe);
+ const {left,top}=probe.getBoundingClientRect();
+ probe.remove();
  const marker=document.createElement("span");
  marker.className="ui-editor-anchor-marker";marker.setAttribute("aria-hidden","true");
- marker.style.left=box.left+box.width/2-canvas.left+dx+"px";
- marker.style.top=box.top+box.height/2-canvas.top+dy+"px";
+ marker.style.left=left-canvas.left-stage.clientLeft+"px";
+ marker.style.top=top-canvas.top-stage.clientTop+"px";
  stage.append(marker);
 }
 function placeMeasurements(node,layer){
@@ -1583,17 +1586,18 @@ function showComponentProperties(node){
    Color:reverseSequence(node.props.Color),Transparency:reverseSequence(node.props.Transparency)
   })),action("Reset gradient","Refresh",()=>apply(makeComponent(node.id,node.kind,node.parent).props)));
   refreshGradient(node.props);
-  group.append(action("Gradient editor","Image",()=>{
+  const launchGradient=action("Gradient editor","Image",()=>{
    gradientDialogBody.replaceChildren(preview,presets,geometry,...gradientEditors.map(([,editor])=>editor.element),tools);
    showPanel(gradientDialog,"gradient");refreshGradient(node.props);
-  }));
+  });
+  launchGradient.dataset.componentProperty="Gradient editor";group.append(launchGradient);
  }
  if(node.kind==="UIPageLayout"){
   const [label,field]=control("previewPage","Preview page","number");
   const count=nodes.filter(item=>item.parent===node.parent&&item.visible).length;
   Object.assign(field,{min:1,max:Math.max(1,count),step:1,value:(pageIndex.get(node.parent)??0)+1,disabled:!count});
   field.onchange=()=>{pageIndex.set(node.parent,Math.max(0,Math.min(count-1,Math.floor(field.valueAsNumber||1)-1)));renderStage();};
-  group.append(label);
+  label.dataset.componentProperty="Preview page";group.append(label);
  }
  applyComponentPropertyLayout(group,node.kind);
  componentInspector.append(group);
