@@ -1,5 +1,8 @@
 # Changelog
 
+## RoProfile UI Editor 2.0 — Toolbar 2.0 — 2026-12-06
+- Added labeled toolbar groups, Classic, Compact and Large modes, keyboard shortcut tooltips, and a menu for tools that do not fit.
+
 ## RoProfile UI Editor 2.0 — Interface polish — 2026-12-06
 - Refined Properties and floating panel controls and kept context menus scoped to the active tool.
 - Expanded Gradient Editor with live preview, preset cards, draggable color and transparency keypoints, and direct sequence controls.

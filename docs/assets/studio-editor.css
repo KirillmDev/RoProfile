@@ -649,3 +649,89 @@ body.roprofile-workspace-open{overflow:hidden;overscroll-behavior:none}
 .ui-editor-gradient-dialog .ui-sequence-controls .button{grid-column:span 2}
 .ui-editor-gradient-dialog .ui-sequence-controls label:has(input[type=text]){grid-column:span 2}
 .ui-editor-gradient-dialog .ui-gradient-geometry label{font-size:.82em}
+
+#ui-editor-workbench .ui-editor-toolbar {
+ --toolbar-gutter: clamp(3px,calc(var(--editor-gap) * .6),8px);
+ --toolbar-caption: calc(var(--editor-text-size) * var(--editor-ui-scale) * .83);
+ --toolbar-icon: calc((var(--editor-icon-size) + 3px) * var(--editor-ui-scale));
+ --toolbar-height: calc((var(--editor-button-size) + 20px) * var(--editor-ui-scale));
+ flex-wrap:nowrap;
+ min-width:0;
+ overflow:visible;
+ gap:var(--toolbar-gutter);
+}
+#ui-editor-workbench [data-measuring].ui-editor-toolbar{overflow:hidden}
+#ui-editor-workbench[data-toolbar-mode=Large] .ui-editor-toolbar {
+ --toolbar-icon:calc((var(--editor-icon-size) + 9px) * var(--editor-ui-scale));
+ --toolbar-height:calc((var(--editor-button-size) + 32px) * var(--editor-ui-scale));
+ --toolbar-caption:calc(var(--editor-text-size) * var(--editor-ui-scale) * .94);
+}
+#ui-editor-workbench[data-toolbar-mode=Compact] .ui-editor-toolbar {
+ --toolbar-icon:calc(var(--editor-icon-size) * var(--editor-ui-scale));
+ --toolbar-height:calc(var(--editor-button-size) * var(--editor-ui-scale));
+}
+#ui-editor-workbench .ui-editor-toolbar-group{flex:none;flex-wrap:nowrap;gap:var(--toolbar-gutter);margin:0}
+#ui-editor-workbench .ui-editor-toolbar-group+.ui-editor-toolbar-group{padding-inline-start:var(--toolbar-gutter)}
+#ui-editor-workbench .ui-editor-toolbar .ui-editor-icon-action {
+ display:flex;
+ flex:none;
+ flex-direction:column;
+ align-items:center;
+ gap:4px;
+ width:auto;
+ min-width:calc(var(--editor-button-size) * var(--editor-ui-scale));
+ height:var(--toolbar-height);
+ padding:4px 6px;
+ font-size:var(--toolbar-caption);
+ line-height:1.15;
+ border-color:transparent;
+}
+#ui-editor-workbench .ui-editor-toolbar .ui-editor-icon-action[hidden]{display:none}
+#ui-editor-workbench .ui-editor-toolbar .ui-editor-icon-action::after{display:none}
+#ui-editor-workbench .ui-editor-toolbar .ui-editor-icon-action:not(:disabled):is(:hover,:focus-visible){background:var(--editor-hover)}
+#ui-editor-workbench .ui-editor-toolbar .ui-editor-icon-action[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 23%,var(--panel));border-color:var(--accent)}
+#ui-editor-workbench .ui-editor-toolbar .rp-tool-icon {
+ width:var(--toolbar-icon);
+ height:var(--toolbar-icon);
+ flex:none;
+}
+#ui-editor-workbench .ui-editor-toolbar .ui-editor-action-label{display:block}
+#ui-editor-workbench[data-toolbar-mode=Compact] .ui-editor-toolbar>.ui-editor-icon-action .ui-editor-action-label,
+#ui-editor-workbench[data-toolbar-mode=Compact] .ui-editor-toolbar>.ui-editor-toolbar-group .ui-editor-action-label{display:none}
+#ui-editor-workbench .ui-editor-toolbar-overflow {
+ position:fixed;
+ inset:auto;
+ margin:0;
+ overflow:auto;
+ overscroll-behavior:contain;
+ width:min(380px,calc(100vw - 16px));
+ padding:8px;
+ color:var(--text);
+ background:var(--panel);
+ border:1px solid var(--panel-border);
+ border-radius:var(--editor-corner);
+ box-shadow:0 8px 24px #0005;
+}
+#ui-editor-workbench .ui-editor-toolbar-overflow:popover-open{display:grid;gap:6px}
+#ui-editor-workbench .ui-editor-toolbar-overflow .ui-editor-toolbar-group{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(min(100%,90px),1fr));
+ padding:0;
+ border:0;
+}
+#ui-editor-workbench .ui-editor-toolbar-overflow .ui-editor-toolbar-group+.ui-editor-toolbar-group{
+ border-block-start:1px solid var(--panel-border);
+ padding-block-start:6px;
+}
+#ui-editor-workbench .ui-editor-toolbar-overflow .ui-editor-icon-action{
+ height:auto;
+ min-height:var(--toolbar-height);
+ min-width:0;
+ white-space:normal;
+ overflow-wrap:anywhere;
+ border-color:var(--panel-border);
+}
+.ui-editor-toolbar-overflow .ui-editor-zoom{align-self:center}
+.ui-editor-toolbar-tip:popover-open{display:grid;gap:4px;max-width:min(250px,calc(100vw - 12px))}
+.ui-editor-toolbar-tip>span{color:var(--muted)}
+.ui-editor-toolbar-tip kbd{justify-self:start;background:var(--control-bg);border:1px solid var(--panel-border);border-radius:4px;padding:2px 5px}

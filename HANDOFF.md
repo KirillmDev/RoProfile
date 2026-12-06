@@ -146,3 +146,6 @@ Branch audit/ugc-marketplace-discovery adds a bounded anonymous read-only v1 Mar
 
 ### UI Editor interface polish
 See the Public Beta interface polish section of UI_EDITOR_2_PROGRESS.md for the Chromium checks and Creator Store production diagnostic. The branch starts from the published Public Beta at 64f42fe.
+
+### Toolbar 2.0
+The Public Beta toolbar work starts from 33e9df0. Settings, responsive overflow and verification are documented in UI_EDITOR_2_PROGRESS.md.
