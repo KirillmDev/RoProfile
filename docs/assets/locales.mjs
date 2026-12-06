@@ -2206,3 +2206,6 @@ Object.assign(dictionaries.uk,{"Add category":"Додати категорію",
 
 dictionaries.ru["Show Distance Indicators"]="Показывать расстояния";
 dictionaries.uk["Show Distance Indicators"]="Показувати відстані";
+
+Object.assign(dictionaries.ru,{"Button behavior":"Поведение кнопки","RichText · Roblox export only":"RichText · только экспорт в Roblox","AutoButtonColor · Roblox export only":"AutoButtonColor · только экспорт в Roblox"});
+Object.assign(dictionaries.uk,{"Button behavior":"Поведінка кнопки","RichText · Roblox export only":"RichText · лише експорт у Roblox","AutoButtonColor · Roblox export only":"AutoButtonColor · лише експорт у Roblox"});

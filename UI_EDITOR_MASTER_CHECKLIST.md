@@ -15,7 +15,7 @@ IDs are stable. Keep released and blocked items. A green workflow is evidence on
 | GUI-04 | Inspector density, label width, types, hints and change highlights | Implemented but unverified | studio-editor.mjs and CSS |
 | GUI-05 | Advanced/read-only visibility, persisted category expansion, number scrubbing and extended keyboard navigation | Partially implemented | existing focus and number inputs; remaining settings open |
 | API-01 | Interactable, Selectable, SelectionOrder, BorderMode, BorderSizePixel | Completed and tested | core and RBXMX codec; existing static and browser round trip coverage |
-| API-02 | TextStrokeColor3/Transparency, RichText, LineHeight, MaxVisibleGraphemes, TextTruncate, TextDirection, AutoButtonColor | Not implemented | requires per-field schema, safe preview and format compatibility |
+| API-02 | TextStrokeColor3/Transparency, RichText, LineHeight, MaxVisibleGraphemes, TextTruncate, TextDirection, AutoButtonColor | Partially implemented | TextStroke is approximate; MaxVisibleGraphemes is a browser preview; RichText and AutoButtonColor are export-only; LineHeight, TextTruncate and TextDirection are open |
 | API-03 | NextSelectionUp/Down/Left/Right, AutomaticCanvasSize, CanvasSize, CanvasPosition, ScrollBarThickness, ScrollBarImageColor3/Transparency | Partially implemented | existing scrolling height only; references and remaining fields open |
 | API-04 | StrokeSizingMode, BorderStrokePosition, BorderOffset and full Roblox class capability audit | Not implemented | check official API and add format fixtures |
 | BAR-01 | Classic, Compact, Large, shortcuts, groups and overflow | Completed and tested | audit-editor-workspace.mjs |
@@ -36,5 +36,13 @@ IDs are stable. Keep released and blocked items. A green workflow is evidence on
 | REND-02 | Contextual strokes, opacity, multiple strokes, UIGradient, sizing and native parity | Partially implemented | solid outlines behind fill; fixture RoProfile-TextStroke-Comparison.rbxmx; native comparison and contextual gradient open |
 | L10N-01 | EN/RU/UK by URL, What’s New history, dated release notes and one-time startup | Completed and tested | audit-editor-workspace.mjs, previous PR #63 CI |
 | L10N-02 | Mobile notice, adaptive chrome, preferences and sequential notices | Partially implemented | Chromium mobile context; fresh physical-device acceptance remains |
-| SEO-01 | Canonical, hreflang, static localized pages, internal links, Sitemap and IndexNow | Partially implemented | locale release and site audit; full technical audit remains |
+| SEO-01 | Canonical, hreflang, static localized pages, internal links, Sitemap and IndexNow | Partially implemented | EN/RU/UK static canonical, alternates, Sitemap, H1 and metadata verified; live index status and complete inbound-link sweep remain |
 | QA-01 | Real screenshots, offline and stress regression, and native project comparison | Partially implemented | Chromium artifacts and stress fixture; original Nova/Upgrades files and native Studio comparison remain unavailable |
+| VIEW-05 | Persistent custom guides, state previews, and full-screen/narrow layout acceptance | Partially implemented | Rulers, snapping guides, pure Preview and device presets exist; custom movable guides and state-preview coverage still open |
+| GEO-01 | Responsive before/after conversion, constraints, safe areas and native Studio validation | Partially implemented | Responsive Toolkit, Compare Devices and fixtures; nested mixed-unit and native output validation remain |
+| FILE-01 | Backup/recovery, version errors and native use as a LocalScript | Partially implemented | Version validation and embedded safe Luau project data exist; recovery workflows and native execution remain |
+| TOOL-02 | All 16 built-in template types, branch reuse and native template validation | Partially implemented | studio-editor-templates.mjs; native template sweep remains |
+| TOOL-03 | FontFace source/license, script coverage, fallbacks and engine match | Partially implemented | FontFace manifest and offline fallback; browser and Studio metrics differ |
+| TOOL-04 | Color alpha, eyedropper, keyboard/touch and gradient gestures | Partially implemented | Color picker and sequence editor; complete gesture and picker coverage remains |
+
+Historical acceptance details are retained in [UI_EDITOR_2_PROGRESS.md](UI_EDITOR_2_PROGRESS.md) and [UI_EDITOR_2_RC_TEST.md](UI_EDITOR_2_RC_TEST.md).

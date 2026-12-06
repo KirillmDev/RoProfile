@@ -1,4 +1,4 @@
-import {gradientLimit,sequenceValue} from "./studio-editor-core.mjs?v=15";
+import {gradientLimit,sequenceValue} from "./studio-editor-core.mjs?v=16";
 
 const hundredth=value=>Math.round(value*100)/100;
 const unit=value=>Math.max(0,Math.min(1,value));

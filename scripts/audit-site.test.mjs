@@ -862,3 +862,17 @@ test("editor capacity accepts large projects and rejects explicit count and vers
  assert.equal(decodeProject(JSON.stringify({format:"roprofile.ui-editor",version:999}),value=>{error=value;}),null);
  assert.deepEqual(error,["Unsupported project format version",999]);
 });
+
+test("text and button properties survive editor project formats",async()=>{
+ const {makeNode,restoreNodes}=await import("../docs/assets/studio-editor-core.mjs");
+ const button={...makeNode(1,"TextButton",null),textStrokeColor:"#112233",textStrokeTransparency:.75,maxVisibleGraphemes:4,richText:true,autoButtonColor:false};
+ const legacy={...button};
+ for(const key of ["textStrokeColor","textStrokeTransparency","maxVisibleGraphemes","richText","autoButtonColor"])delete legacy[key];
+ assert.equal(restoreNodes([legacy])[0].textStrokeTransparency,1);
+ assert.equal(restoreNodes([{...button,maxVisibleGraphemes:-2}]),null);
+ const source=encodeLuauProject("Typography",[button]);
+ assert.match(source,/\.MaxVisibleGraphemes = 4/);
+ assert.match(source,/\.AutoButtonColor = false/);
+ assert.deepEqual(decodeLuauProject(source).nodes,[button]);
+ assert.deepEqual(decodeProject(encodeProject("project","Typography",[button])).nodes,[button]);
+});

@@ -4,15 +4,15 @@ import {createEditorControls} from "./studio-editor-controls.mjs?v=1";
 import {createAssetLibrary,loadEditorLibrary,packagedImage} from "./studio-editor-library.mjs?v=5";
 import {parseImageAsset,thumbnailLoader,readAssetCatalog,imageApiOrigin} from "./studio-editor-images.mjs?v=3";
 import {layoutSchemas,nodeLayout,layoutBoxes} from "./studio-editor-layouts.mjs?v=5";
-import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=10";
-import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment,screenPreviewRegions} from "./studio-editor-geometry.mjs?v=11";
-import {createSequenceEditor,reverseSequence} from "./studio-editor-sequence.mjs?v=10";
-import {builtinTemplates} from "./studio-editor-templates.mjs?v=11";
+import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=11";
+import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment,screenPreviewRegions} from "./studio-editor-geometry.mjs?v=12";
+import {createSequenceEditor,reverseSequence} from "./studio-editor-sequence.mjs?v=11";
+import {builtinTemplates} from "./studio-editor-templates.mjs?v=12";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
-import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=12";
-import {tr as translate} from "./locales.mjs?v=2.4.65";
-import {automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=15";
+import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=13";
+import {tr as translate} from "./locales.mjs?v=2.4.66";
+import {automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=16";
 
 const $=selector=>document.querySelector(selector);
 const editorLocale=location.pathname.startsWith("/ru/")?"ru":location.pathname.startsWith("/uk/")?"uk":"en";
@@ -76,7 +76,8 @@ const [, [fontFamilyInput]]=section("FontFace", [["fontFamily","Font family","se
 fontFamilyInput.add(new Option(tr("Legacy font"),""));
 for(const [family,record] of Object.entries(fontFamilies))fontFamilyInput.add(new Option(record.name+(record.files.length?"":" · "+tr("Roblox export only")),family));
 const fontFaceSection=fontFamilyInput.closest("details");
-const [typography]=section("Typography", [["font","Font","select",fonts],["horizontal","Horizontal alignment","select",["Left","Center","Right"]],["vertical","Vertical alignment","select",["Top","Center","Bottom"]],["textTransparency","Text transparency","number"],["wrapped","Wrap text","checkbox"],["textScaled","Scale text","checkbox"]]);
+const [typography]=section("Typography", [["font","Font","select",fonts],["horizontal","Horizontal alignment","select",["Left","Center","Right"]],["vertical","Vertical alignment","select",["Top","Center","Bottom"]],["textTransparency","Text transparency","number"],["wrapped","Wrap text","checkbox"],["textScaled","Scale text","checkbox"],["textStrokeColor","TextStrokeColor3","color"],["textStrokeTransparency","TextStrokeTransparency","number"],["maxVisibleGraphemes","MaxVisibleGraphemes","number"],["richText","RichText · Roblox export only","checkbox"]]);
+const [buttonSettings]=section("Button behavior",[["autoButtonColor","AutoButtonColor · Roblox export only","checkbox"]]);
 const [textBoxSettings,[placeholder]]=section("Text input",[["placeholder","Placeholder text","text"],["placeholderColor","Placeholder color","color"],["clearText","Clear on focus","checkbox"],["multiLine","Multiline","checkbox"],["textEditable","Text editable","checkbox"]]);
 placeholder.maxLength=120;
 const [imageSettings,[image]]=section("Image", [["image","Image asset ID","text"],["imageTransparency","Image transparency","number"],["imageColor","Image tint","color"],["scaleType","Scale type","select",["Stretch","Slice","Tile","Fit","Crop"]],["resampleMode","ResampleMode","select",["Default","Pixelated"]],["rectOffsetX","ImageRectOffset X","number"],["rectOffsetY","ImageRectOffset Y","number"],["rectSizeX","ImageRectSize X","number"],["rectSizeY","ImageRectSize Y","number"],["sliceLeft","SliceCenter Min X","number"],["sliceTop","SliceCenter Min Y","number"],["sliceRight","SliceCenter Max X","number"],["sliceBottom","SliceCenter Max Y","number"],["tileOffsetX","TileSize X Offset","number"],["tileOffsetY","TileSize Y Offset","number"],["tileScaleX","TileSize X Scale","number"],["tileScaleY","TileSize Y Scale","number"],["sliceScale","SliceScale","number"]]);
@@ -971,17 +972,27 @@ function renderLayers(surface,w,h,items,preview,editing=false){
     backgroundImage:gradientPaint(node,node.textColor,0,node.gradientRotation,gradientGeometry),
     backgroundClip:"text",color:"transparent"
    });
-   content.textContent=isImage(node.kind)?(node.image?"#"+node.image:(preview?"":tr("Image placeholder"))):node.text||(node.kind==="TextBox"?node.placeholder:"");
+   const visibleText=node.maxVisibleGraphemes<0?displayText:
+    Array.from(textClusters.segment(displayText),part=>part.segment).slice(0,node.maxVisibleGraphemes).join("");
+   content.textContent=isImage(node.kind)?(node.image?"#"+node.image:(preview?"":tr("Image placeholder"))):visibleText;
    if(["ViewportFrame","VideoFrame"].includes(node.kind))content.textContent=tr("Preview unavailable")+" · "+node.kind;
    if(node.kind==="TextBox"&&!node.text)content.style.color=node.placeholderColor;
    if(isImage(node.kind)&&editorPrefs.thumbnails)showImageThumbnail(content,node,preview);
+   if(isText(node.kind)&&node.textStrokeTransparency<1){
+    const outline=content.cloneNode(true);
+    outline.classList.add("ui-editor-text-outline");outline.setAttribute("aria-hidden","true");
+    const strength=(1-node.textStrokeTransparency**4)*100;
+    Object.assign(outline.style,{color:"transparent",backgroundImage:"none",opacity:"1",
+     webkitTextStroke:100/w+"cqw color-mix(in srgb, "+node.textStrokeColor+" "+strength+"%, transparent)"});
+    element.append(outline);
+   }
    element.append(content);
   }
   if(node.strokes)for(const stroke of [...node.strokes].sort((a,b)=>a.ZIndex-b.ZIndex)){
    if(!stroke.Enabled||!stroke.Thickness)continue;
    const color=`color-mix(in srgb, ${stroke.Color} ${(1-stroke.Transparency)*100}%, transparent)`;
    if(stroke.ApplyStrokeMode==="Contextual"&&isText(node.kind)&&!stroke.gradient){
-    const content=element.querySelector(".ui-editor-layer-content");
+    const content=element.querySelector(".ui-editor-layer-content:not(.ui-editor-text-outline)");
     if(content){
      const outline=content.cloneNode(true);
      outline.classList.add("ui-editor-text-outline");outline.setAttribute("aria-hidden","true");
@@ -1052,7 +1063,7 @@ function responsiveIssues(surface,width,height,items){
   const interactive=["TextButton","ImageButton","TextBox"].includes(node.kind)&&node.interactable;
   if(interactive&&Math.min(w,h)<44)
    issues.push([node,"Touch target below 44 px"]);
-  const text=layer.querySelector(":scope > .ui-editor-layer-content");
+  const text=layer.querySelector(":scope > .ui-editor-layer-content:not(.ui-editor-text-outline)");
   if(isText(node.kind)&&text?.textContent){
    const metrics=geometry.text;
    const size=(metrics?.size??node.textSize)*scale;
@@ -1580,6 +1591,7 @@ function syncFields(){
  propertyClass.textContent=selection.size>1?selection.size+" · "+tr("Selected objects"):node.name+" · "+node.kind;
  textFields.hidden=typography.hidden=fontFaceSection.hidden=!isText(node.kind);
  textBoxSettings.hidden=node.kind!=="TextBox";
+ buttonSettings.hidden=!["TextButton","ImageButton"].includes(node.kind);
  newTextConstraint.disabled=!isText(node.kind);
  imageSettings.hidden=!isImage(node.kind);
  for(const [mode,prefixes] of [["Slice",["slice"]],["Tile",["tile"]]]){
@@ -1591,7 +1603,7 @@ function syncFields(){
  for(const key of ["x","y","xScale","yScale"])form.elements[key].disabled=!listNotice.hidden;
  branchLua.disabled=false;
  scrollSettings.hidden=node.kind!=="ScrollingFrame";
- for(const section of [textFields,typography,fontFaceSection,textBoxSettings,imageSettings,groupSettings,scrollSettings]){
+ for(const section of [textFields,typography,fontFaceSection,textBoxSettings,buttonSettings,imageSettings,groupSettings,scrollSettings]){
   restrictedPropertySections.set(section,section.hidden);
   if(section.hidden&&originalPropertyRows.some(item=>item.section!==section&&section.contains(item.row)))section.hidden=false;
  }

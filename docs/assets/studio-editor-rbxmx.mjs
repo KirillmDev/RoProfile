@@ -1,5 +1,5 @@
 import {layoutSchemas,nodeLayout,normalizeLayout} from "./studio-editor-layouts.mjs?v=5";
-import {automaticSizes,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,fileLimit,capacityError,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp,isComponent,componentSchemas,makeComponent,canParent,guiCount} from "./studio-editor-core.mjs?v=15";
+import {automaticSizes,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,fileLimit,capacityError,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp,isComponent,componentSchemas,makeComponent,canParent,guiCount} from "./studio-editor-core.mjs?v=16";
 
 const escapeXml=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"})[char]);
 const tag=(name,value)=>`<${name}>${value}</${name}>`;
@@ -15,7 +15,7 @@ const common=[
  ["float","BackgroundTransparency","transparency"],["Color3","BackgroundColor3","color"],
  ["int","BorderSizePixel","borderSize"],["Color3","BorderColor3","borderColor"]
 ];
-const textFields=[["string","Text","text"],["float","TextSize","textSize"],["bool","TextScaled","textScaled"],["bool","TextWrapped","wrapped"],["float","TextTransparency","textTransparency"],["Color3","TextColor3","textColor"]];
+const textFields=[["string","Text","text"],["float","TextSize","textSize"],["bool","TextScaled","textScaled"],["bool","TextWrapped","wrapped"],["float","TextTransparency","textTransparency"],["Color3","TextColor3","textColor"],["Color3","TextStrokeColor3","textStrokeColor"],["float","TextStrokeTransparency","textStrokeTransparency"],["int","MaxVisibleGraphemes","maxVisibleGraphemes"],["bool","RichText","richText"]];
 const imageFields=[["Content","Image","image"],["float","ImageTransparency","imageTransparency"],["Color3","ImageColor3","imageColor"],["float","SliceScale","sliceScale"]];
 const textBox=[["string","PlaceholderText","placeholder"],["Color3","PlaceholderColor3","placeholderColor"],["bool","ClearTextOnFocus","clearText"],["bool","MultiLine","multiLine"],["bool","TextEditable","textEditable"]];
 const group=[["Color3","GroupColor3","groupColor"],["float","GroupTransparency","groupTransparency"]];
@@ -29,7 +29,7 @@ const tokens=[
 ];
 function fields(kind){
  return [...common,...(isText(kind)?textFields:[]),...(isImage(kind)?imageFields:[]),
-  ...(kind==="TextBox"?textBox:[]),...(kind==="CanvasGroup"?group:[])];
+  ...(["TextButton","ImageButton"].includes(kind)?[["bool","AutoButtonColor","autoButtonColor"]]:[]),...(kind==="TextBox"?textBox:[]),...(kind==="CanvasGroup"?group:[])];
 }
 function enumFields(kind){
  return tokens.filter(([name])=>name==="BorderMode"||name==="AutomaticSize"||(["ScaleType","ResampleMode"].includes(name)?isImage(kind):isText(kind)));
