@@ -1,4 +1,12 @@
 {
+  "RoProfile UI Editor 2.0 — Rendering accuracy — 2026-12-06": {
+    "ru": "RoProfile UI Editor 2.0 — точность рендеринга — 2026-12-06",
+    "uk": "RoProfile UI Editor 2.0 — точність рендерингу — 2026-12-06"
+  },
+  "Improved scaled text fitting and responsive checks for clipping, overlaps and small touch targets.": {
+    "ru": "Улучшили подбор размера текста и адаптивные проверки обрезания, пересечений и маленьких областей касания.",
+    "uk": "Покращили підбір розміру тексту й адаптивні перевірки обрізання, перекриттів і малих областей дотику."
+  },
   "RoProfile UI Editor 2.0 — UI hotfix — 2026-12-06": {
     "ru": "RoProfile UI Editor 2.0 — исправления интерфейса — 2026-12-06",
     "uk": "RoProfile UI Editor 2.0 — виправлення інтерфейсу — 2026-12-06"

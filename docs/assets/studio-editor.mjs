@@ -7,7 +7,7 @@ import {builtinTemplates} from "./studio-editor-templates.mjs?v=10";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=11";
-import {tr as translate} from "./locales.mjs?v=2.4.54";
+import {tr as translate} from "./locales.mjs?v=2.4.55";
 import {automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=14";
 
 const $=selector=>document.querySelector(selector);
@@ -319,7 +319,7 @@ const diagnostics=document.createElement("div");diagnostics.className="ui-editor
 toolkit.append(action("Responsive UI check","Monitor",runDiagnostics),diagnostics);
 function runDiagnostics(){
  diagnostics.replaceChildren();
- for(const [label,screenWidth,screenHeight] of [["Desktop",1920,1080],["Tablet",820,1180],["Phone",390,844],["Phone landscape",874,401]]){
+ for(const [label,screenWidth,screenHeight] of [["Current",...dimensions()],["Desktop",1920,1080],["Tablet",820,1180],["Phone",390,844],["Phone landscape",874,401]]){
   const surface=document.createElement("div");
   surface.className="ui-editor-device-surface";
   Object.assign(surface.style,{position:"fixed",left:"-20000px",top:"0",width:screenWidth+"px",
@@ -331,11 +331,11 @@ function runDiagnostics(){
    issues=responsiveIssues(surface,screenWidth,screenHeight,nodes);
   }finally{surface.remove();}
   const result=document.createElement("details"),heading=document.createElement("summary");
-  heading.textContent=tr(label)+" · "+issues.length;result.append(heading);
+  heading.textContent=tr(label)+" · "+screenWidth+" × "+screenHeight+" · "+issues.length;result.append(heading);
   if(!issues.length){
    const message=document.createElement("p");message.textContent=tr("No issues in the basic checks.");result.append(message);
   }
-  for(const [node,label] of issues)result.append(action(node.name+" · "+tr(label),"Monitor",()=>{select(node.id);focusLayer();}));
+  for(const [node,label,other] of issues)result.append(action(node.name+" · "+tr(label)+(other?" · "+other:""),"Monitor",()=>{select(node.id);focusLayer();}));
   diagnostics.append(result);
  }
  const explanation=document.createElement("p");explanation.className="st-help";
@@ -548,10 +548,18 @@ function fontPreview(node){
  const italic=node.fontStyle==="Italic",weight=(fontWeights.indexOf(node.fontWeight)+1)*100;
  const variant=node.fontWeight;
  const candidates=record.files.filter(path=>/italic/i.test(path)===italic);
- const file=candidates.find(path=>path.includes("[wght]"))??candidates.find(path=>path.includes("-"+variant))??candidates[0]??record.files[0];
+ const files=candidates.length?candidates:record.files;
+ const staticWeight=path=>{
+  const filename=path.split("/").at(-1).replace(/[^a-z]/gi,"").toLowerCase();
+  const name=[...fontWeights].sort((a,b)=>b.length-a.length).find(value=>filename.includes(value.toLowerCase()));
+  return name?(fontWeights.indexOf(name)+1)*100:400;
+ };
+ const file=files.find(path=>path.includes("[wght]"))??
+  files.find(path=>new RegExp("-"+variant+"(?:Italic)?\\.","i").test(path))??
+  files.reduce((best,path)=>Math.abs(staticWeight(path)-weight)<Math.abs(staticWeight(best)-weight)?path:best);
  if(!loadedFonts.has(file)){
   const key="RoProfilePreview"+loadedFonts.size;
-  const face=new FontFace(key,`url("/assets/fonts/${encodeURI(file)}")`,{weight:file.includes("[wght]")?"100 900":String(weight)});
+  const face=new FontFace(key,`url("/assets/fonts/${encodeURI(file)}")`,{weight:file.includes("[wght]")?"100 900":String(staticWeight(file))});
   loadedFonts.set(file,key);
   face.load().then(loaded=>{document.fonts.add(loaded);if(!drag)renderStage();}).catch(()=>{});
  }
@@ -601,54 +609,62 @@ function renderStage(){
  if(showRulers&&!previewMode)stage.append(rulerOverlay);
 }
 const textMetrics=document.createElement("canvas").getContext("2d");
+const textClusters=new Intl.Segmenter(undefined,{granularity:"grapheme"});
 function textLineHeight(size){
  const metrics=textMetrics.measureText("Mg");
  return metrics.fontBoundingBoxAscent+metrics.fontBoundingBoxDescent||size;
 }
-function fittedTextSize(node,text,width,height,family,weight,style){
- if(!node.textScaled||!textMetrics||!text)return node.textSize;
- const min=node.textConstraint?node.minText:1,max=node.textConstraint?node.maxText:100;
- function fits(size){
-  textMetrics.font=`${style} ${weight} ${size}px ${family}`;
-  let lines=0;
-  const measure=text=>textMetrics.measureText(text).width;
-  for(const paragraph of text.split("\n")){
-   lines++;
-   if(!node.wrapped){if(measure(paragraph)>width)return false;continue;}
-   let line="";
-   for(const word of paragraph.split(/\s+/)){
-    if(measure(word)>width)return false;
-    const next=line?line+" "+word:word;
-    if(line&&measure(next)>width){lines++;line=word;}else line=next;
+function measureTextLayout(text,width,size,family,weight,style,wrapped){
+ textMetrics.font=`${style} ${weight} ${size}px ${family}`;
+ const measure=value=>textMetrics.measureText(value).width;
+ const lines=[];
+ for(const paragraph of text.split("\n")){
+  if(!wrapped){lines.push(paragraph);continue;}
+  let line="";
+  for(const token of paragraph.match(/\S+|[^\S\n]+/gu)??[]){
+   if(line.trim()&&token.trim()&&measure(line+token)>width){
+    lines.push(line.trimEnd());line=token;
+   }else line+=token;
+   if(token.trim()&&measure(line)>width){
+    let segment="";
+    for(const {segment:character} of textClusters.segment(line)){
+     if(segment&&measure(segment+character)>width){lines.push(segment);segment="";}
+     segment+=character;
+    }
+    line=segment;
    }
   }
-  return lines*textLineHeight(size)<=height;
+  lines.push(line);
  }
- let low=min,high=max;
- while(low<high){
-  const mid=Math.ceil((low+high)/2);
-  if(fits(mid))low=mid;else high=mid-1;
+ const lineHeight=textLineHeight(size);
+ return {width:Math.max(...lines.map(measure)),height:lines.length*lineHeight,lineHeight};
+}
+function textAppearance(node){
+ return {family:fontPreview(node),weight:node.fontFamily?(fontWeights.indexOf(node.fontWeight)+1)*100:node.font.endsWith("Bold")?700:400,
+  style:node.fontFamily&&node.fontStyle==="Italic"?"italic":"normal"};
+}
+function layoutText(node,text,width,height,{family,weight,style}){
+ const measure=size=>measureTextLayout(text,width,size,family,weight,style,node.wrapped||node.textScaled);
+ let size=node.textSize;
+ if(node.textScaled&&text){
+  let low=node.textConstraint?node.minText:1,high=node.textConstraint?node.maxText:100;
+  while(low<high){
+   const mid=Math.ceil((low+high)/2),bounds=measure(mid);
+   if(bounds.width<=width&&bounds.height<=height)low=mid;else high=mid-1;
+  }
+  size=low;
  }
- return low;
+ return {...measure(size),size};
 }
 function measureAutomaticSize(node,pw,ph,children,measure){
  if(node.automaticSize==="None")return logicalNodeSize(node,pw,ph);
  const [width,height]=logicalNodeSize(node,pw,ph);
  const content=[0,0],text=node.text||(node.kind==="TextBox"?node.placeholder:"");
  if(isText(node.kind)&&!node.textScaled&&text&&textMetrics){
-  const family=fontPreview(node),weight=node.fontFamily?(fontWeights.indexOf(node.fontWeight)+1)*100:node.font.endsWith("Bold")?700:400;
-  textMetrics.font=`${node.fontStyle==="Italic"?"italic":"normal"} ${weight} ${node.textSize}px ${family}`;
-  let lines=0;
-  for(const line of text.split("\n")){
-   if(!node.wrapped){content[0]=Math.max(content[0],textMetrics.measureText(line).width);lines++;continue;}
-   let row="";
-   for(const word of line.split(/\s+/)){
-    const next=row?row+" "+word:word;
-    if(row&&textMetrics.measureText(next).width>width){lines++;row=word;}else row=next;
-   }
-   lines++;
-  }
-  if(node.wrapped)content[1]=lines*textLineHeight(node.textSize);
+  const [innerWidth]=paddedSize(node,width,height);
+  const measured=layoutText(node,text,innerWidth,height,textAppearance(node));
+  if(!node.wrapped)content[0]=measured.width;
+  content[1]=measured.height;
  }
  const inner=paddedSize(node,width,height);
  const nested=children.get(node.id)??[],component=nodeLayout(node);
@@ -767,7 +783,7 @@ function renderLayers(surface,w,h,items,preview,editing=false){
   const x=rawX+padding[0],y=rawY+padding[2];
   const ancestorScale=scales.get(node.parent)??1;
   scales.set(node.id,ancestorScale*node.uiScale);
-  renderedGeometry.set(element,{size:[nw,nh],parent:[innerWidth,innerHeight],outer:[pw,ph],padding,ancestorScale});
+  renderedGeometry.set(element,{size:[nw,nh],parent:[innerWidth,innerHeight],outer:[pw,ph],padding,ancestorScale,ownScale:node.uiScale});
   const scrolling=node.kind==="ScrollingFrame",canvasHeight=scrolling?Math.max(nh,node.canvasHeight):nh;
   sizes.set(node.id,[nw,canvasHeight]);
   insets.set(node.id,paddingInsets(node,nw,canvasHeight));
@@ -797,20 +813,22 @@ function renderLayers(surface,w,h,items,preview,editing=false){
   if(isText(node.kind)||isImage(node.kind)||["ViewportFrame","VideoFrame"].includes(node.kind)){
    const content=document.createElement("span"),align={Left:"start",Center:"center",Right:"end",Top:"start",Bottom:"end"};
    content.className="ui-editor-layer-content";
-   const family=fontPreview(node),weight=node.fontFamily?(fontWeights.indexOf(node.fontWeight)+1)*100:node.font.endsWith("Bold")?"700":"400";
-   const style=node.fontFamily&&node.fontStyle==="Italic"?"italic":"normal";
+   const appearance=isText(node.kind)?textAppearance(node):{family:"system-ui",weight:400,style:"normal"};
    const displayText=node.text||(node.kind==="TextBox"?node.placeholder:"");
-   const textSize=isText(node.kind)?fittedTextSize(node,displayText,nw,nh,family,weight,style):node.textSize;
-   if(isText(node.kind)&&textMetrics){
-    textMetrics.font=`${style} ${weight} ${textSize}px ${family}`;
-    content.style.lineHeight=String(textLineHeight(textSize)/textSize);
+   const [tw,th]=paddedSize(node,nw,nh);
+   const metrics=isText(node.kind)&&textMetrics?layoutText(node,displayText,tw,th,appearance):null;
+   const textSize=metrics?.size??node.textSize;
+   if(metrics){
+    const [left,right,top,bottom]=paddingInsets(node,nw,nh);
+    Object.assign(content.style,{inset:`${top/w*100}cqw ${right/w*100}cqw ${bottom/w*100}cqw ${left/w*100}cqw`,
+     lineHeight:String(metrics.lineHeight/textSize)});
+    renderedGeometry.get(element).text={...metrics,available:[tw,th]};
    }
    Object.assign(content.style,{fontSize:textSize/w*100+"cqw",color:node.textColor,
     opacity:1-(isImage(node.kind)?node.imageTransparency:node.textTransparency),
     justifyItems:align[node.horizontal],alignItems:align[node.vertical],textAlign:node.horizontal.toLowerCase(),
-    whiteSpace:node.wrapped?"pre-wrap":"pre",fontWeight:weight,
-    fontStyle:style,
-    fontFamily:family});
+    whiteSpace:node.wrapped||node.textScaled?"pre-wrap":"pre",overflowWrap:node.wrapped||node.textScaled?"anywhere":"normal",fontWeight:appearance.weight,
+    fontStyle:appearance.style,fontFamily:appearance.family});
    if(objectGradient(node)&&isText(node.kind))Object.assign(content.style,{
     backgroundImage:gradientPaint(node,node.textColor,0,node.gradientRotation,gradientGeometry),
     backgroundClip:"text",color:"transparent"
@@ -875,26 +893,40 @@ function responsiveIssues(surface,width,height,items){
  const [x,y,w,h]=screenPreviewRegions(width,height,currentScreen().ScreenInsets).layout;
  const safe={left:viewport.left+x/width*viewport.width,top:viewport.top+y/height*viewport.height,
   right:viewport.left+(x+w)/width*viewport.width,bottom:viewport.top+(y+h)/height*viewport.height};
- const issues=[];
+ const issues=[],siblings=new Map();
  for(const layer of surface.querySelectorAll("[data-node]")){
   if(layer.closest("[hidden]"))continue;
   const node=byId.get(Number(layer.dataset.node));
   const geometry=renderedGeometry.get(layer);
-  const scale=geometry.ancestorScale*node.uiScale;
+  const scale=geometry.ancestorScale*geometry.ownScale;
   const [w,h]=geometry.size.map(value=>value*scale);
   const bounds=layer.getBoundingClientRect();
   if(!layer.closest("[data-scroll]")&&(bounds.left<viewport.left-.5||bounds.top<viewport.top-.5||
    bounds.right>viewport.right+.5||bounds.bottom>viewport.bottom+.5))issues.push([node,"Outside the viewport"]);
   else if(!layer.closest("[data-scroll]")&&(bounds.left<safe.left-.5||bounds.top<safe.top-.5||
    bounds.right>safe.right+.5||bounds.bottom>safe.bottom+.5))issues.push([node,"Outside the estimated safe area"]);
-  if(["TextButton","ImageButton","TextBox"].includes(node.kind)&&Math.min(w,h)<44)
+  const interactive=["TextButton","ImageButton","TextBox"].includes(node.kind)&&node.interactable;
+  if(interactive&&Math.min(w,h)<44)
    issues.push([node,"Touch target below 44 px"]);
   const text=layer.querySelector(":scope > .ui-editor-layer-content");
   if(isText(node.kind)&&text?.textContent){
-   const size=parseFloat(text.style.fontSize)*width/100*scale;
+   const metrics=geometry.text;
+   const size=(metrics?.size??node.textSize)*scale;
    if(size<12)issues.push([node,"Text below 12 px"]);
-   if(text.scrollHeight>text.clientHeight+1||text.scrollWidth>text.clientWidth+1)
+   if((metrics&&(metrics.width>metrics.available[0]+.5||metrics.height>metrics.available[1]+.5))||
+     text.scrollHeight>text.clientHeight+1||text.scrollWidth>text.clientWidth+1)
     issues.push([node,"Text may be clipped"]);
+   else if(metrics&&metrics.available[1]-metrics.height<2)
+    issues.push([node,"Limited vertical space for text"]);
+  }
+  if(interactive||isText(node.kind)&&text?.textContent){
+   const group=siblings.get(node.parent)??[];
+   for(const other of group){
+    const overlapX=Math.min(bounds.right,other.bounds.right)-Math.max(bounds.left,other.bounds.left);
+    const overlapY=Math.min(bounds.bottom,other.bounds.bottom)-Math.max(bounds.top,other.bounds.top);
+    if(overlapX>1&&overlapY>1)issues.push([node,"Possible overlap with sibling text or control",other.node.name]);
+   }
+   group.push({node,bounds});siblings.set(node.parent,group);
   }
  }
  return issues;

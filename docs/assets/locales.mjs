@@ -2181,3 +2181,5 @@ Object.assign(dictionaries.uk,{
  "Enter or leave fullscreen editing.": "Вмикає або вимикає повноекранне редагування.",
  "Open the remaining toolbar commands.": "Відкриває решту команд панелі."
 });
+Object.assign(dictionaries.ru,{"Limited vertical space for text":"Мало места для текста по высоте","Possible overlap with sibling text or control":"Возможно пересечение с соседним текстом или контролом"});
+Object.assign(dictionaries.uk,{"Limited vertical space for text":"Мало місця для тексту за висотою","Possible overlap with sibling text or control":"Можливе перекриття сусіднього тексту або елемента керування"});

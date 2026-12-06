@@ -1,5 +1,8 @@
 # Changelog
 
+## RoProfile UI Editor 2.0 — Rendering accuracy — 2026-12-06
+- Improved scaled text fitting and responsive checks for clipping, overlaps and small touch targets.
+
 ## RoProfile UI Editor 2.0 — UI hotfix — 2026-12-06
 - Stabilized gradient keypoints and icon buttons, aligned floating panel headers, and improved transparency controls in narrow panels.
 

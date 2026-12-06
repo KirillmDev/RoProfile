@@ -265,6 +265,48 @@ try{
  await page.setViewportSize({width:1366,height:768});
  await screen("RoProfile-Canvas");
  assert.equal(await page.evaluate(()=>localStorage.getItem("roprofile.ui-editor.projects.v1")),legacyBackup);
+ await page.evaluate(async()=>{
+  const {makeNode,makeComponent,screenGuiDefaults}=await import("/assets/studio-editor-core.mjs");
+  const nodes=[
+   {...makeNode(1,"Frame",null),name:"Scale and offset",width:12,height:190,widthScale:.5},
+   {...makeNode(2,"TextLabel",1),name:"Fixed text",y:0,widthScale:1,width:0,height:34,textSize:23},
+   {...makeNode(3,"TextLabel",1),name:"Padded scale",y:42,widthScale:1,width:0,height:60,text:"Responsive label",textScaled:true},
+   makeComponent(4,"UIPadding",3,{PaddingLeft:[0,20],PaddingRight:[0,20]}),
+   makeComponent(5,"UITextSizeConstraint",3,{MinTextSize:8,MaxTextSize:26}),
+   {...makeNode(6,"TextButton",1),name:"Small button",y:40,width:22,height:28,text:"Buy"}
+  ];
+  localStorage.setItem("roprofile.ui-editor.projects.v2",JSON.stringify({current:0,projects:[
+   {name:"Rendering regression",nodes,screen:{...screenGuiDefaults,ScreenInsets:"None"}}
+  ]}));
+ });
+ await page.reload();
+ const viewportControl=page.locator("#ui-editor-viewport");
+ const measure=async(logicalWidth)=>stage.evaluate((el,logicalWidth)=>{
+  const width=el.getBoundingClientRect().width;
+  const frame=el.querySelector('[data-node="1"]'),fixed=el.querySelector('[data-node="2"] .ui-editor-layer-content');
+  const scaled=el.querySelector('[data-node="3"] .ui-editor-layer-content');
+  return [parseFloat(frame.style.width)*logicalWidth/100,parseFloat(getComputedStyle(fixed).fontSize)*logicalWidth/width,
+   parseFloat(getComputedStyle(scaled).fontSize)*logicalWidth/width,getComputedStyle(scaled).whiteSpace,
+   parseFloat(getComputedStyle(scaled).paddingLeft),parseFloat(getComputedStyle(scaled).left)*logicalWidth/width];
+ },logicalWidth);
+ for(const [value,width] of [["800x450",800],["390x720",390]]){
+  await viewportControl.selectOption(value);
+  const [frame,fixed,scaled,whiteSpace,,inset]=await measure(width);
+  assert.ok(Math.abs(frame-(12+width*.5))<.05);
+  assert.ok(Math.abs(fixed-23)<.2);
+  assert.ok(scaled>=7.9&&scaled<=26.1);
+  assert.equal(whiteSpace,"pre-wrap");
+  assert.ok(Math.abs(inset-20)<.2);
+ }
+ assert.match(await code(),/TextSize = 23/);
+ assert.match(await code(),/TextScaled = true/);
+ assert.match(await code(),/MaxTextSize = 26/);
+ await toolbarAction("Responsive UI Toolkit");
+ const responsive=page.getByRole("dialog",{name:"Responsive UI Toolkit",exact:true});
+ await exact("Responsive UI check",responsive).click();
+ const warnings=await responsive.locator(".ui-editor-diagnostics").textContent();
+ assert.match(warnings,/Touch target below 44 px/);
+ assert.match(warnings,/Possible overlap with sibling text or control/);
  assert.deepEqual(errors,[]);
  console.log("Components: legacy migration, Shop authoring, modifier subtree drag, physical shortcuts, group resize/rotation, typed export round-trips and fullscreen context.");
 }finally{
