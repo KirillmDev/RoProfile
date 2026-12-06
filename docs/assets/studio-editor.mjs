@@ -1,5 +1,5 @@
 import {createEditorControls} from "./studio-editor-controls.mjs?v=1";
-import {createAssetLibrary,loadEditorLibrary,packagedImage} from "./studio-editor-library.mjs?v=4";
+import {createAssetLibrary,loadEditorLibrary,packagedImage} from "./studio-editor-library.mjs?v=5";
 import {parseImageAsset,thumbnailLoader,readAssetCatalog,imageApiOrigin} from "./studio-editor-images.mjs?v=3";
 import {layoutSchemas,nodeLayout,layoutBoxes} from "./studio-editor-layouts.mjs?v=5";
 import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=10";
@@ -9,7 +9,7 @@ import {builtinTemplates} from "./studio-editor-templates.mjs?v=11";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=12";
-import {tr as translate} from "./locales.mjs?v=2.4.58";
+import {tr as translate} from "./locales.mjs?v=2.4.59";
 import {automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=15";
 
 const $=selector=>document.querySelector(selector);
@@ -192,6 +192,7 @@ const currentScreen=()=>projects[current].screen??screenGuiDefaults;
 const rootSize=()=>paddedSize(rootContainer(nodes.filter(node=>node.parent===null&&isComponent(node.kind))),...screenPreviewRegions(...dimensions(),currentScreen().ScreenInsets).layout.slice(2));
 let previous=JSON.stringify(nodes);
 const history=[],future=[];
+let saveFailed=false;
 let saved=false,saveRevision=0,queuedSnapshot=null,writing=false;
 async function flushWorkspace(){
  if(writing)return;
@@ -206,6 +207,7 @@ async function flushWorkspace(){
     indexedWorkspace=true;
     if(revision===saveRevision)saved=true;
    }catch(error){
+    if(revision===saveRevision)saveFailed=true;
     if(revision===saveRevision)projectStatus.textContent=tr(error?.name==="QuotaExceededError"?
      "Not enough browser storage. Download a project file to keep your changes.":
      "Browser storage is unavailable. Save a project file to keep your changes.");
@@ -218,7 +220,7 @@ function persist(){
  projects[current].nodes=nodes;
  const revision=++saveRevision;
  const snapshot=JSON.stringify({projects,current});
- saved=false;
+ saved=false;saveFailed=false;
  if(storageReadFailed){
   projectStatus.textContent=tr("Stored projects could not be loaded. Changes are in memory.");
   renderStatus();return;
@@ -926,7 +928,13 @@ function renderLayers(surface,w,h,items,preview,editing=false){
    const color=`color-mix(in srgb, ${stroke.Color} ${(1-stroke.Transparency)*100}%, transparent)`;
    if(stroke.ApplyStrokeMode==="Contextual"&&isText(node.kind)&&!stroke.gradient){
     const content=element.querySelector(".ui-editor-layer-content");
-    if(content)content.style.webkitTextStroke=stroke.Thickness/w*100+"cqw "+color;
+    if(content){
+     const outline=content.cloneNode(true);
+     outline.classList.add("ui-editor-text-outline");outline.setAttribute("aria-hidden","true");
+     Object.assign(outline.style,{color:"transparent",backgroundImage:"none",opacity:"1",
+      webkitTextStroke:stroke.Thickness/w*100+"cqw "+color});
+     element.insertBefore(outline,content);
+    }
     continue;
    }
    const ring=document.createElement("span");ring.className="ui-editor-gradient-ring";
@@ -1633,7 +1641,25 @@ function showPanel(dialog,title,focus){
    dialog.style.removeProperty("width");dialog.style.removeProperty("height");
    tools.open=false;if(!dialog.matches(":modal"))place();
   });
-  tools.append(options,reset);
+  let restoreBox;
+  const maximize=action("Maximize window","Maximize",()=>{
+   if(dialog.matches(":modal"))return;
+   if(restoreBox){
+    const {left,top,width,height}=restoreBox;restoreBox=null;
+    dialog.style.width=width+"px";dialog.style.height=height+"px";place(left,top);
+   }else{
+    restoreBox=dialog.getBoundingClientRect();
+    dialog.style.width=workbench.clientWidth-16+"px";
+    dialog.style.height="var(--floating-max-height)";
+    place(0,0);
+   }
+   maximize.setAttribute("aria-pressed",String(Boolean(restoreBox)));
+   maximize.lastChild.textContent=tr(restoreBox?"Restore window":"Maximize window");
+   tools.open=false;
+  });
+  dialog.addEventListener("close",()=>{if(restoreBox)maximize.click();});
+  reset.addEventListener("click",()=>{restoreBox=null;maximize.setAttribute("aria-pressed","false");maximize.lastChild.textContent=tr("Maximize window");});
+  tools.append(options,maximize,reset);
   const close=action("Close","Close",()=>{
    const dismiss=[...dialog.querySelectorAll("button")].find(button=>button!==close&&button.textContent.trim()===tr("Close"));
    if(dismiss)dismiss.click();else dialog.close();
@@ -1667,7 +1693,7 @@ function showPanel(dialog,title,focus){
   heading.addEventListener("lostpointercapture",()=>{
    if(!drag)return;drag=null;
    const {left,top}=dialog.getBoundingClientRect();
-   if(editorPrefs.rememberPanels)try{localStorage.setItem(key,JSON.stringify([left,top]));}catch{}
+   if(editorPrefs.rememberPanels)try{localStorage.setItem(key,JSON.stringify([left,top,dialog.offsetWidth,dialog.offsetHeight]));}catch{}
   });
   dialog.addEventListener("keydown",event=>{
    if(event.key==="Escape"&&tools.open){event.preventDefault();event.stopPropagation();tools.open=false;options.focus();return;}
@@ -1678,20 +1704,31 @@ function showPanel(dialog,title,focus){
    const {left,top}=dialog.getBoundingClientRect();
    place(left,top);
   };
-  if(["image-toolbox","templates","insert","fonts","gradient","devices","editor-settings"].includes(title)){
-   dialog.classList.add("ui-editor-panel-resizable");
-   let sizeBefore;
-   dialog.addEventListener("pointerdown",()=>{sizeBefore=[dialog.offsetWidth,dialog.offsetHeight];});
-   document.addEventListener("pointerup",()=>{
-    if(!sizeBefore||!dialog.open||dialog.matches(":modal"))return;
-    const [width,height]=[dialog.offsetWidth,dialog.offsetHeight];
-    if(width!==sizeBefore[0]||height!==sizeBefore[1]){
-     keepPanelVisible();
-     const {left,top}=dialog.getBoundingClientRect();
-     if(editorPrefs.rememberPanels)try{localStorage.setItem(key,JSON.stringify([left,top,width,height]));}catch{}
-    }
-    sizeBefore=null;
-   });
+  dialog.classList.add("ui-editor-panel-resizable");
+  dialog.style.setProperty("--panel-min-width",(["asset-library","devices","editor-settings"].includes(title)?360:260)+"px");
+  for(const edge of ["n","ne","e","se","s","sw","w","nw"]){
+   const handle=document.createElement("span");
+   handle.className="ui-editor-window-grip";handle.dataset.edge=edge;handle.setAttribute("aria-hidden","true");
+   dialog.append(handle);
+   let resize;
+   handle.onpointerdown=event=>{
+    if(event.button!==0||restoreBox)return;
+    event.preventDefault();handle.setPointerCapture(event.pointerId);
+    resize={box:dialog.getBoundingClientRect(),x:event.clientX,y:event.clientY};
+   };
+   handle.onpointermove=event=>{
+    if(!resize)return;
+    const {box,x,y}=resize,dx=event.clientX-x,dy=event.clientY-y;
+    if(/[ew]/.test(edge))dialog.style.width=box.width+(edge.includes("w")?-dx:dx)+"px";
+    if(/[ns]/.test(edge))dialog.style.height=box.height+(edge.includes("n")?-dy:dy)+"px";
+    place(edge.includes("w")?box.right-dialog.offsetWidth:box.left,edge.includes("n")?box.bottom-dialog.offsetHeight:box.top);
+   };
+   handle.onlostpointercapture=()=>{
+    if(!resize)return;
+    resize=null;
+    const {left,top,width,height}=dialog.getBoundingClientRect();
+    if(editorPrefs.rememberPanels)try{localStorage.setItem(key,JSON.stringify([left,top,width,height]));}catch{}
+   };
   }
   window.addEventListener("resize",keepPanelVisible);
   document.addEventListener("fullscreenchange",keepPanelVisible);
@@ -3273,6 +3310,7 @@ function renderStatus(){
  const number=value=>value.toLocaleString(document.documentElement.lang);
  state.textContent=number(guiCount(nodes))+" / "+number(limit)+" "+tr("GUI objects")+" · "+
   number(nodes.length)+" / "+number(instanceLimit)+" "+tr("Instances")+" · "+tr(saved?"Project saved":"Project in memory");
+ headerSave.textContent=tr(saved?"Saved":saveFailed||storageReadFailed?"Save failed":writing||queuedSnapshot?"Saving":"Unsaved");
  if(usageDialog.open)renderUsage();
 }
 function resetPropertyColumn(){setColumnWidth(50,true);}
@@ -3351,7 +3389,13 @@ feedbackLink.className="button button-outline ui-editor-feedback";
 feedbackLink.href="https://github.com/KirillmDev/RoProfile/issues";
 feedbackLink.target="_blank";feedbackLink.rel="noopener noreferrer";
 feedbackLink.textContent=tr("Report a bug");addIcon(feedbackLink,"Bug");
-titleActions.append(projectLabel,feedbackLink,settingsButton,workspaceExit);titleBar.append(titleActions);
+const projectHeader=document.createElement("div"),headerSave=document.createElement("output");
+projectHeader.className="ui-editor-project-header";
+headerSave.className="ui-editor-header-save";headerSave.setAttribute("role","status");
+const renameProject=action("Rename project","Edit",()=>{projectTools.hidden=false;projectName.focus();projectName.select();});
+compactAction(renameProject);renameProject.title=tr("Rename project");
+projectHeader.append(projectLabel,renameProject,headerSave);
+titleActions.append(feedbackLink,settingsButton,workspaceExit);titleBar.append(projectHeader,titleActions);
 const settingFields=[];
 function applyEditorPrefs(){
  const {scale,text,density,icons,buttons,toolbarMode,tips,animation,lines}=editorPrefs;

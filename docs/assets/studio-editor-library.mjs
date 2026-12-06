@@ -111,21 +111,34 @@ export function createAssetLibrary({tr,action,control,show,apply,dragType}){
   if(pack&&filterValue("sort")==="Name")assets.sort((a,b)=>a.name.localeCompare(b.name));
   const entries=pack&&filterValue("variants")==="Grouped variants"?[...new Map(
    [...assets].reverse().map(asset=>[asset.family??asset.id,asset])).values()].reverse():assets;
-  status.textContent=(pack||term)?entries.length+" "+tr("Results"):"";
+  status.textContent=(pack||term)?entries.length+" "+tr("Results")+" · "+assets.length+" "+tr("Assets"):"";
+  results.classList.toggle("is-pack-list",!pack&&!term);
   results.dataset.size=filterValue("size");
   if(!pack&&!term){
    for(const item of packs){
     const card=action(item.name,"Layers",()=>openPack(item)),meta=document.createElement("span");
-    meta.textContent=item.author+" · "+item.totalAssets+" · "+item.license+" · "+tr(item.description);
-    card.prepend(picture(item.cover));card.append(meta);results.append(card);
+    meta.textContent=item.author+" · "+item.license+" · "+item.totalAssets+" "+tr("Assets");
+    const description=document.createElement("span"),open=document.createElement("strong");
+    description.textContent=tr(item.description);open.textContent=tr("Open pack");
+    card.classList.add("ui-library-pack-card");
+    card.prepend(picture(item.cover));card.append(meta,description,open);results.append(card);
    }
   }else{
    for(const asset of entries.slice(0,count)){
-    const card=action(asset.name,"Image",()=>{if(pack){selected=asset;renderDetail();}else openPack(asset.pack,asset);});
+    const card=action(asset.name,"Image",()=>{if(pack){selected=asset;for(const item of results.children)item.setAttribute("aria-pressed",String(item===card));renderDetail();}else openPack(asset.pack,asset);});
     const caption=document.createElement("span");caption.textContent=asset.name;
     for(const node of [...card.childNodes])if(node.nodeType===Node.TEXT_NODE)node.remove();
     card.append(caption);card.title=asset.name;card.setAttribute("aria-label",asset.name);
     card.classList.add("ui-library-card");
+    card.setAttribute("aria-pressed",String(selected===asset));
+    if(pack&&asset.family){
+     const variants=pack.assets.filter(item=>item.family===asset.family);
+     if(variants.length>1){
+      const badge=document.createElement("small");
+      badge.className="ui-library-variants";badge.textContent=String(variants.length);
+      badge.title=variants.map(item=>tr(item.color)).join(", ");card.append(badge);
+     }
+    }
     card.draggable=true;
     card.addEventListener("dragstart",event=>{
      event.dataTransfer.effectAllowed="copy";

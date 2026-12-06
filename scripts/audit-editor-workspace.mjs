@@ -173,7 +173,15 @@ try{
  await close("Object templates");
  await menu("Insert","RoProfile Assets Library");
  const assets=dialog("RoProfile Assets Library");
- await assets.getByRole("button",{name:/Kenney UI Pack/}).click();
+ const packCard=assets.getByRole("button",{name:/Kenney UI Pack/});
+ assert.ok((await packCard.boundingBox()).width>=280);
+ await capture("RoProfile-Pack-Cards-1366");
+ await assets.locator(".ui-editor-panel-options summary").click();
+ await assets.getByRole("button",{name:"Maximize window"}).click();
+ assert.ok((await assets.boundingBox()).width>1000);
+ await assets.locator(".ui-editor-panel-options summary").click();
+ await assets.getByRole("button",{name:"Restore window"}).click();
+ await packCard.click();
  await capture("RoProfile-Assets-Library-1366");
  await assets.getByRole("searchbox").fill("arrow_basic_e");
  await assets.getByRole("button",{name:"Arrow Basic Right",exact:true}).first().click();

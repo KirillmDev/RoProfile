@@ -258,3 +258,7 @@ The shared capacity configuration covers 500 GUI objects, 2,000 project instance
 - Nested pack drops map browser coordinates into the destination's local axes using combined rotation and scale, then account for padding. Layout-managed and scrolling containers retain the fallback policy. Drop targets highlight during a drag.
 - Added regression coverage for transformed overlay geometry and drag event data on a nested CanvasGroup within a clipping parent. Original Nova and Upgrades project files are still unavailable.
 - Shared field sizing, focus styling, scrollbar behavior and overflow guards apply across panels and tool dialogs. Multi-selection uses secondary dashed outlines.
+
+### Final RC polish
+- Added a dedicated pack-card layout and variant counts, shared floating window resize handles and maximize/restore, and a compact project header with persistence status. Solid contextual text strokes are composited behind the glyph fill, with distinct stroke and fill opacity. Export properties are untouched.
+- Native verification fixture: scripts/fixtures/RoProfile-TextStroke-Comparison.rbxmx. Import it in Studio and use an 800 × 450 logical viewport with ScreenInsets=None. Check the three text classes at 12, 18, 24, 35 and the scaled 48 sample. Contextual gradient strokes and native antialiasing parity still require verification.
