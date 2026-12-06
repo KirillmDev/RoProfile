@@ -166,3 +166,5 @@ The branch starts from the published rendering update (3e47d43). See UI_EDITOR_2
 Continue `feat/editor-post-release` using [UI_EDITOR_MASTER_CHECKLIST.md](UI_EDITOR_MASTER_CHECKLIST.md). The checklist records the scope of the customization and overlay work, including transitions that still need implementation or verification.
 
 PR 63 follow-up adds advanced inspector controls and extends text, scrolling and UIStroke schemas. See the master checklist for native verification and remaining scope.
+
+PR 63 acceptance follow-up adds per-class component property layouts and a safe RichText subset with browser button feedback. See the master checklist for open integration and native checks.

@@ -76,8 +76,8 @@ const [, [fontFamilyInput]]=section("FontFace", [["fontFamily","Font family","se
 fontFamilyInput.add(new Option(tr("Legacy font"),""));
 for(const [family,record] of Object.entries(fontFamilies))fontFamilyInput.add(new Option(record.name+(record.files.length?"":" · "+tr("Roblox export only")),family));
 const fontFaceSection=fontFamilyInput.closest("details");
-const [typography]=section("Typography", [["font","Font","select",fonts],["horizontal","Horizontal alignment","select",["Left","Center","Right"]],["vertical","Vertical alignment","select",["Top","Center","Bottom"]],["textTransparency","Text transparency","number"],["wrapped","Wrap text","checkbox"],["textScaled","Scale text","checkbox"],["textStrokeColor","TextStrokeColor3","color"],["textStrokeTransparency","TextStrokeTransparency","number"],["maxVisibleGraphemes","MaxVisibleGraphemes","number"],["richText","RichText · Roblox export only","checkbox"],["lineHeight","LineHeight","number"],["textDirection","TextDirection","select",["Auto","LeftToRight","RightToLeft"]],["textTruncate","TextTruncate","select",["None","AtEnd","SplitWord"]]]);
-const [buttonSettings]=section("Button behavior",[["autoButtonColor","AutoButtonColor · Roblox export only","checkbox"]]);
+const [typography]=section("Typography", [["font","Font","select",fonts],["horizontal","Horizontal alignment","select",["Left","Center","Right"]],["vertical","Vertical alignment","select",["Top","Center","Bottom"]],["textTransparency","Text transparency","number"],["wrapped","Wrap text","checkbox"],["textScaled","Scale text","checkbox"],["textStrokeColor","TextStrokeColor3","color"],["textStrokeTransparency","TextStrokeTransparency","number"],["maxVisibleGraphemes","MaxVisibleGraphemes","number"],["richText","RichText","checkbox"],["lineHeight","LineHeight","number"],["textDirection","TextDirection","select",["Auto","LeftToRight","RightToLeft"]],["textTruncate","TextTruncate","select",["None","AtEnd","SplitWord"]]]);
+const [buttonSettings]=section("Button behavior",[["autoButtonColor","AutoButtonColor","checkbox"]]);
 const [textBoxSettings,[placeholder]]=section("Text input",[["placeholder","Placeholder text","text"],["placeholderColor","Placeholder color","color"],["clearText","Clear on focus","checkbox"],["multiLine","Multiline","checkbox"],["textEditable","Text editable","checkbox"]]);
 placeholder.maxLength=120;
 const [imageSettings,[image]]=section("Image", [["image","Image asset ID","text"],["imageTransparency","Image transparency","number"],["imageColor","Image tint","color"],["scaleType","Scale type","select",["Stretch","Slice","Tile","Fit","Crop"]],["resampleMode","ResampleMode","select",["Default","Pixelated"]],["rectOffsetX","ImageRectOffset X","number"],["rectOffsetY","ImageRectOffset Y","number"],["rectSizeX","ImageRectSize X","number"],["rectSizeY","ImageRectSize Y","number"],["sliceLeft","SliceCenter Min X","number"],["sliceTop","SliceCenter Min Y","number"],["sliceRight","SliceCenter Max X","number"],["sliceBottom","SliceCenter Max Y","number"],["tileOffsetX","TileSize X Offset","number"],["tileOffsetY","TileSize Y Offset","number"],["tileScaleX","TileSize X Scale","number"],["tileScaleY","TileSize Y Scale","number"],["sliceScale","SliceScale","number"]]);
@@ -782,6 +782,45 @@ function textAppearance(node){
  return {family:fontPreview(node),weight:node.fontFamily?(fontWeights.indexOf(node.fontWeight)+1)*100:node.font.endsWith("Bold")?700:400,
   style:node.fontFamily&&node.fontStyle==="Italic"?"italic":"normal"};
 }
+function richTextRuns(value){
+ const tags={b:"strong",i:"em",u:"u",s:"s",font:"span"};
+ const entities={amp:"&",lt:"<",gt:">",quot:'"',apos:"'"};
+ const runs=[],stack=[];
+ for(const match of value.matchAll(/<[^<>]*>|[^<]+|</g)){
+  const token=match[0];
+  if(/^<br\s*\/?\s*>$/i.test(token)){runs.push({text:"\n",styles:[...stack]});continue;}
+  const tag=token.match(/^<(\/?)(b|i|u|s|font)(\s+[^>]*)?>$/i);
+  if(tag){
+   const name=tag[2].toLowerCase();
+   if(tag[1]){
+    if(stack.at(-1)?.name===name)stack.pop();
+   }else{
+    const color=name==="font"?tag[3]?.match(/color\s*=\s*["'](#[0-9a-f]{6})["']/i)?.[1]:null;
+    stack.push({name,element:tags[name],color});
+   }
+   continue;
+  }
+  runs.push({text:token.replace(/&(amp|lt|gt|quot|apos);/g,(_,name)=>entities[name]),styles:[...stack]});
+ }
+ return runs;
+}
+function paintRichText(element,runs,limit){
+ const fragment=document.createDocumentFragment();
+ let remaining=limit<0?Infinity:limit;
+ for(const {text,styles} of runs){
+  if(remaining<=0)break;
+  const clusters=Array.from(textClusters.segment(text),part=>part.segment);
+  let current=document.createTextNode(clusters.slice(0,remaining).join(""));
+  remaining-=clusters.length;
+  for(const style of [...styles].reverse()){
+   const wrapper=document.createElement(style.element);
+   if(style.color)wrapper.style.color=style.color;
+   wrapper.append(current);current=wrapper;
+  }
+  fragment.append(current);
+ }
+ const wrapper=document.createElement("span");wrapper.append(fragment);element.replaceChildren(wrapper);
+}
 function layoutText(node,text,width,height,{family,weight,style}){
  const measure=size=>{
   const result=measureTextLayout(text,width,size,family,weight,style,node.wrapped||node.textScaled||node.textTruncate==="SplitWord");
@@ -971,7 +1010,8 @@ function renderLayers(surface,w,h,items,preview,editing=false){
    const appearance=isText(node.kind)?textAppearance(node):{family:"system-ui",weight:400,style:"normal"};
    const displayText=node.text||(node.kind==="TextBox"?node.placeholder:"");
    const [tw,th]=paddedSize(node,nw,nh);
-   const metrics=isText(node.kind)&&textMetrics?layoutText(node,displayText,tw,th,appearance):null;
+   const runs=isText(node.kind)&&node.richText&&node.text?richTextRuns(displayText):null;
+   const metrics=isText(node.kind)&&textMetrics?layoutText(node,runs?runs.map(run=>run.text).join(""):displayText,tw,th,appearance):null;
    const textSize=metrics?.size??node.textSize;
    if(metrics){
     const [left,right,top,bottom]=paddingInsets(node,nw,nh);
@@ -991,6 +1031,7 @@ function renderLayers(surface,w,h,items,preview,editing=false){
    const visibleText=node.maxVisibleGraphemes<0?displayText:
     Array.from(textClusters.segment(displayText),part=>part.segment).slice(0,node.maxVisibleGraphemes).join("");
    content.textContent=isImage(node.kind)?(node.image?"#"+node.image:(preview?"":tr("Image placeholder"))):visibleText;
+   if(runs)paintRichText(content,runs,node.maxVisibleGraphemes);
    if(["ViewportFrame","VideoFrame"].includes(node.kind))content.textContent=tr("Preview unavailable")+" · "+node.kind;
    if(node.kind==="TextBox"&&!node.text)content.style.color=node.placeholderColor;
    if(isImage(node.kind)&&editorPrefs.thumbnails)showImageThumbnail(content,node,preview);
@@ -1000,10 +1041,12 @@ function renderLayers(surface,w,h,items,preview,editing=false){
     const strength=(1-node.textStrokeTransparency**4)*100;
     Object.assign(outline.style,{color:"transparent",backgroundImage:"none",opacity:"1",
      webkitTextStroke:100/w+"cqw color-mix(in srgb, "+node.textStrokeColor+" "+strength+"%, transparent)"});
+    for(const run of outline.querySelectorAll("span"))run.style.removeProperty("color");
     element.append(outline);
    }
    element.append(content);
   }
+  if(preview&&node.active&&node.interactable&&node.autoButtonColor&&(node.kind==="TextButton"||node.kind==="ImageButton"&&!node.image))element.classList.add("is-preview-auto-button");
   if(node.strokes)for(const stroke of [...node.strokes].sort((a,b)=>a.ZIndex-b.ZIndex)){
    if(!stroke.Enabled||!stroke.Thickness)continue;
    const contextual=stroke.ApplyStrokeMode==="Contextual"&&isText(node.kind);
@@ -1017,6 +1060,7 @@ function renderLayers(surface,w,h,items,preview,editing=false){
      outline.classList.add("ui-editor-text-outline");outline.setAttribute("aria-hidden","true");
      Object.assign(outline.style,{color:"transparent",backgroundImage:"none",opacity:"1",
       webkitTextStroke:thickness/w*100+"cqw "+color});
+     for(const run of outline.querySelectorAll("span"))run.style.removeProperty("color");
      element.insertBefore(outline,content);
     }
     continue;
@@ -1425,6 +1469,7 @@ function showComponentProperties(node){
  for(const host of removeNode(nodes,node.id))if(canParent(node.kind,host.kind))parent.add(new Option(host.name,host.id));
  parent.value=node.parent??"";
  parent.onchange=()=>{nodes=moveInto(nodes,node.id,parent.value?Number(parent.value):null);select(node.id);save();};
+ nameLabel.dataset.componentProperty="Name";parentLabel.dataset.componentProperty="Parent";
  group.append(nameLabel,parentLabel);
  const gradientEditors=[];
  const refreshProperties=[];
@@ -1452,7 +1497,7 @@ function showComponentProperties(node){
    }));
    const label=document.createElement("div");label.className="ui-editor-component-value";
    button.style.setProperty("--swatch",value);button.setAttribute("aria-label",key);
-   label.append(key,button);group.append(label);continue;
+   label.dataset.componentProperty=key;label.append(key,button);group.append(label);continue;
   }
   const parts=spec.type==="UDim"?["Scale","Offset"]:spec.type==="UDim2"?["X Scale","X Offset","Y Scale","Y Offset"]:
    spec.type==="Vector2"?["X","Y"]:[null];
@@ -1477,7 +1522,7 @@ function showComponentProperties(node){
    };
    controls.append(label);
   }
-  group.append(controls);
+  controls.dataset.componentProperty=key;group.append(controls);
  }
  if(node.kind==="UIGradient"){
   const thumbnail=document.createElement("div");thumbnail.className="ui-gradient-preview";
@@ -1539,6 +1584,7 @@ function showComponentProperties(node){
   field.onchange=()=>{pageIndex.set(node.parent,Math.max(0,Math.min(count-1,Math.floor(field.valueAsNumber||1)-1)));renderStage();};
   group.append(label);
  }
+ applyComponentPropertyLayout(group,node.kind);
  componentInspector.append(group);
  function openSequenceColor(value,preview,commit){openPicker(value,{preview,commit});}
 }
@@ -1563,7 +1609,36 @@ const originalPropertyRows=inspectorProperties.map(({field,row})=>{
 const originalPropertyById=new Map(originalPropertyRows.map(entry=>[entry.id,entry]));
 const customPropertySections=new Map();
 const restrictedPropertySections=new Map();
+function componentLayoutKey(kind){return "roprofile.editor.component-layout.v1."+kind;}
+function applyComponentPropertyLayout(group,kind){
+ const layout=readLayout(componentLayoutKey(kind));
+ const rows=new Map([...group.querySelectorAll(":scope>[data-component-property]")].map(row=>[row.dataset.componentProperty,row]));
+ const hosts=new Map([["component",group]]);
+ for(const entry of layout){
+  if(!entry.id.startsWith("$group:custom-"))continue;
+  const id=entry.id.slice(7),section=document.createElement("details"),heading=document.createElement("summary");
+  heading.textContent=entry.name;section.append(heading);group.append(section);
+  restoreInspectorCategory(section,kind+":"+id);hosts.set(id,section);
+ }
+ for(const {id,group:target,hidden} of layout){
+  const row=rows.get(id);
+  if(row){row.hidden=hidden;(hosts.get(target)??group).append(row);}
+ }
+}
 function customizeProperties(){
+ const node=selected();
+ if(node&&isComponent(node.kind)){
+  const key=componentLayoutKey(node.kind);
+  const items=[...componentInspector.querySelectorAll("[data-component-property]")].map(row=>({
+   id:row.dataset.componentProperty,group:"component",label:row.dataset.componentProperty
+  }));
+  openLayoutSettings({host:workbench,title:"Customize Properties",tr,action,control,groups:[["component",node.kind]],items,
+   current:readLayout(key),groupControls:true,customGroups:true,apply(layout){
+    try{localStorage.setItem(key,JSON.stringify(layout));}catch{}
+    syncFields();
+   }});
+  return;
+ }
  const groups=[...propertyHosts].map(([id,host])=>[id,host.label]);
  const items=inspectorProperties.map(({field,label})=>({id:field.name,group:originalPropertyById.get(field.name).group,label:label.querySelector("span")?.textContent??field.name}));
  openLayoutSettings({host:workbench,title:"Customize Properties",tr,action,control,groups,items,current:propertyLayout,groupControls:true,customGroups:true,apply(layout){
