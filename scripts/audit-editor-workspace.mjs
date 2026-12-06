@@ -233,6 +233,12 @@ try{
    const overflow=await toolbar.locator("#ui-editor-toolbar-overflow").boundingBox();
    assert.ok(overflow.x>=0&&overflow.x+overflow.width<=width);
    await capture("RoProfile-Toolbar-Overflow-Mobile");
+   await page.setViewportSize({width:360,height:740});
+   await page.waitForFunction(()=>{
+    const box=document.querySelector("#ui-editor-toolbar-overflow").getBoundingClientRect();
+    return box.width>0&&box.left>=0&&box.right<=innerWidth&&box.bottom<=innerHeight;
+   });
+   await page.setViewportSize({width,height});
    await page.keyboard.press("Escape");
    await toolbarAction("Roblox Toolbox");await close("Roblox Toolbox");
    await toolbarAction("Responsive UI Toolkit");await close("Responsive UI Toolkit");

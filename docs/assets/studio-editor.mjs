@@ -2828,6 +2828,7 @@ function toolbarButton(button,caption,description,shortcut){
  button.querySelector(".ui-editor-action-label").textContent=tr(caption);
  button.dataset.toolbarDescription=tr(description);
  if(shortcut)button.dataset.toolbarShortcut=shortcut;
+ button.setAttribute("aria-description",[button.dataset.toolbarDescription,shortcut].filter(Boolean).join(" "));
  return button;
 }
 const transformLabels=[
@@ -2872,13 +2873,17 @@ for(const [index,group] of toolbarGroups.entries()){
 const toolbarOverflow=document.createElement("div");
 toolbarOverflow.className="ui-editor-toolbar-overflow";
 toolbarOverflow.id="ui-editor-toolbar-overflow";toolbarOverflow.popover="auto";
-const moreTools=toolbarButton(action("More tools","List",()=>{
- if(toolbarOverflow.matches(":popover-open")){toolbarOverflow.hidePopover();return;}
+function positionToolbarOverflow(){
  const anchor=moreTools.getBoundingClientRect();
- toolbarOverflow.style.insetBlockStart=Math.min(anchor.bottom+6,innerHeight-80)+"px";
+ const top=Math.max(8,Math.min(anchor.bottom+6,innerHeight-80));
+ toolbarOverflow.style.insetBlockStart=top+"px";
  const panelWidth=Math.min(380,innerWidth-16);
  toolbarOverflow.style.insetInlineEnd=Math.max(8,Math.min(innerWidth-anchor.right,innerWidth-panelWidth-8))+"px";
- toolbarOverflow.style.maxHeight=Math.max(64,innerHeight-anchor.bottom-14)+"px";
+ toolbarOverflow.style.maxHeight=Math.max(0,innerHeight-top-8)+"px";
+}
+const moreTools=toolbarButton(action("More tools","List",()=>{
+ if(toolbarOverflow.matches(":popover-open")){toolbarOverflow.hidePopover();return;}
+ positionToolbarOverflow();
  toolbarOverflow.showPopover();
  toolbarOverflow.querySelector("button:not(:disabled)")?.focus({preventScroll:true});
  hideToolbarTip();
@@ -2906,7 +2911,10 @@ function arrangeToolbar(){
   }
  }
  delete toolbar.dataset.measuring;
- if(moreTools.hidden&&open)toolbarOverflow.hidePopover();
+ if(open){
+  if(moreTools.hidden)toolbarOverflow.hidePopover();
+  else positionToolbarOverflow();
+ }
  if(focused&&!focused.hidden){
   if(open||!toolbarOverflow.contains(focused))focused.focus({preventScroll:true});
   else moreTools.focus({preventScroll:true});
@@ -2915,6 +2923,7 @@ function arrangeToolbar(){
 const toolbarObserver=new ResizeObserver(arrangeToolbar);
 toolbarObserver.observe(toolbar);
 document.addEventListener("fullscreenchange",arrangeToolbar);
+window.addEventListener("resize",()=>{if(toolbarOverflow.matches(":popover-open"))positionToolbarOverflow();});
 const toolbarTip=document.createElement("div");
 toolbarTip.className="ui-editor-dock-tooltip ui-editor-toolbar-tip";
 toolbarTip.popover="manual";toolbarTip.setAttribute("aria-hidden","true");
