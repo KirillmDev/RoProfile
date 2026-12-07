@@ -184,3 +184,7 @@ The user confirmed Canvas movement, AnchorPoint, object dimensions and project r
 ### What’s New release polish for PR #63
 
 The December 7 release entry is shared across the localized editor catalog and Changelog. What’s New uses an icon-only close control and scrolls its notes independently of the header and actions. The browser window audit exercises the close target at three editor scales and checks that both bars stay in place during scrolling. ViewportFrame 3D rendering and VideoFrame playback remain deferred.
+
+### GUI hierarchy hotfix
+
+The hotfix branches from the published PR #63 merge. Supported 2D GuiObjects can contain supported GuiObjects. ViewportFrame remains a valid child, and Roblox documents that it does not render nested GuiObjects. Component-specific parenting and cycle checks remain in effect. Native Studio verification is still required for cross-branch Global ZIndex and clipping under rotation.

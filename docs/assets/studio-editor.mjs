@@ -4,15 +4,15 @@ import {createEditorControls} from "./studio-editor-controls.mjs?v=1";
 import {createAssetLibrary,loadEditorLibrary,packagedImage} from "./studio-editor-library.mjs?v=5";
 import {parseImageAsset,thumbnailLoader,readAssetCatalog,imageApiOrigin} from "./studio-editor-images.mjs?v=3";
 import {layoutSchemas,nodeLayout,layoutBoxes} from "./studio-editor-layouts.mjs?v=5";
-import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=16";
-import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment,screenPreviewRegions} from "./studio-editor-geometry.mjs?v=17";
-import {createSequenceEditor,reverseSequence} from "./studio-editor-sequence.mjs?v=16";
-import {builtinTemplates} from "./studio-editor-templates.mjs?v=17";
+import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=17";
+import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment,screenPreviewRegions} from "./studio-editor-geometry.mjs?v=18";
+import {createSequenceEditor,reverseSequence} from "./studio-editor-sequence.mjs?v=17";
+import {builtinTemplates} from "./studio-editor-templates.mjs?v=18";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
-import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=18";
+import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=19";
 import {tr as translate} from "./locales.mjs?v=2.4.70";
-import {scrollEnums,scrollImages,navigationLinks,remapNavigation,automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=21";
+import {scrollEnums,scrollImages,navigationLinks,remapNavigation,automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=22";
 
 const $=selector=>document.querySelector(selector);
 const editorLocale=location.pathname.startsWith("/ru/")?"ru":location.pathname.startsWith("/uk/")?"uk":"en";
@@ -1001,7 +1001,9 @@ function renderLayers(surface,w,h,items,preview,editing=false){
    if(node.automaticCanvasSize.includes("X"))canvasWidth=Math.max(canvasWidth,childrenBounds[0]);
    if(node.automaticCanvasSize.includes("Y"))canvasHeight=Math.max(canvasHeight,childrenBounds[1]);
   }
-  sizes.set(node.id,[canvasWidth,canvasHeight]);
+  const childSize=[canvasWidth,canvasHeight];
+  renderedGeometry.get(element).childSize=childSize;
+  sizes.set(node.id,childSize);
   insets.set(node.id,paddingInsets(node,canvasWidth,canvasHeight));
   for(const [id,point] of layoutBoxes(nodeLayout(node),children.get(node.id)??[],...paddedSize(node,canvasWidth,canvasHeight),measure,pageIndex.get(node.id),id=>children.get(id)??[]))positions.set(id,point);
   element.className="ui-editor-layer";element.dataset.node=String(node.id);
@@ -1911,7 +1913,7 @@ function syncFields(){
   if(mixed)row.dataset.mixed=tr("Mixed values");else delete row.dataset.mixed;
   palettes.get(field)?.();
  }
- parentChoice.replaceChildren(new Option("ScreenGui",""),...removeNode(nodes,node.id).filter(item=>canContain(item.kind)).map(item=>new Option(item.name,item.id)));
+ parentChoice.replaceChildren(new Option("ScreenGui",""),...removeNode(nodes,node.id).filter(item=>canParent(node.kind,item.kind)).map(item=>new Option(item.name,item.id)));
  parentChoice.value=node.parent??"";
  inspectSearch();
 }
@@ -2253,7 +2255,10 @@ function applyToolbox(kind,position,asset=toolboxImage()){
   if(failure){toolboxStatus.textContent=usageMessage(failure);return;}
   const used=new Set(nodes.map(node=>node.id));let id=1;
   while(used.has(id))id++;
-  nodes=[...nodes,{...makeNode(id,kind,null),...position,radius:0,image:asset.id}];
+  const parent=position?position.parent??null:nest.checked?selected()?.id??null:null;
+  const host=nodes.find(node=>node.id===parent);
+  if(!canParent(kind,parent===null?null:host?.kind))return;
+  nodes=[...nodes,{...makeNode(id,kind,parent),...position,radius:0,image:asset.id}];
   select(id);save();
  }
  rememberToolbox("Recent",asset.id);
@@ -2406,19 +2411,22 @@ async function openImageToolbox(){
 }
 const imageDragType="application/x-roprofile-image-id";
 const libraryDragType="application/x-roprofile-library-image";
-function libraryDropTarget(event){
+function guiDropTarget(event,kind){
  const ratio=stage.getBoundingClientRect().width/dimensions()[0];
  const guis=new Map(projectGui(nodes).map(node=>[node.id,node]));
  for(let layer=event.target.closest(".ui-editor-layer");layer;layer=layer.parentElement.closest(".ui-editor-layer")){
   const id=Number(layer.dataset.node),host=guis.get(id),geometry=renderedGeometry.get(layer);
-  if(!host||!geometry||!canContain(host.kind)||isLocked(id)||host.kind==="ScrollingFrame"||nodeLayout(host))continue;
+  if(!host||!geometry||!canParent(kind,host.kind)||isLocked(id))continue;
   const box=layer.getBoundingClientRect(),scale=ratio*geometry.ownScale*geometry.ancestorScale;
   if(!scale)continue;
   const [w,h]=geometry.size;
   const [x,y]=rotateVector([(event.clientX-box.left-box.width/2)/scale,(event.clientY-box.top-box.height/2)/scale],
    -parentRotation(host)-host.rotation);
-  const [left,,top]=paddingInsets(host,w,h);
-  return {layer,position:{parent:id,x:clamp("x",x+w/2-left),y:clamp("y",y+h/2-top)}};
+  const [left,,top]=paddingInsets(host,...geometry.childSize);
+  const scroll=layer.querySelector(":scope>.ui-editor-scroll");
+  const unit=scroll?.offsetWidth/Math.max(1,w);
+  const [sx,sy]=unit?[scroll.scrollLeft/unit,scroll.scrollTop/unit]:[0,0];
+  return {layer,position:{parent:id,x:clamp("x",x+w/2-left+sx),y:clamp("y",y+h/2-top+sy)}};
  }
  return null;
 }
@@ -2427,7 +2435,7 @@ stage.addEventListener("dragover",event=>{
  const packaged=event.dataTransfer.types.includes(libraryDragType);
  if(previewMode||!packaged&&!event.dataTransfer.types.includes(imageDragType))return;
  event.preventDefault();
- if(packaged){clearLibraryDrop();libraryDropTarget(event)?.layer.classList.add("is-library-drop-target");}
+ clearLibraryDrop();guiDropTarget(event,"ImageLabel")?.layer.classList.add("is-library-drop-target");
 });
 stage.addEventListener("dragleave",event=>{if(!stage.contains(event.relatedTarget))clearLibraryDrop();});
 workbench.addEventListener("dragend",clearLibraryDrop);
@@ -2438,12 +2446,10 @@ stage.addEventListener("drop",event=>{
  event.preventDefault();
  const asset=parseImageAsset(event.dataTransfer.getData(packaged?libraryDragType:imageDragType));
  if(!asset||asset.store||packaged&&!packagedImage(asset.id))return;
- if(packaged){
-  const target=libraryDropTarget(event);
-  if(target){
-   if(applyToolbox("ImageLabel",target.position,asset))assetLibrary.dropped(asset.id);
-   return;
-  }
+ const target=guiDropTarget(event,"ImageLabel");
+ if(target){
+  if(applyToolbox("ImageLabel",target.position,asset)&&packaged)assetLibrary.dropped(asset.id);
+  return;
  }
  const rect=stage.getBoundingClientRect(),[width,height]=dimensions();
  const [left,top]=screenPreviewRegions(width,height,currentScreen().ScreenInsets).layout;
@@ -2471,7 +2477,7 @@ function appendObject(kind,parent,props){
  const used=new Set(nodes.map(item=>item.id));
  let id=1;while(used.has(id))id++;
  const host=nodes.find(node=>node.id===parent);
- if(!canParent(kind,host?.kind??null))return;
+ if(!canParent(kind,parent===null?null:host?.kind))return;
  const next=isComponent(kind)?makeComponent(id,kind,parent,props):{...makeNode(id,kind,parent),radius:0};
  collapsed.delete(parent);nodes=[...nodes,next];status.textContent="";select(id);save();
 }
@@ -2601,9 +2607,10 @@ function renderTemplates(){
 function insertSelectedTemplate(template,position){
  if(!template)return;
  const node=selected(),parent=nest.checked&&canContain(node?.kind)?node.id:null;
- const content=position?template.nodes.map((item,index)=>index===0?{...item,...position}:item):template.nodes;
+ const {parent:dropParent=null,...point}=position??{};
+ const content=position?template.nodes.map((item,index)=>index===0?{...item,...point}:item):template.nodes;
  const branch=migrateComponents(content);
- const result=insertBranch(nodes,branch,position?null:parent);
+ const result=insertBranch(nodes,branch,position?dropParent:parent);
  if(!result){projectStatus.textContent=usageMessage(capacityError(nodes,branch)??["Cannot insert branch here"]);return;}
  nodes=result.nodes;select(result.id);save();
 }
@@ -2616,8 +2623,9 @@ stage.addEventListener("drop",event=>{
  event.preventDefault();
  const box=stage.getBoundingClientRect(),[width,height]=dimensions();
  const [left,top]=screenPreviewRegions(width,height,currentScreen().ScreenInsets).layout;
- insertSelectedTemplate(draggedTemplate,{x:clamp("x",(event.clientX-box.left)/box.width*width-left),
-  y:clamp("y",(event.clientY-box.top)/box.height*height-top),xScale:0,yScale:0});
+ const target=guiDropTarget(event,draggedTemplate.nodes[0].kind);
+ insertSelectedTemplate(draggedTemplate,{...(target?.position??{x:clamp("x",(event.clientX-box.left)/box.width*width-left),
+  y:clamp("y",(event.clientY-box.top)/box.height*height-top)}),xScale:0,yScale:0});
  draggedTemplate=null;
 });
 const saveTemplate=action("Save branch as template","Download",()=>{

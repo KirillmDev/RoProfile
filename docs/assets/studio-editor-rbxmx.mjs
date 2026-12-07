@@ -1,5 +1,5 @@
 import {layoutSchemas,nodeLayout,normalizeLayout} from "./studio-editor-layouts.mjs?v=5";
-import {scrollEnums,scrollImages,navigationLinks,remapNavigation,automaticSizes,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,fileLimit,capacityError,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp,isComponent,componentSchemas,makeComponent,canParent,guiCount} from "./studio-editor-core.mjs?v=21";
+import {scrollEnums,scrollImages,navigationLinks,remapNavigation,automaticSizes,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,fileLimit,capacityError,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp,isComponent,componentSchemas,makeComponent,canParent,guiCount} from "./studio-editor-core.mjs?v=22";
 
 const escapeXml=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"})[char]);
 const tag=(name,value)=>`<${name}>${value}</${name}>`;
@@ -169,7 +169,7 @@ export function importRbxmx(source,{objects=false,report=()=>{}}={}){
     component.name=read(props,"Name")?.textContent||kind;
     nodes.push(component);scan(entry,component.id,depth+1);continue;
    }
-   if(!kinds.includes(kind)){omitted.add(kind);continue;}
+   if(!kinds.includes(kind)||!canParent(kind,owner===null?null:nodes[owner-1]?.kind)){omitted.add(kind);continue;}
 
    const node=makeNode(nodes.length+1,kind,owner),props=direct(entry,"Properties");
    const assign=(name,keys,parts)=>{const field=read(props,name);if(field)values(field,parts).forEach((v,i)=>{node[keys[i]]=v;});};

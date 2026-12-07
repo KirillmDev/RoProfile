@@ -370,6 +370,76 @@ try{
  const warnings=await responsive.locator(".ui-editor-diagnostics").textContent();
  assert.match(warnings,/Touch target below 44 px/);
  assert.match(warnings,/Possible overlap with sibling text or control/);
+ await exact("Close",responsive).click();
+ {
+  const hierarchy=await page.evaluate(async()=>{
+   const {kinds,canParent,makeNode,makeComponent,restoreNodes}=await import("/assets/studio-editor-core.mjs");
+   const {encodeProject,encodeLuauProject,decodeLuauProject}=await import("/assets/studio-editor-projects.mjs");
+   const {exportRbxmx,importRbxmx}=await import("/assets/studio-editor-rbxmx.mjs");
+   for(const parent of kinds)for(const child of kinds){
+    if(canParent(child,parent)!==(parent!=="ViewportFrame"))throw Error(parent+" / "+child);
+   }
+   const nodes=[
+    {...makeNode(1,"ImageLabel",null),name:"Artwork",width:240,height:180,radius:0,clip:true},
+    {...makeNode(2,"ImageButton",1),name:"Art Button",x:8,y:12,width:100,height:80,radius:0},
+    {...makeNode(3,"TextLabel",2),name:"Caption",x:20,y:10,width:32,height:16,anchorX:.5,xScale:.5,rotation:15,zIndex:9},
+    makeComponent(4,"UIScale",2,{Scale:1.25}),
+    {...makeNode(5,"TextBox",null),name:"Field",x:320,width:220,height:160,radius:0},
+    {...makeNode(6,"TextLabel",2),name:"Hidden Caption",visible:false},
+    {...makeNode(7,"TextLabel",1),name:"Clipped Caption",x:250,y:40,width:30,height:25,radius:0}
+   ].map(node=>node.props?node:{...node,radius:0});
+   if(restoreNodes([{...nodes[0],parent:2},nodes[1]]))throw Error("Cycle accepted");
+   if(canParent("TextLabel","UIStroke")||canParent("UITextSizeConstraint","ImageLabel"))throw Error("Invalid pairing accepted");
+   const parents=items=>Object.fromEntries(items.map(item=>[item.name,items.find(host=>host.id===item.parent)?.name??null]));
+   const xml=exportRbxmx(nodes),luau=encodeLuauProject("Nested artwork",nodes);
+   return {xml,project:encodeProject("project","Nested artwork",nodes),parents:parents(nodes),
+    fromRbxmx:parents(importRbxmx(xml,{objects:true}).nodes),fromLuau:parents(decodeLuauProject(luau).nodes)};
+  });
+  assert.deepEqual(hierarchy.fromRbxmx,hierarchy.parents);
+  assert.deepEqual(hierarchy.fromLuau,hierarchy.parents);
+  const hierarchyInput=page.locator('.ui-projects input[type="file"]');
+  for(const [name,buffer] of [["nested.rbxmx",hierarchy.xml],["nested.rpui",hierarchy.project]]){
+   await hierarchyInput.setInputFiles({name,mimeType:"application/octet-stream",buffer:Buffer.from(buffer)});
+   await tree.getByText("Caption",{exact:true}).waitFor();
+   assert.equal(await stage.locator('[data-node="1"] [data-node="2"] [data-node="3"]').count(),1);
+  }
+  const geometry=await stage.locator('[data-node="3"]').evaluate(el=>{
+   const parent=el.closest('[data-node="2"]'),a=el.getBoundingClientRect(),b=parent.getBoundingClientRect();
+   return {x:(a.x+a.width/2-b.x)/b.width,rotation:getComputedStyle(el).transform,
+    scale:getComputedStyle(parent).transform,zIndex:getComputedStyle(el).zIndex};
+  });
+  assert.ok(Math.abs(geometry.x-.7)<.02,JSON.stringify(geometry));
+  assert.match(geometry.rotation,/^matrix\(0\.965/);
+  assert.match(geometry.scale,/^matrix\(1\.25/);
+  assert.equal(geometry.zIndex,"9");
+  assert.equal(await stage.locator('[data-node="6"]').isVisible(),false);
+  assert.equal(await stage.locator('[data-node="1"] > .ui-editor-child-clip > [data-node="7"]').count(),1);
+  assert.match(await code(),/element3\.Parent = element2/);
+  const added=await insert("TextButton",3);
+  assert.equal((await fixture()).find(node=>node.id===added).parent,3);
+  await row(3).click();
+  await form.locator("summary").filter({hasText:/^Object$/}).evaluate(el=>el.parentElement.open=true);
+  const parentChoice=form.getByLabel("Parent",{exact:true});
+  assert.equal(await parentChoice.locator('option[value="'+added+'"]').count(),0);
+  await parentChoice.selectOption("5");
+  assert.equal((await fixture()).find(node=>node.id===3).parent,5);
+  await menu("Edit","Undo");
+  assert.equal((await fixture()).find(node=>node.id===3).parent,2);
+  await menu("Edit","Redo");
+  assert.equal((await fixture()).find(node=>node.id===3).parent,5);
+  const target=row(2).locator("..");
+  const targetBox=await target.boundingBox();
+  await row(3).dragTo(target,{targetPosition:{x:targetBox.width-10,y:targetBox.height/2}});
+  assert.equal((await fixture()).find(node=>node.id===3).parent,2);
+  await row(3).click();await page.keyboard.press("Control+d");
+  const duplicated=(await fixture()).find(node=>node.name==="Caption (2)");
+  assert.equal(duplicated.parent,2);
+  assert.ok((await fixture()).some(node=>node.parent===duplicated.id&&node.kind==="TextButton"));
+  await row(3).click();await page.keyboard.press("Control+c");
+  await row(5).click();await page.keyboard.press("Control+v");
+  assert.ok((await fixture()).some(node=>node.parent===5&&node.name==="Caption"));
+  console.log("Hierarchy: class matrix, nested geometry, RPUI/RBXMX/Luau, Explorer insert, Parent, Undo/Redo, drag, duplicate and paste passed.");
+ }
  // Import through the real file picker, then reload after IndexedDB commits.
  const stress=await page.evaluate(async()=>{
   const {makeNode,makeComponent}=await import("/assets/studio-editor-core.mjs");

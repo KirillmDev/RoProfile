@@ -1,4 +1,12 @@
 {
+  "RoProfile UI Editor 2.0 — GUI hierarchy hotfix (unreleased)": {
+    "ru": "RoProfile UI Editor 2.0 — Исправление вложенности GUI (готовится)",
+    "uk": "RoProfile UI Editor 2.0 — Виправлення вкладеності GUI (готується)"
+  },
+  "Allow supported GUI classes to contain other GUI objects, with consistent Explorer, Properties, insertion and project-import rules.": {
+    "ru": "Поддерживаемые классы GUI могут содержать другие GUI-объекты. Проводник, Свойства, вставка и импорт проектов используют единые правила.",
+    "uk": "Підтримувані класи GUI можуть містити інші GUI-об’єкти. Провідник, Властивості, вставка й імпорт проєктів використовують єдині правила."
+  },
   "Pinned resize grips to floating window corners, centered the Explorer add-child icon, and distinguished Roblox resources from the Asset Library.": {
     "ru": "Закреплены маркеры изменения размера в углах окон, отцентрирован плюс в Проводнике, а библиотека отделена от ресурсов Roblox.",
     "uk": "Маркери зміни розміру закріплено в кутах вікон, плюс у Провіднику відцентровано, а бібліотека відрізняється від ресурсів Roblox."

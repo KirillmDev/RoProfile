@@ -1,5 +1,8 @@
 # Changelog
 
+## RoProfile UI Editor 2.0 — GUI hierarchy hotfix (unreleased)
+- Allow supported GUI classes to contain other GUI objects, with consistent Explorer, Properties, insertion and project-import rules.
+
 ## RoProfile UI Editor 2.0 — Workspace refinements — 2026-12-07
 - Localized workspace startup, release notices, settings and commands in English, Russian and Ukrainian.
 - Added toolbar and inspector customization with ordering, visibility, draft changes, and persistent settings.
