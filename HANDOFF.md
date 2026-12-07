@@ -168,3 +168,7 @@ Continue `feat/editor-post-release` using [UI_EDITOR_MASTER_CHECKLIST.md](UI_EDI
 PR 63 follow-up adds advanced inspector controls and extends text, scrolling and UIStroke schemas. See the master checklist for native verification and remaining scope.
 
 PR 63 acceptance follow-up adds per-class component property layouts and a safe RichText subset with browser button feedback. See the master checklist for open integration and native checks.
+
+### PR 63 candidate follow-up
+
+The candidate starts at `f38bc55` on `feat/editor-post-release`. The three workflows for that base commit succeeded. See the [Master Checklist](UI_EDITOR_MASTER_CHECKLIST.md) and [local acceptance instructions](UI_EDITOR_2_RC_TEST.md) for this candidate's coverage and outstanding work.

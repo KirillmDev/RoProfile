@@ -278,3 +278,9 @@ Publication approved on 2026-12-06. Release notes and Changelog use the same loc
 ## PR 63 checklist and customization
 
 [UI_EDITOR_MASTER_CHECKLIST.md](UI_EDITOR_MASTER_CHECKLIST.md) tracks published and outstanding editor acceptance criteria by stable ID. The current batch adds draft layout controls for the toolbar and inspector, inspector density and type settings, Canvas overlay settings and a compact project rename dialog. Use the checklist for current verification limits and remaining implementation.
+
+### PR 63 candidate acceptance
+
+- Shared floating window changes cover the window command menu, Reset, accessible Maximize/Restore names and height limits. The 1366×768 visual pass includes Editor Settings, ScreenGui, Project Usage, Toolbox, Assets Library, templates, Responsive UI Toolkit, Device Comparison, Desktop Shortcuts, Font, Gradient, Color and Insert Object.
+- Workspace guides are local, movable and relative to the canvas. They participate in object snapping while visible and are excluded from Roblox and project exports. Their pointer and keyboard workflows are covered by the workspace audit.
+- The Master Checklist records the current API coverage and open browser work. Use the same Studio fixtures for native text, stroke, safe-area and scrolling comparisons.

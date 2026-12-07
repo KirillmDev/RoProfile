@@ -41,7 +41,16 @@ try{
   await trigger.click();await button(command,trigger.locator("..")).click();
  }
  async function close(name){await button("Close",dialog(name)).click();}
- async function capture(name){await page.screenshot({path:resolve(output,name+".png"),animations:"disabled"});}
+ async function capture(name){
+  for(const panel of await workspace.locator(".ui-editor-floating[open]").all()){
+   const box=await panel.boundingBox(),viewport=page.viewportSize();
+   assert.ok(box&&box.x>=-1&&box.y>=-1&&box.x+box.width<=viewport.width+1&&box.y+box.height<=viewport.height+1,
+    `${name}: ${await panel.getAttribute("data-panel-key")} extends past the viewport: ${JSON.stringify(box)}`);
+   const header=panel.locator(".ui-editor-panel-header");
+   assert.ok(await button("Close",header).isVisible(),`${name}: missing window close control`);
+  }
+  await page.screenshot({path:resolve(output,name+".png"),animations:"disabled"});
+ }
  await page.goto(origin+"/studio/ui-editor/");
  await button("Launch workspace").click();
  assert.equal(await page.evaluate(()=>document.fullscreenElement),null);
@@ -307,7 +316,10 @@ try{
  await assets.getByRole("button",{name:"Maximize window"}).click();
  assert.ok((await assets.boundingBox()).width>1000);
  await assets.locator(".ui-editor-panel-options summary").click();
- await assets.getByRole("button",{name:"Restore window"}).click();
+ await assets.getByRole("button",{name:"Restore window",exact:true}).click();
+ await assets.locator(".ui-editor-panel-header h2").click({button:"right"});
+ await button("Reset panel position",page.locator(".ui-editor-context:popover-open")).click();
+ assert.equal(await assets.evaluate(panel=>panel.style.width),"");
  await assets.locator(".ui-editor-panel-options summary").click();
  await assets.getByRole("button",{name:"Maximize window"}).click();
  await assets.locator(".ui-editor-panel-options summary").click();
@@ -345,6 +357,10 @@ try{
  await toolbarAction("Fit view");
  await canvasStage.locator(".ui-editor-selection-outlines span").first().waitFor();
  await capture("RoProfile-Explorer-Properties-1366");
+ await tree.locator(".ui-editor-tree-root").click();
+ await capture("RoProfile-ScreenGui-1366");await close("ScreenGui");
+ await page.locator(".ui-editor-usage-trigger").click();
+ await capture("RoProfile-Project-Usage-1366");await close("Project Usage");
  await menu("Insert","Roblox Toolbox");await capture("RoProfile-Toolbox-1366");await close("Roblox Toolbox");
  await toolbarAction("Responsive UI Toolkit");
  await capture("RoProfile-Responsive-Toolkit-1366");
@@ -373,6 +389,7 @@ try{
   assert.equal(close.width,options.width);
   assert.equal(close.y,options.y);
  }
+ await capture("RoProfile-Desktop-Shortcuts-1366");
  await close("Desktop shortcuts");
  await row(7).click();
  const beforeContext=await code();
@@ -390,6 +407,7 @@ try{
  const gradientHost=row(7).locator("..");
  await gradientHost.hover();
  await button("Insert child object",gradientHost).click();
+ await capture("RoProfile-Insert-Object-1366");
  await button("UIGradient",dialog("Insert object")).click();
  await button("Gradient editor",page.locator(".ui-editor-component-inspector")).click();
  await capture("RoProfile-Gradient-Editor-1366");
@@ -521,6 +539,32 @@ try{
  assert.equal(await page.locator(".ui-editor-measurements").count(),0);
  await menu("View","Preview mode");
  await page.locator(".ui-editor-measure-size").waitFor();
+ await menu("View","Toggle rulers");
+ const ruler=page.locator('.ui-editor-rulers>[data-axis="x"]');
+ const rulerBox=await ruler.boundingBox();
+ await page.mouse.move(rulerBox.x+rulerBox.width*.25,rulerBox.y+6);
+ await page.mouse.down();
+ await page.mouse.move(rulerBox.x+rulerBox.width*.4,rulerBox.y+60,{steps:8});
+ await page.mouse.up();
+ const guide=button("Vertical guide");
+ assert.ok(Math.abs(parseFloat(await guide.evaluate(el=>el.style.left))-40)<1);
+ await menu("View","Preview mode");
+ await guide.waitFor({state:"detached"});
+ await menu("View","Preview mode");
+ await guide.waitFor();
+ await capture("RoProfile-Persistent-Guide");
+ await page.reload();
+ await menu("View","Toggle rulers");
+ assert.ok(Math.abs(parseFloat(await guide.evaluate(el=>el.style.left))-40)<1);
+ await guide.press("Delete");
+ await guide.waitFor({state:"detached"});
+ await button("Add horizontal guide").press("Enter");
+ const horizontalGuide=button("Horizontal guide");
+ assert.equal(await horizontalGuide.evaluate(el=>el===document.activeElement),true);
+ await horizontalGuide.press("Shift+ArrowDown");
+ assert.ok(parseFloat(await horizontalGuide.evaluate(el=>el.style.top))>50);
+ await horizontalGuide.press("Delete");
+ await row(102).click();
  await capture("RoProfile-AnchorPoint-Indicator");
  await capture("RoProfile-Rotated-Selection-1366");
  const roundTrip=await page.evaluate(async()=>{

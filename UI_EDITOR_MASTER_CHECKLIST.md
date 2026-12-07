@@ -12,7 +12,7 @@ IDs are stable. Keep released and blocked items. A green workflow is evidence on
 | GUI-01 | Properties groups, search, favorites, modified and mixed values, reset and clipboard, column resize | Completed and tested | studio-editor.mjs; Chromium workspace/components |
 | GUI-02 | Customize Properties reorder and visibility, persisted stable keys, draft Apply/Cancel | Implemented but unverified | studio-editor-layout-settings.mjs; draft editor with stable keys |
 | GUI-03 | Property category ordering, cross-category move, create/rename/delete custom categories, layout preview | Implemented but unverified | draft category preview and persisted layout; component schema rows and Gradient Editor launcher have independent per-class layouts; gradient stops stay in their own tool |
-| GUI-04 | Inspector density, label width, types, hints and change highlights | Implemented but unverified | studio-editor.mjs and CSS, including component rows |
+| GUI-04 | Inspector density, label width, types, hints and change highlights | Implemented but unverified | studio-editor.mjs and CSS, including component scalar and Color3 rows; remaining specialized layout cases tracked below |
 | GUI-05 | Advanced/read-only visibility, persisted category expansion, number scrubbing and extended keyboard navigation | Partially implemented | read-only browser geometry, category persistence, Alt+arrow navigation and numeric scrubbing added; browser coverage pending |
 | API-01 | Interactable, Selectable, SelectionOrder, BorderMode, BorderSizePixel | Completed and tested | core and RBXMX codec; existing static and browser round trip coverage |
 | API-02 | TextStrokeColor3/Transparency, RichText, LineHeight, MaxVisibleGraphemes, TextTruncate, TextDirection, AutoButtonColor | Partially implemented | TextStroke is approximate; MaxVisibleGraphemes is a browser preview; RichText has a safe subset preview and AutoButtonColor has browser hover/pressed feedback; native visual parity remains; LineHeight, TextTruncate and TextDirection now have browser approximations and format support |
@@ -25,7 +25,7 @@ IDs are stable. Keep released and blocked items. A green workflow is evidence on
 | VIEW-02 | Independent selection outline and transformed nested asset placement | Completed and tested | workspace Chromium geometry fixture; dispatched drag events |
 | VIEW-03 | AnchorPoint marker, handles, guides and image labels settings | Implemented but unverified | studio-editor.mjs and CSS; pure Preview hides overlays |
 | VIEW-04 | Distance indicators and object dimensions | Implemented but unverified | distances are measured between screen-space bounds relative to the parent; labels suppressed in pure Preview |
-| WIN-01 | Shared window chrome, move, resize, maximize/restore/reset and bounds | Partially implemented | shared showPanel; exhaustive manual window audit remains |
+| WIN-01 | Shared window chrome, move, resize, maximize/restore/reset and bounds | Partially implemented | shared showPanel; 13 windows reviewed at 1366×768, full theme/locale matrix remains |
 | UI-01 | Common design components, themes, density, contrast and every floating tool audit | Partially implemented | studio-editor-controls.mjs and CSS; specialized controls remain |
 | UI-02 | Rename project and object with cancellation, unchanged and empty input, and no workspace shift | Partially implemented | shared dialog with Chromium coverage for Cancel, Escape, blank, unchanged and committed object names; verify new scenarios in CI |
 | UI-03 | Context menus, native behavior on text inputs | Partially implemented | Canvas, tree and property menus; wide interaction audit remains |
@@ -38,7 +38,7 @@ IDs are stable. Keep released and blocked items. A green workflow is evidence on
 | L10N-02 | Mobile notice, adaptive chrome, preferences and sequential notices | Partially implemented | Chromium mobile context; fresh physical-device acceptance remains |
 | SEO-01 | Canonical, hreflang, static localized pages, internal links, Sitemap and IndexNow | Partially implemented | EN/RU/UK static canonical, alternates, Sitemap, H1 and metadata verified; live index status and complete inbound-link sweep remain |
 | QA-01 | Real screenshots, offline and stress regression, and native project comparison | Partially implemented | Chromium artifacts and stress fixture; original Nova/Upgrades files and native Studio comparison remain unavailable |
-| VIEW-05 | Persistent custom guides, state previews, and full-screen/narrow layout acceptance | Partially implemented | Rulers, snapping guides, pure Preview and device presets exist; custom movable guides and state-preview coverage still open |
+| VIEW-05 | Persistent custom guides, state previews, and full-screen/narrow layout acceptance | Partially implemented | Rulers, snapping guides, pure Preview and device presets exist; persistent movable guides added and exercised in Chromium; additional state previews and narrow interactions remain open |
 | GEO-01 | Responsive before/after conversion, constraints, safe areas and native Studio validation | Partially implemented | Responsive Toolkit, Compare Devices and fixtures; nested mixed-unit and native output validation remain |
 | FILE-01 | Backup/recovery, version errors and native use as a LocalScript | Partially implemented | Version validation and embedded safe Luau project data exist; recovery workflows and native execution remain |
 | TOOL-02 | All 16 built-in template types, branch reuse and native template validation | Partially implemented | studio-editor-templates.mjs; native template sweep remains |
@@ -59,3 +59,24 @@ The main status stays open until the applicable implementation and checks are co
 | UI-02–03 | Shared rename dialog, context menu and keyboard access | Targeted Escape, Cancel and Shift+F10 scenarios. Native text-field menu and pointer behavior need additional checks. | — |
 | EXP-02, WIN-01, UI-01 | Shared controls and window commands | Workspace suite covers representative tools. Individual visual acceptance of every window remains open. | — |
 | API-02–04 | RichText subset, AutoButtonColor feedback, text and scrolling fields, and stroke modes. Selection references are editable and used in directional Preview navigation. | Chromium on 13eceb9 confirms all four arrow directions in Preview and RBXMX export/import. Additional rich text and scrollbar coverage remains. | Check engine text and stroke rendering, scrolling state and exported properties with Advanced GUI. |
+
+## PR 63 candidate follow-up
+
+| IDs | Candidate changes and acceptance evidence |
+|---|---|
+| GUI-04–05 | Specialized Color3 rows display type and hint metadata and update the modified indicator after a color change. Existing inspector coverage checks row density, numeric scrubbing, persisted expansions and property layout export invariance. Mixed-value editing across multiple specialized components remains open. |
+| EXP-02 | Explorer restores keyboard focus to the corresponding object or child action after rebuilding the hierarchy. Quick insert is exercised through the Explorer in Chromium. |
+| WIN-01, UI-01, UI-03 | Shared window options use one command list. Header context reset uses the same handler as the options menu. Maximize and Restore update the visible and accessible names together. Floating height is constrained between toolbar and footer, including the Assets Library. The workspace audit checks window bounds and header Close controls when taking screenshots. |
+| VIEW-05 | Drag from either ruler to add a guide. Drag a guide to move it. With a guide focused, use arrows to nudge it or Delete to remove it. Guides are workspace preferences, use relative canvas coordinates, snap with object snapping and hide in Preview. State previews beyond the existing modes remain open. |
+| API-03 | Chromium checks both CanvasPosition axes with disabled user scrolling and verifies the RBXMX round trip. The browser uses CSS scrollbars and retains transient scroll positions outside project data. Native scrollbar and touch behavior remain pending. |
+
+### Roblox GUI API capability review
+
+| Area | Current support | Remaining scope and evidence |
+|---|---|---|
+| GuiObject and GuiButton | Common geometry, appearance, clipping, layout, ordering, interaction, direct selection links and button color feedback. | Selection decoration references, Roblox runtime input routing, haptics and native focus behavior need dedicated support or Studio validation. [GuiObject](https://create.roblox.com/docs/reference/engine/classes/GuiObject), [GuiButton](https://create.roblox.com/docs/reference/engine/classes/GuiButton) |
+| TextLabel, TextButton and TextBox | Text, alignment, wrapping, FontFace, scaled text, transparency, strokes, text direction, truncation and RichText have project representation. | Browser text shaping, RichText coverage, native TextBox editing/selection and text metrics remain partial. |
+| ImageLabel and ImageButton | Asset ID, tint, transparency, scale type, sprite rectangle, slice and tile properties have typed interchange. | Exact sprite, slice and tile rendering requires original texture bytes. Custom hover and pressed image states remain open. |
+| ScrollingFrame | Canvas size, automatic axes, position, direction, enablement, thickness and scrollbar color/transparency are stored and exported. | Elastic behavior, custom scrollbar textures, inset modes, scrollbar side and runtime-computed scroll geometry remain open. [ScrollingFrame](https://create.roblox.com/docs/reference/engine/classes/ScrollingFrame) |
+| UIStroke | Component schema exposes sizing, position, offset, join, apply mode, color, thickness, transparency, enabled and ZIndex. | Contextual gradient strokes and rendering parity need Studio. The engine documentation notes that some stroke properties may need Improved UIStrokes. [UIStroke](https://create.roblox.com/docs/reference/engine/classes/UIStroke) |
+| ViewportFrame and VideoFrame | GUI container geometry and typed class interchange. | Cameras and 3D scene contents, video assets, playback and asset permissions are not implemented by the browser editor. [ViewportFrame](https://create.roblox.com/docs/reference/engine/classes/ViewportFrame), [VideoFrame](https://create.roblox.com/docs/reference/engine/classes/VideoFrame) |

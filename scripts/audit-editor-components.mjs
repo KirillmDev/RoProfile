@@ -273,7 +273,9 @@ try{
    {...makeNode(3,"TextLabel",1),name:"Padded scale",y:42,widthScale:1,width:0,height:60,text:"Responsive label",textScaled:true},
    makeComponent(4,"UIPadding",3,{PaddingLeft:[0,20],PaddingRight:[0,20]}),
    makeComponent(5,"UITextSizeConstraint",3,{MinTextSize:8,MaxTextSize:26}),
-   {...makeNode(6,"TextButton",1),name:"Small button",y:40,width:22,height:28,text:"Buy"}
+   {...makeNode(6,"TextButton",1),name:"Small button",y:40,width:22,height:28,text:"Buy"},
+   {...makeNode(7,"ScrollingFrame",null),name:"Scroll regression",width:150,height:120,canvasWidth:420,canvasHeight:360,
+    scrollDirection:"XY",canvasPositionX:26,canvasPositionY:34,scrollingEnabled:false}
   ];
   localStorage.setItem("roprofile.ui-editor.projects.v2",JSON.stringify({current:0,projects:[
    {name:"Rendering regression",nodes,screen:{...screenGuiDefaults,ScreenInsets:"None"}}
@@ -298,6 +300,21 @@ try{
   assert.equal(whiteSpace,"pre-wrap");
   assert.ok(Math.abs(inset-20)<.2);
  }
+ const scroll=stage.locator('[data-scroll="7"]');
+ await page.waitForFunction(()=>{
+  const el=document.querySelector('#ui-editor-stage [data-scroll="7"]');
+  return el?.scrollLeft>0&&el.scrollTop>0;
+ });
+ assert.deepEqual(await scroll.evaluate(el=>[el.style.overflowX,el.style.overflowY]),["hidden","hidden"]);
+ assert.match(await code(),/ScrollingEnabled = false/);
+ const scrollFormats=await page.evaluate(async()=>{
+  const {makeNode}=await import("/assets/studio-editor-core.mjs");
+  const {exportRbxmx,importRbxmx}=await import("/assets/studio-editor-rbxmx.mjs");
+  const source={...makeNode(7,"ScrollingFrame",null),scrollingEnabled:false,canvasPositionX:26,canvasPositionY:34};
+  const imported=importRbxmx(exportRbxmx([source]),{objects:true}).nodes[0];
+  return [imported.scrollingEnabled,imported.canvasPositionX,imported.canvasPositionY];
+ });
+ assert.deepEqual(scrollFormats,[false,26,34]);
  assert.match(await code(),/TextSize = 23/);
  assert.match(await code(),/TextScaled = true/);
  assert.match(await code(),/MaxTextSize = 26/);
