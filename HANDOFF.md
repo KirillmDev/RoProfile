@@ -160,3 +160,27 @@ PR #60 received native Nova Supply Shop acceptance at matched desktop and phone 
 
 ### Project capacity review
 The branch starts from the published rendering update (3e47d43). See UI_EDITOR_2_PROGRESS.md for scope and QA.
+
+## PR 63 acceptance tracking
+
+Continue `feat/editor-post-release` using [UI_EDITOR_MASTER_CHECKLIST.md](UI_EDITOR_MASTER_CHECKLIST.md). The checklist records the scope of the customization and overlay work, including transitions that still need implementation or verification.
+
+PR 63 follow-up adds advanced inspector controls and extends text, scrolling and UIStroke schemas. See the master checklist for native verification and remaining scope.
+
+PR 63 acceptance follow-up adds per-class component property layouts and a safe RichText subset with browser button feedback. See the master checklist for open integration and native checks.
+
+### PR 63 candidate follow-up
+
+The candidate starts at `f38bc55` on `feat/editor-post-release`. The three workflows for that base commit succeeded. See the [Master Checklist](UI_EDITOR_MASTER_CHECKLIST.md) and [local acceptance instructions](UI_EDITOR_2_RC_TEST.md) for this candidate's coverage and outstanding work.
+
+### Follow-up candidate
+
+PR #63 uses `feat/editor-post-release`. GitHub commit `b662858` has the same tree as local `ad12f58`. The follow-up adds component mixed values, ImageButton image states, UIStroke joins, shared modal styling and the Chromium window matrix. Website Audit on `b662858` passed the editor suites and timed out on the footer status smoke test. The updated smoke test clears that scenario's session cache before verifying fetch, cached navigation and stale handling.
+
+### User acceptance polish for PR #63
+
+The user confirmed Canvas movement, AnchorPoint, object dimensions and project rename in the preceding RC. This follow-up anchors resize targets to the outside of floating dialogs, centers Explorer's Add Child icon and distinguishes Roblox resources from the Asset Library. What's New displays the localized candidate on loopback and keeps the published release history. Production release requires explicit approval.
+
+### What’s New release polish for PR #63
+
+The December 7 release entry is shared across the localized editor catalog and Changelog. What’s New uses an icon-only close control and scrolls its notes independently of the header and actions. The browser window audit exercises the close target at three editor scales and checks that both bars stay in place during scrolling. ViewportFrame 3D rendering and VideoFrame playback remain deferred.

@@ -135,3 +135,7 @@ The editor uses named first-class GUI component instances and validates hierarch
 ## UI Editor Public Beta
 
 Use the Public Beta to collect reproducible reports on Roblox Studio parity, original texture display, and editor workflow improvements. Native acceptance and the remaining browser approximation work are tracked in [UI Editor progress](UI_EDITOR_2_PROGRESS.md).
+
+## UI Editor PR 63 candidate
+
+The [Master Checklist](UI_EDITOR_MASTER_CHECKLIST.md) tracks the Inspector, workspace windows, Explorer, Canvas guides and Roblox GUI capability review. Native Studio validation and public release remain separate milestones.

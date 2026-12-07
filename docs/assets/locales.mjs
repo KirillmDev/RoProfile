@@ -1991,6 +1991,12 @@ Object.assign(dictionaries.ru, {
  "Text": "Текст",
  "Show tooltips": "Показывать подсказки",
  "Hierarchy guides": "Линии вложенности",
+ "Vertical guide": "Вертикальная направляющая",
+ "Add vertical guide": "Добавить вертикальную направляющую",
+ "Add horizontal guide": "Добавить горизонтальную направляющую",
+ "Horizontal guide": "Горизонтальная направляющая",
+ "Drag to move. Press Delete to remove.": "Перетащите для перемещения. Нажмите Delete для удаления.",
+ "Drag from the ruler to add a guide.": "Потяните от линейки, чтобы добавить направляющую.",
  "Remember expanded branches": "Запоминать раскрытые ветки",
  "Reset property column": "Сбросить ширину колонки",
  "Zoom step (%)": "Шаг увеличения (%)",
@@ -2029,6 +2035,12 @@ Object.assign(dictionaries.uk, {
  "Text": "Текст",
  "Show tooltips": "Показувати підказки",
  "Hierarchy guides": "Лінії вкладеності",
+ "Vertical guide": "Вертикальна напрямна",
+ "Add vertical guide": "Додати вертикальну напрямну",
+ "Add horizontal guide": "Додати горизонтальну напрямну",
+ "Horizontal guide": "Горизонтальна напрямна",
+ "Drag to move. Press Delete to remove.": "Перетягніть для переміщення. Натисніть Delete для видалення.",
+ "Drag from the ruler to add a guide.": "Потягніть від лінійки, щоб додати напрямну.",
  "Remember expanded branches": "Запам’ятовувати розгорнуті гілки",
  "Reset property column": "Скинути ширину стовпця",
  "Zoom step (%)": "Крок масштабування (%)",
@@ -2193,3 +2205,43 @@ Object.assign(dictionaries.ru,{"Open pack":"Открыть пакет","Maximize
 Object.assign(dictionaries.uk,{"Open pack":"Відкрити пакет","Maximize window":"Розгорнути вікно","Restore window":"Відновити вікно","Saved":"Збережено","Saving":"Збереження","Unsaved":"Не збережено","Save failed":"Помилка збереження"});
 Object.assign(dictionaries.ru,{"What's New":"Что нового","Best experienced on desktop":"Удобнее всего на компьютере","A mouse, keyboard and larger display give you more room and precision. A tablet may offer a more comfortable touch workspace.":"Мышь, клавиатура и большой экран дают больше места и точности. Планшет может быть удобнее для сенсорного редактирования.","Don't show this again on this device":"Больше не показывать на этом устройстве","Continue anyway":"Продолжить","Return to RoProfile":"Вернуться в RoProfile","Show mobile notice next time":"Показать уведомление для телефона при следующем запуске","Release notes will appear here after publication.":"Заметки об обновлении появятся здесь после публикации.","New Features":"Новые возможности","Improvements":"Улучшения","Bug Fixes":"Исправления","Continue":"Продолжить"});
 Object.assign(dictionaries.uk,{"What's New":"Що нового","Best experienced on desktop":"Найзручніше на комп’ютері","A mouse, keyboard and larger display give you more room and precision. A tablet may offer a more comfortable touch workspace.":"Миша, клавіатура й великий екран дають більше простору й точності. Планшет може бути зручнішим для сенсорного редагування.","Don't show this again on this device":"Більше не показувати на цьому пристрої","Continue anyway":"Продовжити","Return to RoProfile":"Повернутися в RoProfile","Show mobile notice next time":"Показати сповіщення для телефона під час наступного запуску","Release notes will appear here after publication.":"Нотатки про оновлення з’являться тут після публікації.","New Features":"Нові можливості","Improvements":"Покращення","Bug Fixes":"Виправлення","Continue":"Продовжити"});
+Object.assign(dictionaries.ru,{"Full release notes":"Все изменения","Start creating":"Начать работу","Release history":"История обновлений","Show approximate thumbnail labels":"Помечать приблизительные миниатюры"});
+Object.assign(dictionaries.uk,{"Full release notes":"Усі зміни","Start creating":"Почати роботу","Release history":"Історія оновлень","Show approximate thumbnail labels":"Позначати приблизні мініатюри"});
+Object.assign(dictionaries.ru,{"Customize Properties": "Настроить свойства", "Customize Toolbar": "Настроить панель инструментов", "Property row density": "Плотность строк свойств", "Property label column (%)": "Ширина колонки названий (%)", "Show property types": "Показывать типы свойств", "Show property tooltips": "Показывать подсказки свойств", "Highlight modified properties": "Выделять изменённые свойства", "Show AnchorPoint Indicator": "Показывать опорную точку", "Show Object Dimensions": "Показывать размеры объекта", "Show Resize Handles": "Показывать маркеры размера", "Show Rotation Handle": "Показывать маркер поворота", "Show Alignment Guides": "Показывать направляющие", "Show Image Preview Labels": "Показывать подписи изображений", "Editing": "Редактирование", "Snapping": "Привязка", "History": "История", "Group": "Группа"});
+Object.assign(dictionaries.uk,{"Customize Properties": "Налаштувати властивості", "Customize Toolbar": "Налаштувати панель інструментів", "Property row density": "Щільність рядків властивостей", "Property label column (%)": "Ширина стовпця назв (%)", "Show property types": "Показувати типи властивостей", "Show property tooltips": "Показувати підказки властивостей", "Highlight modified properties": "Виділяти змінені властивості", "Show AnchorPoint Indicator": "Показувати опорну точку", "Show Object Dimensions": "Показувати розміри об’єкта", "Show Resize Handles": "Показувати маркери розміру", "Show Rotation Handle": "Показувати маркер обертання", "Show Alignment Guides": "Показувати напрямні", "Show Image Preview Labels": "Показувати підписи зображень", "Editing": "Редагування", "Snapping": "Прив’язка", "History": "Історія", "Group": "Група"});
+
+Object.assign(dictionaries.ru,{"Show group separator":"Показывать разделитель группы","Move group up":"Переместить группу вверх","Move group down":"Переместить группу вниз"});
+Object.assign(dictionaries.uk,{"Show group separator":"Показувати роздільник групи","Move group up":"Перемістити групу вгору","Move group down":"Перемістити групу вниз"});
+
+Object.assign(dictionaries.ru,{"Add category":"Добавить категорию","New category":"Новая категория","Category name":"Название категории","Delete category":"Удалить категорию"});
+Object.assign(dictionaries.uk,{"Add category":"Додати категорію","New category":"Нова категорія","Category name":"Назва категорії","Delete category":"Видалити категорію"});
+
+dictionaries.ru["Show Distance Indicators"]="Показывать расстояния";
+dictionaries.uk["Show Distance Indicators"]="Показувати відстані";
+
+Object.assign(dictionaries.ru,{"Button behavior":"Поведение кнопки","RichText · Roblox export only":"RichText · только экспорт в Roblox","AutoButtonColor · Roblox export only":"AutoButtonColor · только экспорт в Roblox"});
+Object.assign(dictionaries.uk,{"Button behavior":"Поведінка кнопки","RichText · Roblox export only":"RichText · лише експорт у Roblox","AutoButtonColor · Roblox export only":"AutoButtonColor · лише експорт у Roblox"});
+
+Object.assign(dictionaries.ru,{"Read-only properties":"Свойства только для чтения","Show read-only properties":"Показывать свойства только для чтения","Remember expanded property categories":"Запоминать раскрытые категории свойств","Drag property labels to adjust numbers":"Менять числа перетаскиванием подписей","Show advanced properties":"Показывать расширенные свойства"});
+Object.assign(dictionaries.uk,{"Read-only properties":"Властивості лише для читання","Show read-only properties":"Показувати властивості лише для читання","Remember expanded property categories":"Запам’ятовувати розгорнуті категорії властивостей","Drag property labels to adjust numbers":"Змінювати числа перетягуванням підписів","Show advanced properties":"Показувати розширені властивості"});
+Object.assign(dictionaries.ru,{
+ "Apply":"Применить","Density":"Плотность","Loading assets…":"Загрузка ресурсов…","None":"Нет","Sort by":"Сортировка",
+ "Next page":"Следующая страница","Preview page":"Страница предпросмотра","Video":"Видео","Video asset ID":"ID видеоресурса",
+ "Enter a Roblox video asset ID.":"Введите ID видеоресурса Roblox.","WhenScrollable":"При наличии прокрутки",
+ "ScrollBar":"При видимой полосе","Always":"Всегда","Never":"Никогда","Relevance":"Релевантность","Trending":"Популярность",
+ "UpdatedTime":"Дата обновления","Gradient preset Ocean":"Градиент «Океан»","Gradient preset Sunset":"Градиент «Закат»",
+ "Gradient preset Aurora":"Градиент «Сияние»","Gradient preset Fade":"Градиент «Затухание»"
+});
+Object.assign(dictionaries.uk,{
+ "Apply":"Застосувати","Density":"Щільність","Loading assets…":"Завантаження ресурсів…","None":"Немає","Sort by":"Сортування",
+ "Next page":"Наступна сторінка","Preview page":"Сторінка попереднього перегляду","Video":"Відео","Video asset ID":"ID відеоресурсу",
+ "Enter a Roblox video asset ID.":"Введіть ID відеоресурсу Roblox.","WhenScrollable":"За наявності прокручування",
+ "ScrollBar":"За видимої смуги","Always":"Завжди","Never":"Ніколи","Relevance":"Релевантність","Trending":"Популярність",
+ "UpdatedTime":"Дата оновлення","Gradient preset Ocean":"Градієнт «Океан»","Gradient preset Sunset":"Градієнт «Захід сонця»",
+ "Gradient preset Aurora":"Градієнт «Сяйво»","Gradient preset Fade":"Градієнт «Згасання»"
+});
+Object.assign(dictionaries.ru,{"Selection navigation":"Навигация по выделению","Delete selected element":"Удалить выделенный объект","Export Luau":"Экспорт Luau","Canvas":"Холст"});
+Object.assign(dictionaries.uk,{"Selection navigation":"Навігація між вибраними об’єктами","Delete selected element":"Видалити вибраний об’єкт","Export Luau":"Експорт Luau","Canvas":"Полотно"});
+
+Object.assign(dictionaries.ru,{"Asset Library":"Библиотека","Roblox resources":"Ресурсы Roblox"});
+Object.assign(dictionaries.uk,{"Asset Library":"Бібліотека","Roblox resources":"Ресурси Roblox"});

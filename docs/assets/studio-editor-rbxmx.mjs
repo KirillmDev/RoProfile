@@ -1,5 +1,5 @@
 import {layoutSchemas,nodeLayout,normalizeLayout} from "./studio-editor-layouts.mjs?v=5";
-import {automaticSizes,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,fileLimit,capacityError,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp,isComponent,componentSchemas,makeComponent,canParent,guiCount} from "./studio-editor-core.mjs?v=15";
+import {scrollEnums,scrollImages,navigationLinks,remapNavigation,automaticSizes,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,fileLimit,capacityError,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp,isComponent,componentSchemas,makeComponent,canParent,guiCount} from "./studio-editor-core.mjs?v=21";
 
 const escapeXml=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"})[char]);
 const tag=(name,value)=>`<${name}>${value}</${name}>`;
@@ -7,7 +7,7 @@ const property=(type,name,value)=>`<${type} name="${name}">${value}</${type}>`;
 const vector=(names,values)=>names.map((name,index)=>tag(name,values[index])).join("");
 const components=hex=>[1,3,5].map(index=>parseInt(hex.slice(index,index+2),16)/255);
 const rgb=hex=>vector(["R","G","B"],components(hex));
-const item=(kind,properties,children="")=>`<Item class="${kind}"><Properties>${properties}</Properties>${children}</Item>`;
+const item=(kind,properties,children="",ref="")=>`<Item class="${kind}"${ref?' referent="'+ref+'"':""}><Properties>${properties}</Properties>${children}</Item>`;
 const common=[
  ["bool","Visible","visible"],["bool","Active","active"],["bool","Interactable","interactable"],
  ["bool","Selectable","selectable"],["bool","ClipsDescendants","clip"],["int","LayoutOrder","layoutOrder"],
@@ -15,12 +15,18 @@ const common=[
  ["float","BackgroundTransparency","transparency"],["Color3","BackgroundColor3","color"],
  ["int","BorderSizePixel","borderSize"],["Color3","BorderColor3","borderColor"]
 ];
-const textFields=[["string","Text","text"],["float","TextSize","textSize"],["bool","TextScaled","textScaled"],["bool","TextWrapped","wrapped"],["float","TextTransparency","textTransparency"],["Color3","TextColor3","textColor"]];
+const textFields=[["string","Text","text"],["float","TextSize","textSize"],["bool","TextScaled","textScaled"],["bool","TextWrapped","wrapped"],["float","TextTransparency","textTransparency"],["Color3","TextColor3","textColor"],["Color3","TextStrokeColor3","textStrokeColor"],["float","TextStrokeTransparency","textStrokeTransparency"],["int","MaxVisibleGraphemes","maxVisibleGraphemes"],["bool","RichText","richText"],["float","LineHeight","lineHeight"]];
 const imageFields=[["Content","Image","image"],["float","ImageTransparency","imageTransparency"],["Color3","ImageColor3","imageColor"],["float","SliceScale","sliceScale"]];
 const textBox=[["string","PlaceholderText","placeholder"],["Color3","PlaceholderColor3","placeholderColor"],["bool","ClearTextOnFocus","clearText"],["bool","MultiLine","multiLine"],["bool","TextEditable","textEditable"]];
+const scrollFields=[["bool","ScrollingEnabled","scrollingEnabled"],["int","ScrollBarThickness","scrollBarThickness"],["Color3","ScrollBarImageColor3","scrollBarColor"],["float","ScrollBarImageTransparency","scrollBarTransparency"],...scrollImages.map(([name,key])=>["Content",name,key])];
 const group=[["Color3","GroupColor3","groupColor"],["float","GroupTransparency","groupTransparency"]];
 const tokens=[
  ["AutomaticSize","automaticSize",automaticSizes],
+ ["AutomaticCanvasSize","automaticCanvasSize",automaticSizes],
+ ["ScrollingDirection","scrollDirection",["X","Y","XY"]],
+ ...scrollEnums.map(([name,key,,values])=>[name,key,values]),
+ ["TextDirection","textDirection",["Auto","LeftToRight","RightToLeft"]],
+ ["TextTruncate","textTruncate",["None","AtEnd","SplitWord"]],
  ["TextXAlignment","horizontal",["Left","Right","Center"]],
  ["TextYAlignment","vertical",["Top","Center","Bottom"]],
  ["ResampleMode","resampleMode",["Default","Pixelated"]],
@@ -29,15 +35,16 @@ const tokens=[
 ];
 function fields(kind){
  return [...common,...(isText(kind)?textFields:[]),...(isImage(kind)?imageFields:[]),
-  ...(kind==="TextBox"?textBox:[]),...(kind==="CanvasGroup"?group:[])];
+  ...(["TextButton","ImageButton"].includes(kind)?[["bool","AutoButtonColor","autoButtonColor"],["bool","Modal","modal"]]:[]),...(kind==="ImageButton"?[["Content","HoverImage","hoverImage"],["Content","PressedImage","pressedImage"]]:[]),...(kind==="TextBox"?textBox:[]),...(kind==="CanvasGroup"?group:[]),...(kind==="ScrollingFrame"?scrollFields:[]),...(kind==="VideoFrame"?[["Content","Video","video"],["bool","Looped","looped"]]:[])];
 }
 function enumFields(kind){
- return tokens.filter(([name])=>name==="BorderMode"||name==="AutomaticSize"||(["ScaleType","ResampleMode"].includes(name)?isImage(kind):isText(kind)));
+ return tokens.filter(([name])=>name==="BorderMode"||name==="AutomaticSize"||(["AutomaticCanvasSize","ScrollingDirection",...scrollEnums.map(([name])=>name)].includes(name)?kind==="ScrollingFrame":["ScaleType","ResampleMode"].includes(name)?isImage(kind):isText(kind)));
 }
 const encode=(type,value)=>type==="Color3"?rgb(value):type==="Content"?tag(value?"url":"null",value?"rbxassetid://"+value:""):escapeXml(value);
 const pair=(name,x,y)=>property("Vector2",name,vector(["X","Y"],[x,y]));
 const dim=(name,xs,xo,ys,yo)=>property("UDim2",name,vector(["XS","XO","YS","YO"],[xs,xo,ys,yo]));
 export function exportRbxmx(nodes,screen){
+ const guiIds=new Set(nodes.filter(node=>!isComponent(node.kind)).map(node=>node.id));
  function render(parent){
   return nodes.filter(node=>node.parent===parent).map(node=>{
    if(isComponent(node.kind)){
@@ -53,7 +60,8 @@ export function exportRbxmx(nodes,screen){
    }
    let properties=property("string","Name",escapeXml(node.name))+dim("Position",node.xScale,node.x,node.yScale,node.y)+
     dim("Size",node.widthScale,node.width,node.heightScale,node.height)+pair("AnchorPoint",node.anchorX,node.anchorY);
-   properties+=fields(node.kind).map(([type,name,key])=>property(type,name,encode(type,node[key]))).join("");
+   for(const key of navigationLinks)if(guiIds.has(node[key])&&node[key]!==node.id)properties+=property("Ref",key,"GUI"+node[key]);
+   properties+=fields(node.kind).filter(([,name,key])=>!scrollImages.some(([property])=>property===name)||node[key]).map(([type,name,key])=>property(type,name,encode(type,node[key]))).join("");
    properties+=enumFields(node.kind).map(([name,key,values])=>property("token",name,values.indexOf(node[key]))).join("");
    if(isText(node.kind)&&node.fontFamily)properties+=property("Font","FontFace",
     tag("Family",tag("url",escapeXml(node.fontFamily)))+tag("Weight",100*(["Thin","ExtraLight","Light","Regular","Medium","SemiBold","Bold","ExtraBold","Heavy"].indexOf(node.fontWeight)+1))+tag("Style",node.fontStyle));
@@ -62,7 +70,7 @@ export function exportRbxmx(nodes,screen){
     pair("ImageRectSize",node.rectSizeX,node.rectSizeY)+dim("TileSize",node.tileScaleX,node.tileOffsetX,node.tileScaleY,node.tileOffsetY)+
     property("Rect2D","SliceCenter",tag("min",vector(["X","Y"],[node.sliceLeft,node.sliceTop]))+
      tag("max",vector(["X","Y"],[node.sliceRight,node.sliceBottom])));
-   if(node.kind==="ScrollingFrame")properties+=dim("CanvasSize",0,0,0,node.canvasHeight);
+   if(node.kind==="ScrollingFrame")properties+=dim("CanvasSize",node.canvasScaleX,node.canvasWidth,node.canvasScaleY,node.canvasHeight)+pair("CanvasPosition",node.canvasPositionX,node.canvasPositionY);
    const gradients=gradientSequences(node);
    const gradient=item("UIGradient",property("ColorSequence","Color",gradients.colors.map(([time,color])=>[time,...components(color),0].join(" ")).join(" ")+" ")+
     property("NumberSequence","Transparency",gradients.alpha.map(([time,alpha])=>[time,alpha,0].join(" ")).join(" ")+" ")+
@@ -87,7 +95,7 @@ export function exportRbxmx(nodes,screen){
    if(node.aspectConstraint)modifiers+=item("UIAspectRatioConstraint",property("float","AspectRatio",node.ratio)+property("token","AspectType",0));
    if(node.sizeConstraint)modifiers+=item("UISizeConstraint",pair("MinSize",node.minWidth,node.minHeight)+pair("MaxSize",node.maxWidth,node.maxHeight));
    if(node.textConstraint)modifiers+=item("UITextSizeConstraint",property("int","MinTextSize",node.minText)+property("int","MaxTextSize",node.maxText));
-   return item(node.kind,properties,modifiers+render(node.id));
+   return item(node.kind,properties,modifiers+render(node.id),"GUI"+node.id);
   }).join("");
  }
  let id=0;
@@ -122,7 +130,7 @@ export function importRbxmx(source,{objects=false,report=()=>{}}={}){
  const doc=new DOMParser().parseFromString(source,"application/xml"),root=doc.documentElement;
  if(root.tagName!=="roblox"||doc.querySelector("parsererror"))return null;
  if(root.getAttribute("version")!=="4"){report(["Unsupported project format version",root.getAttribute("version")??"?"]);return null;}
- const nodes=[],omitted=new Set();let screen;
+ const nodes=[],omitted=new Set(),refs=new Map();let screen;
  if(objects){
   const raw=[...root.querySelectorAll("Item")];
   const supported=raw.flatMap(item=>{
@@ -178,8 +186,15 @@ export function importRbxmx(source,{objects=false,report=()=>{}}={}){
      [node.sliceRight,node.sliceBottom]=values(direct(rect,"max"),["X","Y"]);
     }
    }
+   const ref=entry.getAttribute("referent");if(ref)refs.set(ref,node.id);
+   for(const key of navigationLinks)node[key]=read(props,key)?.textContent.trim()??null;
    const name=read(props,"Name");if(name)node.name=name.textContent;
-   for(const [type,key,field] of fields(kind)){const el=read(props,key);if(el)node[field]=decode(type,el);}
+   for(const [type,key,field] of fields(kind)){
+    const el=read(props,key);if(!el)continue;
+    const url=type==="Content"?direct(el,"url")?.textContent:"";
+    if(scrollImages.some(([name])=>name===key)&&/^rbxasset:\/\/textures\/ui\/Scroll\/[a-z0-9_-]+\.png$/i.test(url))continue;
+    node[field]=decode(type,el);
+   }
    for(const [key,field,list] of enumFields(kind)){const el=read(props,key);if(el)node[field]=list[number(el)];}
    const font=read(props,"FontFace"),legacy=read(props,"Font");
    if(font){
@@ -187,7 +202,10 @@ export function importRbxmx(source,{objects=false,report=()=>{}}={}){
     node.fontWeight=["Thin","ExtraLight","Light","Regular","Medium","SemiBold","Bold","ExtraBold","Heavy"][number(direct(font,"Weight"))/100-1];
     node.fontStyle=direct(font,"Style")?.textContent??"Normal";
    }else if(legacy)node.font=({1:"Arial",3:"SourceSans",4:"SourceSansBold",10:"Code",17:"Gotham",19:"GothamBold"})[number(legacy)]??"SourceSans";
-   if(kind==="ScrollingFrame"&&read(props,"CanvasSize"))node.canvasHeight=number(direct(read(props,"CanvasSize"),"YO"));
+   if(kind==="ScrollingFrame"){
+    assign("CanvasSize",["canvasScaleX","canvasWidth","canvasScaleY","canvasHeight"],["XS","XO","YS","YO"]);
+    assign("CanvasPosition",["canvasPositionX","canvasPositionY"],["X","Y"]);
+   }
    if(objects)node.radius=0;
    nodes.push(node);
    function modifier(child,target="object"){
@@ -260,5 +278,5 @@ export function importRbxmx(source,{objects=false,report=()=>{}}={}){
 
   }
  }
- try{scan(root);const valid=restoreNodes(nodes);return valid&&(valid.length||screen)?{nodes:valid,omitted:[...omitted],screen}:null;}catch{return null;}
+ try{scan(root);const valid=restoreNodes(nodes.map(node=>remapNavigation(node,id=>refs.get(id))));return valid&&(valid.length||screen)?{nodes:valid,omitted:[...omitted],screen}:null;}catch{return null;}
 }

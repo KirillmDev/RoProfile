@@ -2,6 +2,70 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "id": "post-release-refinement",
+      "version": "2.0 Public Beta",
+      "status": "published",
+      "announce": true,
+      "changelog": "/changelog/#roprofile-ui-editor-2-0-workspace-refinements-2026-12-07",
+      "locales": {
+        "en": {
+          "title": "Editor workspace refinements",
+          "description": "Customize the workspace and edit Roblox GUI components with more precision.",
+          "features": [
+            "Added toolbar and inspector customization with ordering, visibility, draft changes, and persistent settings.",
+            "Improved the inspector with advanced and read-only properties, mixed component values, batch undo, and keyboard navigation."
+          ],
+          "improvements": [
+            "Localized workspace startup, release notices, settings and commands in English, Russian and Ukrainian.",
+            "Added persistent canvas guides, independent measurement overlays, and more accurate transformed AnchorPoint indicators.",
+            "Expanded Roblox interchange for text, directional selection, image button states, scrolling, stroke joins, button modality and video asset settings."
+          ],
+          "fixes": [
+            "Unified headers and actions across editor windows, corrected window bounds and reset behavior, and restored Explorer focus after tree updates.",
+            "Pinned resize grips to floating window corners, centered the Explorer add-child icon, and distinguished Roblox resources from the Asset Library.",
+            "Redesigned What’s New with a centered close icon, independently scrolling notes and a fixed header and footer."
+          ]
+        },
+        "ru": {
+          "title": "Доработки редактора интерфейса",
+          "description": "Настраивайте рабочее пространство и точнее редактируйте компоненты интерфейса Roblox.",
+          "features": [
+            "Добавлены настройка панели инструментов и свойств, порядок, видимость, черновые изменения и сохранение настроек.",
+            "Улучшена панель свойств: расширенные и вычисляемые поля, смешанные значения компонентов, групповая отмена и клавиатурная навигация."
+          ],
+          "improvements": [
+            "Локализованы запуск редактора, заметки об обновлениях, настройки и команды на английском, русском и украинском.",
+            "Добавлены сохраняемые направляющие, независимые измерения и более точные индикаторы AnchorPoint для преобразованных объектов.",
+            "Расширен обмен с Roblox для текста, навигации по выделению, состояний кнопок с изображениями, прокрутки, стыков обводки, модальности кнопок и настроек видеоресурсов."
+          ],
+          "fixes": [
+            "Унифицированы заголовки и действия окон, исправлены границы и сброс окон, восстановлен фокус в дереве объектов после обновления.",
+            "Закреплены маркеры изменения размера в углах окон, отцентрирован плюс в Проводнике, а библиотека отделена от ресурсов Roblox.",
+            "Обновлено окно «Что нового»: крестик по центру, заметки прокручиваются отдельно, заголовок и кнопки остаются на месте."
+          ]
+        },
+        "uk": {
+          "title": "Доробки редактора інтерфейсу",
+          "description": "Налаштовуйте робочий простір і точніше редагуйте компоненти інтерфейсу Roblox.",
+          "features": [
+            "Додано налаштування панелі інструментів і властивостей, порядок, видимість, чернетки змін і збереження налаштувань.",
+            "Покращено панель властивостей: розширені й обчислювані поля, змішані значення компонентів, групове скасування та навігація з клавіатури."
+          ],
+          "improvements": [
+            "Локалізовано запуск редактора, примітки до оновлень, налаштування та команди англійською, російською й українською.",
+            "Додано збережувані напрямні, незалежні вимірювання й точніші індикатори AnchorPoint для трансформованих об’єктів.",
+            "Розширено обмін із Roblox для тексту, навігації між вибраними об’єктами, станів кнопок із зображеннями, прокручування, стиків обведення, модальності кнопок і налаштувань відеоресурсів."
+          ],
+          "fixes": [
+            "Уніфіковано заголовки та дії вікон, виправлено межі й скидання вікон, відновлено фокус у дереві об’єктів після оновлення.",
+            "Маркери зміни розміру закріплено в кутах вікон, плюс у Провіднику відцентровано, а бібліотека відрізняється від ресурсів Roblox.",
+            "Оновлено вікно «Що нового»: хрестик по центру, примітки прокручуються окремо, заголовок і кнопки залишаються на місці."
+          ]
+        }
+      },
+      "date": "2026-12-07"
+    },
+    {
       "id": "workspace-assets",
       "version": "2.0 Public Beta",
       "status": "published",
@@ -12,49 +76,58 @@
         "en": {
           "title": "Workspace & Assets Library",
           "description": "A more flexible editing workspace and a local library of Roblox UI artwork.",
-          "highlights": [
-            "Browse 394 Kenney UI assets, including color variants."
-          ],
           "features": [
-            "Browse 394 Kenney UI assets, including color variants."
+            "A dedicated library for 394 Kenney assets with color variants, search, favorites and offline previews. Drag artwork onto the Canvas or apply it to an existing image."
           ],
           "improvements": [
-            "Resize floating tools and zoom around the canvas cursor."
+            "Pan freely, zoom around the cursor or fit the selected objects. Resize and maximize floating tools and keep project controls in the workspace header."
           ],
           "fixes": [
-            "Property fields scroll independently of the inspector header."
+            "Properties scroll independently of the header. Selection outlines render above neighboring objects, and solid contextual text strokes sit behind the glyph fill."
+          ],
+          "screenshots": [
+            {
+              "src": "/assets/banners/RoProfile-UI-Editor-Beta.webp",
+              "alt": "RoProfile UI Editor workspace"
+            }
           ]
         },
         "ru": {
           "title": "Рабочее пространство и библиотека ресурсов",
           "description": "Более гибкое рабочее пространство и локальная библиотека графики для Roblox UI.",
-          "highlights": [
-            "Просматривайте 394 ресурса Kenney и их цветовые варианты."
-          ],
           "features": [
-            "Просматривайте 394 ресурса Kenney и их цветовые варианты."
+            "В отдельной библиотеке доступны 394 ресурса Kenney с цветовыми вариантами, поиском, избранным и офлайн-просмотром. Перетаскивайте графику на холст или применяйте её к существующему изображению."
           ],
           "improvements": [
-            "Меняйте размеры окон и масштабируйте холст относительно курсора."
+            "Перемещайте холст, масштабируйте его относительно курсора или приближайте выделение. Меняйте размеры плавающих окон и управляйте проектом из шапки."
           ],
           "fixes": [
-            "Поля свойств прокручиваются отдельно от заголовка."
+            "Поля свойств прокручиваются отдельно от заголовка. Рамка выделения видна поверх соседних объектов, а одноцветная обводка текста рисуется под заливкой символов."
+          ],
+          "screenshots": [
+            {
+              "src": "/assets/banners/RoProfile-UI-Editor-Beta.webp",
+              "alt": "Рабочее пространство RoProfile UI Editor"
+            }
           ]
         },
         "uk": {
           "title": "Робочий простір і бібліотека ресурсів",
           "description": "Гнучкіший робочий простір і локальна бібліотека графіки для Roblox UI.",
-          "highlights": [
-            "Переглядайте 394 ресурси Kenney та їхні колірні варіанти."
-          ],
           "features": [
-            "Переглядайте 394 ресурси Kenney та їхні колірні варіанти."
+            "В окремій бібліотеці доступні 394 ресурси Kenney з колірними варіантами, пошуком, обраним і офлайн-переглядом. Перетягуйте графіку на полотно або застосовуйте до наявного зображення."
           ],
           "improvements": [
-            "Змінюйте розміри вікон і масштабуйте полотно відносно курсора."
+            "Пересувайте полотно, масштабуйте відносно курсора або наближайте виділене. Змінюйте розміри плаваючих вікон і керуйте проєктом із верхньої панелі."
           ],
           "fixes": [
-            "Поля властивостей прокручуються окремо від заголовка."
+            "Поля властивостей прокручуються окремо від заголовка. Рамка виділення видима поверх сусідніх об’єктів, а одноколірна обводка тексту розташована під заливкою символів."
+          ],
+          "screenshots": [
+            {
+              "src": "/assets/banners/RoProfile-UI-Editor-Beta.webp",
+              "alt": "Робочий простір RoProfile UI Editor"
+            }
           ]
         }
       }

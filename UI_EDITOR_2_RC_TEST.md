@@ -39,3 +39,24 @@
 ## Компоненты и перетаскивание
 
 Создайте Frame и через плюс в Explorer добавьте UICorner и UIStroke. Добавьте UIGradient прямо в UIStroke. Выберите каждый компонент и измените его собственные свойства. Перенесите UIStroke на другой GUI-объект и проверьте его имя, Parent и вложенный градиент в RPUI, RBXMX и Luau. Проверьте в Studio отрисовку обводки, градиента и раскладок.
+
+## Кандидат PR №63
+
+- В меню View включите линейки. Потяните от верхней или левой линейки, чтобы поставить направляющую. Перетащите направляющую или сдвиньте её стрелками после фокусировки. Delete удаляет выбранную направляющую. Перезагрузите страницу и снова включите линейки. Проверьте, что направляющие восстановились и скрываются в Preview.
+- В Assets Library откройте меню окна, разверните окно и восстановите его. Щёлкните правой кнопкой по заголовку и выберите сброс позиции. На 1366×768 с увеличенным масштабом интерфейса откройте окно ещё раз и проверьте, что нижняя часть доступна.
+- Для ScrollingFrame задайте ненулевые CanvasPosition.X и CanvasPosition.Y при XY, затем выключите ScrollingEnabled. Проверьте экспорт и повторный импорт RBXMX. Roblox Studio нужен для сверки того, как движок применяет позицию и рисует полосы.
+- Текущие статусы функций и ограничения перечислены в [Master Checklist](UI_EDITOR_MASTER_CHECKLIST.md).
+
+## Follow-up candidate
+
+Chromium covers batch component editing, undo, independent Canvas overlays, ImageButton states, export and the window matrix. For user acceptance, try the editor with one of your actual projects. In Roblox Studio, compare import and Preview for UIStroke joins, TextBox and text metrics, Safe Insets, scrolling and ImageButton textures available to your experience.
+
+## Final candidate scope
+
+See [CHANGELOG.md](CHANGELOG.md) for the complete PR #63 release notes. The native pass covers UIStroke, text, Safe Insets, ScrollingFrame inset, side and textures, and real Roblox asset states. Full ViewportFrame rendering and VideoFrame playback are deferred.
+
+## User acceptance follow-up
+
+In the local preview, Help → What's New opens the PR #63 candidate in the workspace language. Release History also contains the December 6 published update. On public hosts only published entries are eligible.
+
+On desktop, scroll a floating tool and drag its diagonal bottom-right grip. The marker should remain in the window corner. On small touch layouts, tools open as dialogs. In Explorer, hover an editable row to check the centered Add Child icon. The toolbar uses a package icon for the Asset Library and an image icon for Roblox resources.

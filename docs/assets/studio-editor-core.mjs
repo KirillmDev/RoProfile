@@ -3,6 +3,13 @@ import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {colorValue} from "./studio-core.mjs?v=2";
 import {quoteLuau,screenGuiLines} from "./studio-ui-core.mjs?v=3";
 
+export const scrollEnums=[
+ ["ElasticBehavior","elasticBehavior","ElasticBehavior",["WhenScrollable","Always","Never"]],
+ ["HorizontalScrollBarInset","horizontalScrollBarInset","ScrollBarInset",["None","ScrollBar","Always"]],
+ ["VerticalScrollBarInset","verticalScrollBarInset","ScrollBarInset",["None","ScrollBar","Always"]],
+ ["VerticalScrollBarPosition","verticalScrollBarPosition","VerticalScrollBarPosition",["Right","Left"]]
+];
+export const scrollImages=[["TopImage","scrollTopImage"],["MidImage","scrollMidImage"],["BottomImage","scrollBottomImage"]];
 export const kinds=["Frame","CanvasGroup","TextLabel","TextButton","TextBox","ImageLabel","ImageButton","ScrollingFrame","ViewportFrame","VideoFrame"];
 export const canContain=kind=>["Frame","ScrollingFrame","CanvasGroup"].includes(kind);
 export const isText=kind=>["TextLabel","TextButton","TextBox"].includes(kind);
@@ -32,21 +39,29 @@ export function paddedSize(node,width,height){
 }
 export const automaticSizes=["None","X","Y","XY"];
 export const bounds={rectOffsetX:[0,16384],rectOffsetY:[0,16384],rectSizeX:[0,16384],rectSizeY:[0,16384],sliceLeft:[0,16384],sliceTop:[0,16384],sliceRight:[0,16384],sliceBottom:[0,16384],tileOffsetX:[0,16384],tileOffsetY:[0,16384],tileScaleX:[0,8,.000001],tileScaleY:[0,8,.000001],sliceScale:[.01,100,.01],paddingLeftScale:[0,2,.000001],paddingRightScale:[0,2,.000001],paddingTopScale:[0,2,.000001],paddingBottomScale:[0,2,.000001],flexGrow:[0,100,.01],flexShrink:[0,100,.01],uiScale:[.01,5,.01],paddingLeft:[0,4096],paddingRight:[0,4096],paddingTop:[0,4096],paddingBottom:[0,4096],listGap:[0,512],groupTransparency:[0,1,.01],layoutOrder:[-100000,100000],selectionOrder:[-100000,100000],x:[-4096,4096],y:[-4096,4096],width:[0,4096],height:[0,4096],radius:[0,1000],textSize:[1,100], xScale:[-2,2,.000001],yScale:[-2,2,.000001],widthScale:[0,2,.000001],heightScale:[0,2,.000001],
- anchorX:[0,1,.01],anchorY:[0,1,.01],rotation:[-180,180],transparency:[0,1,.01],textTransparency:[0,1,.01],imageTransparency:[0,1,.01],zIndex:[1,100],stroke:[0,20],strokeTransparency:[0,1,.01],borderSize:[0,20],gradientRotation:[-180,180],gradientOffsetX:[-2,2,.01],gradientOffsetY:[-2,2,.01],gradientTime:[.01,.99,.01],gradientStartTransparency:[0,1,.01],gradientMidTransparency:[0,1,.01],gradientEndTransparency:[0,1,.01],canvasHeight:[1,8192],ratio:[.001,4096,.001],minWidth:[0,8192],minHeight:[0,8192],maxWidth:[1,8192],maxHeight:[1,8192],minText:[1,100],maxText:[1,100]};
+ anchorX:[0,1,.01],anchorY:[0,1,.01],rotation:[-180,180],transparency:[0,1,.01],textTransparency:[0,1,.01],textStrokeTransparency:[0,1,.01],maxVisibleGraphemes:[-1,2147483647],imageTransparency:[0,1,.01],zIndex:[1,100],stroke:[0,20],strokeTransparency:[0,1,.01],borderSize:[0,20],gradientRotation:[-180,180],gradientOffsetX:[-2,2,.01],gradientOffsetY:[-2,2,.01],gradientTime:[.01,.99,.01],gradientStartTransparency:[0,1,.01],gradientMidTransparency:[0,1,.01],gradientEndTransparency:[0,1,.01],lineHeight:[.01,10,.000001],canvasWidth:[0,8192],canvasHeight:[0,8192],canvasScaleX:[0,10,.000001],canvasScaleY:[0,10,.000001],canvasPositionX:[0,8192],canvasPositionY:[0,8192],scrollBarThickness:[0,100],scrollBarTransparency:[0,1,.000001],ratio:[.001,4096,.001],minWidth:[0,8192],minHeight:[0,8192],maxWidth:[1,8192],maxHeight:[1,8192],minText:[1,100],maxText:[1,100]};
 export function clamp(key,value){
  const [min,max,step=1]=bounds[key];
  return Math.min(max,Math.max(min,Number((Math.round(value/step)*step).toFixed(6))));
 }
 
+export const navigationLinks=["NextSelectionUp","NextSelectionDown","NextSelectionLeft","NextSelectionRight"];
+export function remapNavigation(node,resolve){
+ if(isComponent(node.kind))return node;
+ const links=navigationLinks.map(key=>[key,resolve(node[key])??null]);
+ return links.every(([key,value])=>node[key]===value)?node:{...node,...Object.fromEntries(links)};
+}
+
 export function makeNode(id,kind,parent){
- return {id,kind,parent,name:kind+" "+id,x:24,y:24,width:canContain(kind)?320:180,height:canContain(kind)?220:48,
+ return {id,kind,parent,...Object.fromEntries(navigationLinks.map(key=>[key,null])),name:kind+" "+id,x:24,y:24,width:canContain(kind)?320:180,height:canContain(kind)?220:48,
   radius:kind==="ScrollingFrame"?0:12,color:canContain(kind)?"#233557":"#4569d8",textColor:"#ffffff",text:canContain(kind)?"":kind,textSize:18,xScale:0,yScale:0,widthScale:0,heightScale:0,anchorX:0,anchorY:0,rotation:0,zIndex:Math.min(id,100),
-  transparency:0,textTransparency:0,imageTransparency:0,visible:true,clip:false,wrapped:true,
+  transparency:0,textTransparency:0,textStrokeTransparency:1,textStrokeColor:"#000000",maxVisibleGraphemes:-1,autoButtonColor:true,richText:false,imageTransparency:0,visible:true,clip:false,wrapped:true,
   horizontal:"Center",vertical:"Center",font:"SourceSans",fontFamily:"",fontWeight:"Regular",fontStyle:"Normal",
   automaticSize:"None",strokeEnabled:true,flexEnabled:false,flexMode:"None",flexGrow:1,flexShrink:1,flexAlignment:"Automatic",paddingLeftScale:0,paddingRightScale:0,paddingTopScale:0,paddingBottomScale:0,uiScale:1,paddingLeft:0,paddingRight:0,paddingTop:0,paddingBottom:0,layout:null,listLayout:"None",listGap:0,placeholder:"",placeholderColor:"#b2b2b2",clearText:true,multiLine:false,textEditable:true,groupColor:"#ffffff",groupTransparency:0,
   imageColor:"#ffffff",resampleMode:"Default",rectOffsetX:0,rectOffsetY:0,rectSizeX:0,rectSizeY:0,sliceLeft:0,sliceTop:0,sliceRight:0,sliceBottom:0,tileOffsetX:0,tileOffsetY:0,tileScaleX:1,tileScaleY:1,sliceScale:1,scaleType:"Stretch",interactable:true,selectable:["TextButton","ImageButton","TextBox","ScrollingFrame"].includes(kind),
   layoutOrder:0,selectionOrder:0,borderMode:"Outline",active:["TextButton","ImageButton","ScrollingFrame"].includes(kind),textScaled:false,stroke:0,strokeColor:"#ffffff",strokeTransparency:0,borderSize:0,borderColor:"#1b2a35",
-  gradient:false,gradientStart:"#ffffff",gradientMid:"#aaaaaa",gradientEnd:"#666666",gradientRotation:0,gradientMiddle:false,gradientTime:.5,gradientStartTransparency:0,gradientMidTransparency:0,gradientEndTransparency:0,gradientColors:null,gradientTransparency:null,gradientOffsetX:0,gradientOffsetY:0,gradientTarget:"object",image:"",canvasHeight:500,aspectConstraint:false,ratio:1,sizeConstraint:false,minWidth:0,minHeight:0,maxWidth:8192,maxHeight:8192,textConstraint:false,minText:8,maxText:36};
+  gradient:false,gradientStart:"#ffffff",gradientMid:"#aaaaaa",gradientEnd:"#666666",gradientRotation:0,gradientMiddle:false,gradientTime:.5,gradientStartTransparency:0,gradientMidTransparency:0,gradientEndTransparency:0,gradientColors:null,gradientTransparency:null,gradientOffsetX:0,gradientOffsetY:0,gradientTarget:"object",image:"",hoverImage:"",pressedImage:"",lineHeight:1,textTruncate:"None",textDirection:"Auto",canvasHeight:500,canvasWidth:0,canvasScaleX:0,canvasScaleY:0,canvasPositionX:0,canvasPositionY:0,automaticCanvasSize:"None",scrollDirection:"Y",scrollingEnabled:true,modal:false,video:"",looped:false,
+  ...Object.fromEntries(scrollEnums.map(([,key,,values])=>[key,values[0]])),...Object.fromEntries(scrollImages.map(([,key])=>[key,""])),scrollBarThickness:12,scrollBarColor:"#ffffff",scrollBarTransparency:0,aspectConstraint:false,ratio:1,sizeConstraint:false,minWidth:0,minHeight:0,maxWidth:8192,maxHeight:8192,textConstraint:false,minText:8,maxText:36};
 }
 
 const defaultImageTexture=makeNode(1,"ImageLabel",null);
@@ -71,10 +86,10 @@ export function restoreNodes(raw,{detached=false}={}){
   if(!node||!Number.isSafeInteger(node.id)||node.id<1||node.id>1e6||known.has(node.id)||!kinds.includes(node.kind))return null;
   if(node.parent!==null&&!canContain(known.get(node.parent)?.kind))return null;
   if(Object.keys(bounds).some(key=>!Number.isFinite(node[key])||clamp(key,node[key])!==node[key]))return null;
-  if(![node.color,node.textColor,node.strokeColor,node.borderColor,node.placeholderColor,node.groupColor,node.imageColor,node.gradientStart,node.gradientMid,node.gradientEnd].every(value=>typeof value==="string"&&/^#[0-9a-f]{6}$/i.test(value))||typeof node.text!=="string"||node.text.length>120)return null;
-  if(typeof node.name!=="string"||!node.name.trim()||node.name.length>80||typeof node.placeholder!=="string"||node.placeholder.length>120||typeof node.image!=="string"||!/^\d{0,18}$/.test(node.image))return null;
+  if(![node.color,node.scrollBarColor,node.textColor,node.textStrokeColor,node.strokeColor,node.borderColor,node.placeholderColor,node.groupColor,node.imageColor,node.gradientStart,node.gradientMid,node.gradientEnd].every(value=>typeof value==="string"&&/^#[0-9a-f]{6}$/i.test(value))||typeof node.text!=="string"||node.text.length>120)return null;
+  if(typeof node.name!=="string"||!node.name.trim()||node.name.length>80||typeof node.placeholder!=="string"||node.placeholder.length>120||![node.image,node.hoverImage,node.pressedImage,node.video,...scrollImages.map(([,key])=>node[key])].every(value=>typeof value==="string"&&/^\d{0,18}$/.test(value)))return null;
   if((node.fontFamily!==""&&!Object.hasOwn(fontFamilies,node.fontFamily))||!fontWeights.includes(node.fontWeight)||!["Normal","Italic"].includes(node.fontStyle))return null;
-  if(!fonts.includes(node.font)||!["Left","Center","Right"].includes(node.horizontal)||!["Top","Center","Bottom"].includes(node.vertical)||![node.visible,node.clip,node.wrapped,node.active,node.textScaled,node.gradient,node.gradientMiddle,node.aspectConstraint,node.sizeConstraint,node.textConstraint,node.interactable,node.selectable,node.clearText,node.multiLine,node.textEditable].every(v=>typeof v==="boolean"))return null;
+  if(!fonts.includes(node.font)||!["Left","Center","Right"].includes(node.horizontal)||!["Top","Center","Bottom"].includes(node.vertical)||![node.visible,node.clip,node.wrapped,node.active,node.textScaled,node.gradient,node.gradientMiddle,node.aspectConstraint,node.sizeConstraint,node.textConstraint,node.interactable,node.selectable,node.clearText,node.multiLine,node.textEditable,node.autoButtonColor,node.richText,node.scrollingEnabled,node.modal,node.looped].every(v=>typeof v==="boolean"))return null;
   if(!["object","stroke"].includes(node.gradientTarget)||
    !validSequence(node.gradientColors,value=>typeof value==="string"&&/^#[0-9a-f]{6}$/i.test(value))||
    !validSequence(node.gradientTransparency,value=>Number.isFinite(value)&&value>=0&&value<=1))return null;
@@ -84,10 +99,12 @@ export function restoreNodes(raw,{detached=false}={}){
   if(!["None","Vertical","Horizontal"].includes(node.listLayout)||node.listLayout!=="None"&&!canContain(node.kind))return null;
   if(node.layout!==null){node.layout=canContain(node.kind)?normalizeLayout(node.layout):null;if(!node.layout)return null;}
   if(typeof node.flexEnabled!=="boolean"||!flexModes.includes(node.flexMode)||!lineAlignments.includes(node.flexAlignment))return null;
+  if(scrollEnums.some(([,key,,values])=>!values.includes(node[key])))return null;
+  if(!automaticSizes.includes(node.automaticCanvasSize)||!["X","Y","XY"].includes(node.scrollDirection)||!["None","AtEnd","SplitWord"].includes(node.textTruncate)||!["Auto","LeftToRight","RightToLeft"].includes(node.textDirection))return null;
   if(!automaticSizes.includes(node.automaticSize)||typeof node.strokeEnabled!=="boolean")return null;
   known.set(node.id,node);result.push(node);
  }
- return result;
+ return result.map(node=>remapNavigation(node,id=>id!==node.id&&known.has(id)&&!isComponent(known.get(id).kind)?id:null));
 }
 
 export function removeNode(nodes,id){
@@ -122,7 +139,7 @@ export function duplicateBranch(nodes,id){
  do{label=root.name.slice(0,72)+" ("+(suffix++)+")";}while(names.has(label));
  const copies=branch.map(node=>({...node,id:ids.get(node.id),parent:ids.get(node.parent)??node.parent,
   ...(node.id===id?{name:label,...(!isComponent(node.kind)?{x:clamp("x",node.x+16),y:clamp("y",node.y+16)}:{})}:{})}));
- return {nodes:[...nodes,...copies],id:ids.get(id)};
+ return {nodes:[...nodes,...copies.map(node=>remapNavigation(node,target=>ids.get(target)??target))],id:ids.get(id)};
 }
 
 const numeric=(value,min,max,type="float")=>({type,default:value,min,max});
@@ -133,7 +150,7 @@ const colorSpec={type:"Color3",default:"#ffffff"};
 export const componentSchemas={
  UICorner:{CornerRadius:tuple("UDim",0,12)},
  UIStroke:{Color:colorSpec,Thickness:numeric(1,0,100),Transparency:numeric(0,0,1),Enabled:flag(true),
-  ApplyStrokeMode:enumSpec("ApplyStrokeMode",["Contextual","Border"],"Border"),ZIndex:numeric(1,0,10000,"int")},
+  ApplyStrokeMode:enumSpec("ApplyStrokeMode",["Contextual","Border"],"Border"),LineJoinMode:enumSpec("LineJoinMode",["Round","Bevel","Miter"],"Round"),StrokeSizingMode:enumSpec("StrokeSizingMode",["FixedSize","ScaledSize"],"FixedSize"),BorderStrokePosition:enumSpec("BorderStrokePosition",["Outer","Center","Inner"],"Outer"),BorderOffset:tuple("UDim",0,0),ZIndex:numeric(1,0,10000,"int")},
  UIGradient:{Color:tuple("ColorSequence",[0,"#ffffff"],[1,"#aaaaaa"]),
   Transparency:tuple("NumberSequence",[0,0],[1,0]),Rotation:numeric(0,-360,360),Offset:tuple("Vector2",0,0),Enabled:flag(true)},
  UIPadding:Object.fromEntries(paddingSides.map(side=>["Padding"+side,tuple("UDim",0,0)])),
@@ -364,7 +381,7 @@ export function exportLayout(nodes,screen){
   const node="element"+item.id,corner="corner"+item.id;
   if(isComponent(item.kind)){
    lines.push("",`local ${node} = Instance.new("${item.kind}")`,`${node}.Name = ${quoteLuau(item.name)}`);
-   for(const [key,spec] of Object.entries(componentSchemas[item.kind]))lines.push(`${node}.${key} = ${componentLuau(spec,item.props[key])}`);
+   for(const [key,spec] of Object.entries(componentSchemas[item.kind]))if(!["StrokeSizingMode","BorderStrokePosition","BorderOffset","LineJoinMode"].includes(key)||JSON.stringify(item.props[key])!==JSON.stringify(spec.default))lines.push(`${node}.${key} = ${componentLuau(spec,item.props[key])}`);
    lines.push(`${node}.Parent = ${item.parent===null?"screenGui":"element"+item.parent}`);
    return;
   }
@@ -381,10 +398,29 @@ export function exportLayout(nodes,screen){
    `${node}.TextColor3 = ${colorValue(item.textColor).luau}`,`${node}.TextSize = ${item.textSize}`,`${node}.TextWrapped = ${item.wrapped}`,`${node}.TextScaled = ${item.textScaled}`,
    item.fontFamily?`${node}.FontFace = Font.new(${quoteLuau(item.fontFamily)}, Enum.FontWeight.${item.fontWeight}, Enum.FontStyle.${item.fontStyle})`:`${node}.Font = Enum.Font.${item.font}`,
    `${node}.TextTransparency = ${item.textTransparency}`,`${node}.TextXAlignment = Enum.TextXAlignment.${item.horizontal}`,`${node}.TextYAlignment = Enum.TextYAlignment.${item.vertical}`);
+  if(isText(item.kind)){
+   if(item.textStrokeColor&&item.textStrokeColor!=="#000000")lines.push(`${node}.TextStrokeColor3 = ${colorValue(item.textStrokeColor).luau}`);
+   if(item.textStrokeTransparency<1)lines.push(`${node}.TextStrokeTransparency = ${item.textStrokeTransparency}`);
+   if(item.maxVisibleGraphemes>=0)lines.push(`${node}.MaxVisibleGraphemes = ${item.maxVisibleGraphemes}`);
+   if(item.lineHeight!==1)lines.push(`${node}.LineHeight = ${item.lineHeight}`);
+   if(item.textDirection!=="Auto")lines.push(`${node}.TextDirection = Enum.TextDirection.${item.textDirection}`);
+   if(item.textTruncate!=="None")lines.push(`${node}.TextTruncate = Enum.TextTruncate.${item.textTruncate}`);
+   if(item.richText)lines.push(`${node}.RichText = true`);
+  }
+  if(["TextButton","ImageButton"].includes(item.kind)&&item.autoButtonColor===false)lines.push(`${node}.AutoButtonColor = false`);
   if(item.kind==="TextBox")lines.push(`${node}.PlaceholderText = ${quoteLuau(item.placeholder)}`,
    `${node}.PlaceholderColor3 = ${colorValue(item.placeholderColor).luau}`,`${node}.ClearTextOnFocus = ${item.clearText}`,
    `${node}.MultiLine = ${item.multiLine}`,`${node}.TextEditable = ${item.textEditable}`);
   if(isImage(item.kind))lines.push(`${node}.Image = "${item.image?"rbxassetid://"+item.image:""}"`,`${node}.ImageTransparency = ${item.imageTransparency}`,`${node}.ImageColor3 = ${colorValue(item.imageColor).luau}`,`${node}.ScaleType = Enum.ScaleType.${item.scaleType}`);
+  if(["TextButton","ImageButton"].includes(item.kind)&&item.modal)lines.push(`${node}.Modal = true`);
+  if(item.kind==="VideoFrame"){
+   if(item.video)lines.push(`${node}.Video = "rbxassetid://${item.video}"`);
+   if(item.looped)lines.push(`${node}.Looped = true`);
+  }
+  if(item.kind==="ImageButton"){
+   if(item.hoverImage)lines.push(`${node}.HoverImage = "rbxassetid://${item.hoverImage}"`);
+   if(item.pressedImage)lines.push(`${node}.PressedImage = "rbxassetid://${item.pressedImage}"`);
+  }
   if(isImage(item.kind)&&imageTextureKeys.some(key=>item[key]!==defaultImageTexture[key])){
    lines.push(`${node}.ImageRectOffset = Vector2.new(${item.rectOffsetX}, ${item.rectOffsetY})`,
     `${node}.ImageRectSize = Vector2.new(${item.rectSizeX}, ${item.rectSizeY})`,
@@ -394,7 +430,20 @@ export function exportLayout(nodes,screen){
     `${node}.ResampleMode = Enum.ResamplerMode.${item.resampleMode}`);
   }
   if(item.kind==="CanvasGroup")lines.push(`${node}.GroupColor3 = ${colorValue(item.groupColor).luau}`,`${node}.GroupTransparency = ${item.groupTransparency}`);
-  if(item.kind==="ScrollingFrame")lines.push(`${node}.CanvasSize = UDim2.fromOffset(0, ${item.canvasHeight})`,`${node}.ScrollingDirection = Enum.ScrollingDirection.Y`);
+  if(item.kind==="ScrollingFrame"){
+   const {canvasScaleX,canvasScaleY,canvasWidth,canvasHeight}=item;
+   lines.push(canvasScaleX||canvasScaleY||canvasWidth?
+    `${node}.CanvasSize = UDim2.new(${canvasScaleX}, ${canvasWidth}, ${canvasScaleY}, ${canvasHeight})`:
+    `${node}.CanvasSize = UDim2.fromOffset(0, ${canvasHeight})`,`${node}.ScrollingDirection = Enum.ScrollingDirection.${item.scrollDirection}`);
+   for(const [property,key,type,values] of scrollEnums)if(item[key]!==undefined&&item[key]!==values[0])lines.push(`${node}.${property} = Enum.${type}.${item[key]}`);
+   for(const [property,key] of scrollImages)if(item[key])lines.push(`${node}.${property} = "rbxassetid://${item[key]}"`);
+   if(item.scrollingEnabled===false)lines.push(`${node}.ScrollingEnabled = false`);
+   if(item.automaticCanvasSize!=="None")lines.push(`${node}.AutomaticCanvasSize = Enum.AutomaticSize.${item.automaticCanvasSize}`);
+   if(item.canvasPositionX||item.canvasPositionY)lines.push(`${node}.CanvasPosition = Vector2.new(${item.canvasPositionX}, ${item.canvasPositionY})`);
+   if(item.scrollBarThickness!==12)lines.push(`${node}.ScrollBarThickness = ${item.scrollBarThickness}`);
+   if(item.scrollBarColor!=="#ffffff")lines.push(`${node}.ScrollBarImageColor3 = ${colorValue(item.scrollBarColor).luau}`);
+   if(item.scrollBarTransparency)lines.push(`${node}.ScrollBarImageTransparency = ${item.scrollBarTransparency}`);
+  }
   if(item.automaticSize!=="None")lines.push(`${node}.AutomaticSize = Enum.AutomaticSize.${item.automaticSize}`);
   if(item.stroke){
    const stroke="stroke"+item.id;
@@ -451,5 +500,9 @@ export function exportLayout(nodes,screen){
    `${corner}.CornerRadius = UDim.new(0, ${item.radius})`,`${corner}.Parent = ${node}`);
   lines.push(`${node}.Parent = ${item.parent===null?"screenGui":"element"+item.parent}`);
  });
+ const guiIds=new Set(nodes.filter(node=>!isComponent(node.kind)).map(node=>node.id));
+ for(const node of nodes)for(const key of navigationLinks){
+  if(guiIds.has(node.id)&&guiIds.has(node[key])&&node.id!==node[key])lines.push(`element${node.id}.${key} = element${node[key]}`);
+ }
  return [...lines,"","screenGui.Parent = playerGui"].join("\n");
 }

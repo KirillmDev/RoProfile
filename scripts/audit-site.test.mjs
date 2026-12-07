@@ -775,13 +775,16 @@ test("image toolbox distinguishes storefront IDs and filters thumbnail responses
 test("image texture settings persist and preserve legacy Luau defaults",async()=>{
  const {exportRbxmx}=await import("../docs/assets/studio-editor-rbxmx.mjs");
  const legacy=makeNode(1,"ImageButton",null);
- assert.doesNotMatch(exportLayout([legacy]),/SliceCenter/);
- const node={...legacy,image:"6319951708",rectOffsetX:32,rectSizeX:128,sliceRight:24,sliceBottom:16,
+ assert.doesNotMatch(exportLayout([legacy]),/SliceCenter|HoverImage|PressedImage/);
+ const node={...legacy,image:"6319951708",hoverImage:"123",pressedImage:"456",rectOffsetX:32,rectSizeX:128,sliceRight:24,sliceBottom:16,
   sliceScale:1.5,tileScaleX:.5,tileOffsetY:40,resampleMode:"Pixelated"};
  assert.deepEqual(decodeProject(encodeProject("project","Sprites",[node])).nodes,[node]);
  assert.deepEqual(decodeLuauProject(encodeLuauProject("Sprites",[node])).nodes,[node]);
  assert.match(exportLayout([node]),/ImageRectOffset = Vector2.new\(32, 0\)/);
  assert.match(exportRbxmx([node]),/<Rect2D name="SliceCenter"><min>/);
+ assert.match(exportLayout([node]),/HoverImage = "rbxassetid:\/\/123"/);
+ assert.match(exportRbxmx([node]),/<Content name="PressedImage"><url>rbxassetid:\/\/456<\/url>/);
+ assert.equal(restoreNodes([{...node,hoverImage:"not-an-id"}]),null);
  assert.match(exportRbxmx([node]),/<token name="ResampleMode">1<\/token>/);
  assert.equal(restoreNodes([{...node,sliceLeft:30}]),null);
 });
@@ -861,4 +864,49 @@ test("editor capacity accepts large projects and rejects explicit count and vers
  let error;
  assert.equal(decodeProject(JSON.stringify({format:"roprofile.ui-editor",version:999}),value=>{error=value;}),null);
  assert.deepEqual(error,["Unsupported project format version",999]);
+});
+
+test("text and button properties survive editor project formats",async()=>{
+ const {makeNode,restoreNodes}=await import("../docs/assets/studio-editor-core.mjs");
+ const button={...makeNode(1,"TextButton",null),textStrokeColor:"#112233",textStrokeTransparency:.75,maxVisibleGraphemes:4,richText:true,autoButtonColor:false};
+ const legacy={...button};
+ for(const key of ["textStrokeColor","textStrokeTransparency","maxVisibleGraphemes","richText","autoButtonColor"])delete legacy[key];
+ assert.equal(restoreNodes([legacy])[0].textStrokeTransparency,1);
+ assert.equal(restoreNodes([{...button,maxVisibleGraphemes:-2}]),null);
+ const source=encodeLuauProject("Typography",[button]);
+ assert.match(source,/\.MaxVisibleGraphemes = 4/);
+ assert.match(source,/\.AutoButtonColor = false/);
+ assert.deepEqual(decodeLuauProject(source).nodes,[button]);
+ assert.deepEqual(decodeProject(encodeProject("project","Typography",[button])).nodes,[button]);
+});
+
+test("directional navigation references survive project and export round trips",async()=>{
+ const {makeNode,exportLayout,restoreNodes}=await import("../docs/assets/studio-editor-core.mjs");
+ const {exportRbxmx}=await import("../docs/assets/studio-editor-rbxmx.mjs");
+ const nodes=[{...makeNode(3,"TextButton",null),NextSelectionRight:9},makeNode(9,"TextButton",null)];
+ assert.equal(decodeProject(encodeProject("project","Links",nodes)).nodes[0].NextSelectionRight,9);
+ assert.equal(decodeLuauProject(encodeLuauProject("Links",nodes)).nodes[0].NextSelectionRight,9);
+ const code=exportLayout(nodes);
+ assert.ok(code.indexOf("element3.NextSelectionRight = element9")>code.indexOf("local element9"));
+ assert.match(exportRbxmx(nodes),/<Ref name="NextSelectionRight">GUI9<\/Ref>/);
+ assert.equal(restoreNodes(nodes.slice(0,1))[0].NextSelectionRight,null);
+ assert.equal(insertBranch(nodes,nodes,null).nodes.at(-2).NextSelectionRight,2);
+});
+
+test("scrollbar, modal and video settings survive project formats",async()=>{
+ const {exportRbxmx}=await import("../docs/assets/studio-editor-rbxmx.mjs");
+ const scroll={...makeNode(1,"ScrollingFrame",null),elasticBehavior:"Never",horizontalScrollBarInset:"Always",
+  verticalScrollBarInset:"ScrollBar",verticalScrollBarPosition:"Left",scrollTopImage:"123",scrollMidImage:"456",scrollBottomImage:"789"};
+ const nodes=[scroll,{...makeNode(2,"TextButton",null),modal:true},{...makeNode(3,"VideoFrame",null),video:"246",looped:true}];
+ assert.deepEqual(decodeProject(encodeProject("project","Native properties",nodes)).nodes,nodes);
+ assert.deepEqual(decodeLuauProject(encodeLuauProject("Native properties",nodes)).nodes,nodes);
+ const luau=exportLayout(nodes),xml=exportRbxmx(nodes);
+ assert.match(luau,/VerticalScrollBarPosition = Enum.VerticalScrollBarPosition.Left/);
+ assert.match(luau,/Modal = true/);
+ assert.match(luau,/Video = "rbxassetid:\/\/246"/);
+ assert.match(xml,/<token name="HorizontalScrollBarInset">2<\/token>/);
+ assert.match(xml,/<Content name="BottomImage"><url>rbxassetid:\/\/789<\/url>/);
+ assert.match(xml,/<bool name="Looped">true<\/bool>/);
+ assert.equal(restoreNodes([{...scroll,elasticBehavior:"Invalid"}]),null);
+ assert.doesNotMatch(exportLayout([makeNode(1,"ScrollingFrame",null)]),/ElasticBehavior|ScrollBarInset|TopImage/);
 });

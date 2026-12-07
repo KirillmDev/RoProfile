@@ -1,21 +1,23 @@
-import {createEditorNotices} from "./studio-editor-notices.mjs?v=1";
+import {openLayoutSettings} from "./studio-editor-layout-settings.mjs?v=5";
+import {createEditorNotices} from "./studio-editor-notices.mjs?v=4";
 import {createEditorControls} from "./studio-editor-controls.mjs?v=1";
 import {createAssetLibrary,loadEditorLibrary,packagedImage} from "./studio-editor-library.mjs?v=5";
 import {parseImageAsset,thumbnailLoader,readAssetCatalog,imageApiOrigin} from "./studio-editor-images.mjs?v=3";
 import {layoutSchemas,nodeLayout,layoutBoxes} from "./studio-editor-layouts.mjs?v=5";
-import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=10";
-import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment,screenPreviewRegions} from "./studio-editor-geometry.mjs?v=11";
-import {createSequenceEditor,reverseSequence} from "./studio-editor-sequence.mjs?v=10";
-import {builtinTemplates} from "./studio-editor-templates.mjs?v=11";
+import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=16";
+import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment,screenPreviewRegions} from "./studio-editor-geometry.mjs?v=17";
+import {createSequenceEditor,reverseSequence} from "./studio-editor-sequence.mjs?v=16";
+import {builtinTemplates} from "./studio-editor-templates.mjs?v=17";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
-import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=12";
-import {tr as translate} from "./locales.mjs?v=2.4.60";
-import {automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=15";
+import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=18";
+import {tr as translate} from "./locales.mjs?v=2.4.70";
+import {scrollEnums,scrollImages,navigationLinks,remapNavigation,automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=21";
 
 const $=selector=>document.querySelector(selector);
+const editorLocale=location.pathname.startsWith("/ru/")?"ru":location.pathname.startsWith("/uk/")?"uk":"en";
 const tr=label=>{
- const localized=translate(document.documentElement.lang,label);
+ const localized=translate(editorLocale,label);
  return localized===label?label.replace(/^UI editor /,""):localized;
 };
 const legacyKey="roprofile.ui-editor.v1",legacyProjectsKey="roprofile.ui-editor.projects.v1",key="roprofile.ui-editor.projects.v2";
@@ -74,14 +76,19 @@ const [, [fontFamilyInput]]=section("FontFace", [["fontFamily","Font family","se
 fontFamilyInput.add(new Option(tr("Legacy font"),""));
 for(const [family,record] of Object.entries(fontFamilies))fontFamilyInput.add(new Option(record.name+(record.files.length?"":" · "+tr("Roblox export only")),family));
 const fontFaceSection=fontFamilyInput.closest("details");
-const [typography]=section("Typography", [["font","Font","select",fonts],["horizontal","Horizontal alignment","select",["Left","Center","Right"]],["vertical","Vertical alignment","select",["Top","Center","Bottom"]],["textTransparency","Text transparency","number"],["wrapped","Wrap text","checkbox"],["textScaled","Scale text","checkbox"]]);
+const [typography]=section("Typography", [["font","Font","select",fonts],["horizontal","Horizontal alignment","select",["Left","Center","Right"]],["vertical","Vertical alignment","select",["Top","Center","Bottom"]],["textTransparency","Text transparency","number"],["wrapped","Wrap text","checkbox"],["textScaled","Scale text","checkbox"],["textStrokeColor","TextStrokeColor3","color"],["textStrokeTransparency","TextStrokeTransparency","number"],["maxVisibleGraphemes","MaxVisibleGraphemes","number"],["richText","RichText","checkbox"],["lineHeight","LineHeight","number"],["textDirection","TextDirection","select",["Auto","LeftToRight","RightToLeft"]],["textTruncate","TextTruncate","select",["None","AtEnd","SplitWord"]]]);
+const [buttonSettings]=section("Button behavior",[["autoButtonColor","AutoButtonColor","checkbox"],["modal","Modal","checkbox"]]);
 const [textBoxSettings,[placeholder]]=section("Text input",[["placeholder","Placeholder text","text"],["placeholderColor","Placeholder color","color"],["clearText","Clear on focus","checkbox"],["multiLine","Multiline","checkbox"],["textEditable","Text editable","checkbox"]]);
 placeholder.maxLength=120;
-const [imageSettings,[image]]=section("Image", [["image","Image asset ID","text"],["imageTransparency","Image transparency","number"],["imageColor","Image tint","color"],["scaleType","Scale type","select",["Stretch","Slice","Tile","Fit","Crop"]],["resampleMode","ResampleMode","select",["Default","Pixelated"]],["rectOffsetX","ImageRectOffset X","number"],["rectOffsetY","ImageRectOffset Y","number"],["rectSizeX","ImageRectSize X","number"],["rectSizeY","ImageRectSize Y","number"],["sliceLeft","SliceCenter Min X","number"],["sliceTop","SliceCenter Min Y","number"],["sliceRight","SliceCenter Max X","number"],["sliceBottom","SliceCenter Max Y","number"],["tileOffsetX","TileSize X Offset","number"],["tileOffsetY","TileSize Y Offset","number"],["tileScaleX","TileSize X Scale","number"],["tileScaleY","TileSize Y Scale","number"],["sliceScale","SliceScale","number"]]);
+const [imageSettings,[image]]=section("Image", [["image","Image asset ID","text"],["hoverImage","HoverImage","text"],["pressedImage","PressedImage","text"],["imageTransparency","Image transparency","number"],["imageColor","Image tint","color"],["scaleType","Scale type","select",["Stretch","Slice","Tile","Fit","Crop"]],["resampleMode","ResampleMode","select",["Default","Pixelated"]],["rectOffsetX","ImageRectOffset X","number"],["rectOffsetY","ImageRectOffset Y","number"],["rectSizeX","ImageRectSize X","number"],["rectSizeY","ImageRectSize Y","number"],["sliceLeft","SliceCenter Min X","number"],["sliceTop","SliceCenter Min Y","number"],["sliceRight","SliceCenter Max X","number"],["sliceBottom","SliceCenter Max Y","number"],["tileOffsetX","TileSize X Offset","number"],["tileOffsetY","TileSize Y Offset","number"],["tileScaleX","TileSize X Scale","number"],["tileScaleY","TileSize Y Scale","number"],["sliceScale","SliceScale","number"]]);
 image.inputMode="numeric";image.maxLength=18;
-const [scrollSettings]=section("Scrolling", [["canvasHeight","Canvas height","number"]]);
+const [scrollSettings]=section("Scrolling", [["scrollingEnabled","ScrollingEnabled","checkbox"],["canvasWidth","CanvasSize.X.Offset","number"],["canvasHeight","Canvas height","number"],["canvasScaleX","CanvasSize.X.Scale","number"],["canvasScaleY","CanvasSize.Y.Scale","number"],["canvasPositionX","CanvasPosition.X","number"],["canvasPositionY","CanvasPosition.Y","number"],["automaticCanvasSize","AutomaticCanvasSize","select",automaticSizes],["scrollDirection","ScrollingDirection","select",["X","Y","XY"]],["scrollBarThickness","ScrollBarThickness","number"],["scrollBarColor","ScrollBarImageColor3","color"],["scrollBarTransparency","ScrollBarImageTransparency","number"],
+ ...scrollEnums.map(([name,key,,values])=>[key,name,"select",values]),
+ ...scrollImages.map(([name,key])=>[key,name,"text"])]);
+const [videoSettings]=section("Video", [["video","Video asset ID","text"],["looped","Looped","checkbox"]]);
 const [groupSettings]=section("Canvas group",[["groupColor","Group tint","color"],["groupTransparency","Group transparency","number"]]);
 section("Behavior",[["interactable","Interactable","checkbox"],["selectable","Selectable","checkbox"],["selectionOrder","Selection order","number"],["layoutOrder","Layout order","number"],["borderMode","Border mode","select",["Outline","Middle","Inset"]]]);
+section("Selection navigation",navigationLinks.map(key=>[key,key,"select"]));
 const listNotice=document.createElement("p");listNotice.className="st-help";listNotice.textContent=tr("Position is controlled by the parent layout.");
 transformSection.before(listNotice);
 const pageIndex=new Map();
@@ -416,7 +423,7 @@ function openProject(index){
 }
 function usageMessage(error){
  const [message,...numbers]=error;
- return tr(message)+(numbers.length?": "+numbers.map(value=>value.toLocaleString(document.documentElement.lang)).join(" / "):"");
+ return tr(message)+(numbers.length?": "+numbers.map(value=>value.toLocaleString(editorLocale)).join(" / "):"");
 }
 function addProject(title,content,palette=[],screen){
  const migrated=migrateComponents(content);
@@ -425,12 +432,16 @@ function addProject(title,content,palette=[],screen){
  projects.push({name:title,nodes:migrated,palette,screen});openProject(projects.length-1);persist();return true;
 }
 projectChoice.onchange=()=>{openProject(Number(projectChoice.value));persist();};
-projectName.onchange=()=>{
- projectTools.hidden=true;
- const label=projectName.value.trim();
- if(label)projects[current].name=label;
- renderProjects();persist();
-};
+function commitProjectName(value){
+ const label=value.trim();
+ if(!label||label===projects[current].name)return;
+ projects[current].name=label;renderProjects();persist();
+}
+projectName.onchange=()=>{projectTools.hidden=true;commitProjectName(projectName.value);projectName.value=projects[current].name;};
+projectName.addEventListener("keydown",event=>{
+ if(event.key==="Escape"){event.preventDefault();event.stopPropagation();projectName.value=projects[current].name;projectTools.hidden=true;}
+ if(event.key==="Enter"){event.preventDefault();projectName.onchange();}
+});
 openFile.onchange=async()=>{
  const file=openFile.files[0];openFile.value="";
  if(!file)return;
@@ -483,12 +494,13 @@ tree.before(searchLabel,treeFeedback);
 $(".ui-editor-layers h2").append(explorerTools);
 search.addEventListener("input",renderTree);
 function renameObject(){
- if(!selected())return;
- if(isComponent(selected().kind)){
-  const field=componentInspector.querySelector('input[name="component-name"]');field.focus();field.select();return;
- }
- name.closest("details").open=true;
- name.focus();name.select();
+ const node=selected();
+ if(!node)return;
+ openRenameDialog("Rename object","Name",node.name,value=>{
+  const next=value.trim();
+  if(!next||next===node.name)return;
+  node.name=next;sync();save();
+ });
 }
 function duplicateObject(){
  const result=duplicateBranch(nodes,active);
@@ -525,7 +537,7 @@ function renderTree(){
   if(visible.has(node.id))visible.add(node.parent);
  }
  rename.disabled=duplicate.disabled=!selected();
- treeFeedback.textContent=query?(matches.size?Intl.NumberFormat(document.documentElement.lang).format(matches.size)+" · "+tr("Matching objects"):tr("No matching objects.")):"";
+ treeFeedback.textContent=query?(matches.size?Intl.NumberFormat(editorLocale).format(matches.size)+" · "+tr("Matching objects"):tr("No matching objects.")):"";
  const children=new Map();
  for(const node of nodes){
   if(query&&!visible.has(node.id))continue;
@@ -542,6 +554,8 @@ function renderTree(){
  }
  treeStructure=structure;
  const oldScroll=tree.scrollTop;
+ const focused=tree.contains(document.activeElement)?document.activeElement:null;
+ const focusedRow=focused?.closest(".ui-editor-tree-row")?.querySelector("[data-node]")?.dataset.node;
  tree.replaceChildren();
  const starter=document.createElement("div");starter.className="ui-editor-starter";
  starter.textContent="StarterGui";addIcon(starter,"EditorStarterGui");tree.append(starter);
@@ -599,6 +613,13 @@ function renderTree(){
  }
  append(null,2);
  tree.scrollTop=oldScroll;
+ if(focusedRow){
+  const row=tree.querySelector(`[data-node="${focusedRow}"]`);
+  const control=focused.matches("[data-toggle],.ui-editor-row-insert")
+   ? row?.parentElement.querySelector(focused.matches("[data-toggle]")?"[data-toggle]":".ui-editor-row-insert")
+   : row;
+  (control??row??tree).focus({preventScroll:true});
+ }
  if(!query)storeTreeState();
  empty.hidden=nodes.length>0;
  saveBranch.disabled=!selected();
@@ -658,9 +679,57 @@ function placeSelectionOutlines(){
  }
  stage.append(host);
 }
+function placeAnchorIndicator(node,layer){
+ stage.querySelector(".ui-editor-anchor-marker")?.remove();
+ if(!editorPrefs.anchorIndicator||previewMode||!node||!layer?.getClientRects().length)return;
+ const canvas=stage.getBoundingClientRect();
+ const probe=document.createElement("span");
+ Object.assign(probe.style,{position:"absolute",left:node.anchorX*100+"%",top:node.anchorY*100+"%",width:"0",height:"0",pointerEvents:"none"});
+ layer.append(probe);
+ const {left,top}=probe.getBoundingClientRect();
+ probe.remove();
+ const marker=document.createElement("span");
+ marker.className="ui-editor-anchor-marker";marker.setAttribute("aria-hidden","true");
+ marker.style.left=left-canvas.left-stage.clientLeft+"px";
+ marker.style.top=top-canvas.top-stage.clientTop+"px";
+ stage.append(marker);
+}
+function placeMeasurements(node,layer){
+ stage.querySelector(".ui-editor-measurements")?.remove();
+ if(previewMode||!node||!layer?.getClientRects().length)return;
+ if(!editorPrefs.dimensionsOverlay&&!editorPrefs.distanceIndicators)return;
+ const geometry=renderedGeometry.get(layer),canvas=stage.getBoundingClientRect(),box=layer.getBoundingClientRect();
+ const zoom=canvas.width/dimensions()[0];
+ if(!geometry||!zoom)return;
+ const host=document.createElement("div");host.className="ui-editor-measurements";host.setAttribute("aria-hidden","true");
+ const position=(element,x,y)=>Object.assign(element.style,{left:x-canvas.left+"px",top:y-canvas.top+"px"});
+ const cx=box.left+box.width/2,cy=box.top+box.height/2;
+ if(editorPrefs.dimensionsOverlay){
+  const label=document.createElement("span");
+  label.className="ui-editor-measure-size";
+  label.textContent=geometry.size.map(Math.round).join(" × ");
+  position(label,cx,box.bottom+8);host.append(label);
+ }
+ if(editorPrefs.distanceIndicators){
+  const parent=layer.parentElement.getBoundingClientRect();
+  for(const [axis,x,y,length] of [
+   ["x",parent.left,cy,box.left-parent.left],["x",box.right,cy,parent.right-box.right],
+   ["y",cx,parent.top,box.top-parent.top],["y",cx,box.bottom,parent.bottom-box.bottom]
+  ]){
+   if(length<20)continue;
+   const line=document.createElement("span"),label=document.createElement("span");
+   line.className="ui-editor-measure-distance";line.dataset.axis=axis;
+   position(line,x,y);line.style[axis==="x"?"width":"height"]=length+"px";
+   label.textContent=Math.round(length/zoom);line.append(label);host.append(line);
+  }
+ }
+ stage.append(host);
+}
 function placeGizmo(){
  placeSelectionOutlines();
  const node=selected(),layer=stage.querySelector(`[data-node="${active}"]`);
+ placeAnchorIndicator(node,layer);
+ placeMeasurements(node,layer);
  let gizmo=stage.querySelector(".ui-editor-gizmo");
  if(previewMode||!node||layoutManaged(node)||!layer?.getClientRects().length||isLocked(node.id)){gizmo?.remove();return;}
  const groupItems=groupTargets(node),guis=projectGui(nodes);
@@ -691,7 +760,8 @@ function renderStage(){
  stage.style.backgroundSize=step()/w*100+"% "+step()/h*100+"%";
  renderLayers(stage,w,h,nodes,previewMode,true);
  placeGizmo();
- if(showRulers&&!previewMode)stage.append(rulerOverlay);
+ if(showRulers&&!previewMode)stage.append(rulerOverlay,customGuideOverlay);
+ updateComputedProperties();
 }
 const textMetrics=document.createElement("canvas").getContext("2d");
 const textClusters=new Intl.Segmenter(undefined,{granularity:"grapheme"});
@@ -728,8 +798,50 @@ function textAppearance(node){
  return {family:fontPreview(node),weight:node.fontFamily?(fontWeights.indexOf(node.fontWeight)+1)*100:node.font.endsWith("Bold")?700:400,
   style:node.fontFamily&&node.fontStyle==="Italic"?"italic":"normal"};
 }
+function richTextRuns(value){
+ const tags={b:"strong",i:"em",u:"u",s:"s",font:"span"};
+ const entities={amp:"&",lt:"<",gt:">",quot:'"',apos:"'"};
+ const runs=[],stack=[];
+ for(const match of value.matchAll(/<[^<>]*>|[^<]+|</g)){
+  const token=match[0];
+  if(/^<br\s*\/?\s*>$/i.test(token)){runs.push({text:"\n",styles:[...stack]});continue;}
+  const tag=token.match(/^<(\/?)(b|i|u|s|font)(\s+[^>]*)?>$/i);
+  if(tag){
+   const name=tag[2].toLowerCase();
+   if(tag[1]){
+    if(stack.at(-1)?.name===name)stack.pop();
+   }else{
+    const color=name==="font"?tag[3]?.match(/color\s*=\s*["'](#[0-9a-f]{6})["']/i)?.[1]:null;
+    stack.push({name,element:tags[name],color});
+   }
+   continue;
+  }
+  runs.push({text:token.replace(/&(amp|lt|gt|quot|apos);/g,(_,name)=>entities[name]),styles:[...stack]});
+ }
+ return runs;
+}
+function paintRichText(element,runs,limit){
+ const fragment=document.createDocumentFragment();
+ let remaining=limit<0?Infinity:limit;
+ for(const {text,styles} of runs){
+  if(remaining<=0)break;
+  const clusters=Array.from(textClusters.segment(text),part=>part.segment);
+  let current=document.createTextNode(clusters.slice(0,remaining).join(""));
+  remaining-=clusters.length;
+  for(const style of [...styles].reverse()){
+   const wrapper=document.createElement(style.element);
+   if(style.color)wrapper.style.color=style.color;
+   wrapper.append(current);current=wrapper;
+  }
+  fragment.append(current);
+ }
+ const wrapper=document.createElement("span");wrapper.append(fragment);element.replaceChildren(wrapper);
+}
 function layoutText(node,text,width,height,{family,weight,style}){
- const measure=size=>measureTextLayout(text,width,size,family,weight,style,node.wrapped||node.textScaled);
+ const measure=size=>{
+  const result=measureTextLayout(text,width,size,family,weight,style,node.wrapped||node.textScaled||node.textTruncate==="SplitWord");
+  return {...result,height:result.height*node.lineHeight,lineHeight:result.lineHeight*node.lineHeight};
+ };
  let size=node.textSize;
  if(node.textScaled&&text){
   let low=node.textConstraint?node.minText:1,high=node.textConstraint?node.maxText:100;
@@ -813,8 +925,9 @@ function showImageThumbnail(container,node,compact=false){
   picture.src=url;container.replaceChildren(picture);
   if(tint)container.append(tint);
   if(card)container.removeAttribute("title");
-  picture.title=tr("Approximate thumbnail");
-  if(!compact){
+  const approximate=!packagedImage(node.image);
+  if(approximate&&editorPrefs.thumbnailNotice)picture.title=tr("Approximate thumbnail");
+  if(approximate&&editorPrefs.thumbnailNotice&&!compact){
    const badge=document.createElement("small");
    badge.textContent=picture.title;
    badge.className="ui-editor-image-badge";
@@ -826,11 +939,12 @@ function rootContainer(components){
  return projectGui([{...makeNode(0,"Frame",null),radius:0},...components.map(node=>({...node,parent:0}))],
   id=>hiddenInEditor.has(id))[0];
 }
+const scrollState=new WeakMap();
 function renderLayers(surface,w,h,items,preview,editing=false){
  const rootComponents=items.filter(node=>node.parent===null&&isComponent(node.kind));
- items=projectGui(componentDraft?items.map(node=>node.id===componentDraft.id?
+ items=projectGui(componentDraft?items.map(node=>componentDraft.ids.has(node.id)?
   {...node,props:{...node.props,...componentDraft.props}}:node):items,id=>hiddenInEditor.has(id));
- const scrollPositions=new Map([...surface.querySelectorAll("[data-scroll]")].map(el=>[el.dataset.scroll,el.scrollTop]));
+ const previousScroll=new Map([...surface.querySelectorAll("[data-scroll]")].map(el=>[el.dataset.scroll,scrollState.get(el)]));
  const insets=new Map(),scales=new Map();
  const layers=new Map(),sizes=new Map(),positions=new Map(),children=new Map();
  for(const item of items){
@@ -860,6 +974,16 @@ function renderLayers(surface,w,h,items,preview,editing=false){
  items.forEach(item=>{
   const node=editing&&item.id===colorDraft?.id?{...item,...colorDraft.values}:item;
   const element=document.createElement("div");
+  if(preview&&node.visible&&node.selectable&&node.interactable){
+   element.tabIndex=0;
+   element.addEventListener("keydown",event=>{
+    const direction={ArrowUp:"Up",ArrowDown:"Down",ArrowLeft:"Left",ArrowRight:"Right"}[event.key];
+    if(!direction||event.target!==element)return;
+    const id=node["NextSelection"+direction];
+    const target=id&&surface.querySelector(`.ui-editor-layer[data-node="${id}"][tabindex]`);
+    if(target?.getClientRects().length){event.preventDefault();target.focus({preventScroll:true});}
+   });
+  }
   const [pw,ph]=sizes.get(node.parent)??[w,h];
   const assigned=positions.get(node.id),padding=insets.get(node.parent)??[safeX+rootPadding[0],w-safeX-safeWidth+rootPadding[1],safeY+rootPadding[2],h-safeY-safeHeight+rootPadding[3]];
   const innerWidth=Math.max(1,pw-padding[0]-padding[1]),innerHeight=Math.max(1,ph-padding[2]-padding[3]);
@@ -869,10 +993,17 @@ function renderLayers(surface,w,h,items,preview,editing=false){
   const ancestorScale=scales.get(node.parent)??1;
   scales.set(node.id,ancestorScale*node.uiScale);
   renderedGeometry.set(element,{size:[nw,nh],parent:[innerWidth,innerHeight],outer:[pw,ph],padding,ancestorScale,ownScale:node.uiScale});
-  const scrolling=node.kind==="ScrollingFrame",canvasHeight=scrolling?Math.max(nh,node.canvasHeight):nh;
-  sizes.set(node.id,[nw,canvasHeight]);
-  insets.set(node.id,paddingInsets(node,nw,canvasHeight));
-  for(const [id,point] of layoutBoxes(nodeLayout(node),children.get(node.id)??[],...paddedSize(node,nw,canvasHeight),measure,pageIndex.get(node.id),id=>children.get(id)??[]))positions.set(id,point);
+  const scrolling=node.kind==="ScrollingFrame";
+  let canvasWidth=scrolling?Math.max(nw,nw*node.canvasScaleX+node.canvasWidth):nw;
+  let canvasHeight=scrolling?Math.max(nh,nh*node.canvasScaleY+node.canvasHeight):nh;
+  if(scrolling&&node.automaticCanvasSize!=="None"){
+   const childrenBounds=measureAutomaticSize({...node,automaticSize:node.automaticCanvasSize},pw,ph,children,measure);
+   if(node.automaticCanvasSize.includes("X"))canvasWidth=Math.max(canvasWidth,childrenBounds[0]);
+   if(node.automaticCanvasSize.includes("Y"))canvasHeight=Math.max(canvasHeight,childrenBounds[1]);
+  }
+  sizes.set(node.id,[canvasWidth,canvasHeight]);
+  insets.set(node.id,paddingInsets(node,canvasWidth,canvasHeight));
+  for(const [id,point] of layoutBoxes(nodeLayout(node),children.get(node.id)??[],...paddedSize(node,canvasWidth,canvasHeight),measure,pageIndex.get(node.id),id=>children.get(id)??[]))positions.set(id,point);
   element.className="ui-editor-layer";element.dataset.node=String(node.id);
   element.classList.toggle("is-selected",editing&&!preview&&(node.id===active||selection.has(node.id)));
   element.hidden=Boolean(assigned?.hidden)||!node.visible||hiddenInEditor.has(node.id)||preview&&projects[current].screen?.Enabled===false;
@@ -898,10 +1029,16 @@ function renderLayers(surface,w,h,items,preview,editing=false){
   if(isText(node.kind)||isImage(node.kind)||["ViewportFrame","VideoFrame"].includes(node.kind)){
    const content=document.createElement("span"),align={Left:"start",Center:"center",Right:"end",Top:"start",Bottom:"end"};
    content.className="ui-editor-layer-content";
+   if(isText(node.kind)){
+    content.dir={Auto:"auto",LeftToRight:"ltr",RightToLeft:"rtl"}[node.textDirection];
+    content.classList.toggle("is-truncated",node.textTruncate==="AtEnd"&&!node.textScaled);
+    if(node.textTruncate==="SplitWord")content.style.overflowWrap="anywhere";
+   }
    const appearance=isText(node.kind)?textAppearance(node):{family:"system-ui",weight:400,style:"normal"};
    const displayText=node.text||(node.kind==="TextBox"?node.placeholder:"");
    const [tw,th]=paddedSize(node,nw,nh);
-   const metrics=isText(node.kind)&&textMetrics?layoutText(node,displayText,tw,th,appearance):null;
+   const runs=isText(node.kind)&&node.richText&&node.text?richTextRuns(displayText):null;
+   const metrics=isText(node.kind)&&textMetrics?layoutText(node,runs?runs.map(run=>run.text).join(""):displayText,tw,th,appearance):null;
    const textSize=metrics?.size??node.textSize;
    if(metrics){
     const [left,right,top,bottom]=paddingInsets(node,nw,nh);
@@ -912,45 +1049,78 @@ function renderLayers(surface,w,h,items,preview,editing=false){
    Object.assign(content.style,{fontSize:textSize/w*100+"cqw",color:node.textColor,
     opacity:1-(isImage(node.kind)?node.imageTransparency:node.textTransparency),
     justifyItems:align[node.horizontal],alignItems:align[node.vertical],textAlign:node.horizontal.toLowerCase(),
-    whiteSpace:node.wrapped||node.textScaled?"pre-wrap":"pre",overflowWrap:node.wrapped||node.textScaled?"anywhere":"normal",fontWeight:appearance.weight,
+    whiteSpace:node.wrapped||node.textScaled?"pre-wrap":"pre",overflowWrap:node.wrapped||node.textScaled||node.textTruncate==="SplitWord"?"anywhere":"normal",fontWeight:appearance.weight,
     fontStyle:appearance.style,fontFamily:appearance.family});
    if(objectGradient(node)&&isText(node.kind))Object.assign(content.style,{
     backgroundImage:gradientPaint(node,node.textColor,0,node.gradientRotation,gradientGeometry),
     backgroundClip:"text",color:"transparent"
    });
-   content.textContent=isImage(node.kind)?(node.image?"#"+node.image:(preview?"":tr("Image placeholder"))):node.text||(node.kind==="TextBox"?node.placeholder:"");
+   const visibleText=node.maxVisibleGraphemes<0?displayText:
+    Array.from(textClusters.segment(displayText),part=>part.segment).slice(0,node.maxVisibleGraphemes).join("");
+   content.textContent=isImage(node.kind)?(node.image?"#"+node.image:(preview?"":tr("Image placeholder"))):visibleText;
+   if(runs)paintRichText(content,runs,node.maxVisibleGraphemes);
    if(["ViewportFrame","VideoFrame"].includes(node.kind))content.textContent=tr("Preview unavailable")+" · "+node.kind;
    if(node.kind==="TextBox"&&!node.text)content.style.color=node.placeholderColor;
    if(isImage(node.kind)&&editorPrefs.thumbnails)showImageThumbnail(content,node,preview);
+   if(isText(node.kind)&&node.textStrokeTransparency<1){
+    const outline=content.cloneNode(true);
+    outline.classList.add("ui-editor-text-outline");outline.setAttribute("aria-hidden","true");
+    const strength=(1-node.textStrokeTransparency**4)*100;
+    Object.assign(outline.style,{color:"transparent",backgroundImage:"none",opacity:"1",
+     webkitTextStroke:100/w+"cqw color-mix(in srgb, "+node.textStrokeColor+" "+strength+"%, transparent)"});
+    for(const run of outline.querySelectorAll("span"))run.style.removeProperty("color");
+    element.append(outline);
+   }
    element.append(content);
+   if(preview&&node.kind==="ImageButton"&&node.interactable&&editorPrefs.thumbnails){
+    for(const [state,id] of [["hover",node.hoverImage],["pressed",node.pressedImage]]){
+     if(!id)continue;
+     const imageState=content.cloneNode(false);
+     imageState.dataset.imageState=state;imageState.setAttribute("aria-hidden","true");
+     element.append(imageState);
+     showImageThumbnail(imageState,{...node,image:id},true);
+    }
+   }
   }
+  if(preview&&node.active&&node.interactable&&node.autoButtonColor&&(node.kind==="TextButton"||node.kind==="ImageButton"&&!node.image&&!node.hoverImage&&!node.pressedImage))element.classList.add("is-preview-auto-button");
   if(node.strokes)for(const stroke of [...node.strokes].sort((a,b)=>a.ZIndex-b.ZIndex)){
    if(!stroke.Enabled||!stroke.Thickness)continue;
+   const contextual=stroke.ApplyStrokeMode==="Contextual"&&isText(node.kind);
+   const strokeBasis=contextual?renderedGeometry.get(element).text?.size??node.textSize:Math.min(nw,nh);
+   const thickness=stroke.StrokeSizingMode==="ScaledSize"?stroke.Thickness*strokeBasis:stroke.Thickness;
    const color=`color-mix(in srgb, ${stroke.Color} ${(1-stroke.Transparency)*100}%, transparent)`;
    if(stroke.ApplyStrokeMode==="Contextual"&&isText(node.kind)&&!stroke.gradient){
-    const content=element.querySelector(".ui-editor-layer-content");
+    const content=element.querySelector(".ui-editor-layer-content:not(.ui-editor-text-outline)");
     if(content){
      const outline=content.cloneNode(true);
      outline.classList.add("ui-editor-text-outline");outline.setAttribute("aria-hidden","true");
      Object.assign(outline.style,{color:"transparent",backgroundImage:"none",opacity:"1",
-      webkitTextStroke:stroke.Thickness/w*100+"cqw "+color});
+      webkitTextStroke:thickness/w*100+"cqw "+color});
+     for(const run of outline.querySelectorAll("span"))run.style.removeProperty("color");
      element.insertBefore(outline,content);
     }
     continue;
    }
    const ring=document.createElement("span");ring.className="ui-editor-gradient-ring";
-   const width=stroke.Thickness/w*100+"cqw";
-   const border=radius?(radius+stroke.Thickness)/w*100+"cqw":"0";
+   const width=thickness/w*100+"cqw";
+   const border=radius?(radius+thickness)/w*100+"cqw":stroke.LineJoinMode==="Round"?width:"0";
    let paint=color;
    if(stroke.gradient){
     const gradient=stroke.gradient,radians=gradient.Rotation*Math.PI/180;
     const x=Math.cos(radians),y=Math.sin(radians);
-    const length=Math.abs((nw+2*stroke.Thickness)*x)+Math.abs((nh+2*stroke.Thickness)*y);
+    const length=Math.abs((nw+2*thickness)*x)+Math.abs((nh+2*thickness)*y);
     paint=gradientPaint({gradientColors:gradient.Color,gradientTransparency:gradient.Transparency},stroke.Color,
      stroke.Transparency,gradient.Rotation,{span:Math.min(nw/Math.abs(x),nh/Math.abs(y))/length,
       offset:(gradient.Offset[0]*nw*x+gradient.Offset[1]*nh*y)/length*100});
    }
-   Object.assign(ring.style,{inset:`calc(-1 * ${width})`,padding:width,borderRadius:border,background:paint});
+   const [offsetScale,offsetPixels]=stroke.BorderOffset??[0,0];
+   const outerFraction={Outer:1,Center:.5,Inner:0}[stroke.BorderStrokePosition]??1;
+   const inset=-(thickness*outerFraction+offsetScale*Math.min(nw,nh)+offsetPixels)/w*100;
+   Object.assign(ring.style,{inset:inset+"cqw",padding:width,borderRadius:border,background:paint});
+   if(!radius&&stroke.LineJoinMode==="Bevel"){
+    const cut="calc("+width+" * .6)";
+    ring.style.clipPath=`polygon(${cut} 0,calc(100% - ${cut}) 0,100% ${cut},100% calc(100% - ${cut}),calc(100% - ${cut}) 100%,${cut} 100%,0 calc(100% - ${cut}),0 ${cut})`;
+   }
    element.append(ring);
   }
   if(!node.strokes&&strokeGradient(node)){
@@ -968,7 +1138,30 @@ function renderLayers(surface,w,h,items,preview,editing=false){
   if(scrolling){
    const scroll=document.createElement("div"),canvas=document.createElement("div");
    scroll.className="ui-editor-scroll";scroll.dataset.scroll=String(node.id);
-   canvas.style.height=canvasHeight/nh*100+"%";canvas.style.position="relative";
+   canvas.style.width=canvasWidth/Math.max(1,nw)*100+"%";
+   canvas.style.height=canvasHeight/Math.max(1,nh)*100+"%";canvas.style.position="relative";
+   const horizontal=node.scrollDirection.includes("X"),vertical=node.scrollDirection.includes("Y");
+   scroll.style.overflowX=node.scrollingEnabled&&horizontal?"auto":"hidden";
+   scroll.style.overflowY=node.scrollingEnabled&&vertical?"auto":"hidden";
+   scroll.style.overscrollBehavior=node.elasticBehavior==="Never"?"none":"contain";
+   if(node.verticalScrollBarInset==="Always"&&vertical)scroll.style.scrollbarGutter="stable";
+   scroll.style.setProperty("--editor-scrollbar",node.scrollBarThickness/w*100+"cqw");
+   scroll.style.setProperty("--editor-scrollbar-color",`color-mix(in srgb, ${node.scrollBarColor} ${100*(1-node.scrollBarTransparency)}%, transparent)`);
+   const initial=[node.canvasPositionX,node.canvasPositionY];
+   const previous=previousScroll.get(scroll.dataset.scroll);
+   const state={initial,position:initial};
+   scrollState.set(scroll,state);
+   if(node.scrollingEnabled&&previous){
+    state.position=initial.map((value,i)=>value===previous.initial[i]?previous.position[i]:value);
+   }
+   requestAnimationFrame(()=>{
+    if(!scroll.isConnected)return;
+    const unit=scroll.offsetWidth/Math.max(1,nw);
+    scroll.scrollTo(horizontal?state.position[0]*unit:0,vertical?state.position[1]*unit:0);
+    if(node.scrollingEnabled&&unit)scroll.addEventListener("scroll",()=>{
+     state.position=[scroll.scrollLeft/unit,scroll.scrollTop/unit];
+    });
+   });
    scroll.append(canvas);element.prepend(scroll);layers.set(node.id,canvas);
   }else if(node.clip&&!node.rotation){
    // Clip descendants independently so this GuiObject's own stroke stays visible.
@@ -976,7 +1169,6 @@ function renderLayers(surface,w,h,items,preview,editing=false){
    element.append(clip);layers.set(node.id,clip);
   }else layers.set(node.id,element);
  });
- for(const scroll of surface.querySelectorAll("[data-scroll]"))scroll.scrollTop=scrollPositions.get(scroll.dataset.scroll)??0;
 }
 function responsiveIssues(surface,width,height,items){
  const byId=new Map(items.map(node=>[node.id,node]));
@@ -999,7 +1191,7 @@ function responsiveIssues(surface,width,height,items){
   const interactive=["TextButton","ImageButton","TextBox"].includes(node.kind)&&node.interactable;
   if(interactive&&Math.min(w,h)<44)
    issues.push([node,"Touch target below 44 px"]);
-  const text=layer.querySelector(":scope > .ui-editor-layer-content");
+  const text=layer.querySelector(":scope > .ui-editor-layer-content:not(.ui-editor-text-outline)");
   if(isText(node.kind)&&text?.textContent){
    const metrics=geometry.text;
    const size=(metrics?.size??node.textSize)*scale;
@@ -1201,6 +1393,7 @@ function setColumnWidth(value,persist=false){
  columnWidth=Math.round(Math.max(35,Math.min(65,value)));
  propertyControls.style.setProperty("--property-name-width",columnWidth+"%");
  form.style.setProperty("--property-name-width",columnWidth+"%");
+ form.parentElement.style.setProperty("--property-name-width",columnWidth+"%");
  columnDivider.setAttribute("aria-valuenow",columnWidth);
  if(persist)try{localStorage.setItem(widthKey,String(columnWidth));}catch{}
 }
@@ -1241,20 +1434,108 @@ propertyScroll.className="ui-editor-property-scroll";
 form.before(propertyScroll);
 propertyScroll.append(form,componentInspector,remove);
 let componentDraft=null;
+const inspectorOpenKey="roprofile.editor.inspector-open.v1";
+const inspectorOpen=new Map();
+try{for(const [id,open] of JSON.parse(localStorage.getItem(inspectorOpenKey)??"[]"))inspectorOpen.set(id,Boolean(open));}catch{}
+const computedProperties=document.createElement("details");
+const computedSummary=document.createElement("summary");
+computedSummary.textContent=tr("Read-only properties");
+const computedValues=document.createElement("dl");
+computedProperties.append(computedSummary,computedValues);
+computedProperties.hidden=true;form.append(computedProperties);
+function restoreInspectorCategory(section,id){
+ if(section.dataset.inspectorCategory)return;
+ section.dataset.inspectorCategory=id;
+ if(editorPrefs.propertyRememberOpen&&inspectorOpen.has(id))section.open=inspectorOpen.get(id);
+}
+function updateComputedProperties(){
+ const node=selected();
+ const layer=stage.querySelector(`[data-node="${active}"]`);
+ const geometry=layer&&renderedGeometry.get(layer);
+ computedProperties.hidden=!editorPrefs.propertyReadOnly||!node||!geometry;
+ if(computedProperties.hidden)return;
+ const values=[["ClassName",node.kind],["AbsoluteSize",geometry.size.map(value=>Math.round(value*geometry.ancestorScale*geometry.ownScale)).join(" × ")]];
+ if(geometry.text)values.push(["TextBounds",[geometry.text.width,geometry.text.height].map(Math.round).join(" × ")]);
+ if(node.kind==="ScrollingFrame"){
+  const scroll=layer.querySelector(":scope>.ui-editor-scroll"),canvas=scroll?.firstElementChild;
+  if(canvas&&scroll.offsetWidth&&scroll.offsetHeight){
+   const format=(width,height)=>[width*geometry.size[0]/scroll.offsetWidth,height*geometry.size[1]/scroll.offsetHeight]
+    .map(Math.round).join(" × ");
+   values.push(["AbsoluteCanvasSize",format(canvas.offsetWidth,canvas.offsetHeight)],
+    ["AbsoluteWindowSize",format(scroll.clientWidth,scroll.clientHeight)]);
+  }
+ }
+ computedValues.replaceChildren();
+ for(const [key,value] of values){
+  const dt=document.createElement("dt"),dd=document.createElement("dd");
+  dt.textContent=key;dd.textContent=value;
+  computedValues.append(dt,dd);
+ }
+}
+function installInspectorInputNavigation(){
+ propertyScroll.addEventListener("click",event=>{
+  const summary=event.target.closest("summary");
+  const section=summary?.parentElement,id=section?.dataset.inspectorCategory;
+  if(!id||event.defaultPrevented||!editorPrefs.propertyRememberOpen)return;
+  setTimeout(()=>{
+   inspectorOpen.set(id,section.open);
+   try{localStorage.setItem(inspectorOpenKey,JSON.stringify([...inspectorOpen]));}catch{}
+  });
+ });
+ propertyScroll.addEventListener("keydown",event=>{
+  if(!event.altKey||!["ArrowUp","ArrowDown"].includes(event.key)||!event.target.matches("input,select,button,summary"))return;
+  const fields=[...propertyScroll.querySelectorAll("input,select,button,summary")].filter(field=>!field.disabled&&field.getClientRects().length);
+  const next=fields[fields.indexOf(event.target)+(event.key==="ArrowUp"?-1:1)];
+  if(next){event.preventDefault();next.focus();}
+ });
+ let drag=null;
+ propertyScroll.addEventListener("pointerdown",event=>{
+  const caption=event.target.closest("label>span"),input=caption?.parentElement.querySelector('input[type="number"]');
+  if(!editorPrefs.propertyScrub||event.button!==0||!input||input.disabled||!Number.isFinite(input.valueAsNumber))return;
+  drag={input,caption,id:event.pointerId,x:event.clientX,start:input.valueAsNumber};caption.setPointerCapture(event.pointerId);event.preventDefault();
+ });
+ propertyScroll.addEventListener("pointermove",event=>{
+  if(drag?.id!==event.pointerId)return;
+  const {input,start,x}=drag,delta=Math.trunc((event.clientX-x)/5);
+  input.value=String(Number((start+delta*(Number(input.step)||1)).toFixed(6)));
+ });
+ for(const type of ["pointerup","pointercancel"])propertyScroll.addEventListener(type,event=>{
+  if(drag?.id!==event.pointerId)return;
+  const {input,start}=drag;drag=null;
+  if(type==="pointercancel"){input.value=String(start);return;}
+  if(input.valueAsNumber===start)return;
+  input.dispatchEvent(new Event("input",{bubbles:true}));input.dispatchEvent(new Event("change",{bubbles:true}));
+ });
+}
 function showComponentProperties(node){
  componentInspector.replaceChildren();
  const group=document.createElement("section"),title=document.createElement("h3");
  title.textContent=node.kind;addIcon(title,classIcon(node.kind));group.append(title);
+ const targets=nodes.filter(item=>item.kind===node.kind&&(item===node||selection.has(item.id)));
+ const ids=new Set(targets.map(item=>item.id));
+ const multi=selection.size>1;
+ propertyClass.textContent=targets.length>1?targets.length+" · "+tr("Selected objects")+" · "+node.kind:node.name+" · "+node.kind;
+ const mixed=read=>targets.some(item=>JSON.stringify(read(item))!==JSON.stringify(read(node)));
+ function showMixed(row,value){
+  row.classList.toggle("is-mixed-property",value);
+  if(value)row.dataset.mixed=tr("Mixed values");else delete row.dataset.mixed;
+ }
+ function previewProperties(props){
+  componentDraft=props?{ids,props}:null;renderStage();
+ }
  const changeProperties=values=>{
   componentDraft=null;
-  const next=normalizeComponent({...node,props:{...node.props,...values}});
-  if(!next){renderStage();return false;}
-  node.props=next.props;
+  if(selected()!==node||targets.some(item=>!nodes.includes(item)))return false;
+  const updates=targets.map(item=>normalizeComponent({...item,props:{...item.props,
+   ...(typeof values==="function"?values(item):values)}}));
+  if(updates.some(item=>!item)){renderStage();return false;}
+  targets.forEach((item,i)=>{item.props=updates[i].props;});
   renderStage();renderOutput();save();return true;
  };
  const changeProperty=(key,value)=>changeProperties({[key]:value});
  const [nameLabel,input]=control("component-name","Name","text");
- input.value=node.name;input.maxLength=80;
+ input.value=multi&&mixed(item=>item.name)?"":node.name;input.maxLength=80;input.disabled=multi;
+ showMixed(nameLabel,mixed(item=>item.name));
  input.onchange=()=>{
   const value=input.value.trim();
   if(value){node.name=value;propertyClass.textContent=node.name+" · "+node.kind;renderTree();renderOutput();save();}
@@ -1263,8 +1544,10 @@ function showComponentProperties(node){
  const [parentLabel,parent]=control("component-parent","Parent","select");
  if(canParent(node.kind,null))parent.add(new Option("ScreenGui",""));
  for(const host of removeNode(nodes,node.id))if(canParent(node.kind,host.kind))parent.add(new Option(host.name,host.id));
- parent.value=node.parent??"";
+ parent.value=node.parent??"";parent.disabled=multi;
+ showMixed(parentLabel,mixed(item=>item.parent));
  parent.onchange=()=>{nodes=moveInto(nodes,node.id,parent.value?Number(parent.value):null);select(node.id);save();};
+ nameLabel.dataset.componentProperty="Name";parentLabel.dataset.componentProperty="Parent";
  group.append(nameLabel,parentLabel);
  const gradientEditors=[];
  const refreshProperties=[];
@@ -1274,25 +1557,40 @@ function showComponentProperties(node){
   if(spec.type==="ColorSequence"||spec.type==="NumberSequence"){
    const sequence=createSequenceEditor({label:key,type:spec.type==="ColorSequence"?"color":"number",tr,
     preview(points){
-     componentDraft=points?{id:node.id,props:{[key]:points}}:null;renderStage();
+     previewProperties(points?{[key]:points}:null);
      refreshGradient(points?{...node.props,[key]:points}:node.props);
     },
-    commit(points){changeProperty(key,points);refreshGradient(node.props);},pick:openSequenceColor,
+    commit(points){changeProperty(key,points);refreshProperties.forEach(reset=>reset());refreshGradient(node.props);},pick:openSequenceColor,
     menu(event,commands){
      if(!editorPrefs.menus||event.shiftKey||!contextMenu.showPopover)return;
      event.preventDefault();openEditorContext(commands,event.clientX,event.clientY,event.target);
     }
    });
+   const refresh=()=>showMixed(sequence.element,mixed(item=>item.props[key]));
+   refreshProperties.push(refresh);refresh();
    sequence.set(value);gradientEditors.push([key,sequence]);continue;
   }
   if(spec.type==="Color3"){
    const button=action(value,"Edit",()=>openPicker(node.props[key],{
-    preview(color){componentDraft=color?{id:node.id,props:{[key]:color}}:null;renderStage();},
-    commit(color){changeProperty(key,color);button.lastChild.textContent=color;button.style.setProperty("--swatch",color);}
+    preview(color){previewProperties(color?{[key]:color}:null);},
+    commit(color){changeProperty(key,color);updateModified();}
    }));
    const label=document.createElement("div");label.className="ui-editor-component-value";
    button.style.setProperty("--swatch",value);button.setAttribute("aria-label",key);
-   label.append(key,button);group.append(label);continue;
+   label.dataset.componentProperty=key;
+   label.dataset.propertyType=spec.type;
+   label.dataset.propertyHint=key;
+   label.title=editorPrefs.propertyTips?key:"";
+   const caption=document.createElement("span");caption.textContent=key;
+   const updateModified=()=>{
+    const varies=mixed(item=>item.props[key]);
+    showMixed(label,varies);
+    label.classList.toggle("is-modified-property",targets.some(item=>item.props[key]!==spec.default));
+    button.lastChild.textContent=varies?"—":node.props[key];
+    button.style.setProperty("--swatch",varies?"transparent":node.props[key]);
+   };
+   refreshProperties.push(updateModified);updateModified();
+   label.append(caption,button);group.append(label);continue;
   }
   const parts=spec.type==="UDim"?["Scale","Offset"]:spec.type==="UDim2"?["X Scale","X Offset","Y Scale","Y Offset"]:
    spec.type==="Vector2"?["X","Y"]:[null];
@@ -1303,21 +1601,34 @@ function showComponentProperties(node){
   for(const [index,part] of parts.entries()){
    const [label,field]=control("component-"+key+(part?"-"+index:""),part??key,
     spec.values?"select":spec.type==="bool"?"checkbox":"number",spec.values?.filter(Boolean));
+   label.dataset.propertyType=part?"number":spec.type;
+   label.dataset.propertyHint=key;
+   label.title=editorPrefs.propertyTips?key:"";
    if(part)field.setAttribute("aria-label",key+" "+part);
    function reset(){
     const stored=node.props[key];
-    if(field.type==="checkbox")field.checked=stored;else field.value=part?stored[index]:stored;
+    const varies=mixed(item=>part?item.props[key][index]:item.props[key]);
+    showMixed(label,varies);
+    controls.classList.toggle("is-modified-property",targets.some(item=>JSON.stringify(item.props[key])!==JSON.stringify(spec.default)));
+    if(field.type==="checkbox"){field.checked=stored;field.indeterminate=varies;}
+    else if(varies&&field.tagName==="SELECT"){
+     if(!field.querySelector('option[value=""]'))field.prepend(new Option(tr("Mixed values"),""));
+     field.value="";
+    }else{
+     field.querySelector('option[value=""]')?.remove();
+     field.value=varies?"":part?stored[index]:stored;
+    }
    }
    reset();refreshProperties.push(reset);if(field.type==="number")field.step=spec.type==="int"||part?.endsWith("Offset")?1:"any";
    field.onchange=()=>{
     const next=field.type==="checkbox"?field.checked:field.type==="number"?field.valueAsNumber:field.value;
-    if(part){const values=[...node.props[key]];values[index]=next;changeProperty(key,values);}
+    if(part)changeProperties(item=>({[key]:item.props[key].map((value,i)=>i===index?next:value)}));
     else changeProperty(key,next);
-    reset();refreshGradient(node.props);
+    refreshProperties.forEach(reset=>reset());refreshGradient(node.props);
    };
    controls.append(label);
   }
-  group.append(controls);
+  controls.dataset.componentProperty=key;group.append(controls);
  }
  if(node.kind==="UIGradient"){
   const thumbnail=document.createElement("div");thumbnail.className="ui-gradient-preview";
@@ -1340,17 +1651,22 @@ function showComponentProperties(node){
   const geometryRefresh=[];
   function apply(values){
    if(!changeProperties(values))return;
-   for(const [key,editor] of gradientEditors)if(Object.hasOwn(values,key))editor.set(node.props[key]);
+   for(const [key,editor] of gradientEditors)editor.set(node.props[key]);
    refreshProperties.forEach(reset=>reset());geometryRefresh.forEach(reset=>reset());refreshGradient(node.props);
   }
   for(const [label,key,index] of [["Rotation","Rotation"],["Gradient X offset","Offset",0],["Gradient Y offset","Offset",1]]){
    const [row,input]=control("gradient-"+key+(index??""),label,"number");
-   const reset=()=>{input.value=index===undefined?node.props[key]:node.props[key][index];};
+   const getValue=item=>index===undefined?item.props[key]:item.props[key][index];
+   const reset=()=>{
+    const varies=mixed(getValue);
+    showMixed(row,varies);
+    input.value=varies?"":getValue(node);
+   };
    input.step=index===undefined?1:.01;
    input.onchange=()=>{
     if(Number.isFinite(input.valueAsNumber)){
-     const value=index===undefined?input.valueAsNumber:node.props[key].map((value,i)=>i===index?input.valueAsNumber:value);
-     apply({[key]:value});
+     const next=input.valueAsNumber;
+     apply(item=>({[key]:index===undefined?next:item.props[key].map((value,i)=>i===index?next:value)}));
     }
     reset();
    };
@@ -1363,22 +1679,24 @@ function showComponentProperties(node){
    const swatch=document.createElement("span");swatch.className="ui-gradient-preview";
    card.prepend(swatch);presets.append(card);paint(swatch,values);
   }
-  tools.append(action("Reverse gradient","Refresh",()=>apply({
-   Color:reverseSequence(node.props.Color),Transparency:reverseSequence(node.props.Transparency)
-  })),action("Reset gradient","Refresh",()=>apply(makeComponent(node.id,node.kind,node.parent).props)));
+  tools.append(action("Reverse gradient","Refresh",()=>apply(item=>({
+   Color:reverseSequence(item.props.Color),Transparency:reverseSequence(item.props.Transparency)
+  }))),action("Reset gradient","Refresh",()=>apply(makeComponent(node.id,node.kind,node.parent).props)));
   refreshGradient(node.props);
-  group.append(action("Gradient editor","Image",()=>{
+  const launchGradient=action("Gradient editor","Image",()=>{
    gradientDialogBody.replaceChildren(preview,presets,geometry,...gradientEditors.map(([,editor])=>editor.element),tools);
    showPanel(gradientDialog,"gradient");refreshGradient(node.props);
-  }));
+  });
+  launchGradient.dataset.componentProperty="Gradient editor";group.append(launchGradient);
  }
  if(node.kind==="UIPageLayout"){
   const [label,field]=control("previewPage","Preview page","number");
   const count=nodes.filter(item=>item.parent===node.parent&&item.visible).length;
-  Object.assign(field,{min:1,max:Math.max(1,count),step:1,value:(pageIndex.get(node.parent)??0)+1,disabled:!count});
+  Object.assign(field,{min:1,max:Math.max(1,count),step:1,value:(pageIndex.get(node.parent)??0)+1,disabled:multi||!count});
   field.onchange=()=>{pageIndex.set(node.parent,Math.max(0,Math.min(count-1,Math.floor(field.valueAsNumber||1)-1)));renderStage();};
-  group.append(label);
+  label.dataset.componentProperty="Preview page";group.append(label);
  }
+ applyComponentPropertyLayout(group,node.kind);
  componentInspector.append(group);
  function openSequenceColor(value,preview,commit){openPicker(value,{preview,commit});}
 }
@@ -1390,6 +1708,95 @@ const inspectorProperties=fields.map(field=>{
  label.title=api;
  return {field,row,label,api,searchText:`${label.textContent.trim()} ${api}`.toLocaleLowerCase()};
 });
+const propertyVisibilityKey="roprofile.editor.property-visibility.v1";
+let propertyLayout=[];
+const propertyHosts=new Map();
+const originalPropertyRows=inspectorProperties.map(({field,row})=>{
+ const parent=row.parentElement;
+ const section=parent.closest("details");
+ const id=section?section.querySelector("[name]")?.name??field.name:"primary";
+ if(!propertyHosts.has(id))propertyHosts.set(id,{parent,section,label:section?.querySelector("summary").textContent.trim()??"Properties"});
+ return {id:field.name,row,section,parent,group:id};
+});
+const originalPropertyById=new Map(originalPropertyRows.map(entry=>[entry.id,entry]));
+const customPropertySections=new Map();
+const restrictedPropertySections=new Map();
+function componentLayoutKey(kind){return "roprofile.editor.component-layout.v1."+kind;}
+function applyComponentPropertyLayout(group,kind){
+ const layout=readLayout(componentLayoutKey(kind));
+ const rows=new Map([...group.querySelectorAll(":scope>[data-component-property]")].map(row=>[row.dataset.componentProperty,row]));
+ const primary=document.createElement("div");
+ primary.className="ui-editor-component-properties";
+ const hosts=new Map([["component",primary]]);
+ for(const row of rows.values())primary.append(row);
+ for(const entry of layout){
+  if(entry.id==="$group:component"){group.append(primary);continue;}
+  if(!entry.id.startsWith("$group:custom-"))continue;
+  const id=entry.id.slice(7),section=document.createElement("details"),heading=document.createElement("summary");
+  heading.textContent=entry.name;section.append(heading);group.append(section);
+  restoreInspectorCategory(section,kind+":"+id);hosts.set(id,section);
+ }
+ if(!primary.parentElement)group.append(primary);
+ for(const {id,group:target,hidden} of layout){
+  const row=rows.get(id);
+  if(row){row.hidden=hidden;(hosts.get(target)??primary).append(row);}
+ }
+}
+function customizeProperties(){
+ const node=selected();
+ if(node&&isComponent(node.kind)){
+  const key=componentLayoutKey(node.kind);
+  const items=[...componentInspector.querySelectorAll("[data-component-property]")].map(row=>({
+   id:row.dataset.componentProperty,group:"component",label:row.dataset.componentProperty
+  }));
+  openLayoutSettings({host:workbench,title:"Customize Properties",tr,action,control,groups:[["component",node.kind]],items,
+   current:readLayout(key),groupControls:true,customGroups:true,apply(layout){
+    try{localStorage.setItem(key,JSON.stringify(layout));}catch{}
+    syncFields();
+   }});
+  return;
+ }
+ const groups=[...propertyHosts].map(([id,host])=>[id,host.label]);
+ const items=inspectorProperties.map(({field,label})=>({id:field.name,group:originalPropertyById.get(field.name).group,label:label.querySelector("span")?.textContent??field.name}));
+ openLayoutSettings({host:workbench,title:"Customize Properties",tr,action,control,groups,items,current:propertyLayout,groupControls:true,customGroups:true,apply(layout){
+  propertyLayout=layout;
+  try{localStorage.setItem(propertyVisibilityKey,JSON.stringify(layout));}catch{}
+  applyPropertyOrder();syncFields();
+ }});
+}
+function applyPropertyOrder(){
+ if(!propertyLayout.length)return;
+ const entries=new Map(propertyLayout.map(entry=>[entry.id,entry]));
+ for(const [id,section] of customPropertySections){
+  if(entries.has("$group:"+id))continue;
+  section.remove();customPropertySections.delete(id);
+ }
+ const groups=new Map(propertyHosts);
+ for(const [entryId,entry] of entries){
+  if(!entryId.startsWith("$group:"))continue;
+  const id=entryId.slice(7);
+  if(id.startsWith("custom-")&&entry.name){
+   let section=customPropertySections.get(id);
+   if(!section){
+    section=document.createElement("details");
+    section.append(document.createElement("summary"),document.createElement("div"));
+    section.lastElementChild.className="ui-editor-fields";
+    customPropertySections.set(id,section);
+   }
+   section.firstElementChild.textContent=entry.name;
+   restoreInspectorCategory(section,id);
+   groups.set(id,{parent:section.lastElementChild,section});
+  }
+  const section=groups.get(id)?.section;
+  if(section)form.append(section);
+ }
+ const rows=[...propertyLayout.map(({id})=>originalPropertyById.get(id)).filter(Boolean),...originalPropertyRows.filter(({id})=>!entries.has(id))];
+ for(const original of rows){
+  const target=groups.get(entries.get(original.id)?.group);
+  // Keep original fields in the form and preserve each field's source applicability.
+  (target&&target!==propertyHosts.get(original.group)?target.parent:original.parent).append(original.row);
+ }
+}
 const favoritesKey="roprofile.ui-editor.property-favorites.v1";
 let favoriteProperties=new Set();
 try{
@@ -1407,9 +1814,10 @@ function inspectSearch(){
  const modified=propertyMode.value==="Modified properties",favorites=propertyMode.value==="Favorite properties";
  let count=0;
  for(const {field,row,searchText} of inspectorProperties){
-  const applicable=!modifierFields.has(field.name)&&!row.closest("[hidden]");
-  const shown=applicable&&(!basic||query||simpleProperties.has(field.name))&&(!query||searchText.includes(query))&&(!favorites||favoriteProperties.has(field.name))&&(!modified||node?.[field.name]!==defaults?.[field.name]);
-  row.classList.toggle("is-filtered-property",!shown);
+  const applicable=!modifierFields.has(field.name)&&!row.closest("[hidden]")&&!restrictedPropertySections.get(originalPropertyById.get(field.name)?.section);
+  const shown=applicable&&(query||!propertyLayout.some(item=>item.id===field.name&&item.hidden))&&(!basic||query||simpleProperties.has(field.name))&&(!query||searchText.includes(query))&&(!favorites||favoriteProperties.has(field.name))&&(!modified||node?.[field.name]!==defaults?.[field.name]);
+  row.classList.toggle("is-filtered-property",!shown||(!editorPrefs.propertyAdvanced&&!query&&!simpleProperties.has(field.name)));
+  row.classList.toggle("is-modified-property",node?.[field.name]!==defaults?.[field.name]);
   if(!shown||row.closest("[hidden]"))continue;
   count++;
   if(query||modified||favorites){
@@ -1426,7 +1834,7 @@ function inspectSearch(){
 }
 propertySearch.oninput=inspectSearch;propertyMode.onchange=inspectSearch;
 function propertyTargets(node,field){
- return commonProperties.has(field.name)&&selection.size>1?nodes.filter(item=>selection.has(item.id)):[node];
+ return commonProperties.has(field.name)&&selection.size>1?nodes.filter(item=>!isComponent(item.kind)&&selection.has(item.id)):[node];
 }
 const propertyMenu=document.createElement("div");propertyMenu.className="ui-editor-context";propertyMenu.setAttribute("popover","auto");workbench.append(propertyMenu);
 let propertyClipboard=null;
@@ -1472,21 +1880,32 @@ function syncFields(){
  propertyClass.textContent=selection.size>1?selection.size+" · "+tr("Selected objects"):node.name+" · "+node.kind;
  textFields.hidden=typography.hidden=fontFaceSection.hidden=!isText(node.kind);
  textBoxSettings.hidden=node.kind!=="TextBox";
+ buttonSettings.hidden=!["TextButton","ImageButton"].includes(node.kind);
  newTextConstraint.disabled=!isText(node.kind);
  imageSettings.hidden=!isImage(node.kind);
  for(const [mode,prefixes] of [["Slice",["slice"]],["Tile",["tile"]]]){
   for(const field of fields.filter(field=>prefixes.some(prefix=>field.name.startsWith(prefix))))
    field.closest("label").hidden=node.scaleType!==mode;
  }
+ for(const key of ["hoverImage","pressedImage"])form.elements[key].closest("label").hidden=node.kind!=="ImageButton";
  groupSettings.hidden=node.kind!=="CanvasGroup";
  listNotice.hidden=!layoutManaged(node);
  for(const key of ["x","y","xScale","yScale"])form.elements[key].disabled=!listNotice.hidden;
  branchLua.disabled=false;
  scrollSettings.hidden=node.kind!=="ScrollingFrame";
+ videoSettings.hidden=node.kind!=="VideoFrame";
+ for(const section of [textFields,typography,fontFaceSection,textBoxSettings,buttonSettings,imageSettings,groupSettings,scrollSettings,videoSettings]){
+  restrictedPropertySections.set(section,section.hidden);
+  if(section.hidden&&originalPropertyRows.some(item=>item.section!==section&&section.contains(item.row)))section.hidden=false;
+ }
  for(const field of fields){
+  if(navigationLinks.includes(field.name)){
+   field.replaceChildren(new Option(tr("None"),""),...nodes.filter(candidate=>candidate.id!==node.id&&!isComponent(candidate.kind))
+    .map(candidate=>new Option(candidate.name+" · #"+candidate.id,candidate.id)));
+  }
   const mixed=propertyTargets(node,field).some(item=>item[field.name]!==node[field.name]);
   if(field.type==="checkbox"){field.checked=node[field.name];field.indeterminate=mixed;}
-  else field.value=mixed&&field.type==="number"?"":node[field.name];
+  else field.value=mixed&&field.type==="number"?"":node[field.name]??"";
   const row=field.closest("label").closest(".ui-editor-color-field")??field.closest("label");
   row.classList.toggle("is-mixed-property",mixed);
   if(mixed)row.dataset.mixed=tr("Mixed values");else delete row.dataset.mixed;
@@ -1525,13 +1944,14 @@ function select(id,keep=false,selectionOnly=false){
  for(let node=selected();node?.parent!=null;node=nodes.find(item=>item.id===node.parent))collapsed.delete(node.parent);
  if(selectionOnly)updateSelection();else sync();
 }
+const imageAssetFields=new Set(["image","hoverImage","pressedImage","video",...scrollImages.map(([,key])=>key)]);
 for(const field of fields){
  if(bounds[field.name]){const [min,max,step=1]=bounds[field.name];Object.assign(field,{min,max,step});}
  field.addEventListener("input",()=>{
   const node=selected();
   if(field.type==="number"&&!Number.isFinite(field.valueAsNumber))return;
-  if(!node||isComponent(node.kind)||(field===name&&!field.value.trim())||field===image)return;
-  const value=field.type==="number"?clamp(field.name,field.valueAsNumber):field.type==="checkbox"?field.checked:field.value;
+  if(!node||isComponent(node.kind)||(field===name&&!field.value.trim())||imageAssetFields.has(field.name))return;
+  const value=navigationLinks.includes(field.name)?Number(field.value)||null:field.type==="number"?clamp(field.name,field.valueAsNumber):field.type==="checkbox"?field.checked:field.value;
   const atMost={sliceLeft:"sliceRight",sliceTop:"sliceBottom",minWidth:"maxWidth",minHeight:"maxHeight",minText:"maxText"}[field.name];
   const atLeast={sliceRight:"sliceLeft",sliceBottom:"sliceTop",maxWidth:"minWidth",maxHeight:"minHeight",maxText:"minText"}[field.name];
   if((atMost&&value>node[atMost])||(atLeast&&value<node[atLeast]))return;
@@ -1541,16 +1961,18 @@ for(const field of fields){
   if(selection.size>1&&field.type!=="number")syncFields();
   change();
  });
- if(field===image)field.addEventListener("change",()=>{
-  const node=selected(),asset=parseImageAsset(image.value);
-  if(!node||!isImage(node.kind))return;
-  if(image.value.trim()&&(!asset||asset.store)){
-   projectStatus.textContent=tr(asset?.store?"Use the verified Image ID for export.":"Enter a Roblox Image ID or asset URI.");
+ if(imageAssetFields.has(field.name))field.addEventListener("change",()=>{
+  const node=selected(),asset=parseImageAsset(field.value);
+  const allowed=field===image?isImage(node?.kind):field.name==="video"?node?.kind==="VideoFrame":
+   scrollImages.some(([,key])=>key===field.name)?node?.kind==="ScrollingFrame":node?.kind==="ImageButton";
+  if(!allowed)return;
+  if(field.value.trim()&&(!asset||asset.store)){
+   projectStatus.textContent=tr(field.name==="video"?"Enter a Roblox video asset ID.":asset?.store?"Use the verified Image ID for export.":"Enter a Roblox Image ID or asset URI.");
    return;
   }
-  node.image=asset?.id??"";projectStatus.textContent="";change();
+  node[field.name]=asset?.id??"";field.value=node[field.name];projectStatus.textContent="";change();
  });
- if(field!==image)field.addEventListener("change",syncFields);
+ if(!imageAssetFields.has(field.name))field.addEventListener("change",syncFields);
 }
 parentChoice.addEventListener("change",()=>{
  const parent=parentChoice.value?Number(parentChoice.value):null;
@@ -1637,12 +2059,21 @@ function showPanel(dialog,title,focus){
   tools.className="ui-editor-panel-options";
   const options=document.createElement("summary");
   options.textContent="…";options.setAttribute("aria-label",tr("Panel options"));
-  const reset=action("Reset panel position","Refresh",()=>{
-   try{localStorage.removeItem(key);}catch{}
-   dialog.style.removeProperty("width");dialog.style.removeProperty("height");
-   tools.open=false;if(!dialog.matches(":modal"))place();
-  });
   let restoreBox;
+  const resetPosition=()=>{
+   try{localStorage.removeItem(key);}catch{}
+   resetGeometry();
+   tools.open=false;
+  };
+  const reset=action("Reset panel position","Refresh",resetPosition);
+  function resetGeometry(){
+   restoreBox=null;
+   dialog.classList.remove("is-window-maximized");
+   maximize.setAttribute("aria-pressed","false");
+   setMaximizeLabel(false);
+   dialog.style.removeProperty("width");dialog.style.removeProperty("height");
+   if(dialog.open&&!dialog.matches(":modal"))place();
+  }
   const maximize=action("Maximize window","Maximize",()=>{
    if(dialog.matches(":modal"))return;
    if(restoreBox){
@@ -1654,13 +2085,21 @@ function showPanel(dialog,title,focus){
     dialog.style.height="var(--floating-max-height)";
     place(0,0);
    }
+   dialog.classList.toggle("is-window-maximized",Boolean(restoreBox));
    maximize.setAttribute("aria-pressed",String(Boolean(restoreBox)));
-   maximize.lastChild.textContent=tr(restoreBox?"Restore window":"Maximize window");
+   setMaximizeLabel(Boolean(restoreBox));
    tools.open=false;
   });
-  dialog.addEventListener("close",()=>{if(restoreBox)maximize.click();});
-  reset.addEventListener("click",()=>{restoreBox=null;maximize.setAttribute("aria-pressed","false");maximize.lastChild.textContent=tr("Maximize window");});
-  tools.append(options,maximize,reset);
+  function setMaximizeLabel(maximized){
+   const label=tr(maximized?"Restore window":"Maximize window");
+   maximize.lastChild.textContent=label;
+   maximize.setAttribute("aria-label",label);
+  }
+  dialog.addEventListener("close",()=>{if(restoreBox)resetGeometry();});
+  const commands=document.createElement("div");
+  commands.className="ui-editor-panel-commands";
+  commands.append(maximize,reset);
+  tools.append(options,commands);
   const close=action("Close","Close",()=>{
    const dismiss=[...dialog.querySelectorAll("button")].find(button=>button!==close&&button.textContent.trim()===tr("Close"));
    if(dismiss)dismiss.click();else dialog.close();
@@ -1675,17 +2114,14 @@ function showPanel(dialog,title,focus){
    if(button!==close&&button.textContent.trim()===tr("Close")){button.dataset.panelDismiss="true";button.hidden=true;}
   }
   dialog.dataset.panelKey=key;dialog.classList.add("ui-editor-floating");
-  dialog.addEventListener("editor-reset-panel",()=>{
-   dialog.style.removeProperty("width");dialog.style.removeProperty("height");
-   if(dialog.open&&!dialog.matches(":modal"))place();
-  });
+  dialog.addEventListener("editor-reset-panel",resetPosition);
   dialog.addEventListener("close",()=>{tools.open=false;});
   const raise=()=>{dialog.style.zIndex=String(++panelLayer);};
   dialog.addEventListener("pointerdown",raise);
   dialog.addEventListener("focusin",raise);
   let drag;
   heading.addEventListener("pointerdown",event=>{
-   if(event.button!==0||dialog.matches(":modal"))return;
+   if(event.button!==0||restoreBox||dialog.matches(":modal"))return;
    event.preventDefault();
    const box=dialog.getBoundingClientRect();
    drag=[event.clientX-box.left,event.clientY-box.top];heading.setPointerCapture(event.pointerId);
@@ -1698,7 +2134,7 @@ function showPanel(dialog,title,focus){
   });
   dialog.addEventListener("keydown",event=>{
    if(event.key==="Escape"&&tools.open){event.preventDefault();event.stopPropagation();tools.open=false;options.focus();return;}
-   if(event.key==="Escape"&&!event.defaultPrevented){event.preventDefault();event.stopPropagation();dialog.close();}
+   if(event.key==="Escape"&&!event.defaultPrevented){event.preventDefault();event.stopPropagation();close.click();}
   });
   const keepPanelVisible=()=>{
    if(!dialog.open||dialog.matches(":modal"))return;
@@ -1707,10 +2143,18 @@ function showPanel(dialog,title,focus){
   };
   dialog.classList.add("ui-editor-panel-resizable");
   dialog.style.setProperty("--panel-min-width",(["asset-library","devices","editor-settings"].includes(title)?360:260)+"px");
+  const resizeFrame=document.createElement("div");
+  resizeFrame.className="ui-editor-window-resize-frame";resizeFrame.setAttribute("aria-hidden","true");
+  dialog.append(resizeFrame);
+  new ResizeObserver(([entry])=>{
+   const {inlineSize,blockSize}=entry.borderBoxSize[0];
+   resizeFrame.style.width=inlineSize+"px";
+   resizeFrame.style.height=blockSize+"px";
+  }).observe(dialog,{box:"border-box"});
   for(const edge of ["n","ne","e","se","s","sw","w","nw"]){
    const handle=document.createElement("span");
    handle.className="ui-editor-window-grip";handle.dataset.edge=edge;handle.setAttribute("aria-hidden","true");
-   dialog.append(handle);
+   resizeFrame.append(handle);
    let resize;
    handle.onpointerdown=event=>{
     if(event.button!==0||restoreBox)return;
@@ -2234,6 +2678,7 @@ function deleteObject(){
   return !removed.has(node.id);
  });
  const remaining=new Set(nodes.map(node=>node.id));
+ nodes=nodes.map(node=>remapNavigation(node,id=>remaining.has(id)?id:null));
  for(const flags of [hiddenInEditor,lockedInEditor])for(const id of flags)if(!remaining.has(id))flags.delete(id);
  select(remaining.has(parent)?parent:nodes[0]?.id??null);save();
 }
@@ -2526,6 +2971,9 @@ function snapTargets(layer,targets){
   for(const [i,start,width] of [[0,rect.left-frame.left,rect.width],[1,rect.top-frame.top,rect.height]])ranges[i].push(start,start+width/2,start+width);
  }
  add(frame);
+ if(showRulers)for(const {axis,fraction} of customGuides){
+  ranges[axis==="x"?0:1].push(fraction*(axis==="x"?frame.width:frame.height));
+ }
  for(const sibling of layer.parentElement.children){
   if(sibling.dataset.node&&!ids.has(Number(sibling.dataset.node))&&sibling.getClientRects().length)add(sibling.getBoundingClientRect());
  }
@@ -2771,10 +3219,72 @@ explorer.after(leftDivider);inspector.before(rightDivider);
 let zoom=null;
 const zoomBadge=document.createElement("output");zoomBadge.className="ui-editor-zoom";
 let showRulers=false;
-const rulerOverlay=document.createElement("div");rulerOverlay.className="ui-editor-rulers";rulerOverlay.setAttribute("aria-hidden","true");
+const rulerOverlay=document.createElement("div");rulerOverlay.className="ui-editor-rulers";
+const customGuideKey="roprofile.ui-editor.guides.v1";
+const customGuideOverlay=document.createElement("div");
+customGuideOverlay.className="ui-editor-custom-guides";
+let customGuides=[];
+try{
+ const stored=JSON.parse(localStorage.getItem(customGuideKey));
+ if(Array.isArray(stored))customGuides=stored.filter(guide=>guide&&["x","y"].includes(guide.axis)&&
+  Number.isFinite(guide.fraction)&&guide.fraction>=0&&guide.fraction<=1).slice(0,32);
+}catch{}
+function saveCustomGuides(){
+ try{localStorage.setItem(customGuideKey,JSON.stringify(customGuides));}catch{}
+}
+function addGuideControl(guide){
+ const marker=document.createElement("button");
+ marker.type="button";marker.className="ui-editor-custom-guide";marker.dataset.axis=guide.axis;
+ marker.setAttribute("aria-label",tr(guide.axis==="x"?"Vertical guide":"Horizontal guide"));
+ marker.title=tr("Drag to move. Press Delete to remove.");
+ const position=()=>marker.style[guide.axis==="x"?"left":"top"]=guide.fraction*100+"%";
+ position();customGuideOverlay.append(marker);
+ marker.addEventListener("pointerdown",event=>dragGuide(event,guide,marker,position));
+ marker.addEventListener("keydown",event=>{
+  const arrows=guide.axis==="x"?["ArrowLeft","ArrowRight"]:["ArrowUp","ArrowDown"];
+  if(!arrows.includes(event.key)&&event.key!=="Delete")return;
+  event.preventDefault();event.stopPropagation();
+  if(event.key==="Delete"){
+   customGuides.splice(customGuides.indexOf(guide),1);
+   marker.remove();stage.focus({preventScroll:true});
+  }else{
+   const length=dimensions()[guide.axis==="x"?0:1];
+   guide.fraction=Math.max(0,Math.min(1,guide.fraction+(event.key===arrows[0]?-1:1)*(event.shiftKey?10:1)/length));
+   position();
+  }
+  saveCustomGuides();
+ });
+ return {marker,position};
+}
+function guideFraction(event,axis){
+ const canvas=stage.getBoundingClientRect();
+ return axis==="x"?(event.clientX-canvas.left)/canvas.width:(event.clientY-canvas.top)/canvas.height;
+}
+function dragGuide(event,guide,handle,position){
+ if(event.button!==0)return;
+ event.preventDefault();event.stopPropagation();
+ const initial=guide.fraction,id=event.pointerId;
+ handle.setPointerCapture(id);
+ const move=event=>{
+  if(event.pointerId!==id)return;
+  guide.fraction=Math.max(0,Math.min(1,guideFraction(event,guide.axis)));position();
+ };
+ function finish(event){
+  if(event.pointerId!==id)return;
+  handle.removeEventListener("pointermove",move);
+  handle.removeEventListener("pointercancel",finish);
+  if(event.type==="pointercancel"){guide.fraction=initial;position();}
+  saveCustomGuides();
+ }
+ handle.addEventListener("pointermove",move);
+ handle.addEventListener("pointercancel",finish);
+ handle.addEventListener("lostpointercapture",finish,{once:true});
+}
+for(const guide of customGuides)addGuideControl(guide);
 let rulerKey="";
 function updateRulers(width,height,zoom){
- if(previewMode||!showRulers){rulerOverlay.remove();return;}
+ if(previewMode||!showRulers){rulerOverlay.remove();customGuideOverlay.remove();return;}
+ if(!customGuideOverlay.isConnected)stage.append(customGuideOverlay);
  if(!rulerOverlay.isConnected)stage.append(rulerOverlay);
  const interval=[10,20,25,50,100,200,500,1000].find(value=>value*zoom>=45)??2000;
  const key=[width,height,interval].join("x");
@@ -2782,9 +3292,28 @@ function updateRulers(width,height,zoom){
  rulerKey=key;rulerOverlay.replaceChildren();
  for(const [axis,length] of [["x",width],["y",height]]){
   const ruler=document.createElement("div");ruler.dataset.axis=axis;
+  ruler.title=tr("Drag from the ruler to add a guide.");
+  ruler.tabIndex=0;
+  ruler.setAttribute("role","button");
+  ruler.setAttribute("aria-label",tr(axis==="x"?"Add vertical guide":"Add horizontal guide"));
+  ruler.addEventListener("keydown",event=>{
+   if(!["Enter"," "].includes(event.key)||customGuides.length>=32)return;
+   event.preventDefault();event.stopPropagation();
+   const guide={axis,fraction:.5};
+   customGuides.push(guide);
+   addGuideControl(guide).marker.focus({preventScroll:true});
+   saveCustomGuides();
+  });
+  ruler.addEventListener("pointerdown",event=>{
+   if(event.button!==0||customGuides.length>=32)return;
+   const guide={axis,fraction:Math.max(0,Math.min(1,guideFraction(event,axis)))};
+   customGuides.push(guide);
+   const {marker,position}=addGuideControl(guide);
+   dragGuide(event,guide,marker,position);
+  });
   for(let value=0;value<length;value+=interval){
    const mark=document.createElement("span");
-  mark.classList.toggle("is-primary",node.id===active);mark.textContent=value;
+   mark.textContent=value;
    mark.style[axis==="x"?"left":"top"]=100*value/length+"%";ruler.append(mark);
   }
   rulerOverlay.append(ruler);
@@ -2994,7 +3523,7 @@ document.addEventListener("pointerdown",event=>{
  if(!menus.contains(event.target))for(const menu of menus.children)menu.open=false;
 });
 const togglePanel=key=>{arrangement[key]=!arrangement[key];placePanels();};
-menu("File",[newButton,["Rename project","Edit",()=>{projectTools.hidden=false;projectName.focus();}],importButton,saveProject,saveBranch,xmlModel,branchLua,["Export Luau","Code",()=>lua.click()],deleteButton]);
+menu("File",[newButton,["Rename project","Edit",openProjectRename],importButton,saveProject,saveBranch,xmlModel,branchLua,["Export Luau","Code",()=>lua.click()],deleteButton]);
 menu("Edit",[["Undo","ArrowLeft",()=>undo.click()],["Redo","ArrowRight",()=>redo.click()],["Rename object","Edit",renameObject],["Duplicate branch","Copy",duplicateObject],["Align and distribute","EditorMove",[["Align left","Grid",()=>alignSelection(0,0)],["Center horizontally","Grid",()=>alignSelection(0,.5)],["Align right","Grid",()=>alignSelection(0,1)],["Align top","Grid",()=>alignSelection(1,0)],["Center vertically","Grid",()=>alignSelection(1,.5)],["Align bottom","Grid",()=>alignSelection(1,1)],["Distribute horizontally","Grid",()=>distributeSelection(0)],["Distribute vertically","Grid",()=>distributeSelection(1)]]],["Delete selected element","Trash",deleteObject]]);
 menu("Insert",[["RoProfile Assets Library","Layers",openAssetLibrary],["Object templates","EditorTemplates",openTemplates],["Insert object","Plus",openInsert],["Roblox Toolbox","Image",openImageToolbox]]);
 menu("View",[["Launch workspace","Maximize",()=>launchWorkspace(true)],["Fullscreen","Monitor",()=>fullscreen.click()],["Preview mode","Eye",()=>previewButton.click()],["Toggle rulers","Grid",toggleRulers],["Show grid","Grid",()=>toggleCheckbox(grid)],["Snap to grid","Grid",()=>toggleCheckbox(snapping)],
@@ -3094,8 +3623,8 @@ const toolbarGroups=[
   toolbarButton(action("Responsive UI Toolkit","EditorResponsive",()=>showPanel(toolkitDialog,"responsive")),"Responsive","Adjust layout and compare device previews.")
  ),
  toolbarGroup(
-  toolbarButton(action("RoProfile Assets Library","Layers",openAssetLibrary),"Assets","Browse packaged UI artwork."),
-  toolbarButton(action("Roblox Toolbox","Image",openImageToolbox),"Toolbox","Find Roblox images and insert them into the project."),
+  toolbarButton(action("RoProfile Assets Library","Package",openAssetLibrary),"Asset Library","Browse packaged UI artwork."),
+  toolbarButton(action("Roblox Toolbox","Image",openImageToolbox),"Roblox resources","Find Roblox images and insert them into the project."),
   toolbarButton(action("Object templates","EditorTemplates",openTemplates),"Templates","Browse and reuse object templates."),
   toolbarButton(action("UI Explorer","Layers",()=>togglePanel("hideExplorer")),"Explorer","Show or hide the object tree."),
   toolbarButton(action("Properties","List",()=>togglePanel("hideProperties")),"Properties","Show or hide selected object properties."),
@@ -3133,15 +3662,16 @@ toolbarOverflow.addEventListener("click",event=>{
  if(document.activeElement===document.body)moreTools.focus({preventScroll:true});
 });
 toolbar.replaceChildren(...toolbarGroups,moreTools,toolbarOverflow);
+let toolbarGroupOrder=[...toolbarGroups];
 function arrangeToolbar(){
  const focused=toolbar.contains(document.activeElement)?document.activeElement:null;
  const open=toolbarOverflow.matches(":popover-open");
  toolbar.dataset.measuring="";
  moreTools.hidden=true;
- for(const group of toolbarGroups)toolbar.insertBefore(group,moreTools);
+ for(const group of toolbarGroupOrder)toolbar.insertBefore(group,moreTools);
  if(toolbar.scrollWidth>toolbar.clientWidth){
   moreTools.hidden=false;
-  for(const group of [...toolbarGroups].reverse()){
+  for(const group of [...toolbarGroupOrder].reverse()){
    if(toolbar.scrollWidth<=toolbar.clientWidth)break;
    toolbarOverflow.prepend(group);
   }
@@ -3155,6 +3685,43 @@ function arrangeToolbar(){
   if(open||!toolbarOverflow.contains(focused))focused.focus({preventScroll:true});
   else moreTools.focus({preventScroll:true});
  }
+}
+const toolbarLayoutKey="roprofile.editor.toolbar-layout.v1";
+const toolbarLayoutGroups=[["0","Editing"],["1","Snapping"],["2","Canvas"],["3","History"],["4","Preview mode"],["5","Workspace"]];
+const toolbarLayoutNodes=new Map();
+for(const [index,group] of toolbarGroups.entries()){
+ const commands=[...group.querySelectorAll("button")];
+ const ids=[
+  ["select","move","resize","rotate","pan"],["grid","grid-snap","object-snap","grid-settings"],
+  ["zoom-out","zoom-in","fit"],["undo","redo"],["preview","responsive"],["assets","toolbox","templates","explorer","properties","fullscreen"]
+ ][index];
+ commands.forEach((button,i)=>toolbarLayoutNodes.set(ids[i],{button,group:String(index),label:button.getAttribute("aria-label")}));
+}
+const toolbarLayoutItems=[...toolbarLayoutNodes].map(([id,{group,label}])=>({id,group,label}));
+function readLayout(key){
+ try{const value=JSON.parse(localStorage.getItem(key));if(Array.isArray(value))return value;}catch{}
+ return [];
+}
+function applyToolbarLayout(layout){
+ const configuredGroups=new Map(layout.filter(({id})=>id.startsWith("$group:")).map(entry=>[entry.id.slice(7),entry.separator]));
+ const order=[...configuredGroups.keys(),...toolbarLayoutGroups.map(([id])=>id).filter(id=>!configuredGroups.has(id))];
+ toolbarGroupOrder=order.map(id=>toolbarGroups[Number(id)]).filter(Boolean);
+ for(const [id,group] of toolbarGroups.entries())group.classList.toggle("no-group-separator",configuredGroups.get(String(id))===false);
+ for(const entry of [...layout,...toolbarLayoutItems.filter(item=>!layout.some(entry=>entry.id===item.id))]){
+  const item=toolbarLayoutNodes.get(entry.id),group=toolbarGroups[Number(entry.group)];
+  if(!item||!group)continue;
+  item.button.hidden=Boolean(entry.hidden);group.append(item.button);
+ }
+ const zoomGroup=zoomOut.parentElement;
+ zoomGroup.insertBefore(zoomBadge,zoomOut.nextSibling);
+ arrangeToolbar();
+}
+function customizeToolbar(){
+ openLayoutSettings({host:workbench,title:"Customize Toolbar",tr,action,control,groups:toolbarLayoutGroups,items:toolbarLayoutItems,
+  current:readLayout(toolbarLayoutKey),groupControls:true,preview:applyToolbarLayout,apply(layout){
+   try{localStorage.setItem(toolbarLayoutKey,JSON.stringify(layout));}catch{}
+   applyToolbarLayout(layout);
+  }});
 }
 const toolbarObserver=new ResizeObserver(arrangeToolbar);
 toolbarObserver.observe(toolbar);
@@ -3289,13 +3856,13 @@ const usageButton=action("Project Usage","Layers",()=>{renderUsage();showPanel(u
 usageButton.classList.add("ui-editor-usage-trigger");state.before(usageButton);usageButton.append(state);
 usageBody.className="ui-editor-usage-body";
 function renderUsage(){
- const gui=guiCount(nodes),images=new Set(nodes.map(node=>node.image).filter(Boolean)).size;
+ const gui=guiCount(nodes),images=new Set(nodes.flatMap(node=>[node.image,node.hoverImage,node.pressedImage]).filter(Boolean)).size;
  const bytes=new TextEncoder().encode(encodeProject("project",projects[current].name,nodes,projects[current].palette,projects[current].screen)).length;
  const rows=[["GUI objects",gui,limit],["Instances",nodes.length,instanceLimit],["Modifiers",nodes.length-gui],["Used images",images],
   ["Project size (bytes)",bytes,fileLimit],["Local projects",projects.length,projectLimit]];
  usageBody.replaceChildren(...rows.map(([name,count,max])=>{
   const row=document.createElement("p"),label=document.createElement("span");
-  label.textContent=tr(name)+" · "+[count,...(max?[max]:[])].map(value=>value.toLocaleString(document.documentElement.lang)).join(" / ");
+  label.textContent=tr(name)+" · "+[count,...(max?[max]:[])].map(value=>value.toLocaleString(editorLocale)).join(" / ");
   row.append(label);
   if(max){
    const meter=document.createElement("progress");meter.max=max;meter.value=count;meter.setAttribute("aria-label",tr(name));
@@ -3308,7 +3875,7 @@ function renderUsage(){
  }));
 }
 function renderStatus(){
- const number=value=>value.toLocaleString(document.documentElement.lang);
+ const number=value=>value.toLocaleString(editorLocale);
  state.textContent=number(guiCount(nodes))+" / "+number(limit)+" "+tr("GUI objects")+" · "+
   number(nodes.length)+" / "+number(instanceLimit)+" "+tr("Instances")+" · "+tr(saved?"Project saved":"Project in memory");
  headerSave.textContent=tr(saved?"Saved":saveFailed||storageReadFailed?"Save failed":writing||queuedSnapshot?"Saving":"Unsaved");
@@ -3317,7 +3884,7 @@ function renderStatus(){
 function resetPropertyColumn(){setColumnWidth(50,true);}
 const settingsKey="roprofile.ui-editor.workspace.v1";
 const editorDefaults={scale:100,text:13,density:"Comfortable",icons:17,buttons:36,toolbarMode:"Classic",tips:true,
- animation:true,lines:true,branches:true,zoomSpeed:10,floatPanels:true,rememberPanels:true,restore:true,menus:true,thumbnails:true};
+ animation:true,lines:true,branches:true,zoomSpeed:10,floatPanels:true,rememberPanels:true,restore:true,menus:true,thumbnails:true,thumbnailNotice:true,anchorIndicator:true,dimensionsOverlay:true,distanceIndicators:false,resizeHandles:true,rotationHandle:true,alignmentGuides:true,propertyDensity:"Comfortable",propertyTypes:false,propertyTips:true,propertyModified:false,propertyReadOnly:false,propertyRememberOpen:true,propertyScrub:true,propertyAdvanced:true};
 const editorPrefs={...editorDefaults};
 let launchSaved=false;
 try{
@@ -3390,11 +3957,29 @@ const feedbackLink=document.createElement("a");
 feedbackLink.className="button button-outline ui-editor-feedback";
 feedbackLink.href="https://github.com/KirillmDev/RoProfile/issues";
 feedbackLink.target="_blank";feedbackLink.rel="noopener noreferrer";
-feedbackLink.textContent=tr("Report a bug");addIcon(feedbackLink,"Bug");
+feedbackLink.textContent=tr("Report a bug");feedbackLink.setAttribute("aria-label",feedbackLink.textContent);addIcon(feedbackLink,"Bug");
 const projectHeader=document.createElement("div"),headerSave=document.createElement("output");
 projectHeader.className="ui-editor-project-header";
 headerSave.className="ui-editor-header-save";headerSave.setAttribute("role","status");
-const renameProject=action("Rename project","Edit",()=>{projectTools.hidden=false;projectName.focus();projectName.select();});
+function openRenameDialog(caption,label,currentName,commit){
+ const dialog=document.createElement("dialog");dialog.className="rp-color-dialog";
+ const title=document.createElement("h2"),header=document.createElement("header");
+ title.textContent=tr(caption);dialog.setAttribute("aria-label",title.textContent);
+ header.className="ui-editor-panel-header";header.append(title);
+ const form=document.createElement("form");
+ const [row,input]=control("rename-value",label,"text");input.maxLength=80;input.value=currentName;
+ const apply=action("Apply","Check",()=>{});apply.type="submit";apply.onclick=null;
+ const actions=document.createElement("footer");
+ actions.className="ui-editor-layout-actions";
+ actions.append(action("Cancel","Close",()=>dialog.close()),apply);
+ form.append(row,actions);
+ form.onsubmit=event=>{event.preventDefault();commit(input.value);dialog.close();};
+ dialog.append(header,form);workbench.append(dialog);
+ dialog.addEventListener("close",()=>dialog.remove(),{once:true});
+ dialog.showModal();input.select();
+}
+const renameProject=action("Rename project","Edit",openProjectRename);
+function openProjectRename(){openRenameDialog("Rename project","Project name",projects[current].name,commitProjectName);}
 compactAction(renameProject);renameProject.title=tr("Rename project");
 projectHeader.append(projectLabel,renameProject,headerSave);
 titleActions.append(feedbackLink,settingsButton,workspaceExit);titleBar.append(projectHeader,titleActions);
@@ -3407,8 +3992,18 @@ function applyEditorPrefs(){
  style.setProperty("--editor-icon-size",icons+"px");
  style.setProperty("--editor-button-size",buttons+"px");
  Object.assign(workbench.dataset,{density,toolbarMode,tips:String(tips),animation:String(animation),treeLines:String(lines)});
+ Object.assign(workbench.dataset,{
+  resizeHandles:String(editorPrefs.resizeHandles),rotationHandle:String(editorPrefs.rotationHandle),
+  alignmentGuides:String(editorPrefs.alignmentGuides),dimensionsOverlay:String(editorPrefs.dimensionsOverlay),
+  propertyScrub:String(editorPrefs.propertyScrub),propertyDensity:editorPrefs.propertyDensity,propertyTypes:String(editorPrefs.propertyTypes),propertyModified:String(editorPrefs.propertyModified)
+ });
+ for(const {field,label,api} of inspectorProperties){
+  label.dataset.propertyType=field.type==="number"?"number":field.type==="checkbox"?"boolean":field.tagName==="SELECT"?"enum":"string";
+  label.title=editorPrefs.propertyTips?api:"";
+ }
+ for(const label of componentInspector.querySelectorAll("[data-property-hint]"))label.title=editorPrefs.propertyTips?label.dataset.propertyHint:"";
  arrangeToolbar();
- persistWorkspace();
+ inspectSearch();updateComputedProperties();placeGizmo();persistWorkspace();
 }
 function settingCategory(label,iconName){
  const section=document.createElement("section"),heading=document.createElement("h3");
@@ -3442,8 +4037,8 @@ setting(appearanceSettings,"text","Interface text size",[11,18]);
 setting(appearanceSettings,"density","Density",["Compact","Comfortable","Spacious"]);
 setting(appearanceSettings,"icons","Icon size",[14,24]);
 setting(appearanceSettings,"animation","Interface animations");
-const localePrefix=["ru","uk"].includes(document.documentElement.lang)?"/"+document.documentElement.lang:"";
-const notices=createEditorNotices({workbench,tr,action,control,addIcon,home:localePrefix+"/"});
+const localePrefix=["ru","uk"].includes(editorLocale)?"/"+editorLocale:"";
+const notices=createEditorNotices({workbench,locale:editorLocale,tr,action,control,addIcon,home:localePrefix+"/"});
 const workspaceSettings=settingCategory("Workspace","Layers");
 workspaceSettings.append(action("Show mobile notice next time","Refresh",event=>{
  notices.resetMobile();event.currentTarget.disabled=true;
@@ -3454,7 +4049,9 @@ setting(workspaceSettings,"right","Properties width",[170,420],()=>arrangement.r
 setting(workspaceSettings,"restore","Restore workspace on launch");
 setting(workspaceSettings,"floatPanels","Floating panels");
 setting(workspaceSettings,"rememberPanels","Remember panel positions");
+setting(workspaceSettings,"thumbnailNotice","Show approximate thumbnail labels",undefined,()=>editorPrefs.thumbnailNotice,value=>{editorPrefs.thumbnailNotice=value;renderStage();});
 const toolbarSettings=settingCategory("Toolbar","List");
+toolbarSettings.append(action("Customize Toolbar","Settings",customizeToolbar));
 setting(toolbarSettings,"buttons","Toolbar button size",[28,50]);
 setting(toolbarSettings,"toolbarMode","Toolbar mode",["Classic","Compact","Large"]);
 setting(toolbarSettings,"tips","Show tooltips");
@@ -3462,6 +4059,16 @@ const explorerSettings=settingCategory("UI Explorer","Layers");
 setting(explorerSettings,"lines","Hierarchy guides");
 setting(explorerSettings,"branches","Remember expanded branches",undefined,()=>editorPrefs.branches,value=>{editorPrefs.branches=value;storeTreeState();});
 const propertiesSettings=settingCategory("Properties","Settings");
+propertiesSettings.append(action("Customize Properties","Settings",customizeProperties));
+setting(propertiesSettings,"propertyDensity","Property row density",["Compact","Comfortable","Spacious"]);
+setting(propertiesSettings,"propertyColumn","Property label column (%)",[25,75],()=>columnWidth,value=>setColumnWidth(value,true));
+setting(propertiesSettings,"propertyTypes","Show property types");
+setting(propertiesSettings,"propertyTips","Show property tooltips");
+setting(propertiesSettings,"propertyModified","Highlight modified properties");
+setting(propertiesSettings,"propertyReadOnly","Show read-only properties");
+setting(propertiesSettings,"propertyRememberOpen","Remember expanded property categories");
+setting(propertiesSettings,"propertyScrub","Drag property labels to adjust numbers");
+setting(propertiesSettings,"propertyAdvanced","Show advanced properties");
 propertiesSettings.append(action("Reset property column","Refresh",()=>resetPropertyColumn()));
 const canvasSettings=settingCategory("Canvas","Grid");
 for(const [key,label,field,range] of [["grid","Show grid",grid],["snap","Snap to grid",snapping],["objectSnap","Snap to objects",objectSnap],["gridSize","Grid size (px)",gridSize,[4,128]]]){
@@ -3470,6 +4077,10 @@ for(const [key,label,field,range] of [["grid","Show grid",grid],["snap","Snap to
   field.dispatchEvent(new Event("change",{bubbles:true}));
  });
 }
+for(const [key,label] of [["anchorIndicator","Show AnchorPoint Indicator"],["dimensionsOverlay","Show Object Dimensions"],
+ ["resizeHandles","Show Resize Handles"],["rotationHandle","Show Rotation Handle"],["alignmentGuides","Show Alignment Guides"],["distanceIndicators","Show Distance Indicators"]])
+ setting(canvasSettings,key,label);
+setting(canvasSettings,"thumbnailNotice","Show Image Preview Labels",undefined,()=>editorPrefs.thumbnailNotice,value=>{editorPrefs.thumbnailNotice=value;renderStage();});
 setting(canvasSettings,"zoomSpeed","Zoom step (%)",[2,30]);
 const interactions=settingCategory("Interaction","EditorSelect");
 setting(interactions,"menus","Editor context menus");
@@ -3487,6 +4098,12 @@ const settingContent=document.createElement("div");settingContent.className="ui-
 editorSettings.append(editorSettingsTitle,settingContent,settingActions);workbench.append(editorSettings);
 settingsButton.addEventListener("click",()=>settingFields.forEach(refresh=>refresh()));
 applyEditorPrefs();
+if(readLayout(toolbarLayoutKey).length)applyToolbarLayout(readLayout(toolbarLayoutKey));
+propertyLayout=readLayout(propertyVisibilityKey);applyPropertyOrder();
+for(const [id,host] of propertyHosts)if(host.section)restoreInspectorCategory(host.section,id);
+for(const [id,section] of customPropertySections)restoreInspectorCategory(section,id);
+restoreInspectorCategory(computedProperties,"computed");
+installInspectorInputNavigation();
 restoreTreeState();
 if(new URLSearchParams(location.search).get("workspace")==="1"||editorPrefs.restore&&launchSaved)launchWorkspace(true);
 placePanels(false);
@@ -3500,7 +4117,7 @@ workbench.addEventListener("contextmenu",event=>{
  if(!panel&&!toolbar&&!explorer&&!event.target.closest("#ui-editor-viewport"))return;
  event.preventDefault();
  const commands=panel?[
-  ["Reset panel position","Refresh",()=>panel.querySelector(".ui-editor-panel-options button")?.click()],
+  ["Reset panel position","Refresh",()=>panel.closest("dialog")?.dispatchEvent(new Event("editor-reset-panel"))],
   ["Close","Close",()=>panel.querySelector(":scope>button:last-child")?.click()]
  ]:toolbar?[
   ["Grid settings","Grid",()=>configureGrid.click()],["Editor settings","Settings",()=>settingsButton.click()]

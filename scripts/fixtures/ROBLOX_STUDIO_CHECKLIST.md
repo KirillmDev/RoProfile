@@ -26,3 +26,7 @@
 ## ImageLabel и ImageButton
 
 В локальной сборке откройте Toolbox → Creator Store. Выберите запись с подтверждённым Image ID. Сохраните ID текстуры и ID листинга отдельно. Вставьте ImageLabel и ImageButton, задайте tint, прозрачность и Pixelated. Для собственных текстур известных размеров настройте sprite rect, Tile и 9-slice на отдельных объектах. Экспортируйте проект в RBXMX и Luau и сравните изображение и свойства обоих классов в Studio. В поле Image должен остаться ID текстуры. Повторно откройте RBXMX в RoProfile и сверьте числовые параметры.
+
+## Advanced GUI
+
+Откройте [Advanced GUI](RoProfile-Advanced-Gui.rbxmx) в RoProfile и импортируйте в пустой StarterGui. В Play сравните начальную прокрутку (30, 20), обе оси, цвет и толщину полосы. Переключите AutomaticCanvasSize в XY и измените размер дальнего дочернего объекта. Проверьте RTL, усечение и интервал, включив перенос текста. На UIStroke сравните FixedSize и ScaledSize при изменении размера родителя. Проверьте Outer, Center и Inner при BorderOffset 0 и 3 px. Запишите версию Studio и ошибки Output. Повторите после экспорта в RBXMX и Luau.
