@@ -1,5 +1,13 @@
 # Changelog
 
+## RoProfile UI Editor 2.0 — Post-release refinement RC
+- Localized workspace startup, release notices, settings and commands in English, Russian and Ukrainian.
+- Added toolbar and inspector customization with ordering, visibility, draft changes, and persistent settings.
+- Improved the inspector with advanced and read-only properties, mixed component values, batch undo, and keyboard navigation.
+- Unified headers and actions across editor windows, corrected window bounds and reset behavior, and restored Explorer focus after tree updates.
+- Added persistent canvas guides, independent measurement overlays, and more accurate transformed AnchorPoint indicators.
+- Expanded Roblox interchange for text, directional selection, image button states, scrolling, stroke joins, button modality and video asset settings.
+
 ## RoProfile UI Editor 2.0 — Workspace & Assets Library — 2026-12-06
 - Browse 394 Kenney UI assets, including color variants.
 - Resize floating tools and zoom around the canvas cursor.

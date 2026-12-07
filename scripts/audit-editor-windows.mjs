@@ -75,8 +75,10 @@ try{
    assert.equal(await page.locator("html").getAttribute("data-theme"),theme);
    await menu("Help","Editor settings");
    await check("Editor settings",{close:false});
+   if(locale!=="en")assert.ok(await panel("Editor settings").getByLabel(label("Density"),{exact:true}).isVisible());
    await button("Toolbar",panel("Editor settings")).click();
    await button("Customize Toolbar",panel("Editor settings")).click();
+   if(locale!=="en")assert.ok(await button("Apply",panel("Customize Toolbar")).isVisible());
    await check("Customize Toolbar",{closeName:"Cancel"});
    await button("Properties",panel("Editor settings")).click();
    await button("Customize Properties",panel("Editor settings")).click();

@@ -892,3 +892,21 @@ test("directional navigation references survive project and export round trips",
  assert.equal(restoreNodes(nodes.slice(0,1))[0].NextSelectionRight,null);
  assert.equal(insertBranch(nodes,nodes,null).nodes.at(-2).NextSelectionRight,2);
 });
+
+test("scrollbar, modal and video settings survive project formats",async()=>{
+ const {exportRbxmx}=await import("../docs/assets/studio-editor-rbxmx.mjs");
+ const scroll={...makeNode(1,"ScrollingFrame",null),elasticBehavior:"Never",horizontalScrollBarInset:"Always",
+  verticalScrollBarInset:"ScrollBar",verticalScrollBarPosition:"Left",scrollTopImage:"123",scrollMidImage:"456",scrollBottomImage:"789"};
+ const nodes=[scroll,{...makeNode(2,"TextButton",null),modal:true},{...makeNode(3,"VideoFrame",null),video:"246",looped:true}];
+ assert.deepEqual(decodeProject(encodeProject("project","Native properties",nodes)).nodes,nodes);
+ assert.deepEqual(decodeLuauProject(encodeLuauProject("Native properties",nodes)).nodes,nodes);
+ const luau=exportLayout(nodes),xml=exportRbxmx(nodes);
+ assert.match(luau,/VerticalScrollBarPosition = Enum.VerticalScrollBarPosition.Left/);
+ assert.match(luau,/Modal = true/);
+ assert.match(luau,/Video = "rbxassetid:\/\/246"/);
+ assert.match(xml,/<token name="HorizontalScrollBarInset">2<\/token>/);
+ assert.match(xml,/<Content name="BottomImage"><url>rbxassetid:\/\/789<\/url>/);
+ assert.match(xml,/<bool name="Looped">true<\/bool>/);
+ assert.equal(restoreNodes([{...scroll,elasticBehavior:"Invalid"}]),null);
+ assert.doesNotMatch(exportLayout([makeNode(1,"ScrollingFrame",null)]),/ElasticBehavior|ScrollBarInset|TopImage/);
+});

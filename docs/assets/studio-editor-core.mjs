@@ -3,6 +3,13 @@ import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {colorValue} from "./studio-core.mjs?v=2";
 import {quoteLuau,screenGuiLines} from "./studio-ui-core.mjs?v=3";
 
+export const scrollEnums=[
+ ["ElasticBehavior","elasticBehavior","ElasticBehavior",["WhenScrollable","Always","Never"]],
+ ["HorizontalScrollBarInset","horizontalScrollBarInset","ScrollBarInset",["None","ScrollBar","Always"]],
+ ["VerticalScrollBarInset","verticalScrollBarInset","ScrollBarInset",["None","ScrollBar","Always"]],
+ ["VerticalScrollBarPosition","verticalScrollBarPosition","VerticalScrollBarPosition",["Right","Left"]]
+];
+export const scrollImages=[["TopImage","scrollTopImage"],["MidImage","scrollMidImage"],["BottomImage","scrollBottomImage"]];
 export const kinds=["Frame","CanvasGroup","TextLabel","TextButton","TextBox","ImageLabel","ImageButton","ScrollingFrame","ViewportFrame","VideoFrame"];
 export const canContain=kind=>["Frame","ScrollingFrame","CanvasGroup"].includes(kind);
 export const isText=kind=>["TextLabel","TextButton","TextBox"].includes(kind);
@@ -53,7 +60,8 @@ export function makeNode(id,kind,parent){
   automaticSize:"None",strokeEnabled:true,flexEnabled:false,flexMode:"None",flexGrow:1,flexShrink:1,flexAlignment:"Automatic",paddingLeftScale:0,paddingRightScale:0,paddingTopScale:0,paddingBottomScale:0,uiScale:1,paddingLeft:0,paddingRight:0,paddingTop:0,paddingBottom:0,layout:null,listLayout:"None",listGap:0,placeholder:"",placeholderColor:"#b2b2b2",clearText:true,multiLine:false,textEditable:true,groupColor:"#ffffff",groupTransparency:0,
   imageColor:"#ffffff",resampleMode:"Default",rectOffsetX:0,rectOffsetY:0,rectSizeX:0,rectSizeY:0,sliceLeft:0,sliceTop:0,sliceRight:0,sliceBottom:0,tileOffsetX:0,tileOffsetY:0,tileScaleX:1,tileScaleY:1,sliceScale:1,scaleType:"Stretch",interactable:true,selectable:["TextButton","ImageButton","TextBox","ScrollingFrame"].includes(kind),
   layoutOrder:0,selectionOrder:0,borderMode:"Outline",active:["TextButton","ImageButton","ScrollingFrame"].includes(kind),textScaled:false,stroke:0,strokeColor:"#ffffff",strokeTransparency:0,borderSize:0,borderColor:"#1b2a35",
-  gradient:false,gradientStart:"#ffffff",gradientMid:"#aaaaaa",gradientEnd:"#666666",gradientRotation:0,gradientMiddle:false,gradientTime:.5,gradientStartTransparency:0,gradientMidTransparency:0,gradientEndTransparency:0,gradientColors:null,gradientTransparency:null,gradientOffsetX:0,gradientOffsetY:0,gradientTarget:"object",image:"",hoverImage:"",pressedImage:"",lineHeight:1,textTruncate:"None",textDirection:"Auto",canvasHeight:500,canvasWidth:0,canvasScaleX:0,canvasScaleY:0,canvasPositionX:0,canvasPositionY:0,automaticCanvasSize:"None",scrollDirection:"Y",scrollingEnabled:true,scrollBarThickness:12,scrollBarColor:"#ffffff",scrollBarTransparency:0,aspectConstraint:false,ratio:1,sizeConstraint:false,minWidth:0,minHeight:0,maxWidth:8192,maxHeight:8192,textConstraint:false,minText:8,maxText:36};
+  gradient:false,gradientStart:"#ffffff",gradientMid:"#aaaaaa",gradientEnd:"#666666",gradientRotation:0,gradientMiddle:false,gradientTime:.5,gradientStartTransparency:0,gradientMidTransparency:0,gradientEndTransparency:0,gradientColors:null,gradientTransparency:null,gradientOffsetX:0,gradientOffsetY:0,gradientTarget:"object",image:"",hoverImage:"",pressedImage:"",lineHeight:1,textTruncate:"None",textDirection:"Auto",canvasHeight:500,canvasWidth:0,canvasScaleX:0,canvasScaleY:0,canvasPositionX:0,canvasPositionY:0,automaticCanvasSize:"None",scrollDirection:"Y",scrollingEnabled:true,modal:false,video:"",looped:false,
+  ...Object.fromEntries(scrollEnums.map(([,key,,values])=>[key,values[0]])),...Object.fromEntries(scrollImages.map(([,key])=>[key,""])),scrollBarThickness:12,scrollBarColor:"#ffffff",scrollBarTransparency:0,aspectConstraint:false,ratio:1,sizeConstraint:false,minWidth:0,minHeight:0,maxWidth:8192,maxHeight:8192,textConstraint:false,minText:8,maxText:36};
 }
 
 const defaultImageTexture=makeNode(1,"ImageLabel",null);
@@ -79,9 +87,9 @@ export function restoreNodes(raw,{detached=false}={}){
   if(node.parent!==null&&!canContain(known.get(node.parent)?.kind))return null;
   if(Object.keys(bounds).some(key=>!Number.isFinite(node[key])||clamp(key,node[key])!==node[key]))return null;
   if(![node.color,node.scrollBarColor,node.textColor,node.textStrokeColor,node.strokeColor,node.borderColor,node.placeholderColor,node.groupColor,node.imageColor,node.gradientStart,node.gradientMid,node.gradientEnd].every(value=>typeof value==="string"&&/^#[0-9a-f]{6}$/i.test(value))||typeof node.text!=="string"||node.text.length>120)return null;
-  if(typeof node.name!=="string"||!node.name.trim()||node.name.length>80||typeof node.placeholder!=="string"||node.placeholder.length>120||![node.image,node.hoverImage,node.pressedImage].every(value=>typeof value==="string"&&/^\d{0,18}$/.test(value)))return null;
+  if(typeof node.name!=="string"||!node.name.trim()||node.name.length>80||typeof node.placeholder!=="string"||node.placeholder.length>120||![node.image,node.hoverImage,node.pressedImage,node.video,...scrollImages.map(([,key])=>node[key])].every(value=>typeof value==="string"&&/^\d{0,18}$/.test(value)))return null;
   if((node.fontFamily!==""&&!Object.hasOwn(fontFamilies,node.fontFamily))||!fontWeights.includes(node.fontWeight)||!["Normal","Italic"].includes(node.fontStyle))return null;
-  if(!fonts.includes(node.font)||!["Left","Center","Right"].includes(node.horizontal)||!["Top","Center","Bottom"].includes(node.vertical)||![node.visible,node.clip,node.wrapped,node.active,node.textScaled,node.gradient,node.gradientMiddle,node.aspectConstraint,node.sizeConstraint,node.textConstraint,node.interactable,node.selectable,node.clearText,node.multiLine,node.textEditable,node.autoButtonColor,node.richText,node.scrollingEnabled].every(v=>typeof v==="boolean"))return null;
+  if(!fonts.includes(node.font)||!["Left","Center","Right"].includes(node.horizontal)||!["Top","Center","Bottom"].includes(node.vertical)||![node.visible,node.clip,node.wrapped,node.active,node.textScaled,node.gradient,node.gradientMiddle,node.aspectConstraint,node.sizeConstraint,node.textConstraint,node.interactable,node.selectable,node.clearText,node.multiLine,node.textEditable,node.autoButtonColor,node.richText,node.scrollingEnabled,node.modal,node.looped].every(v=>typeof v==="boolean"))return null;
   if(!["object","stroke"].includes(node.gradientTarget)||
    !validSequence(node.gradientColors,value=>typeof value==="string"&&/^#[0-9a-f]{6}$/i.test(value))||
    !validSequence(node.gradientTransparency,value=>Number.isFinite(value)&&value>=0&&value<=1))return null;
@@ -91,6 +99,7 @@ export function restoreNodes(raw,{detached=false}={}){
   if(!["None","Vertical","Horizontal"].includes(node.listLayout)||node.listLayout!=="None"&&!canContain(node.kind))return null;
   if(node.layout!==null){node.layout=canContain(node.kind)?normalizeLayout(node.layout):null;if(!node.layout)return null;}
   if(typeof node.flexEnabled!=="boolean"||!flexModes.includes(node.flexMode)||!lineAlignments.includes(node.flexAlignment))return null;
+  if(scrollEnums.some(([,key,,values])=>!values.includes(node[key])))return null;
   if(!automaticSizes.includes(node.automaticCanvasSize)||!["X","Y","XY"].includes(node.scrollDirection)||!["None","AtEnd","SplitWord"].includes(node.textTruncate)||!["Auto","LeftToRight","RightToLeft"].includes(node.textDirection))return null;
   if(!automaticSizes.includes(node.automaticSize)||typeof node.strokeEnabled!=="boolean")return null;
   known.set(node.id,node);result.push(node);
@@ -403,6 +412,11 @@ export function exportLayout(nodes,screen){
    `${node}.PlaceholderColor3 = ${colorValue(item.placeholderColor).luau}`,`${node}.ClearTextOnFocus = ${item.clearText}`,
    `${node}.MultiLine = ${item.multiLine}`,`${node}.TextEditable = ${item.textEditable}`);
   if(isImage(item.kind))lines.push(`${node}.Image = "${item.image?"rbxassetid://"+item.image:""}"`,`${node}.ImageTransparency = ${item.imageTransparency}`,`${node}.ImageColor3 = ${colorValue(item.imageColor).luau}`,`${node}.ScaleType = Enum.ScaleType.${item.scaleType}`);
+  if(["TextButton","ImageButton"].includes(item.kind)&&item.modal)lines.push(`${node}.Modal = true`);
+  if(item.kind==="VideoFrame"){
+   if(item.video)lines.push(`${node}.Video = "rbxassetid://${item.video}"`);
+   if(item.looped)lines.push(`${node}.Looped = true`);
+  }
   if(item.kind==="ImageButton"){
    if(item.hoverImage)lines.push(`${node}.HoverImage = "rbxassetid://${item.hoverImage}"`);
    if(item.pressedImage)lines.push(`${node}.PressedImage = "rbxassetid://${item.pressedImage}"`);
@@ -421,6 +435,8 @@ export function exportLayout(nodes,screen){
    lines.push(canvasScaleX||canvasScaleY||canvasWidth?
     `${node}.CanvasSize = UDim2.new(${canvasScaleX}, ${canvasWidth}, ${canvasScaleY}, ${canvasHeight})`:
     `${node}.CanvasSize = UDim2.fromOffset(0, ${canvasHeight})`,`${node}.ScrollingDirection = Enum.ScrollingDirection.${item.scrollDirection}`);
+   for(const [property,key,type,values] of scrollEnums)if(item[key]!==undefined&&item[key]!==values[0])lines.push(`${node}.${property} = Enum.${type}.${item[key]}`);
+   for(const [property,key] of scrollImages)if(item[key])lines.push(`${node}.${property} = "rbxassetid://${item[key]}"`);
    if(item.scrollingEnabled===false)lines.push(`${node}.ScrollingEnabled = false`);
    if(item.automaticCanvasSize!=="None")lines.push(`${node}.AutomaticCanvasSize = Enum.AutomaticSize.${item.automaticCanvasSize}`);
    if(item.canvasPositionX||item.canvasPositionY)lines.push(`${node}.CanvasPosition = Vector2.new(${item.canvasPositionX}, ${item.canvasPositionY})`);

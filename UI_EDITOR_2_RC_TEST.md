@@ -50,3 +50,7 @@
 ## Follow-up candidate
 
 Chromium covers batch component editing, undo, independent Canvas overlays, ImageButton states, export and the window matrix. For user acceptance, try the editor with one of your actual projects. In Roblox Studio, compare import and Preview for UIStroke joins, TextBox and text metrics, Safe Insets, scrolling and ImageButton textures available to your experience.
+
+## Final candidate scope
+
+See [CHANGELOG.md](CHANGELOG.md) for the complete PR #63 release notes. The native pass covers UIStroke, text, Safe Insets, ScrollingFrame inset, side and textures, and real Roblox asset states. Full ViewportFrame rendering and VideoFrame playback are deferred.

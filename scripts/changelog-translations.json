@@ -1,4 +1,32 @@
 {
+  "RoProfile UI Editor 2.0 — Post-release refinement RC": {
+    "ru": "RoProfile UI Editor 2.0 — Доработки редактора, кандидат в релиз",
+    "uk": "RoProfile UI Editor 2.0 — Доробки редактора, кандидат на випуск"
+  },
+  "Localized workspace startup, release notices, settings and commands in English, Russian and Ukrainian.": {
+    "ru": "Локализованы запуск редактора, заметки об обновлениях, настройки и команды на английском, русском и украинском.",
+    "uk": "Локалізовано запуск редактора, примітки до оновлень, налаштування та команди англійською, російською й українською."
+  },
+  "Added toolbar and inspector customization with ordering, visibility, draft changes, and persistent settings.": {
+    "ru": "Добавлены настройка панели инструментов и свойств, порядок, видимость, черновые изменения и сохранение настроек.",
+    "uk": "Додано налаштування панелі інструментів і властивостей, порядок, видимість, чернетки змін і збереження налаштувань."
+  },
+  "Improved the inspector with advanced and read-only properties, mixed component values, batch undo, and keyboard navigation.": {
+    "ru": "Улучшена панель свойств: расширенные и вычисляемые поля, смешанные значения компонентов, групповая отмена и клавиатурная навигация.",
+    "uk": "Покращено панель властивостей: розширені й обчислювані поля, змішані значення компонентів, групове скасування та навігація з клавіатури."
+  },
+  "Unified headers and actions across editor windows, corrected window bounds and reset behavior, and restored Explorer focus after tree updates.": {
+    "ru": "Унифицированы заголовки и действия окон, исправлены границы и сброс окон, восстановлен фокус в дереве объектов после обновления.",
+    "uk": "Уніфіковано заголовки та дії вікон, виправлено межі й скидання вікон, відновлено фокус у дереві об’єктів після оновлення."
+  },
+  "Added persistent canvas guides, independent measurement overlays, and more accurate transformed AnchorPoint indicators.": {
+    "ru": "Добавлены сохраняемые направляющие, независимые измерения и более точные индикаторы AnchorPoint для преобразованных объектов.",
+    "uk": "Додано збережувані напрямні, незалежні вимірювання й точніші індикатори AnchorPoint для трансформованих об’єктів."
+  },
+  "Expanded Roblox interchange for text, directional selection, image button states, scrolling, stroke joins, button modality and video asset settings.": {
+    "ru": "Расширен обмен с Roblox для текста, навигации по выделению, состояний кнопок с изображениями, прокрутки, стыков обводки, модальности кнопок и настроек видеоресурсов.",
+    "uk": "Розширено обмін із Roblox для тексту, навігації між вибраними об’єктами, станів кнопок із зображеннями, прокручування, стиків обведення, модальності кнопок і налаштувань відеоресурсів."
+  },
   "RoProfile UI Editor 2.0 — Workspace & Assets Library — 2026-12-06": {
     "ru": "RoProfile UI Editor 2.0 — Рабочее пространство и библиотека ресурсов — 2026-12-06",
     "uk": "RoProfile UI Editor 2.0 — Робочий простір і бібліотека ресурсів — 2026-12-06"

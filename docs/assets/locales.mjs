@@ -2224,3 +2224,21 @@ Object.assign(dictionaries.uk,{"Button behavior":"Поведінка кнопк�
 
 Object.assign(dictionaries.ru,{"Read-only properties":"Свойства только для чтения","Show read-only properties":"Показывать свойства только для чтения","Remember expanded property categories":"Запоминать раскрытые категории свойств","Drag property labels to adjust numbers":"Менять числа перетаскиванием подписей","Show advanced properties":"Показывать расширенные свойства"});
 Object.assign(dictionaries.uk,{"Read-only properties":"Властивості лише для читання","Show read-only properties":"Показувати властивості лише для читання","Remember expanded property categories":"Запам’ятовувати розгорнуті категорії властивостей","Drag property labels to adjust numbers":"Змінювати числа перетягуванням підписів","Show advanced properties":"Показувати розширені властивості"});
+Object.assign(dictionaries.ru,{
+ "Apply":"Применить","Density":"Плотность","Loading assets…":"Загрузка ресурсов…","None":"Нет","Sort by":"Сортировка",
+ "Next page":"Следующая страница","Preview page":"Страница предпросмотра","Video":"Видео","Video asset ID":"ID видеоресурса",
+ "Enter a Roblox video asset ID.":"Введите ID видеоресурса Roblox.","WhenScrollable":"При наличии прокрутки",
+ "ScrollBar":"При видимой полосе","Always":"Всегда","Never":"Никогда","Relevance":"Релевантность","Trending":"Популярность",
+ "UpdatedTime":"Дата обновления","Gradient preset Ocean":"Градиент «Океан»","Gradient preset Sunset":"Градиент «Закат»",
+ "Gradient preset Aurora":"Градиент «Сияние»","Gradient preset Fade":"Градиент «Затухание»"
+});
+Object.assign(dictionaries.uk,{
+ "Apply":"Застосувати","Density":"Щільність","Loading assets…":"Завантаження ресурсів…","None":"Немає","Sort by":"Сортування",
+ "Next page":"Наступна сторінка","Preview page":"Сторінка попереднього перегляду","Video":"Відео","Video asset ID":"ID відеоресурсу",
+ "Enter a Roblox video asset ID.":"Введіть ID відеоресурсу Roblox.","WhenScrollable":"За наявності прокручування",
+ "ScrollBar":"За видимої смуги","Always":"Завжди","Never":"Ніколи","Relevance":"Релевантність","Trending":"Популярність",
+ "UpdatedTime":"Дата оновлення","Gradient preset Ocean":"Градієнт «Океан»","Gradient preset Sunset":"Градієнт «Захід сонця»",
+ "Gradient preset Aurora":"Градієнт «Сяйво»","Gradient preset Fade":"Градієнт «Згасання»"
+});
+Object.assign(dictionaries.ru,{"Selection navigation":"Навигация по выделению","Delete selected element":"Удалить выделенный объект","Export Luau":"Экспорт Luau","Canvas":"Холст"});
+Object.assign(dictionaries.uk,{"Selection navigation":"Навігація між вибраними об’єктами","Delete selected element":"Видалити вибраний об’єкт","Export Luau":"Експорт Luau","Canvas":"Полотно"});

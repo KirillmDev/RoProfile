@@ -316,11 +316,11 @@ try{
  const scrollFormats=await page.evaluate(async()=>{
   const {makeNode}=await import("/assets/studio-editor-core.mjs");
   const {exportRbxmx,importRbxmx}=await import("/assets/studio-editor-rbxmx.mjs");
-  const source={...makeNode(7,"ScrollingFrame",null),scrollingEnabled:false,canvasPositionX:26,canvasPositionY:34};
+  const source={...makeNode(7,"ScrollingFrame",null),scrollingEnabled:false,canvasPositionX:26,canvasPositionY:34,elasticBehavior:"Never",horizontalScrollBarInset:"Always",verticalScrollBarInset:"ScrollBar",verticalScrollBarPosition:"Left",scrollMidImage:"123"};
   const imported=importRbxmx(exportRbxmx([source]),{objects:true}).nodes[0];
-  return [imported.scrollingEnabled,imported.canvasPositionX,imported.canvasPositionY];
+  return [imported.scrollingEnabled,imported.canvasPositionX,imported.canvasPositionY,imported.elasticBehavior,imported.horizontalScrollBarInset,imported.verticalScrollBarInset,imported.verticalScrollBarPosition,imported.scrollMidImage];
  });
- assert.deepEqual(scrollFormats,[false,26,34]);
+ assert.deepEqual(scrollFormats,[false,26,34,"Never","Always","ScrollBar","Left","123"]);
  await row(8).click();await row(10).click({modifiers:["Control"]});
  const mixedPadding=properties.getByLabel("PaddingLeft Scale",{exact:true});
  assert.equal(await mixedPadding.inputValue(),"");
