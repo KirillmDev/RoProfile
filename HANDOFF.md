@@ -188,3 +188,11 @@ The December 7 release entry is shared across the localized editor catalog and C
 ### GUI hierarchy hotfix
 
 The hotfix branches from the published PR #63 merge. Supported 2D GuiObjects can contain supported GuiObjects. ViewportFrame remains a valid child, and Roblox documents that it does not render nested GuiObjects. Component-specific parenting and cycle checks remain in effect. Native Studio verification is still required for cross-branch Global ZIndex and clipping under rotation.
+
+### Explorer visibility and overlapping layers
+
+In Move mode, Shift-drag within the current object to move it through overlapping layers. The Explorer eye edits the GUI object's persisted Visible property and supports Undo/Redo. The existing editor-only hiding command remains independent.
+
+### Creator Store search and results
+
+The Toolbox submits Creator Store queries with Enter or Search. Typing and changing filters only prepare the next query. Pagination remains explicit. Creator Store results use thumbnail cards with asset title and creator, while locally available sources still filter on input.

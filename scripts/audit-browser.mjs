@@ -14,6 +14,7 @@ let browser;
 try{
  await mkdir(out,{recursive:true});browser=await chromium.launch({headless:true});const context=await browser.newContext({reducedMotion:"reduce",locale:"en-US"});
  let fxCalls=0,failFX=false,statusCalls=0;
+ const storeQueries=[];
  await context.route("**/*",async route=>{const u=new URL(route.request().url());if(u.origin===base)return route.continue();if(u.hostname==="status.roprofile.fun"&&u.pathname==="/api/summary"){statusCalls++;return route.fulfill({status:200,headers:{"Access-Control-Allow-Origin":"*"},json:{state:"operational",checkedAt:Date.now()}})}if(u.hostname==="api.roprofile.fun"){const headers={"Access-Control-Allow-Origin":"*"};let json={};if(u.pathname==="/api/exchange-rates"){fxCalls++;if(failFX){failFX=false;return route.fulfill({status:503,headers,json:{error:"Exchange rates unavailable"}})}json={base:"USD",source:"Frankfurter",rates:{UAH:{rate:40,date:day}},cache:{stale:false,updatedAt:new Date().toISOString()}}}else if(u.pathname==="/api/platform-stats")json={started:day,updatedAt:new Date().toISOString(),daily:[{day,pageViews:10,apiRequests:20,discordLookups:1,discordCommands:1}]};else if(u.pathname==="/api/stats")json={servers:7,updatedAt:new Date().toISOString()};
  else if(u.pathname==="/api/group")json={kind:"group",id:42,name:"Audit Community",relations:{Owner:{kind:"profile",id:9,name:"AuditOwner"}},fields:{"Community ID":42,Owner:"AuditOwner",Members:10,Verified:true},url:"https://www.roblox.com/communities/42",image:null};
  else if(u.pathname==="/api/profile")json={user:{id:9,username:"AuditOwner",displayName:"Audit Owner",verified:true,created:"2020-01-01"},stats:{followers:42,connections:10,following:1}};
@@ -22,10 +23,10 @@ try{
  else if(u.pathname==="/api/limited"){const id=Number(u.searchParams.get("id")),d=new Date(),prev=new Date(d.getTime()-3*86400000).toISOString().slice(0,10);json={kind:"limited",id,name:"Audit collectible "+id,image:null,fields:{"Recent average price (RAP)":10.25},history:{price:[{date:prev,value:8.5},{date:day,value:10.25}],volume:[{date:prev,value:0},{date:day,value:3}]}}}
  else if(u.pathname==="/api/public-inventory")json={userId:"9",items:Array.from({length:10},(_,i)=>({id:String(i+1),name:"Audit item "+(i+1),rap:null})),nextCursor:null};
  else if(u.pathname==="/api/asset-thumbnails")json={images:{}};
- else if(u.pathname==="/api/creator-store-images")json={items:[
+ else if(u.pathname==="/api/creator-store-images"){storeQueries.push(u.searchParams.get("query"));json={items:[
   {value:"https://create.roblox.com/store/asset/321",imageId:"",name:"Listing only",author:"Audit"},
   {value:"https://create.roblox.com/store/asset/456",imageId:"789",name:"With texture",author:"Audit"}
- ],next:""};
+ ],next:""};}
  else if(u.pathname==="/api/playground"){if(u.searchParams.get("id")==="999")return route.fulfill({status:503,headers,contentType:"text/plain",body:"Service unavailable"});json={url:"https://users.roblox.com/v1/users/1",data:{id:1,name:"Audit user"},cache:{stale:false,updatedAt:new Date().toISOString()}};}
 return route.fulfill({status:200,headers,json})}return route.abort()});
  await context.addInitScript(()=>{if(!localStorage.getItem("roprofile.appearance.v1"))localStorage.setItem("roprofile.appearance.v1",JSON.stringify({theme:"dark",language:"en",motion:"off",density:"comfortable",accent:"blue"}));if(!localStorage.getItem("roprofile.currency.v1"))localStorage.setItem("roprofile.currency.v1","USD")});
@@ -429,7 +430,18 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  await toolboxButton.click();
  const toolbox=page.getByRole("dialog",{name:"Roblox Toolbox",exact:true});
  await toolbox.locator("select[name=toolbox-source]").selectOption("Creator Store");
- await toolbox.getByRole("searchbox",{name:"Search assets"}).fill("frame");
+ const storeInput=toolbox.getByRole("searchbox",{name:"Search assets"});
+ await storeInput.fill("fra");
+ await page.waitForTimeout(650);
+ assert.deepEqual(storeQueries,[],"Typing must not request the Creator Store");
+ await storeInput.fill("frame");
+ await storeInput.press("Enter");
+ await toolbox.locator(".ui-editor-toolbox-grid .ui-library-card").first().waitFor();
+ assert.deepEqual(storeQueries,["frame"]);
+ await storeInput.fill("button");
+ await toolbox.getByRole("button",{name:"Search",exact:true}).click();
+ await toolbox.getByRole("button",{name:"Listing only · Audit",exact:true}).waitFor();
+ assert.deepEqual(storeQueries,["frame","button"]);
  await toolbox.getByRole("button",{name:"Listing only · Audit",exact:true}).click();
  await toolbox.getByRole("button",{name:"Apply to selected object",exact:true}).click();
  assert.doesNotMatch(await editorCode.inputValue(),/rbxassetid:\/\/321/);

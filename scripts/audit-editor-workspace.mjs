@@ -72,6 +72,31 @@ try{
   await page.reload();
   await row(2).waitFor();
  };
+ await page.evaluate(()=>{
+  localStorage.setItem("roprofile.ui-editor.projects.v2",JSON.stringify({current:0,projects:[{name:"Overlapping controls",nodes:[
+   {id:1,kind:"ImageLabel",parent:null,x:50,y:50,width:200,height:100,radius:0},
+   {id:2,kind:"TextButton",parent:1,x:0,y:0,width:200,height:100,radius:0,transparency:1},
+   {id:3,kind:"ImageLabel",parent:1,x:20,y:20,visible:false,radius:0}
+  ]}]}));
+ });
+ await page.reload();
+ await toolbarAction("Move tool");
+ await row(1).click();
+ const cover=page.locator('#ui-editor-stage [data-node="2"]');
+ const overlap=await cover.boundingBox();
+ await page.mouse.move(overlap.x+overlap.width*.3,overlap.y+overlap.height*.3);
+ await page.keyboard.down("Shift");
+ await page.mouse.down();await page.mouse.move(overlap.x+overlap.width*.3+55,overlap.y+overlap.height*.3+15,{steps:6});
+ await page.mouse.up();await page.keyboard.up("Shift");
+ const nodeState=()=>page.evaluate(()=>JSON.parse(localStorage.getItem("roprofile.ui-editor.projects.v2")).projects[0].nodes);
+ let changed=await nodeState();
+ assert.ok(changed.find(node=>node.id===1).x>50);
+ assert.equal(changed.find(node=>node.id===2).x,0);
+ await button("Show object",row(3).locator("..")).click();
+ assert.equal((await nodeState()).find(node=>node.id===3).visible,true);
+ assert.ok(await page.locator('#ui-editor-stage [data-node="3"]').isVisible());
+ await toolbarAction("Undo");
+ assert.equal((await nodeState()).find(node=>node.id===3).visible,false);
  await setup();
  const limits=await tree.boundingBox(),first=await row(1).boundingBox(),last=await row(7).boundingBox();
  const rangeStart=first.y+first.height/2,rangeEnd=last.y+last.height+18;

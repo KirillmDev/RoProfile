@@ -2245,3 +2245,9 @@ Object.assign(dictionaries.uk,{"Selection navigation":"Навігація між
 
 Object.assign(dictionaries.ru,{"Asset Library":"Библиотека","Roblox resources":"Ресурсы Roblox"});
 Object.assign(dictionaries.uk,{"Asset Library":"Бібліотека","Roblox resources":"Ресурси Roblox"});
+
+Object.assign(dictionaries.ru,{"Hide object":"Скрыть объект","Show object":"Показать объект","In Move mode, hold Shift and drag within the selected object to move it through overlapping layers.":"В режиме перемещения удерживайте Shift и перетаскивайте выделенный объект, даже если он перекрыт другими слоями."});
+Object.assign(dictionaries.uk,{"Hide object":"Приховати об’єкт","Show object":"Показати об’єкт","In Move mode, hold Shift and drag within the selected object to move it through overlapping layers.":"У режимі переміщення утримуйте Shift і перетягуйте вибраний об’єкт, навіть якщо його перекривають інші шари."});
+
+dictionaries.ru["Press Enter or Search to find assets."]="Нажмите Enter или кнопку «Поиск», чтобы найти ресурсы.";
+dictionaries.uk["Press Enter or Search to find assets."]="Натисніть Enter або кнопку «Пошук», щоб знайти ресурси.";
