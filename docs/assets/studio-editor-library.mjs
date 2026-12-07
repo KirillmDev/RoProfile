@@ -1,3 +1,14 @@
+export function bindAssetDrag(element,type,value,preview,isExcluded=()=>false){
+ element.draggable=true;
+ element.addEventListener("dragstart",event=>{
+  if(isExcluded(event)){event.preventDefault();return;}
+  event.dataTransfer.effectAllowed="copy";
+  event.dataTransfer.setData(type,value);
+  const image=preview(),box=image?.getBoundingClientRect();
+  if(box?.width&&box.height)event.dataTransfer.setDragImage(image,box.width/2,box.height/2);
+ });
+}
+
 const root="/assets/editor-library/";
 const images=new Map();
 let catalog;
@@ -97,8 +108,8 @@ export function createAssetLibrary({tr,action,control,show,apply,dragType}){
   }
   query.value="";render();
  }
- function render(){
-  results.replaceChildren();
+ function render(appendFrom=0){
+  if(!appendFrom)results.replaceChildren();
   filters.hidden=!pack;
   packInfo.textContent=pack?pack.name+" · "+pack.author+" · "+pack.license:"";
   const term=query.value.trim().toLocaleLowerCase();
@@ -124,7 +135,7 @@ export function createAssetLibrary({tr,action,control,show,apply,dragType}){
     card.prepend(picture(item.cover));card.append(meta,description,open);results.append(card);
    }
   }else{
-   for(const asset of entries.slice(0,count)){
+   for(const asset of entries.slice(appendFrom,count)){
     const card=action(asset.name,"Image",()=>{if(pack){selected=asset;for(const item of results.children)item.setAttribute("aria-pressed",String(item===card));renderDetail();}else openPack(asset.pack,asset);});
     const caption=document.createElement("span");caption.textContent=asset.name;
     for(const node of [...card.childNodes])if(node.nodeType===Node.TEXT_NODE)node.remove();
@@ -139,22 +150,19 @@ export function createAssetLibrary({tr,action,control,show,apply,dragType}){
       badge.title=variants.map(item=>tr(item.color)).join(", ");card.append(badge);
      }
     }
-    card.draggable=true;
-    card.addEventListener("dragstart",event=>{
-     event.dataTransfer.effectAllowed="copy";
-     event.dataTransfer.setData(dragType,asset.robloxAssetId);
-    });
-    card.prepend(picture(asset.preview));results.append(card);
+    const thumbnail=picture(asset.preview);
+    bindAssetDrag(card,dragType,asset.robloxAssetId,()=>thumbnail);
+    card.prepend(thumbnail);results.append(card);
    }
    if(!assets.length)results.textContent=tr("No matching assets.");
    grid.dataset.more=String(entries.length>count);
 
   }
-  renderDetail();
+  if(!appendFrom)renderDetail();
  }
  grid.addEventListener("scroll",()=>{
   if(grid.dataset.more!=="true"||grid.scrollHeight-grid.clientHeight-grid.scrollTop>180)return;
-  const position=grid.scrollTop;count+=48;render();grid.scrollTop=position;
+  const previousCount=count;count+=48;render(previousCount);
  });
  query.oninput=()=>{count=48;grid.scrollTop=0;render();};
  return {dialog,dropped(id){remember("recent",id);dialog.close();},async open(){

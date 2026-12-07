@@ -1,4 +1,16 @@
 {
+  "RoProfile UI Editor 2.0 — Toolbox cards and scrolling — 2026-12-07": {
+    "ru": "RoProfile UI Editor 2.0 — Карточки и прокрутка Toolbox — 2026-12-07",
+    "uk": "RoProfile UI Editor 2.0 — Картки й прокручування Toolbox — 2026-12-07"
+  },
+  "Unified Toolbox thumbnail cards with Assets Library and restored continuous native scrolling through Toolbox results and actions.": {
+    "ru": "Привели карточки Toolbox к стилю библиотеки и восстановили плавную прокрутку списка и действий одним движением.",
+    "uk": "Узгодили картки Toolbox зі стилем бібліотеки та відновили плавне прокручування списку й дій одним рухом."
+  },
+  "Drag from the full asset card. On drop, the editor checks missing Image IDs with Roblox and explains when an image cannot be inserted.": {
+    "ru": "Перетаскивайте ресурс за всю карточку. При отпускании редактор запрашивает отсутствующий Image ID у Roblox и сообщает, если вставка недоступна.",
+    "uk": "Перетягуйте ресурс за всю картку. Після відпускання редактор запитує відсутній Image ID у Roblox і повідомляє, якщо вставлення недоступне."
+  },
   "RoProfile UI Editor 2.0 — Toolbox UX hotfix — 2026-12-07": {
     "ru": "RoProfile UI Editor 2.0 — Улучшения панели ресурсов — 2026-12-07",
     "uk": "RoProfile UI Editor 2.0 — Поліпшення панелі ресурсів — 2026-12-07"

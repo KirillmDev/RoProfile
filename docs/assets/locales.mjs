@@ -2254,3 +2254,5 @@ dictionaries.uk["Press Enter or Search to find assets."]="Натисніть Ent
 
 Object.assign(dictionaries.ru,{"Add to Favorites":"Добавить в избранное","Remove from Favorites":"Убрать из избранного","Open Creator Profile":"Открыть профиль автора"});
 Object.assign(dictionaries.uk,{"Add to Favorites":"Додати до обраного","Remove from Favorites":"Прибрати з обраного","Open Creator Profile":"Відкрити профіль автора"});
+Object.assign(dictionaries.ru,{"Image ID checked on drop": "Проверим Image ID при перетаскивании", "Checking Roblox Image ID…": "Проверяем Roblox Image ID…", "Roblox did not provide an Image ID": "Roblox не предоставил Image ID", "Roblox Image ID lookup unavailable. Try again.": "Не удалось проверить Image ID. Попробуйте ещё раз."});
+Object.assign(dictionaries.uk,{"Image ID checked on drop": "Перевіримо Image ID під час перетягування", "Checking Roblox Image ID…": "Перевіряємо Roblox Image ID…", "Roblox did not provide an Image ID": "Roblox не надав Image ID", "Roblox Image ID lookup unavailable. Try again.": "Не вдалося перевірити Image ID. Спробуйте ще раз."});

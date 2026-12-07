@@ -1,5 +1,9 @@
 # Changelog
 
+## RoProfile UI Editor 2.0 — Toolbox cards and scrolling — 2026-12-07
+- Unified Toolbox thumbnail cards with Assets Library and restored continuous native scrolling through Toolbox results and actions.
+- Drag from the full asset card. On drop, the editor checks missing Image IDs with Roblox and explains when an image cannot be inserted.
+
 ## RoProfile UI Editor 2.0 — Toolbox UX hotfix — 2026-12-07
 - Drag Creator Store assets with a verified Image ID onto the Canvas, use the asset context menu and open Roblox creator profiles from search results.
 - Scroll from nested lists into their parent panels, and use editor context menus while retaining native text editing menus.

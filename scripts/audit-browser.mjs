@@ -436,7 +436,7 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  assert.deepEqual(storeQueries,[],"Typing must not request the Creator Store");
  await storeInput.fill("frame");
  await storeInput.press("Enter");
- await toolbox.locator(".ui-editor-toolbox-grid .ui-library-card").first().waitFor();
+ await toolbox.locator(".ui-editor-toolbox-results .ui-library-card").first().waitFor();
  assert.deepEqual(storeQueries,["frame"]);
  await storeInput.fill("button");
  await toolbox.getByRole("button",{name:"Search",exact:true}).click();
