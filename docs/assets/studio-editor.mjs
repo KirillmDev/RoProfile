@@ -1,7 +1,7 @@
 import {openLayoutSettings} from "./studio-editor-layout-settings.mjs?v=5";
 import {createEditorNotices} from "./studio-editor-notices.mjs?v=4";
 import {createEditorControls} from "./studio-editor-controls.mjs?v=1";
-import {createAssetLibrary,loadEditorLibrary,packagedImage} from "./studio-editor-library.mjs?v=5";
+import {bindAssetDrag,createAssetLibrary,loadEditorLibrary,packagedImage} from "./studio-editor-library.mjs?v=6";
 import {parseImageAsset,thumbnailLoader,readAssetCatalog,imageApiOrigin} from "./studio-editor-images.mjs?v=3";
 import {layoutSchemas,nodeLayout,layoutBoxes} from "./studio-editor-layouts.mjs?v=5";
 import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=17";
@@ -11,7 +11,7 @@ import {builtinTemplates} from "./studio-editor-templates.mjs?v=18";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=19";
-import {tr as translate} from "./locales.mjs?v=2.4.73";
+import {tr as translate} from "./locales.mjs?v=2.4.74";
 import {scrollEnums,scrollImages,navigationLinks,remapNavigation,automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=22";
 
 const $=selector=>document.querySelector(selector);
@@ -2334,7 +2334,7 @@ async function loadStore(token=""){
   if(generation!==storeGeneration)return;
   storeItems=result.items.filter(item=>typeof item?.value==="string"&&parseImageAsset(item.value)?.store);
   nextStorePage=typeof result.next==="string"?result.next:"";
-  toolboxResults.scrollTop=0;
+  imageToolbox.scrollTop=0;
   storeSearchStatus.textContent="";
   showToolboxResults();
  }catch(error){
@@ -2360,14 +2360,15 @@ function showToolboxResults(){
  const store=source==="Creator Store";
  for(const control of [storeSortLabel,storeVerifiedLabel,storeSearch,storeSearchStatus])control.hidden=!store;
  storeNext.hidden=!store||!nextStorePage;
- toolboxResults.classList.toggle("ui-editor-toolbox-grid",store);
+ toolboxResults.classList.toggle("ui-library-results",store);
  const items=store?storeItems:source==="RoProfile Assets"?assetCatalog.map(item=>({...item,value:"https://create.roblox.com/store/asset/"+item.storeId})):
   (toolboxHistory[source]??[]).map(value=>({value}));
  toolboxResults.replaceChildren();
  for(const item of items.filter(item=>store||[item.value,item.name,item.author,item.category,item.description,...(item.tags??[])].join(" ").toLowerCase().includes(query)).slice(0,40)){
   const asset=parseImageAsset(item.value);
   const image=asset.store?parseImageAsset(typeof item.imageId==="string"?item.imageId:""):asset;
-  const usable=image&&!image.store?image:null;
+  const known=storeImageResults.get(asset.id);
+  const usable=image&&!image.store?image:known??null;
   const creatorHref=/^[1-9]\d{0,17}$/.test(item.creatorId??"")?
    item.creatorType==="user"?"https://www.roblox.com/users/"+item.creatorId+"/profile":
    item.creatorType==="group"?"https://www.roblox.com/communities/"+item.creatorId:"":"";
@@ -2381,13 +2382,6 @@ function showToolboxResults(){
    for(const card of toolboxResults.querySelectorAll(".ui-library-card"))card.setAttribute("aria-pressed",String(card===button));
   };
   const button=action("", "Image",selectResult);
-  if(usable){
-   button.draggable=true;
-   button.addEventListener("dragstart",event=>{
-    event.dataTransfer.setData(imageDragType,usable.id);
-    event.dataTransfer.effectAllowed="copy";
-   });
-  }
   const name=item.name||"#"+asset.id,caption=name+(item.author?" · "+item.author:"");
   const row=document.createElement("div");
   if(store){
@@ -2398,18 +2392,29 @@ function showToolboxResults(){
    button.setAttribute("aria-pressed",String(toolboxId.value===item.value));
    button.replaceChildren(thumb,title);
    row.className="ui-editor-toolbox-store-card";
+   row.dataset.imageStatus=usable?"ready":known===null?"unavailable":"pending";
+   row.dataset.listingId=asset.id;
    row.append(button);
-   if(item.author){
-    const author=document.createElement(creatorHref?"a":"small");
-    author.textContent=item.author;
-    if(creatorHref){
-     author.href=creatorHref;author.target="_blank";author.rel="noopener noreferrer";author.draggable=false;
-    }
-    row.append(author);
+   const author=document.createElement(creatorHref?"a":"small");
+   author.textContent=item.author??"";
+   author.title=author.textContent;
+   if(creatorHref){
+    author.href=creatorHref;author.target="_blank";author.rel="noopener noreferrer";
+    author.addEventListener("dragstart",event=>{event.preventDefault();event.stopPropagation();});
+   }
+   row.append(author);
+   if(!usable){
+    const status=document.createElement("small");status.className="ui-toolbox-image-status";
+    status.textContent=status.title=tr(known===null?"Roblox did not provide an Image ID":"Image ID checked on drop");
+    row.append(status);
    }
   }else{
    button.append(caption);
    row.append(thumb,button);
+  }
+  if(usable||asset.store&&known!==null){
+   bindAssetDrag(row,usable?imageDragType:listingDragType,usable?.id??asset.id,()=>thumb,
+    event=>event.target.closest("a"));
   }
   const showContext=(x,y)=>{
    const favoriteValue=usable?.id??item.value;
@@ -2478,6 +2483,25 @@ async function openImageToolbox(){
  if(imageToolbox.open&&toolboxSource.value==="RoProfile Assets")showToolboxResults();
 }
 const imageDragType="application/x-roprofile-image-id";
+const listingDragType="application/x-roprofile-store-listing";
+const resolvedStoreImages=new Map(),storeImageResults=new Map();
+function resolveStoreImage(id){
+ if(resolvedStoreImages.has(id))return resolvedStoreImages.get(id);
+ const query=new URLSearchParams({listingId:id});
+ const lookup=fetch(imageApiOrigin()+"/api/creator-store-images?"+query,{credentials:"omit",signal:AbortSignal.timeout(8000)})
+  .then(response=>{if(!response.ok)throw Error(String(response.status));return response.json();})
+  .then(result=>parseImageAsset(typeof result?.imageId==="string"?result.imageId:""))
+  .then(asset=>{
+   const image=asset&&!asset.store?asset:null;
+   if(storeImageResults.size>=64)storeImageResults.delete(storeImageResults.keys().next().value);
+   storeImageResults.set(id,image);
+   return image;
+  })
+  .catch(error=>{resolvedStoreImages.delete(id);throw error;});
+ if(resolvedStoreImages.size>=64)resolvedStoreImages.delete(resolvedStoreImages.keys().next().value);
+ resolvedStoreImages.set(id,lookup);
+ return lookup;
+}
 const libraryDragType="application/x-roprofile-library-image";
 function guiDropTarget(event,kind){
  const ratio=stage.getBoundingClientRect().width/dimensions()[0];
@@ -2500,32 +2524,49 @@ function guiDropTarget(event,kind){
 }
 function clearLibraryDrop(){stage.querySelector(".is-library-drop-target")?.classList.remove("is-library-drop-target");}
 stage.addEventListener("dragover",event=>{
- const packaged=event.dataTransfer.types.includes(libraryDragType);
- if(previewMode||!packaged&&!event.dataTransfer.types.includes(imageDragType))return;
+ const types=event.dataTransfer.types;
+ if(previewMode||![libraryDragType,imageDragType,listingDragType].some(type=>types.includes(type)))return;
  event.preventDefault();
  clearLibraryDrop();guiDropTarget(event,"ImageLabel")?.layer.classList.add("is-library-drop-target");
 });
 stage.addEventListener("dragleave",event=>{if(!stage.contains(event.relatedTarget))clearLibraryDrop();});
 workbench.addEventListener("dragend",clearLibraryDrop);
-stage.addEventListener("drop",event=>{
- clearLibraryDrop();
- const packaged=event.dataTransfer.types.includes(libraryDragType);
- if(previewMode||!packaged&&!event.dataTransfer.types.includes(imageDragType))return;
+stage.addEventListener("drop",async event=>{
+ const transfer=event.dataTransfer,types=transfer.types;
+ const type=[libraryDragType,imageDragType,listingDragType].find(kind=>types.includes(kind));
+ if(previewMode||!type)return;
  event.preventDefault();
- const asset=parseImageAsset(event.dataTransfer.getData(packaged?libraryDragType:imageDragType));
- if(!asset||asset.store||packaged&&!packagedImage(asset.id))return;
+ clearLibraryDrop();
+ let asset=parseImageAsset(transfer.getData(type));
+ if(!asset||asset.store||type===libraryDragType&&!packagedImage(asset.id))return;
  const target=guiDropTarget(event,"ImageLabel");
- if(target){
-  if(applyToolbox("ImageLabel",target.position,asset)&&packaged)assetLibrary.dropped(asset.id);
-  return;
- }
  const rect=stage.getBoundingClientRect(),[width,height]=dimensions();
  const [left,top]=screenPreviewRegions(width,height,currentScreen().ScreenInsets).layout;
- const inserted=applyToolbox("ImageLabel",{
+ const position=target?.position??{
   x:clamp("x",(event.clientX-rect.left)/rect.width*width-left),
   y:clamp("y",(event.clientY-rect.top)/rect.height*height-top)
- },asset);
- if(packaged&&inserted)assetLibrary.dropped(asset.id);
+ };
+ if(type===listingDragType){
+  const project=projects[current],listingId=asset.id;
+  const rows=[...toolboxResults.querySelectorAll(".ui-editor-toolbox-store-card")];
+  const row=rows.find(item=>item.dataset.listingId===listingId);
+  const status=row?.querySelector(".ui-toolbox-image-status");
+  const report=label=>{
+   toolboxStatus.textContent=tr(label);
+   if(status)status.textContent=status.title=tr(label);
+  };
+  report("Checking Roblox Image ID…");
+  try{asset=await resolveStoreImage(listingId);}
+  catch{report("Roblox Image ID lookup unavailable. Try again.");return;}
+  if(!asset){
+   report("Roblox did not provide an Image ID");
+   if(row){row.dataset.imageStatus="unavailable";row.draggable=false;}
+   return;
+  }
+  if(projects[current]!==project||previewMode)return;
+  if(toolboxListing?.storeId===listingId)toolboxListing.imageId=asset.id;
+ }
+ if(applyToolbox("ImageLabel",position,asset)&&type===libraryDragType)assetLibrary.dropped(asset.id);
 });
 let insertTarget;
 const canInsertChild=kind=>[...kinds,...Object.keys(componentSchemas)].some(child=>canParent(child,kind));
@@ -4199,28 +4240,6 @@ restoreTreeState();
 if(new URLSearchParams(location.search).get("workspace")==="1"||editorPrefs.restore&&launchSaved)launchWorkspace(true);
 placePanels(false);
 const viewportObserver=new ResizeObserver(()=>{updateZoom();placeGizmo();});viewportObserver.observe(canvasViewport);
-// Forward a wheel step at an inner scroller's edge. Leave native scrolling
-// in charge while that scroller still has room.
-workbench.addEventListener("wheel",event=>{
- if(event.defaultPrevented||!event.cancelable||event.ctrlKey||event.metaKey||event.shiftKey||
-  !event.deltaY||Math.abs(event.deltaX)>Math.abs(event.deltaY)||canvasViewport.contains(event.target))return;
- let atBoundary=false;
- for(let scroller=event.target;scroller&&scroller!==workbench;scroller=scroller.parentElement){
-  const limit=scroller.scrollHeight-scroller.clientHeight;
-  if(limit<=1)continue;
-  const style=getComputedStyle(scroller);
-  if(!["auto","scroll"].includes(style.overflowY))continue;
-  const canScroll=event.deltaY<0?scroller.scrollTop>1:scroller.scrollTop<limit-1;
-  if(canScroll){
-   if(atBoundary){
-    const unit=event.deltaMode===1?parseFloat(style.lineHeight)||16:event.deltaMode===2?scroller.clientHeight:1;
-    event.preventDefault();scroller.scrollTop+=event.deltaY*unit;
-   }
-   return;
-  }
-  atBoundary=true;
- }
-},{passive:false});
 workbench.addEventListener("contextmenu",event=>{
  if(event.defaultPrevented||event.target.closest("textarea,select,[contenteditable]:not([contenteditable=false]),input:not([type]),input:is([type=text],[type=search],[type=number],[type=url],[type=email],[type=tel],[type=password])"))return;
  event.preventDefault();

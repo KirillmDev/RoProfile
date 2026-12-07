@@ -6,6 +6,10 @@ Latest UI Editor work and pending acceptance are documented in [UI_EDITOR_2_PROG
 
 The Public Beta release integrates UI Editor 2.0 at /studio/ui-editor/. Review UI_EDITOR_2_PROGRESS.md and the two targeted Chromium suites for remaining native behavior and editor regression coverage. Verify Pages, Worker and IndexNow from their corresponding Actions runs.
 
+## Toolbox cards and scrolling — 2026-12-07
+
+The corrective hotfix is based on `3327fe9`. Toolbox uses the library grid and image drag helper. Toolbox results and actions share a native scroll surface, and Assets Library appends subsequent cards without rebuilding the scrolled grid. The same Worker route checks public decal details when a drop lacks a texture ID. Chromium smoke used real search results and a real Roblox detail response; hardware touchpad input requires a physical device.
+
 ## UI Editor Toolbox UX hotfix — 2026-12-07
 
 - Branch: `hotfix/ui-editor-toolbox-ux`, based on `557de04`. Publication follows the standard GitHub checks.

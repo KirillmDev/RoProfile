@@ -7,6 +7,17 @@ const assetId=value=>{
 };
 
 export async function creatorStoreImages(params,store=cache){
+ const listing=params.get("listingId");
+ if(listing!==null){
+  const id=assetId(listing);
+  if(!id||params.size!==1)throw new UpstreamError(400);
+  const result=await store.read("creator-store-image:v1:"+id,async()=>{
+   const data=await store.request("https://apis.roblox.com/toolbox-service/v2/assets/"+id,{method:"GET",redirect:"manual"});
+   const asset=data?.asset;
+   return {imageId:assetId(asset?.id)===id&&asset.assetTypeId===13?assetId(asset.textureId):""};
+  },{ttl:300,stale:0});
+  return result.value;
+ }
  const query=(params.get("query")??"").trim(),sort=params.get("sort")??"Relevance";
  const verified=params.get("verified")??"false",pageToken=params.get("pageToken")??"";
  if(query.length<2||query.length>80||pageToken.length>2048||

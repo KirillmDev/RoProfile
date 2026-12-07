@@ -32,3 +32,17 @@ test("creator search uses the anonymous GET contract and returns verified textur
  ],next:"next"});
  await assert.rejects(creatorStoreImages(new URLSearchParams("query=frame&sort=Other"),store),{status:400});
 });
+
+test("listing lookup returns only the matching decal's verified Image ID",async()=>{
+ const params=new URLSearchParams("listingId=123");
+ const run=asset=>creatorStoreImages(params,{
+  read:async(key,load)=>({value:await load()}),
+  request:async url=>{
+   assert.equal(url,"https://apis.roblox.com/toolbox-service/v2/assets/123");
+   return {asset};
+  }
+ });
+ assert.deepEqual(await run({id:123,assetTypeId:13,textureId:456}),{imageId:"456"});
+ assert.deepEqual(await run({id:124,assetTypeId:13,textureId:456}),{imageId:""});
+ assert.deepEqual(await run({id:123,assetTypeId:13,textureId:0}),{imageId:""});
+});
