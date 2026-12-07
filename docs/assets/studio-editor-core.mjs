@@ -11,7 +11,8 @@ export const scrollEnums=[
 ];
 export const scrollImages=[["TopImage","scrollTopImage"],["MidImage","scrollMidImage"],["BottomImage","scrollBottomImage"]];
 export const kinds=["Frame","CanvasGroup","TextLabel","TextButton","TextBox","ImageLabel","ImageButton","ScrollingFrame","ViewportFrame","VideoFrame"];
-export const canContain=kind=>["Frame","ScrollingFrame","CanvasGroup"].includes(kind);
+// ViewportFrame does not render nested GuiObjects in Roblox.
+export const canContain=kind=>kinds.includes(kind)&&kind!=="ViewportFrame";
 export const isText=kind=>["TextLabel","TextButton","TextBox"].includes(kind);
 export const isImage=kind=>["ImageLabel","ImageButton"].includes(kind);
 export const fonts=["SourceSans","SourceSansBold","Gotham","GothamBold","Arial","Code"];
@@ -53,8 +54,9 @@ export function remapNavigation(node,resolve){
 }
 
 export function makeNode(id,kind,parent){
- return {id,kind,parent,...Object.fromEntries(navigationLinks.map(key=>[key,null])),name:kind+" "+id,x:24,y:24,width:canContain(kind)?320:180,height:canContain(kind)?220:48,
-  radius:kind==="ScrollingFrame"?0:12,color:canContain(kind)?"#233557":"#4569d8",textColor:"#ffffff",text:canContain(kind)?"":kind,textSize:18,xScale:0,yScale:0,widthScale:0,heightScale:0,anchorX:0,anchorY:0,rotation:0,zIndex:Math.min(id,100),
+ const containerDefaults=["Frame","ScrollingFrame","CanvasGroup"].includes(kind);
+ return {id,kind,parent,...Object.fromEntries(navigationLinks.map(key=>[key,null])),name:kind+" "+id,x:24,y:24,width:containerDefaults?320:180,height:containerDefaults?220:48,
+  radius:kind==="ScrollingFrame"?0:12,color:containerDefaults?"#233557":"#4569d8",textColor:"#ffffff",text:containerDefaults?"":kind,textSize:18,xScale:0,yScale:0,widthScale:0,heightScale:0,anchorX:0,anchorY:0,rotation:0,zIndex:Math.min(id,100),
   transparency:0,textTransparency:0,textStrokeTransparency:1,textStrokeColor:"#000000",maxVisibleGraphemes:-1,autoButtonColor:true,richText:false,imageTransparency:0,visible:true,clip:false,wrapped:true,
   horizontal:"Center",vertical:"Center",font:"SourceSans",fontFamily:"",fontWeight:"Regular",fontStyle:"Normal",
   automaticSize:"None",strokeEnabled:true,flexEnabled:false,flexMode:"None",flexGrow:1,flexShrink:1,flexAlignment:"Automatic",paddingLeftScale:0,paddingRightScale:0,paddingTopScale:0,paddingBottomScale:0,uiScale:1,paddingLeft:0,paddingRight:0,paddingTop:0,paddingBottom:0,layout:null,listLayout:"None",listGap:0,placeholder:"",placeholderColor:"#b2b2b2",clearText:true,multiLine:false,textEditable:true,groupColor:"#ffffff",groupTransparency:0,
@@ -84,7 +86,7 @@ export function restoreNodes(raw,{detached=false}={}){
   const node=makeNode(entry.id,entry.kind,entry.parent);
   for(const key of Object.keys(node))if(Object.hasOwn(entry,key))node[key]=entry[key];
   if(!node||!Number.isSafeInteger(node.id)||node.id<1||node.id>1e6||known.has(node.id)||!kinds.includes(node.kind))return null;
-  if(node.parent!==null&&!canContain(known.get(node.parent)?.kind))return null;
+  if(!canParent(node.kind,node.parent===null?null:known.get(node.parent)?.kind))return null;
   if(Object.keys(bounds).some(key=>!Number.isFinite(node[key])||clamp(key,node[key])!==node[key]))return null;
   if(![node.color,node.scrollBarColor,node.textColor,node.textStrokeColor,node.strokeColor,node.borderColor,node.placeholderColor,node.groupColor,node.imageColor,node.gradientStart,node.gradientMid,node.gradientEnd].every(value=>typeof value==="string"&&/^#[0-9a-f]{6}$/i.test(value))||typeof node.text!=="string"||node.text.length>120)return null;
   if(typeof node.name!=="string"||!node.name.trim()||node.name.length>80||typeof node.placeholder!=="string"||node.placeholder.length>120||![node.image,node.hoverImage,node.pressedImage,node.video,...scrollImages.map(([,key])=>node[key])].every(value=>typeof value==="string"&&/^\d{0,18}$/.test(value)))return null;
@@ -166,7 +168,7 @@ export const componentSchemas={
 export const isComponent=kind=>Object.hasOwn(componentSchemas,kind);
 export const guiCount=nodes=>nodes.reduce((count,node)=>count+Number(!isComponent(node.kind)),0);
 export function canParent(kind,parent,detached=false){
- if(!isComponent(kind))return parent===null||canContain(parent);
+ if(!isComponent(kind))return kinds.includes(kind)&&(parent===null||canContain(parent));
  if(parent===null)return detached||Object.hasOwn(layoutSchemas,kind)||kind==="UIPadding";
  if(parent==="UIStroke")return kind==="UIGradient";
  if(kind==="UITextSizeConstraint")return isText(parent);

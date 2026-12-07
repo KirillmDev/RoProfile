@@ -496,7 +496,7 @@ try{
   const key="roprofile.ui-editor.projects.v2";
   const nodes=[
    {...makeNode(101,"Frame",null),x:50,y:50,rotation:17,clip:true},
-   {...makeNode(102,"CanvasGroup",101),x:60,y:40,width:160,height:100,rotation:-28,anchorX:.25,anchorY:.5},
+   {...makeNode(102,"ImageButton",101),x:60,y:40,width:160,height:100,rotation:-28,anchorX:.25,anchorY:.5},
    makeComponent(103,"UIScale",102,{Scale:1.25})
   ];
   localStorage.setItem(key,JSON.stringify({current:0,projects:[{name:"Nested transform regression",nodes}]}));
@@ -523,6 +523,15 @@ try{
  });
  assert.equal(inserted.parent,102);
  assert.ok(Math.abs(inserted.x-80)<=1&&Math.abs(inserted.y-50)<=1,"DragEvent rounds client coordinates to CSS pixels");
+ await menu("Insert","Object templates");
+ const nestedTemplate=dialog("Object templates").locator(".ui-editor-template-cards button").first();
+ const templateTransfer=await page.evaluateHandle(()=>new DataTransfer());
+ await nestedTemplate.dispatchEvent("dragstart",{dataTransfer:templateTransfer});
+ await transformed.dispatchEvent("drop",{dataTransfer:templateTransfer,clientX:a.x+a.width/2,clientY:a.y+a.height/2});
+ const directChildren=await page.evaluate(()=>JSON.parse(localStorage.getItem("roprofile.ui-editor.projects.v2"))
+  .projects[0].nodes.filter(node=>node.parent===102&&!node.props&&node.image!=="129881610753906").length);
+ assert.equal(directChildren,1,"Canvas drop nests the template in the ImageButton");
+ await close("Object templates");
  await row(102).click();
  const anchorMarker=page.locator(".ui-editor-anchor-marker");
  await anchorMarker.waitFor();
