@@ -176,3 +176,7 @@ The candidate starts at `f38bc55` on `feat/editor-post-release`. The three workf
 ### Follow-up candidate
 
 PR #63 uses `feat/editor-post-release`. GitHub commit `b662858` has the same tree as local `ad12f58`. The follow-up adds component mixed values, ImageButton image states, UIStroke joins, shared modal styling and the Chromium window matrix. Website Audit on `b662858` passed the editor suites and timed out on the footer status smoke test. The updated smoke test clears that scenario's session cache before verifying fetch, cached navigation and stale handling.
+
+### User acceptance polish for PR #63
+
+The user confirmed Canvas movement, AnchorPoint, object dimensions and project rename in the preceding RC. This follow-up anchors resize targets to the outside of floating dialogs, centers Explorer's Add Child icon and distinguishes Roblox resources from the Asset Library. What's New displays the localized candidate on loopback and keeps the published release history. Production release requires explicit approval.

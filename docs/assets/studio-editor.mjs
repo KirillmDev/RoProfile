@@ -1,5 +1,5 @@
 import {openLayoutSettings} from "./studio-editor-layout-settings.mjs?v=5";
-import {createEditorNotices} from "./studio-editor-notices.mjs?v=2";
+import {createEditorNotices} from "./studio-editor-notices.mjs?v=3";
 import {createEditorControls} from "./studio-editor-controls.mjs?v=1";
 import {createAssetLibrary,loadEditorLibrary,packagedImage} from "./studio-editor-library.mjs?v=5";
 import {parseImageAsset,thumbnailLoader,readAssetCatalog,imageApiOrigin} from "./studio-editor-images.mjs?v=3";
@@ -11,7 +11,7 @@ import {builtinTemplates} from "./studio-editor-templates.mjs?v=17";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=18";
-import {tr as translate} from "./locales.mjs?v=2.4.69";
+import {tr as translate} from "./locales.mjs?v=2.4.70";
 import {scrollEnums,scrollImages,navigationLinks,remapNavigation,automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=21";
 
 const $=selector=>document.querySelector(selector);
@@ -2143,10 +2143,18 @@ function showPanel(dialog,title,focus){
   };
   dialog.classList.add("ui-editor-panel-resizable");
   dialog.style.setProperty("--panel-min-width",(["asset-library","devices","editor-settings"].includes(title)?360:260)+"px");
+  const resizeFrame=document.createElement("div");
+  resizeFrame.className="ui-editor-window-resize-frame";resizeFrame.setAttribute("aria-hidden","true");
+  dialog.append(resizeFrame);
+  new ResizeObserver(([entry])=>{
+   const {inlineSize,blockSize}=entry.borderBoxSize[0];
+   resizeFrame.style.width=inlineSize+"px";
+   resizeFrame.style.height=blockSize+"px";
+  }).observe(dialog,{box:"border-box"});
   for(const edge of ["n","ne","e","se","s","sw","w","nw"]){
    const handle=document.createElement("span");
    handle.className="ui-editor-window-grip";handle.dataset.edge=edge;handle.setAttribute("aria-hidden","true");
-   dialog.append(handle);
+   resizeFrame.append(handle);
    let resize;
    handle.onpointerdown=event=>{
     if(event.button!==0||restoreBox)return;
@@ -3615,8 +3623,8 @@ const toolbarGroups=[
   toolbarButton(action("Responsive UI Toolkit","EditorResponsive",()=>showPanel(toolkitDialog,"responsive")),"Responsive","Adjust layout and compare device previews.")
  ),
  toolbarGroup(
-  toolbarButton(action("RoProfile Assets Library","Layers",openAssetLibrary),"Assets","Browse packaged UI artwork."),
-  toolbarButton(action("Roblox Toolbox","Image",openImageToolbox),"Toolbox","Find Roblox images and insert them into the project."),
+  toolbarButton(action("RoProfile Assets Library","Package",openAssetLibrary),"Asset Library","Browse packaged UI artwork."),
+  toolbarButton(action("Roblox Toolbox","Image",openImageToolbox),"Roblox resources","Find Roblox images and insert them into the project."),
   toolbarButton(action("Object templates","EditorTemplates",openTemplates),"Templates","Browse and reuse object templates."),
   toolbarButton(action("UI Explorer","Layers",()=>togglePanel("hideExplorer")),"Explorer","Show or hide the object tree."),
   toolbarButton(action("Properties","List",()=>togglePanel("hideProperties")),"Properties","Show or hide selected object properties."),

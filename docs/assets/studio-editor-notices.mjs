@@ -29,8 +29,11 @@ export function createEditorNotices({workbench,locale,tr,action,control,addIcon,
   if(automatic)for(const type of ["pointerdown","keydown","wheel"])document.addEventListener(type,mark,true);
   const data=await catalog;
   if(automatic)for(const type of ["pointerdown","keydown","wheel"])document.removeEventListener(type,mark,true);
-  const releases=(data?.releases??[]).filter(item=>item.status==="published"&&item.date<=new Date().toISOString().slice(0,10)&&item.locales[locale])
-   .sort((a,b)=>b.date.localeCompare(a.date));
+  const localPreview=["localhost","127.0.0.1","[::1]"].includes(location.hostname);
+  const today=new Date().toISOString().slice(0,10);
+  const releases=(data?.releases??[]).filter(item=>item.locales[locale]&&(
+   item.status==="published"&&item.date<=today||localPreview&&item.status==="candidate"))
+   .sort((a,b)=>Number(b.status==="candidate")-Number(a.status==="candidate")||(b.date??"").localeCompare(a.date??""));
   const release=releases[0];
   if(automatic&&(!release?.announce||interrupted||ticket!==entry||!workbench.classList.contains("is-launched")||
    workbench.querySelector("dialog[open]")||release.id===(seenRelease??get(releaseKey))))return;
@@ -58,7 +61,7 @@ export function createEditorNotices({workbench,locale,tr,action,control,addIcon,
     choose.value=item.id;choose.onchange=()=>{render(releases.find(candidate=>candidate.id===choose.value));body.querySelector("select").focus();};
     body.append(row);
    }
-   add("p",item.version+" · "+date.format(new Date(item.date+"T00:00:00Z"))).className="ui-editor-news-meta";
+   add("p",item.date?item.version+" · "+date.format(new Date(item.date+"T00:00:00Z")):item.version).className="ui-editor-news-meta";
    add("h3",copy.title);add("p",copy.description);
    for(const [key,icon] of [["features","Layers"],["improvements","Settings"],["fixes","Check"]]){
     for(const line of copy[key]??[]){const row=add("p",line);row.className="ui-editor-news-point";addIcon(row,icon);}

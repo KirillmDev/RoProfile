@@ -1,4 +1,8 @@
 {
+  "Pinned resize grips to floating window corners, centered the Explorer add-child icon, and distinguished Roblox resources from the Asset Library.": {
+    "ru": "Закреплены маркеры изменения размера в углах окон, отцентрирован плюс в Проводнике, а библиотека отделена от ресурсов Roblox.",
+    "uk": "Маркери зміни розміру закріплено в кутах вікон, плюс у Провіднику відцентровано, а бібліотека відрізняється від ресурсів Roblox."
+  },
   "RoProfile UI Editor 2.0 — Post-release refinement RC": {
     "ru": "RoProfile UI Editor 2.0 — Доработки редактора, кандидат в релиз",
     "uk": "RoProfile UI Editor 2.0 — Доробки редактора, кандидат на випуск"

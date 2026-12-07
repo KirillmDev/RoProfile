@@ -36,7 +36,7 @@ try{
    await page.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
    await page.addInitScript(theme=>{
     localStorage.setItem("roprofile.appearance.v1",JSON.stringify({theme}));
-    localStorage.setItem("roprofile.editor.release.seen","workspace-assets");
+    localStorage.setItem("roprofile.editor.release.seen","post-release-refinement");
     localStorage.setItem("roprofile.editor.mobile.dismissed","1");
     localStorage.setItem("roprofile.ui-editor.projects.v2",JSON.stringify({current:0,projects:[{name:"Window QA",nodes:[
      {id:1,kind:"TextLabel",parent:null,name:"Window QA text",text:"Sample"},
@@ -67,14 +67,48 @@ try{
     const box=await window.boundingBox();
     assert.ok(box&&box.x>=-1&&box.y>=-1&&box.x+box.width<=width+1&&box.y+box.height<=height+1,
      `${id} ${name} bounds ${JSON.stringify(box)}`);
+    if(await window.evaluate(el=>el.matches(".ui-editor-floating:not(:modal)"))){
+     const grip=window.locator('.ui-editor-window-grip[data-edge="se"]');
+     await grip.waitFor();
+     const aligned=()=>window.evaluate(el=>{
+      const grip=el.querySelector('[data-edge="se"]'),corner=grip.getBoundingClientRect(),outer=el.getBoundingClientRect();
+      return Math.abs(corner.right-outer.right)<1&&Math.abs(corner.bottom-outer.bottom)<1&&
+       document.elementFromPoint(corner.right-5,corner.bottom-5)===grip;
+     });
+     assert.ok(await aligned(),`${id} ${name} outer resize grip`);
+     await window.evaluate(el=>{el.scrollTop=el.scrollHeight;});
+     assert.ok(await aligned(),`${id} ${name} resize grip after scrolling`);
+     await window.evaluate(el=>{el.scrollTop=0;});
+    }
     const dismiss=button(closeName,window);
     assert.ok(await dismiss.isVisible(),`${id} ${name} missing ${closeName}`);
     if(capture&&[390,1366].includes(width))await window.screenshot({path:resolve(output,`${id}-${name.replaceAll(/[^a-z0-9]+/gi,"-")}.png`),animations:"disabled"});
     if(close){await dismiss.click();await window.waitFor({state:"hidden"});}
    }
    assert.equal(await page.locator("html").getAttribute("data-theme"),theme);
+   const plus=button("Insert child object",workspace.locator('#ui-editor-tree [data-node="1"]').locator(".."));
+   const [dX,dY]=await plus.evaluate(el=>{
+    const a=el.getBoundingClientRect(),b=el.querySelector(".rp-tool-icon").getBoundingClientRect();
+    return [a.x+a.width/2-b.x-b.width/2,a.y+a.height/2-b.y-b.height/2];
+   });
+   assert.ok(Math.abs(dX)<.6&&Math.abs(dY)<.6,`${id} plus icon offset: ${dX}, ${dY}`);
+   const bar=workspace.locator(".ui-editor-toolbar");
+   for(const [name,caption] of [["RoProfile Assets Library","Asset Library"],["Roblox Toolbox","Roblox resources"]]){
+    const copy=bar.locator("button").filter({has:page.locator(".ui-editor-action-label",{hasText:label(caption)})});
+    assert.equal(await copy.getAttribute("aria-label"),label(name));
+   }
    await menu("Help","Editor settings");
    await check("Editor settings",{close:false});
+   if(id==="en-dark-1366"){
+    const settings=panel("Editor settings"),before=await settings.boundingBox();
+    const grip=await settings.locator('[data-edge="se"]').boundingBox();
+    await page.mouse.move(grip.x+grip.width-5,grip.y+grip.height-5);
+    await page.mouse.down();
+    await page.mouse.move(grip.x+grip.width-37,grip.y+grip.height-5,{steps:5});
+    await page.mouse.up();
+    const after=await settings.boundingBox();
+    assert.ok(Math.abs(before.width-after.width-32)<2,"Outer corner resizes the dialog");
+   }
    if(locale!=="en")assert.ok(await panel("Editor settings").getByLabel(label("Density"),{exact:true}).isVisible());
    await button("Toolbar",panel("Editor settings")).click();
    await button("Customize Toolbar",panel("Editor settings")).click();

@@ -2,6 +2,54 @@
   "schemaVersion": 1,
   "releases": [
     {
+      "id": "post-release-refinement",
+      "version": "2.0 Public Beta · RC",
+      "status": "candidate",
+      "announce": true,
+      "changelog": "/changelog/#roprofile-ui-editor-2-0-post-release-refinement-rc",
+      "locales": {
+        "en": {
+          "title": "Editor workspace refinements",
+          "description": "Customize the workspace and edit Roblox GUI components with more precision.",
+          "features": [
+            "Reorder or hide Toolbar and Properties controls, add custom property categories, and edit matching components together with one Undo."
+          ],
+          "improvements": [
+            "Use persistent Canvas guides and separate AnchorPoint, size and distance overlays. Export more Roblox properties for scrolling frames, image buttons and strokes."
+          ],
+          "fixes": [
+            "Floating window resize grips stay in the outer corner. Explorer’s Add Child button is centered, and the Toolbar distinguishes Roblox resources from the Asset Library."
+          ]
+        },
+        "ru": {
+          "title": "Доработки редактора интерфейса",
+          "description": "Настраивайте рабочее пространство и точнее редактируйте компоненты интерфейса Roblox.",
+          "features": [
+            "Меняйте порядок и видимость команд и свойств, создавайте свои категории и редактируйте компоненты одного класса с общей отменой."
+          ],
+          "improvements": [
+            "Используйте сохраняемые направляющие и отдельные индикаторы AnchorPoint, размеров и расстояний. Экспортируйте больше свойств прокрутки, кнопок с изображениями и обводок."
+          ],
+          "fixes": [
+            "Маркеры изменения размера закреплены во внешнем углу окон. Плюс в Проводнике центрирован, а на панели инструментов библиотека отделена от ресурсов Roblox."
+          ]
+        },
+        "uk": {
+          "title": "Доробки редактора інтерфейсу",
+          "description": "Налаштовуйте робочий простір і точніше редагуйте компоненти інтерфейсу Roblox.",
+          "features": [
+            "Змінюйте порядок і видимість команд та властивостей, створюйте власні категорії й редагуйте компоненти одного класу зі спільним скасуванням."
+          ],
+          "improvements": [
+            "Використовуйте збережувані напрямні й окремі індикатори AnchorPoint, розмірів і відстаней. Експортуйте більше властивостей прокручування, кнопок із зображеннями та обведень."
+          ],
+          "fixes": [
+            "Маркери зміни розміру закріплено в зовнішньому куті вікон. Плюс у Провіднику відцентровано, а на панелі інструментів бібліотека відрізняється від ресурсів Roblox."
+          ]
+        }
+      }
+    },
+    {
       "id": "workspace-assets",
       "version": "2.0 Public Beta",
       "status": "published",

@@ -54,3 +54,9 @@ Chromium covers batch component editing, undo, independent Canvas overlays, Imag
 ## Final candidate scope
 
 See [CHANGELOG.md](CHANGELOG.md) for the complete PR #63 release notes. The native pass covers UIStroke, text, Safe Insets, ScrollingFrame inset, side and textures, and real Roblox asset states. Full ViewportFrame rendering and VideoFrame playback are deferred.
+
+## User acceptance follow-up
+
+In the local preview, Help → What's New opens the PR #63 candidate in the workspace language. Release History also contains the December 6 published update. On public hosts only published entries are eligible.
+
+On desktop, scroll a floating tool and drag its diagonal bottom-right grip. The marker should remain in the window corner. On small touch layouts, tools open as dialogs. In Explorer, hover an editable row to check the centered Add Child icon. The toolbar uses a package icon for the Asset Library and an image icon for Roblox resources.

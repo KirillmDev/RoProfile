@@ -2242,3 +2242,6 @@ Object.assign(dictionaries.uk,{
 });
 Object.assign(dictionaries.ru,{"Selection navigation":"Навигация по выделению","Delete selected element":"Удалить выделенный объект","Export Luau":"Экспорт Luau","Canvas":"Холст"});
 Object.assign(dictionaries.uk,{"Selection navigation":"Навігація між вибраними об’єктами","Delete selected element":"Видалити вибраний об’єкт","Export Luau":"Експорт Luau","Canvas":"Полотно"});
+
+Object.assign(dictionaries.ru,{"Asset Library":"Библиотека","Roblox resources":"Ресурсы Roblox"});
+Object.assign(dictionaries.uk,{"Asset Library":"Бібліотека","Roblox resources":"Ресурси Roblox"});

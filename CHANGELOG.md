@@ -7,6 +7,7 @@
 - Unified headers and actions across editor windows, corrected window bounds and reset behavior, and restored Explorer focus after tree updates.
 - Added persistent canvas guides, independent measurement overlays, and more accurate transformed AnchorPoint indicators.
 - Expanded Roblox interchange for text, directional selection, image button states, scrolling, stroke joins, button modality and video asset settings.
+- Pinned resize grips to floating window corners, centered the Explorer add-child icon, and distinguished Roblox resources from the Asset Library.
 
 ## RoProfile UI Editor 2.0 — Workspace & Assets Library — 2026-12-06
 - Browse 394 Kenney UI assets, including color variants.

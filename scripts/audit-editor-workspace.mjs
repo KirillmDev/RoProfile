@@ -21,7 +21,7 @@ try{
  const context=await browser.newContext({viewport:{width:1366,height:768}});
  await context.route("**/*",route=>new URL(route.request().url()).origin===origin?route.continue():route.abort());
  const page=await context.newPage();
- await page.addInitScript(()=>localStorage.setItem("roprofile.editor.release.seen","workspace-assets"));
+ await page.addInitScript(()=>localStorage.setItem("roprofile.editor.release.seen","post-release-refinement"));
  page.setDefaultTimeout(8500);
  const errors=[];page.on("pageerror",error=>errors.push(error.message));
  const button=(name,scope=page)=>scope.getByRole("button",{name,exact:true});
@@ -610,31 +610,30 @@ try{
  await capture("RoProfile-NextSelection-Preview");
  await menu("View","Preview mode");
  await menu("Help","What's New");
- await dialog("What's New").getByText("Workspace & Assets Library",{exact:true}).waitFor();
+ await dialog("What's New").getByRole("heading",{name:"Editor workspace refinements",exact:true}).waitFor();
+ const history=dialog("What's New").getByRole("combobox",{name:"Release history"});
+ await history.selectOption("workspace-assets");
+ await dialog("What's New").getByRole("heading",{name:"Workspace & Assets Library",exact:true}).waitFor();
+ await history.selectOption("post-release-refinement");
+ await dialog("What's New").getByRole("heading",{name:"Editor workspace refinements",exact:true}).waitFor();
  await close("What's New");
  for(const [prefix,help,label,title] of [
-  ["","Help","What's New","Workspace & Assets Library"],
-  ["/ru","Помощь","Что нового","Рабочее пространство и библиотека ресурсов"],
-  ["/uk","Довідка","Що нового","Робочий простір і бібліотека ресурсів"]
+  ["","Help","What's New","Editor workspace refinements"],
+  ["/ru","Помощь","Что нового","Доработки редактора интерфейса"],
+  ["/uk","Довідка","Що нового","Доробки редактора інтерфейсу"]
  ]){
   await page.goto(origin+prefix+"/studio/ui-editor/?workspace=1");
   const helpMenu=page.locator(".ui-editor-menus details").last();
   await helpMenu.locator("summary").click();
   await page.evaluate(lang=>{document.documentElement.lang=lang;} ,prefix==="/ru"?"en":"ru");
   await button(label,helpMenu).click();
-  await dialog(label).getByText(title,{exact:true}).waitFor();
+  await dialog(label).getByRole("heading",{name:title,exact:true}).waitFor();
   await capture("RoProfile-Whats-New-"+(prefix.slice(1)||"en"));
   await page.keyboard.press("Escape");
  }
  const phone=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try{
   const mobile=await phone.newPage();
-  await mobile.route("**/assets/editor-releases.json",async route=>{
-   const response=await route.fetch();
-   const data=await response.json();
-   Object.assign(data.releases[0],{status:"published",date:"2026-01-01"});
-   await route.fulfill({json:data});
-  });
   await mobile.goto(origin+"/studio/ui-editor/?workspace=1");
   const warning=mobile.getByRole("dialog",{name:"Best experienced on desktop"});
   await warning.getByRole("checkbox").check();
@@ -642,7 +641,7 @@ try{
   assert.equal(await mobile.getByRole("dialog",{name:"What's New"}).count(),0);
   await warning.getByRole("button",{name:"Continue anyway"}).click();
   const news=mobile.getByRole("dialog",{name:"What's New"});
-  await news.getByText("Workspace & Assets Library",{exact:true}).waitFor();
+  await news.getByRole("heading",{name:"Editor workspace refinements",exact:true}).waitFor();
   await news.getByRole("button",{name:"Start creating",exact:true}).click();
   await mobile.reload();
   await mobile.locator(".is-launched .ui-editor-toolbar").waitFor();
