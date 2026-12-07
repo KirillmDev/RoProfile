@@ -49,10 +49,9 @@ try{
    const button=(name,scope=workspace)=>scope.getByRole("button",{name:label(name),exact:true});
    const panel=name=>workspace.getByRole("dialog",{name:label(name),exact:true});
    async function menu(name,command){
-    const menuTitle=label("Editor "+name);
-    const summary=workspace.locator(".ui-editor-menus>details>summary").filter({
-     hasText:menuTitle==="Editor "+name?name:menuTitle
-    });
+    const localized=label("Editor "+name);
+    const title=localized==="Editor "+name?name:localized;
+    const summary=workspace.getByText(title,{exact:true}).and(workspace.locator(".ui-editor-menus>details>summary"));
     await summary.click();
     await button(command,summary.locator("..")).click();
    }

@@ -534,10 +534,12 @@ try{
   return Math.hypot(marker.x+marker.width/2-expected.x,marker.y+marker.height/2-expected.y);
  });
  assert.ok(anchorError<2,`AnchorPoint error: ${anchorError}px`);
+ await row(101).click();
  const overlayExport=await code();
  await button("Editor settings").click();await button("Canvas",settings).click();
  const sizeOverlay=page.locator(".ui-editor-measure-size");
  const distanceOverlay=page.locator(".ui-editor-measure-distance");
+ await settings.getByLabel("Show Distance Indicators").check();
  await settings.getByLabel("Show AnchorPoint Indicator").uncheck();
  assert.equal(await anchorMarker.count(),0);
  await sizeOverlay.waitFor();
@@ -552,6 +554,7 @@ try{
  await settings.getByLabel("Show Distance Indicators").check();
  await close("Editor settings");
  assert.equal(await code(),overlayExport);
+ await row(102).click();
  await menu("View","Preview mode");
  await anchorMarker.waitFor({state:"detached"});
  assert.equal(await page.locator(".ui-editor-measurements").count(),0);
