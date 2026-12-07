@@ -1,5 +1,5 @@
 import {layoutSchemas,nodeLayout,normalizeLayout} from "./studio-editor-layouts.mjs?v=5";
-import {navigationLinks,remapNavigation,automaticSizes,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,fileLimit,capacityError,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp,isComponent,componentSchemas,makeComponent,canParent,guiCount} from "./studio-editor-core.mjs?v=19";
+import {navigationLinks,remapNavigation,automaticSizes,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,fileLimit,capacityError,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp,isComponent,componentSchemas,makeComponent,canParent,guiCount} from "./studio-editor-core.mjs?v=20";
 
 const escapeXml=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"})[char]);
 const tag=(name,value)=>`<${name}>${value}</${name}>`;
@@ -34,7 +34,7 @@ const tokens=[
 ];
 function fields(kind){
  return [...common,...(isText(kind)?textFields:[]),...(isImage(kind)?imageFields:[]),
-  ...(["TextButton","ImageButton"].includes(kind)?[["bool","AutoButtonColor","autoButtonColor"]]:[]),...(kind==="TextBox"?textBox:[]),...(kind==="CanvasGroup"?group:[]),...(kind==="ScrollingFrame"?scrollFields:[])];
+  ...(["TextButton","ImageButton"].includes(kind)?[["bool","AutoButtonColor","autoButtonColor"]]:[]),...(kind==="ImageButton"?[["Content","HoverImage","hoverImage"],["Content","PressedImage","pressedImage"]]:[]),...(kind==="TextBox"?textBox:[]),...(kind==="CanvasGroup"?group:[]),...(kind==="ScrollingFrame"?scrollFields:[])];
 }
 function enumFields(kind){
  return tokens.filter(([name])=>name==="BorderMode"||name==="AutomaticSize"||(["AutomaticCanvasSize","ScrollingDirection"].includes(name)?kind==="ScrollingFrame":["ScaleType","ResampleMode"].includes(name)?isImage(kind):isText(kind)));

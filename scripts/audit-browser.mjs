@@ -245,6 +245,7 @@ return route.fulfill({status:200,headers,json})}return route.abort()});
  assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=document.documentElement.clientWidth+2));
  await page.screenshot({path:resolve(out,"navigation-mobile.png"),fullPage:true,animations:"disabled"});
  await page.keyboard.press("Escape");assert.equal(await page.locator("#rp-tool-palette").evaluate(e=>e.open),false);
+ await page.evaluate(()=>sessionStorage.removeItem("roprofile.status-summary.v1"));
  await ready("/");await page.locator('.rp-footer-status[data-state="operational"]').waitFor();const beforeStatus=statusCalls;
  await ready("/catalog/");await page.locator('.rp-footer-status[data-state="operational"]').waitFor();assert.equal(statusCalls,beforeStatus);
  await page.evaluate(()=>sessionStorage.setItem("roprofile.status-summary.v1",JSON.stringify({fetchedAt:Date.now(),data:{state:"operational",checkedAt:Date.now()-901000}})));

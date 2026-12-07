@@ -534,6 +534,24 @@ try{
   return Math.hypot(marker.x+marker.width/2-expected.x,marker.y+marker.height/2-expected.y);
  });
  assert.ok(anchorError<2,`AnchorPoint error: ${anchorError}px`);
+ const overlayExport=await code();
+ await button("Editor settings").click();await button("Canvas",settings).click();
+ const sizeOverlay=page.locator(".ui-editor-measure-size");
+ const distanceOverlay=page.locator(".ui-editor-measure-distance");
+ await settings.getByLabel("Show AnchorPoint Indicator").uncheck();
+ assert.equal(await anchorMarker.count(),0);
+ await sizeOverlay.waitFor();
+ await settings.getByLabel("Show AnchorPoint Indicator").check();
+ await settings.getByLabel("Show Object Dimensions").uncheck();
+ assert.equal(await sizeOverlay.count(),0);
+ assert.ok(await distanceOverlay.count()>0);
+ await settings.getByLabel("Show Object Dimensions").check();
+ await settings.getByLabel("Show Distance Indicators").uncheck();
+ assert.equal(await distanceOverlay.count(),0);
+ await sizeOverlay.waitFor();
+ await settings.getByLabel("Show Distance Indicators").check();
+ await close("Editor settings");
+ assert.equal(await code(),overlayExport);
  await menu("View","Preview mode");
  await anchorMarker.waitFor({state:"detached"});
  assert.equal(await page.locator(".ui-editor-measurements").count(),0);
@@ -634,3 +652,6 @@ try{
  await browser?.close();
  server.kill();
 }
+
+// Run the cross-locale window matrix in the existing CI workspace job.
+if(process.env.CI==="true")await import("./audit-editor-windows.mjs");

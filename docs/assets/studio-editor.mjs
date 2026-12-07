@@ -1,18 +1,18 @@
-import {openLayoutSettings} from "./studio-editor-layout-settings.mjs?v=4";
+import {openLayoutSettings} from "./studio-editor-layout-settings.mjs?v=5";
 import {createEditorNotices} from "./studio-editor-notices.mjs?v=2";
 import {createEditorControls} from "./studio-editor-controls.mjs?v=1";
 import {createAssetLibrary,loadEditorLibrary,packagedImage} from "./studio-editor-library.mjs?v=5";
 import {parseImageAsset,thumbnailLoader,readAssetCatalog,imageApiOrigin} from "./studio-editor-images.mjs?v=3";
 import {layoutSchemas,nodeLayout,layoutBoxes} from "./studio-editor-layouts.mjs?v=5";
-import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=14";
-import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment,screenPreviewRegions} from "./studio-editor-geometry.mjs?v=15";
-import {createSequenceEditor,reverseSequence} from "./studio-editor-sequence.mjs?v=14";
-import {builtinTemplates} from "./studio-editor-templates.mjs?v=15";
+import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=15";
+import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment,screenPreviewRegions} from "./studio-editor-geometry.mjs?v=16";
+import {createSequenceEditor,reverseSequence} from "./studio-editor-sequence.mjs?v=15";
+import {builtinTemplates} from "./studio-editor-templates.mjs?v=16";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
-import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=16";
+import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=17";
 import {tr as translate} from "./locales.mjs?v=2.4.68";
-import {navigationLinks,remapNavigation,automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=19";
+import {navigationLinks,remapNavigation,automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=20";
 
 const $=selector=>document.querySelector(selector);
 const editorLocale=location.pathname.startsWith("/ru/")?"ru":location.pathname.startsWith("/uk/")?"uk":"en";
@@ -80,7 +80,7 @@ const [typography]=section("Typography", [["font","Font","select",fonts],["horiz
 const [buttonSettings]=section("Button behavior",[["autoButtonColor","AutoButtonColor","checkbox"]]);
 const [textBoxSettings,[placeholder]]=section("Text input",[["placeholder","Placeholder text","text"],["placeholderColor","Placeholder color","color"],["clearText","Clear on focus","checkbox"],["multiLine","Multiline","checkbox"],["textEditable","Text editable","checkbox"]]);
 placeholder.maxLength=120;
-const [imageSettings,[image]]=section("Image", [["image","Image asset ID","text"],["imageTransparency","Image transparency","number"],["imageColor","Image tint","color"],["scaleType","Scale type","select",["Stretch","Slice","Tile","Fit","Crop"]],["resampleMode","ResampleMode","select",["Default","Pixelated"]],["rectOffsetX","ImageRectOffset X","number"],["rectOffsetY","ImageRectOffset Y","number"],["rectSizeX","ImageRectSize X","number"],["rectSizeY","ImageRectSize Y","number"],["sliceLeft","SliceCenter Min X","number"],["sliceTop","SliceCenter Min Y","number"],["sliceRight","SliceCenter Max X","number"],["sliceBottom","SliceCenter Max Y","number"],["tileOffsetX","TileSize X Offset","number"],["tileOffsetY","TileSize Y Offset","number"],["tileScaleX","TileSize X Scale","number"],["tileScaleY","TileSize Y Scale","number"],["sliceScale","SliceScale","number"]]);
+const [imageSettings,[image]]=section("Image", [["image","Image asset ID","text"],["hoverImage","HoverImage","text"],["pressedImage","PressedImage","text"],["imageTransparency","Image transparency","number"],["imageColor","Image tint","color"],["scaleType","Scale type","select",["Stretch","Slice","Tile","Fit","Crop"]],["resampleMode","ResampleMode","select",["Default","Pixelated"]],["rectOffsetX","ImageRectOffset X","number"],["rectOffsetY","ImageRectOffset Y","number"],["rectSizeX","ImageRectSize X","number"],["rectSizeY","ImageRectSize Y","number"],["sliceLeft","SliceCenter Min X","number"],["sliceTop","SliceCenter Min Y","number"],["sliceRight","SliceCenter Max X","number"],["sliceBottom","SliceCenter Max Y","number"],["tileOffsetX","TileSize X Offset","number"],["tileOffsetY","TileSize Y Offset","number"],["tileScaleX","TileSize X Scale","number"],["tileScaleY","TileSize Y Scale","number"],["sliceScale","SliceScale","number"]]);
 image.inputMode="numeric";image.maxLength=18;
 const [scrollSettings]=section("Scrolling", [["scrollingEnabled","ScrollingEnabled","checkbox"],["canvasWidth","CanvasSize.X.Offset","number"],["canvasHeight","Canvas height","number"],["canvasScaleX","CanvasSize.X.Scale","number"],["canvasScaleY","CanvasSize.Y.Scale","number"],["canvasPositionX","CanvasPosition.X","number"],["canvasPositionY","CanvasPosition.Y","number"],["automaticCanvasSize","AutomaticCanvasSize","select",automaticSizes],["scrollDirection","ScrollingDirection","select",["X","Y","XY"]],["scrollBarThickness","ScrollBarThickness","number"],["scrollBarColor","ScrollBarImageColor3","color"],["scrollBarTransparency","ScrollBarImageTransparency","number"]]);
 const [groupSettings]=section("Canvas group",[["groupColor","Group tint","color"],["groupTransparency","Group transparency","number"]]);
@@ -939,7 +939,7 @@ function rootContainer(components){
 const scrollState=new WeakMap();
 function renderLayers(surface,w,h,items,preview,editing=false){
  const rootComponents=items.filter(node=>node.parent===null&&isComponent(node.kind));
- items=projectGui(componentDraft?items.map(node=>node.id===componentDraft.id?
+ items=projectGui(componentDraft?items.map(node=>componentDraft.ids.has(node.id)?
   {...node,props:{...node.props,...componentDraft.props}}:node):items,id=>hiddenInEditor.has(id));
  const previousScroll=new Map([...surface.querySelectorAll("[data-scroll]")].map(el=>[el.dataset.scroll,scrollState.get(el)]));
  const insets=new Map(),scales=new Map();
@@ -1069,8 +1069,17 @@ function renderLayers(surface,w,h,items,preview,editing=false){
     element.append(outline);
    }
    element.append(content);
+   if(preview&&node.kind==="ImageButton"&&node.interactable&&editorPrefs.thumbnails){
+    for(const [state,id] of [["hover",node.hoverImage],["pressed",node.pressedImage]]){
+     if(!id)continue;
+     const imageState=content.cloneNode(false);
+     imageState.dataset.imageState=state;imageState.setAttribute("aria-hidden","true");
+     element.append(imageState);
+     showImageThumbnail(imageState,{...node,image:id},true);
+    }
+   }
   }
-  if(preview&&node.active&&node.interactable&&node.autoButtonColor&&(node.kind==="TextButton"||node.kind==="ImageButton"&&!node.image))element.classList.add("is-preview-auto-button");
+  if(preview&&node.active&&node.interactable&&node.autoButtonColor&&(node.kind==="TextButton"||node.kind==="ImageButton"&&!node.image&&!node.hoverImage&&!node.pressedImage))element.classList.add("is-preview-auto-button");
   if(node.strokes)for(const stroke of [...node.strokes].sort((a,b)=>a.ZIndex-b.ZIndex)){
    if(!stroke.Enabled||!stroke.Thickness)continue;
    const contextual=stroke.ApplyStrokeMode==="Contextual"&&isText(node.kind);
@@ -1091,7 +1100,7 @@ function renderLayers(surface,w,h,items,preview,editing=false){
    }
    const ring=document.createElement("span");ring.className="ui-editor-gradient-ring";
    const width=thickness/w*100+"cqw";
-   const border=radius?(radius+thickness)/w*100+"cqw":"0";
+   const border=radius?(radius+thickness)/w*100+"cqw":stroke.LineJoinMode==="Round"?width:"0";
    let paint=color;
    if(stroke.gradient){
     const gradient=stroke.gradient,radians=gradient.Rotation*Math.PI/180;
@@ -1105,6 +1114,10 @@ function renderLayers(surface,w,h,items,preview,editing=false){
    const outerFraction={Outer:1,Center:.5,Inner:0}[stroke.BorderStrokePosition]??1;
    const inset=-(thickness*outerFraction+offsetScale*Math.min(nw,nh)+offsetPixels)/w*100;
    Object.assign(ring.style,{inset:inset+"cqw",padding:width,borderRadius:border,background:paint});
+   if(!radius&&stroke.LineJoinMode==="Bevel"){
+    const cut="calc("+width+" * .6)";
+    ring.style.clipPath=`polygon(${cut} 0,calc(100% - ${cut}) 0,100% ${cut},100% calc(100% - ${cut}),calc(100% - ${cut}) 100%,${cut} 100%,0 calc(100% - ${cut}),0 ${cut})`;
+   }
    element.append(ring);
   }
   if(!node.strokes&&strokeGradient(node)){
@@ -1484,16 +1497,31 @@ function showComponentProperties(node){
  componentInspector.replaceChildren();
  const group=document.createElement("section"),title=document.createElement("h3");
  title.textContent=node.kind;addIcon(title,classIcon(node.kind));group.append(title);
+ const targets=nodes.filter(item=>item.kind===node.kind&&(item===node||selection.has(item.id)));
+ const ids=new Set(targets.map(item=>item.id));
+ const multi=selection.size>1;
+ propertyClass.textContent=targets.length>1?targets.length+" · "+tr("Selected objects")+" · "+node.kind:node.name+" · "+node.kind;
+ const mixed=read=>targets.some(item=>JSON.stringify(read(item))!==JSON.stringify(read(node)));
+ function showMixed(row,value){
+  row.classList.toggle("is-mixed-property",value);
+  if(value)row.dataset.mixed=tr("Mixed values");else delete row.dataset.mixed;
+ }
+ function previewProperties(props){
+  componentDraft=props?{ids,props}:null;renderStage();
+ }
  const changeProperties=values=>{
   componentDraft=null;
-  const next=normalizeComponent({...node,props:{...node.props,...values}});
-  if(!next){renderStage();return false;}
-  node.props=next.props;
+  if(selected()!==node||targets.some(item=>!nodes.includes(item)))return false;
+  const updates=targets.map(item=>normalizeComponent({...item,props:{...item.props,
+   ...(typeof values==="function"?values(item):values)}}));
+  if(updates.some(item=>!item)){renderStage();return false;}
+  targets.forEach((item,i)=>{item.props=updates[i].props;});
   renderStage();renderOutput();save();return true;
  };
  const changeProperty=(key,value)=>changeProperties({[key]:value});
  const [nameLabel,input]=control("component-name","Name","text");
- input.value=node.name;input.maxLength=80;
+ input.value=multi&&mixed(item=>item.name)?"":node.name;input.maxLength=80;input.disabled=multi;
+ showMixed(nameLabel,mixed(item=>item.name));
  input.onchange=()=>{
   const value=input.value.trim();
   if(value){node.name=value;propertyClass.textContent=node.name+" · "+node.kind;renderTree();renderOutput();save();}
@@ -1502,7 +1530,8 @@ function showComponentProperties(node){
  const [parentLabel,parent]=control("component-parent","Parent","select");
  if(canParent(node.kind,null))parent.add(new Option("ScreenGui",""));
  for(const host of removeNode(nodes,node.id))if(canParent(node.kind,host.kind))parent.add(new Option(host.name,host.id));
- parent.value=node.parent??"";
+ parent.value=node.parent??"";parent.disabled=multi;
+ showMixed(parentLabel,mixed(item=>item.parent));
  parent.onchange=()=>{nodes=moveInto(nodes,node.id,parent.value?Number(parent.value):null);select(node.id);save();};
  nameLabel.dataset.componentProperty="Name";parentLabel.dataset.componentProperty="Parent";
  group.append(nameLabel,parentLabel);
@@ -1514,21 +1543,23 @@ function showComponentProperties(node){
   if(spec.type==="ColorSequence"||spec.type==="NumberSequence"){
    const sequence=createSequenceEditor({label:key,type:spec.type==="ColorSequence"?"color":"number",tr,
     preview(points){
-     componentDraft=points?{id:node.id,props:{[key]:points}}:null;renderStage();
+     previewProperties(points?{[key]:points}:null);
      refreshGradient(points?{...node.props,[key]:points}:node.props);
     },
-    commit(points){changeProperty(key,points);refreshGradient(node.props);},pick:openSequenceColor,
+    commit(points){changeProperty(key,points);refreshProperties.forEach(reset=>reset());refreshGradient(node.props);},pick:openSequenceColor,
     menu(event,commands){
      if(!editorPrefs.menus||event.shiftKey||!contextMenu.showPopover)return;
      event.preventDefault();openEditorContext(commands,event.clientX,event.clientY,event.target);
     }
    });
+   const refresh=()=>showMixed(sequence.element,mixed(item=>item.props[key]));
+   refreshProperties.push(refresh);refresh();
    sequence.set(value);gradientEditors.push([key,sequence]);continue;
   }
   if(spec.type==="Color3"){
    const button=action(value,"Edit",()=>openPicker(node.props[key],{
-    preview(color){componentDraft=color?{id:node.id,props:{[key]:color}}:null;renderStage();},
-    commit(color){changeProperty(key,color);button.lastChild.textContent=color;button.style.setProperty("--swatch",color);updateModified();}
+    preview(color){previewProperties(color?{[key]:color}:null);},
+    commit(color){changeProperty(key,color);updateModified();}
    }));
    const label=document.createElement("div");label.className="ui-editor-component-value";
    button.style.setProperty("--swatch",value);button.setAttribute("aria-label",key);
@@ -1537,7 +1568,13 @@ function showComponentProperties(node){
    label.dataset.propertyHint=key;
    label.title=editorPrefs.propertyTips?key:"";
    const caption=document.createElement("span");caption.textContent=key;
-   const updateModified=()=>label.classList.toggle("is-modified-property",node.props[key]!==spec.default);
+   const updateModified=()=>{
+    const varies=mixed(item=>item.props[key]);
+    showMixed(label,varies);
+    label.classList.toggle("is-modified-property",targets.some(item=>item.props[key]!==spec.default));
+    button.lastChild.textContent=varies?"—":node.props[key];
+    button.style.setProperty("--swatch",varies?"transparent":node.props[key]);
+   };
    refreshProperties.push(updateModified);updateModified();
    label.append(caption,button);group.append(label);continue;
   }
@@ -1556,15 +1593,24 @@ function showComponentProperties(node){
    if(part)field.setAttribute("aria-label",key+" "+part);
    function reset(){
     const stored=node.props[key];
-    controls.classList.toggle("is-modified-property",JSON.stringify(stored)!==JSON.stringify(spec.default));
-    if(field.type==="checkbox")field.checked=stored;else field.value=part?stored[index]:stored;
+    const varies=mixed(item=>part?item.props[key][index]:item.props[key]);
+    showMixed(label,varies);
+    controls.classList.toggle("is-modified-property",targets.some(item=>JSON.stringify(item.props[key])!==JSON.stringify(spec.default)));
+    if(field.type==="checkbox"){field.checked=stored;field.indeterminate=varies;}
+    else if(varies&&field.tagName==="SELECT"){
+     if(!field.querySelector('option[value=""]'))field.prepend(new Option(tr("Mixed values"),""));
+     field.value="";
+    }else{
+     field.querySelector('option[value=""]')?.remove();
+     field.value=varies?"":part?stored[index]:stored;
+    }
    }
    reset();refreshProperties.push(reset);if(field.type==="number")field.step=spec.type==="int"||part?.endsWith("Offset")?1:"any";
    field.onchange=()=>{
     const next=field.type==="checkbox"?field.checked:field.type==="number"?field.valueAsNumber:field.value;
-    if(part){const values=[...node.props[key]];values[index]=next;changeProperty(key,values);}
+    if(part)changeProperties(item=>({[key]:item.props[key].map((value,i)=>i===index?next:value)}));
     else changeProperty(key,next);
-    reset();refreshGradient(node.props);
+    refreshProperties.forEach(reset=>reset());refreshGradient(node.props);
    };
    controls.append(label);
   }
@@ -1591,17 +1637,22 @@ function showComponentProperties(node){
   const geometryRefresh=[];
   function apply(values){
    if(!changeProperties(values))return;
-   for(const [key,editor] of gradientEditors)if(Object.hasOwn(values,key))editor.set(node.props[key]);
+   for(const [key,editor] of gradientEditors)editor.set(node.props[key]);
    refreshProperties.forEach(reset=>reset());geometryRefresh.forEach(reset=>reset());refreshGradient(node.props);
   }
   for(const [label,key,index] of [["Rotation","Rotation"],["Gradient X offset","Offset",0],["Gradient Y offset","Offset",1]]){
    const [row,input]=control("gradient-"+key+(index??""),label,"number");
-   const reset=()=>{input.value=index===undefined?node.props[key]:node.props[key][index];};
+   const getValue=item=>index===undefined?item.props[key]:item.props[key][index];
+   const reset=()=>{
+    const varies=mixed(getValue);
+    showMixed(row,varies);
+    input.value=varies?"":getValue(node);
+   };
    input.step=index===undefined?1:.01;
    input.onchange=()=>{
     if(Number.isFinite(input.valueAsNumber)){
-     const value=index===undefined?input.valueAsNumber:node.props[key].map((value,i)=>i===index?input.valueAsNumber:value);
-     apply({[key]:value});
+     const next=input.valueAsNumber;
+     apply(item=>({[key]:index===undefined?next:item.props[key].map((value,i)=>i===index?next:value)}));
     }
     reset();
    };
@@ -1614,9 +1665,9 @@ function showComponentProperties(node){
    const swatch=document.createElement("span");swatch.className="ui-gradient-preview";
    card.prepend(swatch);presets.append(card);paint(swatch,values);
   }
-  tools.append(action("Reverse gradient","Refresh",()=>apply({
-   Color:reverseSequence(node.props.Color),Transparency:reverseSequence(node.props.Transparency)
-  })),action("Reset gradient","Refresh",()=>apply(makeComponent(node.id,node.kind,node.parent).props)));
+  tools.append(action("Reverse gradient","Refresh",()=>apply(item=>({
+   Color:reverseSequence(item.props.Color),Transparency:reverseSequence(item.props.Transparency)
+  }))),action("Reset gradient","Refresh",()=>apply(makeComponent(node.id,node.kind,node.parent).props)));
   refreshGradient(node.props);
   const launchGradient=action("Gradient editor","Image",()=>{
    gradientDialogBody.replaceChildren(preview,presets,geometry,...gradientEditors.map(([,editor])=>editor.element),tools);
@@ -1627,7 +1678,7 @@ function showComponentProperties(node){
  if(node.kind==="UIPageLayout"){
   const [label,field]=control("previewPage","Preview page","number");
   const count=nodes.filter(item=>item.parent===node.parent&&item.visible).length;
-  Object.assign(field,{min:1,max:Math.max(1,count),step:1,value:(pageIndex.get(node.parent)??0)+1,disabled:!count});
+  Object.assign(field,{min:1,max:Math.max(1,count),step:1,value:(pageIndex.get(node.parent)??0)+1,disabled:multi||!count});
   field.onchange=()=>{pageIndex.set(node.parent,Math.max(0,Math.min(count-1,Math.floor(field.valueAsNumber||1)-1)));renderStage();};
   label.dataset.componentProperty="Preview page";group.append(label);
  }
@@ -1769,7 +1820,7 @@ function inspectSearch(){
 }
 propertySearch.oninput=inspectSearch;propertyMode.onchange=inspectSearch;
 function propertyTargets(node,field){
- return commonProperties.has(field.name)&&selection.size>1?nodes.filter(item=>selection.has(item.id)):[node];
+ return commonProperties.has(field.name)&&selection.size>1?nodes.filter(item=>!isComponent(item.kind)&&selection.has(item.id)):[node];
 }
 const propertyMenu=document.createElement("div");propertyMenu.className="ui-editor-context";propertyMenu.setAttribute("popover","auto");workbench.append(propertyMenu);
 let propertyClipboard=null;
@@ -1822,6 +1873,7 @@ function syncFields(){
   for(const field of fields.filter(field=>prefixes.some(prefix=>field.name.startsWith(prefix))))
    field.closest("label").hidden=node.scaleType!==mode;
  }
+ for(const key of ["hoverImage","pressedImage"])form.elements[key].closest("label").hidden=node.kind!=="ImageButton";
  groupSettings.hidden=node.kind!=="CanvasGroup";
  listNotice.hidden=!layoutManaged(node);
  for(const key of ["x","y","xScale","yScale"])form.elements[key].disabled=!listNotice.hidden;
@@ -1877,12 +1929,13 @@ function select(id,keep=false,selectionOnly=false){
  for(let node=selected();node?.parent!=null;node=nodes.find(item=>item.id===node.parent))collapsed.delete(node.parent);
  if(selectionOnly)updateSelection();else sync();
 }
+const imageAssetFields=new Set(["image","hoverImage","pressedImage"]);
 for(const field of fields){
  if(bounds[field.name]){const [min,max,step=1]=bounds[field.name];Object.assign(field,{min,max,step});}
  field.addEventListener("input",()=>{
   const node=selected();
   if(field.type==="number"&&!Number.isFinite(field.valueAsNumber))return;
-  if(!node||isComponent(node.kind)||(field===name&&!field.value.trim())||field===image)return;
+  if(!node||isComponent(node.kind)||(field===name&&!field.value.trim())||imageAssetFields.has(field.name))return;
   const value=navigationLinks.includes(field.name)?Number(field.value)||null:field.type==="number"?clamp(field.name,field.valueAsNumber):field.type==="checkbox"?field.checked:field.value;
   const atMost={sliceLeft:"sliceRight",sliceTop:"sliceBottom",minWidth:"maxWidth",minHeight:"maxHeight",minText:"maxText"}[field.name];
   const atLeast={sliceRight:"sliceLeft",sliceBottom:"sliceTop",maxWidth:"minWidth",maxHeight:"minHeight",maxText:"minText"}[field.name];
@@ -1893,16 +1946,16 @@ for(const field of fields){
   if(selection.size>1&&field.type!=="number")syncFields();
   change();
  });
- if(field===image)field.addEventListener("change",()=>{
-  const node=selected(),asset=parseImageAsset(image.value);
-  if(!node||!isImage(node.kind))return;
-  if(image.value.trim()&&(!asset||asset.store)){
+ if(imageAssetFields.has(field.name))field.addEventListener("change",()=>{
+  const node=selected(),asset=parseImageAsset(field.value);
+  if(!node||!isImage(node.kind)||field!==image&&node.kind!=="ImageButton")return;
+  if(field.value.trim()&&(!asset||asset.store)){
    projectStatus.textContent=tr(asset?.store?"Use the verified Image ID for export.":"Enter a Roblox Image ID or asset URI.");
    return;
   }
-  node.image=asset?.id??"";projectStatus.textContent="";change();
+  node[field.name]=asset?.id??"";field.value=node[field.name];projectStatus.textContent="";change();
  });
- if(field!==image)field.addEventListener("change",syncFields);
+ if(!imageAssetFields.has(field.name))field.addEventListener("change",syncFields);
 }
 parentChoice.addEventListener("change",()=>{
  const parent=parentChoice.value?Number(parentChoice.value):null;
@@ -3778,7 +3831,7 @@ const usageButton=action("Project Usage","Layers",()=>{renderUsage();showPanel(u
 usageButton.classList.add("ui-editor-usage-trigger");state.before(usageButton);usageButton.append(state);
 usageBody.className="ui-editor-usage-body";
 function renderUsage(){
- const gui=guiCount(nodes),images=new Set(nodes.map(node=>node.image).filter(Boolean)).size;
+ const gui=guiCount(nodes),images=new Set(nodes.flatMap(node=>[node.image,node.hoverImage,node.pressedImage]).filter(Boolean)).size;
  const bytes=new TextEncoder().encode(encodeProject("project",projects[current].name,nodes,projects[current].palette,projects[current].screen)).length;
  const rows=[["GUI objects",gui,limit],["Instances",nodes.length,instanceLimit],["Modifiers",nodes.length-gui],["Used images",images],
   ["Project size (bytes)",bytes,fileLimit],["Local projects",projects.length,projectLimit]];
@@ -3885,13 +3938,15 @@ projectHeader.className="ui-editor-project-header";
 headerSave.className="ui-editor-header-save";headerSave.setAttribute("role","status");
 function openRenameDialog(caption,label,currentName,commit){
  const dialog=document.createElement("dialog");dialog.className="rp-color-dialog";
- const title=document.createElement("h2");title.textContent=tr(caption);dialog.setAttribute("aria-label",title.textContent);
+ const title=document.createElement("h2"),header=document.createElement("header");
+ title.textContent=tr(caption);dialog.setAttribute("aria-label",title.textContent);
+ header.className="ui-editor-panel-header";header.append(title);
  const form=document.createElement("form");
  const [row,input]=control("rename-value",label,"text");input.maxLength=80;input.value=currentName;
  const apply=action("Apply","Check",()=>{});apply.type="submit";apply.onclick=null;
  form.append(row,apply,action("Cancel","Close",()=>dialog.close()));
  form.onsubmit=event=>{event.preventDefault();commit(input.value);dialog.close();};
- dialog.append(title,form);workbench.append(dialog);
+ dialog.append(header,form);workbench.append(dialog);
  dialog.addEventListener("close",()=>dialog.remove(),{once:true});
  dialog.showModal();input.select();
 }

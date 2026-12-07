@@ -1032,3 +1032,15 @@ body.roprofile-workspace-open{overflow:hidden;overscroll-behavior:none}
 .ui-editor-custom-guide[data-axis=x]::before{left:3px;border-left-width:1px}
 .ui-editor-custom-guide[data-axis=y]{inset-inline:25px 0;height:7px;transform:translateY(-50%);cursor:ns-resize}
 .ui-editor-custom-guide[data-axis=y]::before{top:3px;border-top-width:1px}
+
+.ui-editor-component-inspector .is-mixed-property::after,.ui-gradient-dialog .is-mixed-property::after{grid-column:1/-1}
+.ui-editor-layer>.ui-editor-layer-content[data-image-state]{visibility:hidden}
+.ui-editor-layer:hover>.ui-editor-layer-content[data-image-state=hover],
+.ui-editor-layer:active>.ui-editor-layer-content[data-image-state=pressed]{visibility:visible}
+.ui-editor-layer:hover:has(>.ui-editor-layer-content[data-image-state=hover])>.ui-editor-layer-content:not([data-image-state]),
+.ui-editor-layer:active:has(>.ui-editor-layer-content[data-image-state=pressed])>.ui-editor-layer-content:not([data-image-state=pressed]){visibility:hidden}
+
+#ui-editor-workbench .ui-editor-layout-settings{padding:0 var(--editor-gap) var(--editor-gap)}
+.ui-editor-layout-actions{position:sticky;bottom:0;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--editor-gap);padding-block:var(--editor-gap);background:var(--panel);border-top:1px solid var(--panel-border)}
+.ui-editor-layout-row>label:first-child{min-width:0;overflow-wrap:anywhere}
+.ui-editor-layout-row>label:last-child select{width:100%;min-width:0}

@@ -172,3 +172,7 @@ PR 63 acceptance follow-up adds per-class component property layouts and a safe 
 ### PR 63 candidate follow-up
 
 The candidate starts at `f38bc55` on `feat/editor-post-release`. The three workflows for that base commit succeeded. See the [Master Checklist](UI_EDITOR_MASTER_CHECKLIST.md) and [local acceptance instructions](UI_EDITOR_2_RC_TEST.md) for this candidate's coverage and outstanding work.
+
+### Follow-up candidate
+
+PR #63 uses `feat/editor-post-release`. GitHub commit `b662858` has the same tree as local `ad12f58`. The follow-up adds component mixed values, ImageButton image states, UIStroke joins, shared modal styling and the Chromium window matrix. Website Audit on `b662858` passed the editor suites and timed out on the footer status smoke test. The updated smoke test clears that scenario's session cache before verifying fetch, cached navigation and stale handling.

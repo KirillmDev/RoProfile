@@ -275,7 +275,13 @@ try{
    makeComponent(5,"UITextSizeConstraint",3,{MinTextSize:8,MaxTextSize:26}),
    {...makeNode(6,"TextButton",1),name:"Small button",y:40,width:22,height:28,text:"Buy"},
    {...makeNode(7,"ScrollingFrame",null),name:"Scroll regression",width:150,height:120,canvasWidth:420,canvasHeight:360,
-    scrollDirection:"XY",canvasPositionX:26,canvasPositionY:34,scrollingEnabled:false}
+    scrollDirection:"XY",canvasPositionX:26,canvasPositionY:34,scrollingEnabled:false},
+   makeComponent(8,"UIPadding",7,{PaddingLeft:[.1,12]}),
+   {...makeNode(9,"ImageButton",null),name:"Image states",x:210,y:150,active:true,image:"129881610753906",
+    hoverImage:"129881610753906",pressedImage:"129881610753906"},
+   makeComponent(10,"UIPadding",9,{PaddingLeft:[.2,12]}),
+   makeComponent(11,"UIStroke",7,{Thickness:1,Enabled:true,Color:"#ffaa00"}),
+   makeComponent(12,"UIStroke",9,{Thickness:3,Enabled:false,Color:"#aa00ff"})
   ];
   localStorage.setItem("roprofile.ui-editor.projects.v2",JSON.stringify({current:0,projects:[
    {name:"Rendering regression",nodes,screen:{...screenGuiDefaults,ScreenInsets:"None"}}
@@ -315,6 +321,46 @@ try{
   return [imported.scrollingEnabled,imported.canvasPositionX,imported.canvasPositionY];
  });
  assert.deepEqual(scrollFormats,[false,26,34]);
+ await row(8).click();await row(10).click({modifiers:["Control"]});
+ const mixedPadding=properties.getByLabel("PaddingLeft Scale",{exact:true});
+ assert.equal(await mixedPadding.inputValue(),"");
+ assert.equal(await properties.getByLabel("PaddingLeft Offset",{exact:true}).inputValue(),"12");
+ await set(properties.getByLabel("PaddingLeft Offset",{exact:true}),24);
+ let edited=await fixture();
+ assert.deepEqual(edited.filter(node=>[8,10].includes(node.id)).map(node=>node.props.PaddingLeft),[[.1,24],[.2,24]]);
+ await row(11).click();await row(12).click({modifiers:["Control"]});
+ const enabled=properties.getByLabel("Enabled",{exact:true});
+ assert.equal(await enabled.evaluate(input=>input.indeterminate),true);
+ assert.equal(await properties.getByLabel("Thickness",{exact:true}).inputValue(),"");
+ await set(properties.getByLabel("Thickness",{exact:true}),5);
+ await enabled.click();
+ edited=await fixture();
+ assert.deepEqual(edited.filter(node=>[11,12].includes(node.id)).map(node=>[node.props.Thickness,node.props.Enabled]),[[5,true],[5,true]]);
+ await menu("Edit","Undo");
+ assert.deepEqual((await fixture()).filter(node=>[11,12].includes(node.id)).map(node=>node.props.Enabled),[true,false]);
+ await row(9).click();
+ await menu("View","Preview mode");
+ const imageButton=stage.locator('[data-node="9"]');
+ const hoverLayer=imageButton.locator('[data-image-state="hover"]');
+ const pressedLayer=imageButton.locator('[data-image-state="pressed"]');
+ assert.equal(await hoverLayer.isVisible(),false);
+ await imageButton.hover();
+ assert.equal(await hoverLayer.isVisible(),true);
+ await page.mouse.down();
+ assert.equal(await pressedLayer.isVisible(),true);
+ await page.mouse.up();
+ await menu("View","Preview mode");
+ assert.match(await code(),/HoverImage = "rbxassetid:\/\/129881610753906"/);
+ assert.match(await code(),/PressedImage = "rbxassetid:\/\/129881610753906"/);
+ const imageFormats=await page.evaluate(async()=>{
+  const {makeNode}=await import("/assets/studio-editor-core.mjs");
+  const {exportRbxmx,importRbxmx}=await import("/assets/studio-editor-rbxmx.mjs");
+  const source={...makeNode(1,"ImageButton",null),hoverImage:"123",pressedImage:"456"};
+  const imported=importRbxmx(exportRbxmx([source]),{objects:true}).nodes[0];
+  return [imported.hoverImage,imported.pressedImage];
+ });
+ assert.deepEqual(imageFormats,["123","456"]);
+
  assert.match(await code(),/TextSize = 23/);
  assert.match(await code(),/TextScaled = true/);
  assert.match(await code(),/MaxTextSize = 26/);

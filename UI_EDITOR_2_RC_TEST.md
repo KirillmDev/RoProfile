@@ -46,3 +46,7 @@
 - В Assets Library откройте меню окна, разверните окно и восстановите его. Щёлкните правой кнопкой по заголовку и выберите сброс позиции. На 1366×768 с увеличенным масштабом интерфейса откройте окно ещё раз и проверьте, что нижняя часть доступна.
 - Для ScrollingFrame задайте ненулевые CanvasPosition.X и CanvasPosition.Y при XY, затем выключите ScrollingEnabled. Проверьте экспорт и повторный импорт RBXMX. Roblox Studio нужен для сверки того, как движок применяет позицию и рисует полосы.
 - Текущие статусы функций и ограничения перечислены в [Master Checklist](UI_EDITOR_MASTER_CHECKLIST.md).
+
+## Follow-up candidate
+
+Chromium covers batch component editing, undo, independent Canvas overlays, ImageButton states, export and the window matrix. For user acceptance, try the editor with one of your actual projects. In Roblox Studio, compare import and Preview for UIStroke joins, TextBox and text metrics, Safe Insets, scrolling and ImageButton textures available to your experience.

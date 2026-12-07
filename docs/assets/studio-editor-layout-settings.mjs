@@ -1,6 +1,9 @@
 // Stable keys belong to the caller. Draft edits are isolated until Apply.
 export function openLayoutSettings({host,title,tr,action,control,groups,items,current,apply,preview,groupControls=false,customGroups=false}){
  const dialog=document.createElement("dialog"),heading=document.createElement("h2"),body=document.createElement("div");
+ const header=document.createElement("header"),footer=document.createElement("footer");
+ header.className="ui-editor-panel-header";footer.className="ui-editor-layout-actions";
+ header.append(heading);
  dialog.className="rp-color-dialog ui-editor-layout-settings";
  heading.textContent=tr(title);dialog.setAttribute("aria-label",heading.textContent);
  let draft,drag,dragGroup,order,separators,committed=false;
@@ -108,8 +111,9 @@ export function openLayoutSettings({host,title,tr,action,control,groups,items,cu
    body.append(section);
   }
  }
- dialog.append(heading,body,action("Reset to defaults","Refresh",()=>{reset(null);refresh();}),
+ footer.append(action("Reset to defaults","Refresh",()=>{reset(null);refresh();}),
   action("Cancel","Close",()=>{preview?.(current);committed=true;dialog.close();}),action("Apply","Check",()=>{committed=true;apply(snapshot());dialog.close();}));
+ dialog.append(header,body,footer);
  dialog.addEventListener("close",()=>{if(!committed)preview?.(current);dialog.remove();},{once:true});
  host.append(dialog);render();dialog.showModal();
 }

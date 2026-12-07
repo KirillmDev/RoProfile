@@ -775,13 +775,16 @@ test("image toolbox distinguishes storefront IDs and filters thumbnail responses
 test("image texture settings persist and preserve legacy Luau defaults",async()=>{
  const {exportRbxmx}=await import("../docs/assets/studio-editor-rbxmx.mjs");
  const legacy=makeNode(1,"ImageButton",null);
- assert.doesNotMatch(exportLayout([legacy]),/SliceCenter/);
- const node={...legacy,image:"6319951708",rectOffsetX:32,rectSizeX:128,sliceRight:24,sliceBottom:16,
+ assert.doesNotMatch(exportLayout([legacy]),/SliceCenter|HoverImage|PressedImage/);
+ const node={...legacy,image:"6319951708",hoverImage:"123",pressedImage:"456",rectOffsetX:32,rectSizeX:128,sliceRight:24,sliceBottom:16,
   sliceScale:1.5,tileScaleX:.5,tileOffsetY:40,resampleMode:"Pixelated"};
  assert.deepEqual(decodeProject(encodeProject("project","Sprites",[node])).nodes,[node]);
  assert.deepEqual(decodeLuauProject(encodeLuauProject("Sprites",[node])).nodes,[node]);
  assert.match(exportLayout([node]),/ImageRectOffset = Vector2.new\(32, 0\)/);
  assert.match(exportRbxmx([node]),/<Rect2D name="SliceCenter"><min>/);
+ assert.match(exportLayout([node]),/HoverImage = "rbxassetid:\/\/123"/);
+ assert.match(exportRbxmx([node]),/<Content name="PressedImage"><url>rbxassetid:\/\/456<\/url>/);
+ assert.equal(restoreNodes([{...node,hoverImage:"not-an-id"}]),null);
  assert.match(exportRbxmx([node]),/<token name="ResampleMode">1<\/token>/);
  assert.equal(restoreNodes([{...node,sliceLeft:30}]),null);
 });
