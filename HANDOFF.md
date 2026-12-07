@@ -6,6 +6,12 @@ Latest UI Editor work and pending acceptance are documented in [UI_EDITOR_2_PROG
 
 The Public Beta release integrates UI Editor 2.0 at /studio/ui-editor/. Review UI_EDITOR_2_PROGRESS.md and the two targeted Chromium suites for remaining native behavior and editor regression coverage. Verify Pages, Worker and IndexNow from their corresponding Actions runs.
 
+## UI Editor Toolbox UX hotfix — 2026-12-07
+
+- Branch: `hotfix/ui-editor-toolbox-ux`, based on `557de04`. Publication follows the standard GitHub checks.
+- Creator Store drag and image insertion use a verified texture ID. Listings without one retain the thumbnail and listing actions. Creator links use the explicit Roblox user or group identity.
+- Targeted Chromium smoke with mocked Creator Store results passed for drop and exported texture ID, context actions, clickable authors, text-field context menus and wheel chaining. The focused Worker contract test passed.
+
 ## UI Editor 2.0 development batch — 2026-12-05
 
 The tested development batch is on `feat/ui-editor-2-workspace`. The production site still runs the existing editor. This batch extends the workbench already on the branch.

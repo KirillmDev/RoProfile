@@ -2793,8 +2793,9 @@ document.addEventListener("pointerdown",event=>{
 });
 document.addEventListener("keydown",event=>{
  if(event.key!=="Escape"||!contextMenu.matches(":popover-open"))return;
- event.preventDefault();contextMenu.hidePopover();(contextMenuReturnFocus??tree.querySelector(`[data-node="${active}"]`))?.focus();
-});
+ event.preventDefault();event.stopPropagation();contextMenu.hidePopover();
+ (contextMenuReturnFocus??tree.querySelector(`[data-node="${active}"]`))?.focus();
+},{capture:true});
 function openTreeMenu(id,x,y,canvas=false){
  if(id!==active)select(id);
  const commands=[
@@ -4198,6 +4199,28 @@ restoreTreeState();
 if(new URLSearchParams(location.search).get("workspace")==="1"||editorPrefs.restore&&launchSaved)launchWorkspace(true);
 placePanels(false);
 const viewportObserver=new ResizeObserver(()=>{updateZoom();placeGizmo();});viewportObserver.observe(canvasViewport);
+// Forward a wheel step at an inner scroller's edge. Leave native scrolling
+// in charge while that scroller still has room.
+workbench.addEventListener("wheel",event=>{
+ if(event.defaultPrevented||!event.cancelable||event.ctrlKey||event.metaKey||event.shiftKey||
+  !event.deltaY||Math.abs(event.deltaX)>Math.abs(event.deltaY)||canvasViewport.contains(event.target))return;
+ let atBoundary=false;
+ for(let scroller=event.target;scroller&&scroller!==workbench;scroller=scroller.parentElement){
+  const limit=scroller.scrollHeight-scroller.clientHeight;
+  if(limit<=1)continue;
+  const style=getComputedStyle(scroller);
+  if(!["auto","scroll"].includes(style.overflowY))continue;
+  const canScroll=event.deltaY<0?scroller.scrollTop>1:scroller.scrollTop<limit-1;
+  if(canScroll){
+   if(atBoundary){
+    const unit=event.deltaMode===1?parseFloat(style.lineHeight)||16:event.deltaMode===2?scroller.clientHeight:1;
+    event.preventDefault();scroller.scrollTop+=event.deltaY*unit;
+   }
+   return;
+  }
+  atBoundary=true;
+ }
+},{passive:false});
 workbench.addEventListener("contextmenu",event=>{
  if(event.defaultPrevented||event.target.closest("textarea,select,[contenteditable]:not([contenteditable=false]),input:not([type]),input:is([type=text],[type=search],[type=number],[type=url],[type=email],[type=tel],[type=password])"))return;
  event.preventDefault();
