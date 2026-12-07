@@ -1,6 +1,6 @@
 # Changelog
 
-## RoProfile UI Editor 2.0 — GUI hierarchy hotfix (unreleased)
+## RoProfile UI Editor 2.0 — GUI hierarchy hotfix — 2026-12-07
 - Allow supported GUI classes to contain other GUI objects, with consistent Explorer, Properties, insertion and project-import rules.
 
 ## RoProfile UI Editor 2.0 — Workspace refinements — 2026-12-07

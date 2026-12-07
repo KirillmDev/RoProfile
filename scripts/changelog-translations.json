@@ -1,7 +1,7 @@
 {
-  "RoProfile UI Editor 2.0 — GUI hierarchy hotfix (unreleased)": {
-    "ru": "RoProfile UI Editor 2.0 — Исправление вложенности GUI (готовится)",
-    "uk": "RoProfile UI Editor 2.0 — Виправлення вкладеності GUI (готується)"
+  "RoProfile UI Editor 2.0 — GUI hierarchy hotfix — 2026-12-07": {
+    "ru": "RoProfile UI Editor 2.0 — Исправление вложенности GUI — 2026-12-07",
+    "uk": "RoProfile UI Editor 2.0 — Виправлення вкладеності GUI — 2026-12-07"
   },
   "Allow supported GUI classes to contain other GUI objects, with consistent Explorer, Properties, insertion and project-import rules.": {
     "ru": "Поддерживаемые классы GUI могут содержать другие GUI-объекты. Проводник, Свойства, вставка и импорт проектов используют единые правила.",
