@@ -1,5 +1,9 @@
 # Changelog
 
+## RoProfile UI Editor 2.0 — Toolbox UX hotfix — 2026-12-07
+- Drag Creator Store assets with a verified Image ID onto the Canvas, use the asset context menu and open Roblox creator profiles from search results.
+- Scroll from nested lists into their parent panels, and use editor context menus while retaining native text editing menus.
+
 ## RoProfile UI Editor 2.0 — Creator Store and layer controls — 2026-12-07
 - Search Creator Store with Enter or Search and browse results as thumbnail cards.
 - Shift-drag in Move mode to move the selected layer through overlaps, and toggle Visible directly in Explorer.
