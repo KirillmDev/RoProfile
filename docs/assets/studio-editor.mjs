@@ -1,5 +1,5 @@
 import {openLayoutSettings} from "./studio-editor-layout-settings.mjs?v=5";
-import {createEditorNotices} from "./studio-editor-notices.mjs?v=3";
+import {createEditorNotices} from "./studio-editor-notices.mjs?v=4";
 import {createEditorControls} from "./studio-editor-controls.mjs?v=1";
 import {createAssetLibrary,loadEditorLibrary,packagedImage} from "./studio-editor-library.mjs?v=5";
 import {parseImageAsset,thumbnailLoader,readAssetCatalog,imageApiOrigin} from "./studio-editor-images.mjs?v=3";

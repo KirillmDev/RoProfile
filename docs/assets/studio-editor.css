@@ -959,14 +959,25 @@ body.roprofile-workspace-open{overflow:hidden;overscroll-behavior:none}
 #ui-editor-workbench .ui-editor-notice{
  width:min(560px,calc(100vw - 20px));max-height:calc(100dvh - 24px);border-radius:12px
 }
+#ui-editor-workbench .ui-editor-news[open]{
+ display:grid;grid-template-rows:auto minmax(0,1fr) auto;
+ max-height:calc(100dvh - 24px);padding:0;overflow:hidden
+}
+.ui-editor-news-header,.ui-editor-news-body,.ui-editor-news footer{padding:12px clamp(12px,3vw,20px)}
 .ui-editor-news-header{display:flex;align-items:center;justify-content:space-between;gap:12px;border-bottom:1px solid var(--panel-border)}
 .ui-editor-news-header h2{margin:0}
-.ui-editor-news-close{width:40px;height:40px;font-size:0!important}
-.ui-editor-news-close .rp-tool-icon{margin:0}
+#ui-editor-workbench .ui-editor-news-close{
+ display:grid;place-items:center;box-sizing:border-box;flex:none;width:40px;height:40px;min-width:40px;min-height:40px;padding:0
+}
+#ui-editor-workbench .ui-editor-news-close>.rp-tool-icon{width:16px;height:16px;margin:0}
+.ui-editor-news-body{overflow:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--muted) transparent}
 .ui-editor-news-meta{color:var(--muted);font-size:.9em}
 .ui-editor-news-body h3{font-size:1.35em;margin:.4em 0;color:var(--accent)}
-.ui-editor-news-body .ui-editor-news-point{display:flex;align-items:start;gap:10px;padding:8px 0;border-top:1px solid var(--editor-divider)}
-.ui-editor-news-point .rp-tool-icon{flex:none;color:var(--accent)}
+.ui-editor-news-section{margin-top:12px;padding-top:12px;border-top:1px solid var(--editor-divider)}
+.ui-editor-news-section h4{margin:0 0 6px}
+.ui-editor-news-section ul{margin:0;padding-inline-start:1.25em;line-height:1.55}
+.ui-editor-news-section li+li{margin-top:6px}
+#ui-editor-workbench .ui-editor-news footer{margin:0;gap:8px}
 .ui-editor-notice footer{align-items:center;justify-content:space-between;border-top:1px solid var(--panel-border);padding-top:12px}
 .ui-editor-notice-devices img{width:180px}
 .ui-editor-window-grip[data-edge=se]::after{

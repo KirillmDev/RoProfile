@@ -97,6 +97,37 @@ try{
     const copy=bar.locator("button").filter({has:page.locator(".ui-editor-action-label",{hasText:label(caption)})});
     assert.equal(await copy.getAttribute("aria-label"),label(name));
    }
+   await menu("Help","What's New");
+   const news=panel("What's New"),dismissNews=button("Close",news);
+   const geometry=()=>dismissNews.evaluate(el=>{
+    const a=el.getBoundingClientRect(),b=el.firstElementChild.getBoundingClientRect();
+    return [a.x+a.width/2-b.x-b.width/2,a.y+a.height/2-b.y-b.height/2];
+   });
+   for(const scale of [.8,1,1.25]){
+    await workspace.evaluate((el,value)=>el.style.setProperty("--editor-ui-scale",value),scale);
+    await dismissNews.hover();
+    for(const state of ["hover","focus","active"]){
+     if(state==="focus")await dismissNews.focus();
+     if(state==="active")await page.mouse.down();
+     const [x,y]=await geometry();
+     assert.ok(Math.abs(x)<.6&&Math.abs(y)<.6,`${id} news icon ${scale} ${state}: ${x}, ${y}`);
+     if(state==="active"){await page.mouse.move(1,1);await page.mouse.up();}
+    }
+   }
+   await workspace.evaluate(el=>el.style.removeProperty("--editor-ui-scale"));
+   const scroll=await news.evaluate(el=>{
+    el.style.maxHeight="360px";
+    const body=el.querySelector(".ui-editor-news-body"),header=el.firstElementChild,footer=el.lastElementChild;
+    const before=[header.getBoundingClientRect().top,footer.getBoundingClientRect().bottom];
+    body.scrollTop=body.scrollHeight;
+    const result={moved:body.scrollTop,outer:el.scrollTop,before,after:[header.getBoundingClientRect().top,footer.getBoundingClientRect().bottom]};
+    el.style.removeProperty("max-height");
+    return result;
+   });
+   assert.ok(scroll.moved>0,`${id} news content scroll`);
+   assert.equal(scroll.outer,0);
+   assert.deepEqual(scroll.after,scroll.before);
+   await check("What's New");
    await menu("Help","Editor settings");
    await check("Editor settings",{close:false});
    if(id==="en-dark-1366"){

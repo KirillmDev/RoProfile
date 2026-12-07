@@ -12,6 +12,7 @@ export function createEditorNotices({workbench,locale,tr,action,control,addIcon,
   return dialog;
  }
  const news=modal("What's New"),mobile=modal("Best experienced on desktop");
+ news.classList.add("ui-editor-news");
  const art=document.createElement("div");art.className="ui-editor-notice-devices";art.setAttribute("aria-hidden","true");
  const illustration=document.createElement("img");illustration.src="/assets/editor-mobile-notice.svg";illustration.alt="";art.append(illustration);
  const copy=document.createElement("p");
@@ -42,8 +43,9 @@ export function createEditorNotices({workbench,locale,tr,action,control,addIcon,
   const header=document.createElement("header");header.className="ui-editor-news-header";
   const close=action("Close","Close",()=>news.close());
   close.classList.add("ui-editor-news-close");close.setAttribute("aria-label",tr("Close"));
+  close.replaceChildren(close.querySelector(".rp-tool-icon"));
   header.append(heading,close);
-  const body=document.createElement("div");body.className="ui-editor-news-body";
+  const body=document.createElement("div");body.className="ui-editor-news-body";body.tabIndex=0;
   const buttons=document.createElement("footer");buttons.className="ui-editor-notice-actions";
   const link=document.createElement("a");link.href=home+"changelog/";link.textContent=tr("Full release notes");
   const start=action("Start creating","Check",()=>news.close());start.classList.replace("button-outline","button-primary");
@@ -51,7 +53,7 @@ export function createEditorNotices({workbench,locale,tr,action,control,addIcon,
   news.replaceChildren(header,body,buttons);
   const date=new Intl.DateTimeFormat(locale,{dateStyle:"long",timeZone:"UTC"});
   function render(item){
-   body.replaceChildren();
+   body.replaceChildren();body.scrollTop=0;
    function add(tag,value){const element=document.createElement(tag);element.textContent=value;body.append(element);return element;}
    if(!item){add("p",tr("Release notes will appear here after publication."));return;}
    const copy=item.locales[locale];
@@ -63,8 +65,16 @@ export function createEditorNotices({workbench,locale,tr,action,control,addIcon,
    }
    add("p",item.date?item.version+" · "+date.format(new Date(item.date+"T00:00:00Z")):item.version).className="ui-editor-news-meta";
    add("h3",copy.title);add("p",copy.description);
-   for(const [key,icon] of [["features","Layers"],["improvements","Settings"],["fixes","Check"]]){
-    for(const line of copy[key]??[]){const row=add("p",line);row.className="ui-editor-news-point";addIcon(row,icon);}
+   for(const [key,title] of [["features","New Features"],["improvements","Improvements"],["fixes","Bug Fixes"]]){
+    if(!copy[key]?.length)continue;
+    const section=add("section","");
+    section.className="ui-editor-news-section";
+    const label=document.createElement("h4"),list=document.createElement("ul");
+    label.textContent=tr(title);
+    for(const line of copy[key]){
+     const item=document.createElement("li");item.textContent=line;list.append(item);
+    }
+    section.append(label,list);
    }
    for(const image of copy.screenshots??[]){
     if(!image.src.startsWith("/assets/"))continue;

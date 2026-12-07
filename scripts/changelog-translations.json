@@ -3,9 +3,13 @@
     "ru": "Закреплены маркеры изменения размера в углах окон, отцентрирован плюс в Проводнике, а библиотека отделена от ресурсов Roblox.",
     "uk": "Маркери зміни розміру закріплено в кутах вікон, плюс у Провіднику відцентровано, а бібліотека відрізняється від ресурсів Roblox."
   },
-  "RoProfile UI Editor 2.0 — Post-release refinement RC": {
-    "ru": "RoProfile UI Editor 2.0 — Доработки редактора, кандидат в релиз",
-    "uk": "RoProfile UI Editor 2.0 — Доробки редактора, кандидат на випуск"
+  "RoProfile UI Editor 2.0 — Workspace refinements — 2026-12-07": {
+    "ru": "RoProfile UI Editor 2.0 — Доработки редактора — 2026-12-07",
+    "uk": "RoProfile UI Editor 2.0 — Доробки редактора — 2026-12-07"
+  },
+  "Redesigned What’s New with a centered close icon, independently scrolling notes and a fixed header and footer.": {
+    "ru": "Обновлено окно «Что нового»: крестик по центру, заметки прокручиваются отдельно, заголовок и кнопки остаются на месте.",
+    "uk": "Оновлено вікно «Що нового»: хрестик по центру, примітки прокручуються окремо, заголовок і кнопки залишаються на місці."
   },
   "Localized workspace startup, release notices, settings and commands in English, Russian and Ukrainian.": {
     "ru": "Локализованы запуск редактора, заметки об обновлениях, настройки и команды на английском, русском и украинском.",

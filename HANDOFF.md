@@ -180,3 +180,7 @@ PR #63 uses `feat/editor-post-release`. GitHub commit `b662858` has the same tre
 ### User acceptance polish for PR #63
 
 The user confirmed Canvas movement, AnchorPoint, object dimensions and project rename in the preceding RC. This follow-up anchors resize targets to the outside of floating dialogs, centers Explorer's Add Child icon and distinguishes Roblox resources from the Asset Library. What's New displays the localized candidate on loopback and keeps the published release history. Production release requires explicit approval.
+
+### What’s New release polish for PR #63
+
+The December 7 release entry is shared across the localized editor catalog and Changelog. What’s New uses an icon-only close control and scrolls its notes independently of the header and actions. The browser window audit exercises the close target at three editor scales and checks that both bars stay in place during scrolling. ViewportFrame 3D rendering and VideoFrame playback remain deferred.
