@@ -1,5 +1,9 @@
 # Changelog
 
+## RoProfile UI Editor 2.0 — Creator Store and layer controls — 2026-12-07
+- Search Creator Store with Enter or Search and browse results as thumbnail cards.
+- Shift-drag in Move mode to move the selected layer through overlaps, and toggle Visible directly in Explorer.
+
 ## RoProfile UI Editor 2.0 — GUI hierarchy hotfix — 2026-12-07
 - Allow supported GUI classes to contain other GUI objects, with consistent Explorer, Properties, insertion and project-import rules.
 

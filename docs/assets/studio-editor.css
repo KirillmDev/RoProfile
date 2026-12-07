@@ -1065,3 +1065,29 @@ body.roprofile-workspace-open{overflow:hidden;overscroll-behavior:none}
 .ui-editor-layout-actions{position:sticky;bottom:0;display:flex;flex-wrap:wrap;justify-content:flex-end;gap:var(--editor-gap);padding-block:var(--editor-gap);background:var(--panel);border-top:1px solid var(--panel-border)}
 .ui-editor-layout-row>label:first-child{min-width:0;overflow-wrap:anywhere}
 .ui-editor-layout-row>label:last-child select{width:100%;min-width:0}
+
+
+#ui-editor-tree .ui-editor-tree-row .ui-editor-row-visibility{
+ --editor-square:max(24px,calc(24px * var(--editor-ui-scale)));
+ position:relative;min-height:var(--editor-square);padding:0;border-radius:50%;opacity:0
+}
+#ui-editor-tree .ui-editor-row-visibility>.rp-tool-icon{
+ position:absolute;inset:50% auto auto 50%;transform:translate(-50%,-50%);width:14px;height:14px;margin:0
+}
+#ui-editor-tree .ui-editor-tree-row:is(:hover,:focus-within) .ui-editor-row-visibility,
+#ui-editor-tree .ui-editor-row-visibility[data-visible=false]{opacity:1}
+#ui-editor-tree .ui-editor-row-visibility[data-visible=false]>.rp-tool-icon{opacity:.65}
+@media(hover:none){#ui-editor-tree .ui-editor-tree-row .ui-editor-row-visibility{opacity:1}}
+
+.ui-editor-toolbox-results.ui-editor-toolbox-grid:not([hidden]){
+ grid-template-columns:repeat(auto-fill,minmax(106px,1fr));gap:8px;
+ max-height:min(320px,36dvh);overscroll-behavior:contain
+}
+#ui-editor-workbench .ui-editor-toolbox-grid .ui-library-card{
+ display:grid;gap:4px;align-content:start;justify-items:center;min-width:0;
+ padding:6px;white-space:normal;text-align:center
+}
+.ui-editor-toolbox-grid .ui-library-card .ui-editor-toolbox-thumb{display:grid;width:100%;height:65px}
+.ui-editor-toolbox-grid .ui-library-card small{
+ width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--muted)
+}
