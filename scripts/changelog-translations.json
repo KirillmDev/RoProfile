@@ -1,4 +1,16 @@
 {
+  "RoProfile UI Editor 2.0 — Toolbox UX hotfix — 2026-12-07": {
+    "ru": "RoProfile UI Editor 2.0 — Улучшения панели ресурсов — 2026-12-07",
+    "uk": "RoProfile UI Editor 2.0 — Поліпшення панелі ресурсів — 2026-12-07"
+  },
+  "Drag Creator Store assets with a verified Image ID onto the Canvas, use the asset context menu and open Roblox creator profiles from search results.": {
+    "ru": "Перетаскивайте ресурсы Creator Store с подтверждённым Image ID на холст, используйте меню ресурса и открывайте профили авторов Roblox из результатов поиска.",
+    "uk": "Перетягуйте ресурси Creator Store з підтвердженим Image ID на полотно, користуйтеся меню ресурсу та відкривайте профілі авторів Roblox із результатів пошуку."
+  },
+  "Scroll from nested lists into their parent panels, and use editor context menus while retaining native text editing menus.": {
+    "ru": "Продолжайте прокрутку вложенных списков в родительских панелях. Редактор использует свои контекстные меню и сохраняет меню браузера для редактирования текста.",
+    "uk": "Продовжуйте прокручування вкладених списків у батьківських панелях. Редактор використовує власні контекстні меню та зберігає меню браузера для редагування тексту."
+  },
   "RoProfile UI Editor 2.0 — Creator Store and layer controls — 2026-12-07": {
     "ru": "RoProfile UI Editor 2.0 — Creator Store и управление слоями — 2026-12-07",
     "uk": "RoProfile UI Editor 2.0 — Creator Store і керування шарами — 2026-12-07"

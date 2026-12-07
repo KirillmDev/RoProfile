@@ -5,7 +5,7 @@ import {creatorStoreImages} from "../src/creator-store-images.js";
 test("creator search uses the anonymous GET contract and returns verified texture IDs separately",async()=>{
  const listing=(id,textureId,verified=true,significand=0)=>({
   asset:{id,textureId,name:"A frame",assetTypeId:13},
-  creator:{name:"Artist",verified},
+  creator:{name:"Artist",creator:"user/26",verified},
   creatorStoreProduct:{purchasePrice:{quantity:{significand}}}
  });
  const store={
@@ -19,7 +19,7 @@ test("creator search uses the anonymous GET contract and returns verified textur
     sortCategory:"Trending",includeOnlyVerifiedCreators:"true",pageToken:"cursor&private=false"
    });
    return {nextPageToken:"next",creatorStoreAssets:[
-    listing(13,675),listing("41",0),listing(14,9,false),listing(15,9,true,75),
+    listing(13,675),{...listing("41",0),creator:{name:"Community",creator:"group/42",verified:true}},listing(14,9,false),listing(15,9,true,75),
     {...listing(16,9),asset:{id:16,assetTypeId:10}},null
    ]};
   }
@@ -27,8 +27,8 @@ test("creator search uses the anonymous GET contract and returns verified textur
  const params=new URLSearchParams({query:"frame",sort:"Trending",verified:"true",pageToken:"cursor&private=false"});
  const result=await creatorStoreImages(params,store);
  assert.deepEqual(result,{items:[
-  {value:"https://create.roblox.com/store/asset/13",imageId:"675",name:"A frame",author:"Artist"},
-  {value:"https://create.roblox.com/store/asset/41",imageId:"",name:"A frame",author:"Artist"}
+  {value:"https://create.roblox.com/store/asset/13",imageId:"675",name:"A frame",author:"Artist",creatorType:"user",creatorId:"26"},
+  {value:"https://create.roblox.com/store/asset/41",imageId:"",name:"A frame",author:"Community",creatorType:"group",creatorId:"42"}
  ],next:"next"});
  await assert.rejects(creatorStoreImages(new URLSearchParams("query=frame&sort=Other"),store),{status:400});
 });

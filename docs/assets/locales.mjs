@@ -2251,3 +2251,6 @@ Object.assign(dictionaries.uk,{"Hide object":"Приховати об’єкт",
 
 dictionaries.ru["Press Enter or Search to find assets."]="Нажмите Enter или кнопку «Поиск», чтобы найти ресурсы.";
 dictionaries.uk["Press Enter or Search to find assets."]="Натисніть Enter або кнопку «Пошук», щоб знайти ресурси.";
+
+Object.assign(dictionaries.ru,{"Add to Favorites":"Добавить в избранное","Remove from Favorites":"Убрать из избранного","Open Creator Profile":"Открыть профиль автора"});
+Object.assign(dictionaries.uk,{"Add to Favorites":"Додати до обраного","Remove from Favorites":"Прибрати з обраного","Open Creator Profile":"Відкрити профіль автора"});

@@ -11,7 +11,7 @@ import {builtinTemplates} from "./studio-editor-templates.mjs?v=18";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=19";
-import {tr as translate} from "./locales.mjs?v=2.4.72";
+import {tr as translate} from "./locales.mjs?v=2.4.73";
 import {scrollEnums,scrollImages,navigationLinks,remapNavigation,automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=22";
 
 const $=selector=>document.querySelector(selector);
@@ -923,7 +923,7 @@ function showImageThumbnail(container,node,compact=false){
   if(!container.isConnected)return;
   if(!url){fallback("Thumbnail unavailable");return;}
   const picture=document.createElement("img");
-  picture.alt="";picture.loading=card?"eager":"lazy";picture.referrerPolicy="no-referrer";
+  picture.alt="";picture.draggable=false;picture.loading=card?"eager":"lazy";picture.referrerPolicy="no-referrer";
   Object.assign(picture.style,{width:"100%",height:"100%",minHeight:0,
    imageRendering:node.resampleMode==="Pixelated"?"pixelated":"auto",objectFit:({Fit:"contain",Crop:"cover"})[node.scaleType]??"fill"});
   picture.addEventListener("error",()=>fallback("Thumbnail unavailable"),{once:true});
@@ -2366,36 +2366,76 @@ function showToolboxResults(){
  toolboxResults.replaceChildren();
  for(const item of items.filter(item=>store||[item.value,item.name,item.author,item.category,item.description,...(item.tags??[])].join(" ").toLowerCase().includes(query)).slice(0,40)){
   const asset=parseImageAsset(item.value);
-  const imageId=typeof item.imageId==="string"&&parseImageAsset(item.imageId)?.store===false?item.imageId:"";
+  const image=asset.store?parseImageAsset(typeof item.imageId==="string"?item.imageId:""):asset;
+  const usable=image&&!image.store?image:null;
+  const creatorHref=/^[1-9]\d{0,17}$/.test(item.creatorId??"")?
+   item.creatorType==="user"?"https://www.roblox.com/users/"+item.creatorId+"/profile":
+   item.creatorType==="group"?"https://www.roblox.com/communities/"+item.creatorId:"":"";
+  const listingHref="https://create.roblox.com/store/asset/"+asset.id;
   const thumb=document.createElement("span");thumb.className="ui-editor-toolbox-thumb";
   thumb.setAttribute("aria-hidden","true");
-  showImageThumbnail(thumb,{image:imageId||asset.id,scaleType:"Fit"},true);
-  const button=action("", "Image",()=>{
-   toolboxListing=asset.store?{storeId:asset.id,imageId}:null;
+  showImageThumbnail(thumb,{image:usable?.id||asset.id,scaleType:"Fit"},true);
+  const selectResult=()=>{
+   toolboxListing=asset.store?{storeId:asset.id,imageId:usable?.id??""}:null;
    toolboxId.value=item.value;previewToolbox();
    for(const card of toolboxResults.querySelectorAll(".ui-library-card"))card.setAttribute("aria-pressed",String(card===button));
-  });
-  if(imageId||!asset.store){
+  };
+  const button=action("", "Image",selectResult);
+  if(usable){
    button.draggable=true;
    button.addEventListener("dragstart",event=>{
-    event.dataTransfer.setData(imageDragType,imageId||asset.id);
+    event.dataTransfer.setData(imageDragType,usable.id);
     event.dataTransfer.effectAllowed="copy";
    });
   }
   const name=item.name||"#"+asset.id,caption=name+(item.author?" · "+item.author:"");
+  const row=document.createElement("div");
   if(store){
    const title=document.createElement("span");
    title.textContent=name;
    button.classList.add("ui-library-card");
-   button.setAttribute("aria-label",caption);button.title=caption;
+   button.setAttribute("aria-label",caption);button.title=usable?caption:caption+" · "+tr("Use the verified Image ID for export.");
    button.setAttribute("aria-pressed",String(toolboxId.value===item.value));
    button.replaceChildren(thumb,title);
-   if(item.author){const author=document.createElement("small");author.textContent=item.author;button.append(author);}
-   toolboxResults.append(button);
+   row.className="ui-editor-toolbox-store-card";
+   row.append(button);
+   if(item.author){
+    const author=document.createElement(creatorHref?"a":"small");
+    author.textContent=item.author;
+    if(creatorHref){
+     author.href=creatorHref;author.target="_blank";author.rel="noopener noreferrer";author.draggable=false;
+    }
+    row.append(author);
+   }
   }else{
    button.append(caption);
-   const row=document.createElement("div");row.append(thumb,button);toolboxResults.append(row);
+   row.append(thumb,button);
   }
+  const showContext=(x,y)=>{
+   const favoriteValue=usable?.id??item.value;
+   openEditorContext([
+    ["Apply to selected object","Check",()=>applyToolbox(undefined,undefined,usable),!usable||!isImage(selected()?.kind)],
+    ["Insert ImageLabel","Plus",()=>applyToolbox("ImageLabel",undefined,usable),!usable],
+    ["Insert ImageButton","Plus",()=>applyToolbox("ImageButton",undefined,usable),!usable],
+    ["Copy Asset ID","Copy",()=>copyToolboxId(usable??asset)],
+    [toolboxHistory.Favorites.includes(favoriteValue)?"Remove from Favorites":"Add to Favorites","Star",()=>{
+     rememberToolbox("Favorites",favoriteValue,true);
+     if(source==="Favorites")showToolboxResults();
+    }],
+    ["Open in Creator Store","Link",()=>window.open(listingHref,"_blank","noopener,noreferrer"),!asset.store],
+    ["Open Creator Profile","UserID",()=>window.open(creatorHref,"_blank","noopener,noreferrer"),!creatorHref]
+   ],x,y,button,imageToolbox);
+  };
+  row.addEventListener("contextmenu",event=>{
+   if(!editorPrefs.menus||event.shiftKey)return;
+   event.preventDefault();showContext(event.clientX,event.clientY);
+  });
+  row.addEventListener("keydown",event=>{
+   if(!editorPrefs.menus||!(event.key==="ContextMenu"||event.shiftKey&&event.key==="F10"))return;
+   event.preventDefault();
+   const box=button.getBoundingClientRect();showContext(box.left,box.bottom);
+  });
+  toolboxResults.append(row);
  }
  if(!toolboxResults.childElementCount&&(!store||!storeSearchStatus.textContent))toolboxResults.textContent=tr("No matching assets.");
 }
@@ -2413,12 +2453,12 @@ toolboxId.addEventListener("keydown",event=>{
 });
 toolboxControls.append(toolboxSourceLabel,toolboxFilterLabel,storeSearch,storeSortLabel,storeVerifiedLabel);
 toolboxControls.after(storeSearchStatus,toolboxResults,storeNext);
-toolboxActions.prepend(action("Copy Asset ID","Copy",async()=>{
- const asset=toolboxImage();
+async function copyToolboxId(asset){
  if(!asset)return;
  try{await navigator.clipboard.writeText(asset.id);toolboxStatus.textContent=tr("Copied!");}
- catch{toolboxId.focus();toolboxId.select();}
-}),action("Toggle favorite","Image",()=>{
+ catch{toolboxStatus.textContent=tr("Asset ID")+": "+asset.id;}
+}
+toolboxActions.prepend(action("Copy Asset ID","Copy",()=>copyToolboxId(toolboxImage())),action("Toggle favorite","Image",()=>{
  const asset=toolboxImage();
  if(!asset)return;
  rememberToolbox("Favorites",asset.store?"https://create.roblox.com/store/asset/"+asset.id:asset.id,true);
@@ -2745,6 +2785,7 @@ function pasteBranches(){
  nodes=next;select(last);save();
 }
 const contextMenu=document.createElement("div");
+let contextMenuReturnFocus;
 contextMenu.className="ui-editor-context";contextMenu.setAttribute("popover","manual");
 workbench.append(contextMenu);
 document.addEventListener("pointerdown",event=>{
@@ -2752,7 +2793,7 @@ document.addEventListener("pointerdown",event=>{
 });
 document.addEventListener("keydown",event=>{
  if(event.key!=="Escape"||!contextMenu.matches(":popover-open"))return;
- event.preventDefault();contextMenu.hidePopover();tree.querySelector(`[data-node="${active}"]`)?.focus();
+ event.preventDefault();contextMenu.hidePopover();(contextMenuReturnFocus??tree.querySelector(`[data-node="${active}"]`))?.focus();
 });
 function openTreeMenu(id,x,y,canvas=false){
  if(id!==active)select(id);
@@ -2775,25 +2816,30 @@ contextMenu.addEventListener("keydown",event=>{
   (current+(event.key==="ArrowDown"?1:-1)+items.length)%items.length;
  items[index]?.focus();event.preventDefault();
 });
-function openEditorContext(commands,x,y,returnFocus){
- contextMenu.replaceChildren(...commands.map(([label,image,run])=>{
+function openEditorContext(commands,x,y,returnFocus,host=workbench){
+ if(contextMenu.parentElement!==host){
+  if(contextMenu.matches(":popover-open"))contextMenu.hidePopover();
+  host.append(contextMenu);
+ }
+ contextMenuReturnFocus=returnFocus;
+ contextMenu.replaceChildren(...commands.map(([label,image,run,disabled=false])=>{
   const button=action(label,image,()=>{
    contextMenu.hidePopover();run();
    if(returnFocus){if(document.activeElement===document.body)returnFocus.focus();}
    else if(!form.contains(document.activeElement))tree.querySelector(`[data-node="${active}"]`)?.focus();
   });
-  if(run===pasteBranches)button.disabled=!branchClipboard.length;
+  button.disabled=disabled||(run===pasteBranches&&!branchClipboard.length);
   return button;
  }));
  if(!contextMenu.matches(":popover-open"))contextMenu.showPopover();
  const bounds=contextMenu.getBoundingClientRect();
  contextMenu.style.left=Math.max(4,Math.min(x,window.innerWidth-bounds.width-4))+"px";
  contextMenu.style.top=Math.max(4,Math.min(y,window.innerHeight-bounds.height-4))+"px";
- contextMenu.querySelector("button").focus();
+ contextMenu.querySelector("button:not(:disabled)")?.focus();
 }
 tree.addEventListener("contextmenu",event=>{
  const row=event.target.closest("[data-node]");
- if(!row||!contextMenu.showPopover||!editorPrefs.menus||event.shiftKey)return;
+ if(!row||!contextMenu.showPopover||!editorPrefs.menus||event.shiftKey||event.target.closest("input"))return;
  event.preventDefault();openTreeMenu(Number(row.dataset.node),event.clientX,event.clientY);
 });
 tree.addEventListener("keydown",event=>{
@@ -4153,13 +4199,13 @@ if(new URLSearchParams(location.search).get("workspace")==="1"||editorPrefs.rest
 placePanels(false);
 const viewportObserver=new ResizeObserver(()=>{updateZoom();placeGizmo();});viewportObserver.observe(canvasViewport);
 workbench.addEventListener("contextmenu",event=>{
- if(event.defaultPrevented||event.shiftKey||!editorPrefs.menus||
-  !workbench.matches(".is-launched,.is-expanded,:fullscreen")||event.target.closest("input,textarea,select,[contenteditable]"))return;
+ if(event.defaultPrevented||event.target.closest("textarea,select,[contenteditable]:not([contenteditable=false]),input:not([type]),input:is([type=text],[type=search],[type=number],[type=url],[type=email],[type=tel],[type=password])"))return;
+ event.preventDefault();
+ if(event.shiftKey||!editorPrefs.menus||!workbench.matches(".is-launched,.is-expanded,:fullscreen"))return;
  const panel=event.target.closest(".ui-editor-panel-header");
  const toolbar=event.target.closest(".ui-editor-toolbar");
  const explorer=event.target.closest("#ui-editor-tree");
  if(!panel&&!toolbar&&!explorer&&!event.target.closest("#ui-editor-viewport"))return;
- event.preventDefault();
  const commands=panel?[
   ["Reset panel position","Refresh",()=>panel.closest("dialog")?.dispatchEvent(new Event("editor-reset-panel"))],
   ["Close","Close",()=>panel.querySelector(":scope>button:last-child")?.click()]
