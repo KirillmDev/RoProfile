@@ -1,4 +1,16 @@
 {
+  "RoProfile UI Editor 2.0 — Asset insertion and inspector fixes — 2026-12-08": {
+    "ru": "RoProfile UI Editor 2.0 — Исправления вставки ресурсов и инспектора — 2026-12-08",
+    "uk": "RoProfile UI Editor 2.0 — Виправлення вставлення ресурсів та інспектора — 2026-12-08"
+  },
+  "Creator Store insertion accepts a Roblox decal ID when the search result has no texture ID.": {
+    "ru": "При вставке из Creator Store используется ID декали Roblox, если в результатах поиска нет ID текстуры.",
+    "uk": "Під час вставлення з Creator Store використовується ID декалі Roblox, якщо в результатах пошуку немає ID текстури."
+  },
+  "Kept the Scale Toolkit visible when the selection changes and limited Properties to applicable fields and menus that fit the panel.": {
+    "ru": "Scale Toolkit остаётся видимым при смене выделения. В Properties показываются применимые свойства, а меню помещаются в панель.",
+    "uk": "Scale Toolkit залишається видимим після зміни виділення. У Properties відображаються застосовні властивості, а меню вміщуються в панель."
+  },
   "RoProfile UI Editor 2.0 — Toolbox cards and scrolling — 2026-12-07": {
     "ru": "RoProfile UI Editor 2.0 — Карточки и прокрутка Toolbox — 2026-12-07",
     "uk": "RoProfile UI Editor 2.0 — Картки й прокручування Toolbox — 2026-12-07"

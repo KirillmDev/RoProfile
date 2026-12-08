@@ -11,12 +11,14 @@ export async function creatorStoreImages(params,store=cache){
  if(listing!==null){
   const id=assetId(listing);
   if(!id||params.size!==1)throw new UpstreamError(400);
-  const result=await store.read("creator-store-image:v1:"+id,async()=>{
+  const result=await store.read("creator-store-image:v2:"+id,async()=>{
    const data=await store.request("https://apis.roblox.com/toolbox-service/v2/assets/"+id,{method:"GET",redirect:"manual"});
    const asset=data?.asset;
-   return {imageId:assetId(asset?.id)===id&&asset.assetTypeId===13?assetId(asset.textureId):""};
+   if(assetId(asset?.id)!==id||asset.assetTypeId!==13)throw new UpstreamError(503);
+   const imageId=assetId(asset.textureId);
+   return {imageId,missing:!imageId};
   },{ttl:300,stale:0});
-  return result.value;
+  return {imageId:result.value.imageId};
  }
  const query=(params.get("query")??"").trim(),sort=params.get("sort")??"Relevance";
  const verified=params.get("verified")??"false",pageToken=params.get("pageToken")??"";

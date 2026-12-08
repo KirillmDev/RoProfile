@@ -43,6 +43,6 @@ test("listing lookup returns only the matching decal's verified Image ID",async(
   }
  });
  assert.deepEqual(await run({id:123,assetTypeId:13,textureId:456}),{imageId:"456"});
- assert.deepEqual(await run({id:124,assetTypeId:13,textureId:456}),{imageId:""});
+ await assert.rejects(run({id:124,assetTypeId:13,textureId:456}),{status:503});
  assert.deepEqual(await run({id:123,assetTypeId:13,textureId:0}),{imageId:""});
 });

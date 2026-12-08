@@ -1,5 +1,9 @@
 # Changelog
 
+## RoProfile UI Editor 2.0 — Asset insertion and inspector fixes — 2026-12-08
+- Creator Store insertion accepts a Roblox decal ID when the search result has no texture ID.
+- Kept the Scale Toolkit visible when the selection changes and limited Properties to applicable fields and menus that fit the panel.
+
 ## RoProfile UI Editor 2.0 — Toolbox cards and scrolling — 2026-12-07
 - Unified Toolbox thumbnail cards with Assets Library and restored continuous native scrolling through Toolbox results and actions.
 - Drag from the full asset card. On drop, the editor checks missing Image IDs with Roblox and explains when an image cannot be inserted.
