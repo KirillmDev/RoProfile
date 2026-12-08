@@ -539,6 +539,7 @@ function restoreTreeState(){
 }
 let treeStructure=null;
 function renderTree(){
+ syncToolkitControls();
  const query=search.value.trim().toLocaleLowerCase(),matches=new Set(),visible=new Set();
  if(query)for(const node of [...nodes].reverse()){
   if([node.name,node.kind].some(text=>text.toLocaleLowerCase().includes(query))){matches.add(node.id);visible.add(node.id);}
@@ -638,7 +639,6 @@ function renderTree(){
  if(!query)storeTreeState();
  empty.hidden=nodes.length>0;
  saveBranch.disabled=!selected();
- syncToolkitControls();
  for(const button of anchorGrid.children)button.setAttribute("aria-pressed",String(button.dataset.anchor===selected()?.anchorX+","+selected()?.anchorY));
 }
 function syncToolkitControls(){
