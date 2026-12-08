@@ -24,7 +24,6 @@ const legacyKey="roprofile.ui-editor.v1",legacyProjectsKey="roprofile.ui-editor.
 const stage=$("#ui-editor-stage"),tree=$("#ui-editor-tree"),form=$("#ui-editor-inspector");
 const output=$("#ui-editor-code"),status=$("#ui-editor-status"),empty=$("#ui-editor-empty");
 const remove=$("#ui-editor-delete"),viewport=$("#ui-editor-viewport"),nest=$("#ui-editor-nest");
-const textFields=$("#ui-editor-text-fields");
 const layout=$(".ui-editor-layout"),workbench=document.createElement("div");
 workbench.id="ui-editor-workbench";
 const exportPanel=layout.nextElementSibling;
@@ -301,6 +300,7 @@ toolkit.className="ui-editor-scale-toolkit";toolkitTitle.textContent=tr("UI Scal
 const [scopeLabel,scopeChoice]=control("scale-scope","Conversion scope","select");
 for(const [value,label] of [["object","Selected object"],["branch","Selected branch"],["project","Entire project"]])scopeChoice.add(new Option(tr(label),value));
 const conversionScope=()=>scopeChoice.value==="project"?"project":scopeChoice.value==="branch";
+const conversionButtons=[];
 toolkitDialog.append(toolkitTitle,toolkit);toolkit.append(scopeLabel);
 const anchors=document.createElement("fieldset"),anchorTitle=document.createElement("legend");
 anchorTitle.textContent=tr("Anchor presets");
@@ -328,12 +328,16 @@ const centerSelected=()=>{
  const node=selected();if(!node||layoutManaged(node))return;
  Object.assign(node,{x:0,y:0,xScale:.5,yScale:.5,anchorX:.5,anchorY:.5});sync();save();
 };
-toolkit.append(anchors,action("Center in parent","Grid",centerSelected));
+const centerInParent=action("Center in parent","Grid",centerSelected);
+toolkit.append(anchors,centerInParent);
+scopeChoice.addEventListener("change",syncToolkitControls);
 
 for(const [scope,title] of [["position","Position"],["size","Size"]]){
  const row=document.createElement("fieldset"),caption=document.createElement("legend");
  caption.textContent=tr(title);
- row.append(caption,...[["scale","To Scale"],["offset","To Offset"]].map(([unit,label])=>action(label,"Grid",()=>convertGeometry(scope,unit,conversionScope()))));
+ const buttons=[["scale","To Scale"],["offset","To Offset"]].map(([unit,label])=>action(label,"Grid",()=>convertGeometry(scope,unit,conversionScope())));
+ conversionButtons.push(...buttons);
+ row.append(caption,...buttons);
  toolkit.append(row);
 }
 function responsiveEdit(values){
@@ -347,7 +351,8 @@ const responsiveActions=[
  ["Fit height",{height:0,heightScale:1,y:0,yScale:0,anchorY:0}],
  ["Fit parent",{width:0,widthScale:1,height:0,heightScale:1,x:0,y:0,xScale:0,yScale:0,anchorX:0,anchorY:0}]
 ];
-for(const [label,values] of responsiveActions)toolkit.append(action(label,"Grid",()=>responsiveEdit(values)));
+const geometryActions=responsiveActions.map(([label,values])=>action(label,"Grid",()=>responsiveEdit(values)));
+toolkit.append(...geometryActions);
 toolkit.append(action("Scale text in selection","Message",()=>{
  const node=selected();if(!node||isComponent(node.kind))return;
  const scope=conversionScope(),ids=new Set((scope==="project"?nodes:scope?branchNodes(nodes,node.id):[node]).map(item=>item.id));
@@ -358,15 +363,18 @@ const newTextConstraint=action("Add text size constraint","Message",()=>{
  const node=selected();if(!isText(node?.kind))return;
  node.textScaled=true;appendObject("UITextSizeConstraint",node.id);
 });
-toolkit.append(action("Add aspect ratio constraint","Grid",()=>{
+const addAspect=action("Add aspect ratio constraint","Grid",()=>{
  const node=selected();if(!node)return;
  const layer=stage.querySelector(`[data-node="${node.id}"]`);
  const [width,height]=renderedGeometry.get(layer)?.size??logicalNodeSize(node,...parentSize(projectGui(nodes),node.id,rootSize()));
  appendObject("UIAspectRatioConstraint",node.id,{AspectRatio:clamp("ratio",width/height)});
-}),action("Add size constraint","Grid",()=>{
+});
+const addSizeConstraint=action("Add size constraint","Grid",()=>{
  const node=selected();if(!node)return;
  appendObject("UISizeConstraint",node.id);
-}),newTextConstraint);
+});
+const selectionToolkitControls=[...anchorGrid.children,keepAnchor,centerInParent,...geometryActions,addAspect,addSizeConstraint];
+toolkit.append(addAspect,addSizeConstraint,newTextConstraint);
 const diagnostics=document.createElement("div");diagnostics.className="ui-editor-diagnostics";diagnostics.setAttribute("aria-live","polite");
 toolkit.append(action("Responsive UI check","Monitor",runDiagnostics),diagnostics);
 function runDiagnostics(){
@@ -630,8 +638,14 @@ function renderTree(){
  if(!query)storeTreeState();
  empty.hidden=nodes.length>0;
  saveBranch.disabled=!selected();
- scale.disabled=toolkit.hidden=!selected()||isComponent(selected()?.kind);
+ syncToolkitControls();
  for(const button of anchorGrid.children)button.setAttribute("aria-pressed",String(button.dataset.anchor===selected()?.anchorX+","+selected()?.anchorY));
+}
+function syncToolkitControls(){
+ const node=selected(),hasGui=Boolean(node&&!isComponent(node.kind));
+ for(const control of selectionToolkitControls)control.disabled=!hasGui;
+ for(const control of [scale,...conversionButtons])control.disabled=!hasGui&&conversionScope()!=="project";
+ newTextConstraint.disabled=!isText(node?.kind);
 }
 const loadedFonts=new Map();
 function fontPreview(node){
@@ -1730,6 +1744,15 @@ const originalPropertyRows=inspectorProperties.map(({field,row})=>{
 const originalPropertyById=new Map(originalPropertyRows.map(entry=>[entry.id,entry]));
 const customPropertySections=new Map();
 const restrictedPropertySections=new Map();
+const textPropertyNames=new Set(["text","textSize","textColor"]);
+function propertyApplies(node,field){
+ if(!node||modifierFields.has(field.name))return false;
+ if(textPropertyNames.has(field.name)&&!isText(node.kind))return false;
+ if(["hoverImage","pressedImage"].includes(field.name)&&node.kind!=="ImageButton")return false;
+ if(field.name.startsWith("slice")&&node.scaleType!=="Slice")return false;
+ if(field.name.startsWith("tile")&&node.scaleType!=="Tile")return false;
+ return !restrictedPropertySections.get(originalPropertyById.get(field.name)?.section);
+}
 function componentLayoutKey(kind){return "roprofile.editor.component-layout.v1."+kind;}
 function applyComponentPropertyLayout(group,kind){
  const layout=readLayout(componentLayoutKey(kind));
@@ -1823,7 +1846,7 @@ function inspectSearch(){
  const modified=propertyMode.value==="Modified properties",favorites=propertyMode.value==="Favorite properties";
  let count=0;
  for(const {field,row,searchText} of inspectorProperties){
-  const applicable=!modifierFields.has(field.name)&&!row.closest("[hidden]")&&!restrictedPropertySections.get(originalPropertyById.get(field.name)?.section);
+  const applicable=propertyApplies(node,field);
   const shown=applicable&&(query||!propertyLayout.some(item=>item.id===field.name&&item.hidden))&&(!basic||query||simpleProperties.has(field.name))&&(!query||searchText.includes(query))&&(!favorites||favoriteProperties.has(field.name))&&(!modified||node?.[field.name]!==defaults?.[field.name]);
   row.classList.toggle("is-filtered-property",!shown||(!editorPrefs.propertyAdvanced&&!query&&!simpleProperties.has(field.name)));
   row.classList.toggle("is-modified-property",node?.[field.name]!==defaults?.[field.name]);
@@ -1837,7 +1860,7 @@ function inspectSearch(){
  }
  for(const details of form.querySelectorAll(":scope>details")){
   const children=inspectorProperties.filter(({row})=>details.contains(row));
-  details.classList.toggle("is-filtered-property",Boolean((basic||query||modified||favorites)&&children.length&&children.every(({row})=>row.classList.contains("is-filtered-property"))));
+  details.classList.toggle("is-filtered-property",Boolean(children.length&&children.every(({row})=>row.classList.contains("is-filtered-property"))));
  }
  propertyFeedback.textContent=(query||modified||favorites)&&!count?tr("No matching properties."):"";
 }
@@ -1850,7 +1873,7 @@ let propertyClipboard=null;
 form.addEventListener("contextmenu",event=>{
  const metadata=inspectorProperties.find(({row})=>row.contains(event.target));
  const node=selected();
- if(!metadata||!node||!propertyMenu.showPopover||!editorPrefs.menus||event.shiftKey||event.target.closest("input,textarea,select"))return;
+ if(!metadata||!propertyApplies(node,metadata.field)||!propertyMenu.showPopover||!editorPrefs.menus||event.shiftKey||event.target.closest("input,textarea,select"))return;
  event.preventDefault();
  const {field}=metadata;
  function update(value){
@@ -1887,10 +1910,9 @@ function syncFields(){
  if(!node)return;
  if(component){showComponentProperties(node);return;}
  propertyClass.textContent=selection.size>1?selection.size+" · "+tr("Selected objects"):node.name+" · "+node.kind;
- textFields.hidden=typography.hidden=fontFaceSection.hidden=!isText(node.kind);
+ typography.hidden=fontFaceSection.hidden=!isText(node.kind);
  textBoxSettings.hidden=node.kind!=="TextBox";
  buttonSettings.hidden=!["TextButton","ImageButton"].includes(node.kind);
- newTextConstraint.disabled=!isText(node.kind);
  imageSettings.hidden=!isImage(node.kind);
  for(const [mode,prefixes] of [["Slice",["slice"]],["Tile",["tile"]]]){
   for(const field of fields.filter(field=>prefixes.some(prefix=>field.name.startsWith(prefix))))
@@ -1903,7 +1925,7 @@ function syncFields(){
  branchLua.disabled=false;
  scrollSettings.hidden=node.kind!=="ScrollingFrame";
  videoSettings.hidden=node.kind!=="VideoFrame";
- for(const section of [textFields,typography,fontFaceSection,textBoxSettings,buttonSettings,imageSettings,groupSettings,scrollSettings,videoSettings]){
+ for(const section of [typography,fontFaceSection,textBoxSettings,buttonSettings,imageSettings,groupSettings,scrollSettings,videoSettings]){
   restrictedPropertySections.set(section,section.hidden);
   if(section.hidden&&originalPropertyRows.some(item=>item.section!==section&&section.contains(item.row)))section.hidden=false;
  }
@@ -2232,11 +2254,15 @@ const toolboxPreview=document.createElement("div");toolboxPreview.className="ui-
 const toolboxStatus=document.createElement("p");toolboxStatus.className="st-help";toolboxStatus.setAttribute("role","status");
 const storeLink=document.createElement("a");storeLink.textContent=tr("Open in Creator Store");storeLink.target="_blank";storeLink.rel="noopener noreferrer";storeLink.hidden=true;
 let toolboxListing=null;
+function storeImageReference(asset,textureId){
+ // Roblox Image accepts uploaded Decal and Image asset IDs.
+ return asset?.store?parseImageAsset(textureId||asset.id):asset;
+}
 function toolboxImage(){
  const asset=parseImageAsset(toolboxId.value);
  if(!asset?.store)return asset;
  const id=toolboxListing?.storeId===asset.id?toolboxListing.imageId:"";
- return id?parseImageAsset(id):asset;
+ return storeImageReference(asset,id);
 }
 function previewToolbox(){
  const asset=parseImageAsset(toolboxId.value);
@@ -2244,12 +2270,11 @@ function previewToolbox(){
  const image=toolboxImage();
  if(asset){
   storeLink.href="https://create.roblox.com/store/asset/"+asset.id;
-  rememberToolbox("Recent",image.store?storeLink.href:image.id);
+  rememberToolbox("Recent",image.id);
   const result=document.createElement("div");result.style.height="100%";
   toolboxPreview.append(result);showImageThumbnail(result,{image:image.id,scaleType:"Fit"},true);
  }
- toolboxStatus.textContent=!asset?tr("Enter a Roblox Image ID or asset URI."):
-  image.store?tr("Use the verified Image ID for export."):tr("Image asset ID")+" · "+image.id;
+ toolboxStatus.textContent=!asset?tr("Enter a Roblox Image ID or asset URI."):tr("Image asset ID")+" · "+image.id;
 }
 function applyToolbox(kind,position,asset=toolboxImage()){
  if(!asset||asset.store){previewToolbox();return;}
@@ -2367,8 +2392,7 @@ function showToolboxResults(){
  for(const item of items.filter(item=>store||[item.value,item.name,item.author,item.category,item.description,...(item.tags??[])].join(" ").toLowerCase().includes(query)).slice(0,40)){
   const asset=parseImageAsset(item.value);
   const image=asset.store?parseImageAsset(typeof item.imageId==="string"?item.imageId:""):asset;
-  const known=storeImageResults.get(asset.id);
-  const usable=image&&!image.store?image:known??null;
+  const usable=storeImageReference(asset,image&&!image.store?image.id:"");
   const creatorHref=/^[1-9]\d{0,17}$/.test(item.creatorId??"")?
    item.creatorType==="user"?"https://www.roblox.com/users/"+item.creatorId+"/profile":
    item.creatorType==="group"?"https://www.roblox.com/communities/"+item.creatorId:"":"";
@@ -2388,11 +2412,11 @@ function showToolboxResults(){
    const title=document.createElement("span");
    title.textContent=name;
    button.classList.add("ui-library-card");
-   button.setAttribute("aria-label",caption);button.title=usable?caption:caption+" · "+tr("Use the verified Image ID for export.");
+   button.setAttribute("aria-label",caption);button.title=caption;
    button.setAttribute("aria-pressed",String(toolboxId.value===item.value));
    button.replaceChildren(thumb,title);
    row.className="ui-editor-toolbox-store-card";
-   row.dataset.imageStatus=usable?"ready":known===null?"unavailable":"pending";
+   row.dataset.imageStatus="ready";
    row.dataset.listingId=asset.id;
    row.append(button);
    const author=document.createElement(creatorHref?"a":"small");
@@ -2403,19 +2427,12 @@ function showToolboxResults(){
     author.addEventListener("dragstart",event=>{event.preventDefault();event.stopPropagation();});
    }
    row.append(author);
-   if(!usable){
-    const status=document.createElement("small");status.className="ui-toolbox-image-status";
-    status.textContent=status.title=tr(known===null?"Roblox did not provide an Image ID":"Image ID checked on drop");
-    row.append(status);
-   }
+
   }else{
    button.append(caption);
    row.append(thumb,button);
   }
-  if(usable||asset.store&&known!==null){
-   bindAssetDrag(row,usable?imageDragType:listingDragType,usable?.id??asset.id,()=>thumb,
-    event=>event.target.closest("a"));
-  }
+  bindAssetDrag(row,imageDragType,usable.id,()=>thumb,event=>event.target.closest("a"));
   const showContext=(x,y)=>{
    const favoriteValue=usable?.id??item.value;
    openEditorContext([
@@ -2483,25 +2500,6 @@ async function openImageToolbox(){
  if(imageToolbox.open&&toolboxSource.value==="RoProfile Assets")showToolboxResults();
 }
 const imageDragType="application/x-roprofile-image-id";
-const listingDragType="application/x-roprofile-store-listing";
-const resolvedStoreImages=new Map(),storeImageResults=new Map();
-function resolveStoreImage(id){
- if(resolvedStoreImages.has(id))return resolvedStoreImages.get(id);
- const query=new URLSearchParams({listingId:id});
- const lookup=fetch(imageApiOrigin()+"/api/creator-store-images?"+query,{credentials:"omit",signal:AbortSignal.timeout(8000)})
-  .then(response=>{if(!response.ok)throw Error(String(response.status));return response.json();})
-  .then(result=>parseImageAsset(typeof result?.imageId==="string"?result.imageId:""))
-  .then(asset=>{
-   const image=asset&&!asset.store?asset:null;
-   if(storeImageResults.size>=64)storeImageResults.delete(storeImageResults.keys().next().value);
-   storeImageResults.set(id,image);
-   return image;
-  })
-  .catch(error=>{resolvedStoreImages.delete(id);throw error;});
- if(resolvedStoreImages.size>=64)resolvedStoreImages.delete(resolvedStoreImages.keys().next().value);
- resolvedStoreImages.set(id,lookup);
- return lookup;
-}
 const libraryDragType="application/x-roprofile-library-image";
 function guiDropTarget(event,kind){
  const ratio=stage.getBoundingClientRect().width/dimensions()[0];
@@ -2525,19 +2523,19 @@ function guiDropTarget(event,kind){
 function clearLibraryDrop(){stage.querySelector(".is-library-drop-target")?.classList.remove("is-library-drop-target");}
 stage.addEventListener("dragover",event=>{
  const types=event.dataTransfer.types;
- if(previewMode||![libraryDragType,imageDragType,listingDragType].some(type=>types.includes(type)))return;
+ if(previewMode||![libraryDragType,imageDragType].some(type=>types.includes(type)))return;
  event.preventDefault();
  clearLibraryDrop();guiDropTarget(event,"ImageLabel")?.layer.classList.add("is-library-drop-target");
 });
 stage.addEventListener("dragleave",event=>{if(!stage.contains(event.relatedTarget))clearLibraryDrop();});
 workbench.addEventListener("dragend",clearLibraryDrop);
-stage.addEventListener("drop",async event=>{
+stage.addEventListener("drop",event=>{
  const transfer=event.dataTransfer,types=transfer.types;
- const type=[libraryDragType,imageDragType,listingDragType].find(kind=>types.includes(kind));
+ const type=[libraryDragType,imageDragType].find(kind=>types.includes(kind));
  if(previewMode||!type)return;
  event.preventDefault();
  clearLibraryDrop();
- let asset=parseImageAsset(transfer.getData(type));
+ const asset=parseImageAsset(transfer.getData(type));
  if(!asset||asset.store||type===libraryDragType&&!packagedImage(asset.id))return;
  const target=guiDropTarget(event,"ImageLabel");
  const rect=stage.getBoundingClientRect(),[width,height]=dimensions();
@@ -2546,26 +2544,6 @@ stage.addEventListener("drop",async event=>{
   x:clamp("x",(event.clientX-rect.left)/rect.width*width-left),
   y:clamp("y",(event.clientY-rect.top)/rect.height*height-top)
  };
- if(type===listingDragType){
-  const project=projects[current],listingId=asset.id;
-  const rows=[...toolboxResults.querySelectorAll(".ui-editor-toolbox-store-card")];
-  const row=rows.find(item=>item.dataset.listingId===listingId);
-  const status=row?.querySelector(".ui-toolbox-image-status");
-  const report=label=>{
-   toolboxStatus.textContent=tr(label);
-   if(status)status.textContent=status.title=tr(label);
-  };
-  report("Checking Roblox Image ID…");
-  try{asset=await resolveStoreImage(listingId);}
-  catch{report("Roblox Image ID lookup unavailable. Try again.");return;}
-  if(!asset){
-   report("Roblox did not provide an Image ID");
-   if(row){row.dataset.imageStatus="unavailable";row.draggable=false;}
-   return;
-  }
-  if(projects[current]!==project||previewMode)return;
-  if(toolboxListing?.storeId===listingId)toolboxListing.imageId=asset.id;
- }
  if(applyToolbox("ImageLabel",position,asset)&&type===libraryDragType)assetLibrary.dropped(asset.id);
 });
 let insertTarget;

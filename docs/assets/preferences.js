@@ -102,7 +102,7 @@ document.addEventListener("DOMContentLoaded",()=>{
   const eligible=n=>n instanceof HTMLSelectElement&&!n.multiple&&n.size<=1&&!n.hidden&&!n.closest(".rp-select-wrap")&&!n.hasAttribute("data-native-select")&&!n.matches(":disabled")&&n.options.length>0;
   const findSelect=e=>e.target instanceof Element?e.target.closest("select"):null;
   function closeGlobal(restore=false){
-   if(!menu)return;const m=menu;menu=null;m.observer.disconnect();
+   if(!menu)return;const m=menu;menu=null;m.observer.disconnect();m.resize.disconnect();
    if(m.popup.matches(":popover-open"))m.popup.hidePopover();m.popup.remove();
    for(const [attr,value] of Object.entries(m.previous)){if(value===null)m.select.removeAttribute(attr);else m.select.setAttribute(attr,value)}
    if(restore&&m.select.isConnected)m.select.focus({preventScroll:true});
@@ -110,12 +110,19 @@ document.addEventListener("DOMContentLoaded",()=>{
   function positionGlobal(){
    if(!menu)return;const {select,popup}=menu;
    if(!select.isConnected||!eligible(select)||!select.getClientRects().length){closeGlobal();return}
-   const r=select.getBoundingClientRect(),d=select.closest("dialog[open]")?.getBoundingClientRect();
-   const top=Math.max(8,d?d.top+8:8),bottom=Math.min(innerHeight-8,d?d.bottom-8:innerHeight-8);
-   if(r.bottom<top||r.top>bottom||r.right<0||r.left>innerWidth){closeGlobal();return}
-   const down=Math.max(0,bottom-r.bottom-6),up=Math.max(0,r.top-top-6),above=down<Math.min(260,popup.scrollHeight+12)&&up>down;
-   const w=Math.min(Math.max(r.width,160),innerWidth-16),h=Math.max(20,Math.min(320,above?up:down));
-   popup.style.width=w+"px";popup.style.left=Math.max(8,Math.min(r.left,innerWidth-w-8))+"px";popup.style.maxHeight=h+"px";
+   const r=select.getBoundingClientRect(),dialog=select.closest("dialog[open]");
+   const inspector=select.closest("#ui-editor-inspector,.ui-editor-property-controls,.ui-editor-component-inspector")?.closest(".ui-editor-panel");
+   const panel=(dialog??inspector)?.getBoundingClientRect();
+   const left=Math.max(8,panel?panel.left+4:8),right=Math.min(innerWidth-8,panel?panel.right-4:innerWidth-8);
+   const top=Math.max(8,panel?panel.top+4:8),bottom=Math.min(innerHeight-8,panel?panel.bottom-4:innerHeight-8);
+   if(right<=left||bottom<=top||r.bottom<top||r.top>bottom||r.right<left||r.left>right){closeGlobal();return}
+   const down=Math.max(0,bottom-r.bottom-6),up=Math.max(0,r.top-top-6);
+   const w=Math.min(Math.max(r.width,160),right-left);
+   popup.style.width=w+"px";popup.style.left=Math.max(left,Math.min(r.left,right-w))+"px";
+   popup.style.maxHeight="320px";
+   const above=down<popup.offsetHeight&&up>down;
+   const height=Math.min(320,bottom-top,Math.max(20,above?up:down));
+   popup.style.maxHeight=height+"px";
    popup.style.top=Math.max(top,Math.min(above?r.top-6-popup.offsetHeight:r.bottom+6,bottom-popup.offsetHeight))+"px";
   }
   function openGlobal(select,preferLast=false){
@@ -136,10 +143,14 @@ document.addEventListener("DOMContentLoaded",()=>{
    }
    const options=()=>[...popup.querySelectorAll("button:not(:disabled)")];
    const observer=new MutationObserver(records=>{if(!select.isConnected||!popup.isConnected||!eligible(select)||records.some(r=>r.target===select||select.contains(r.target)))closeGlobal()});
-   menu={select,popup,previous,observer};
+   const resize=new ResizeObserver(positionGlobal);
+   menu={select,popup,previous,observer,resize};
    const fullscreen=document.fullscreenElement;
    const host=select.closest("dialog[open]")||(fullscreen?.contains(select)?fullscreen:document.body);
    host.append(popup);popup.showPopover();positionGlobal();if(!menu)return;
+   resize.observe(select);
+   const boundary=select.closest("dialog[open],.ui-editor-panel");
+   if(boundary)resize.observe(boundary);
    observer.observe(document.body,{childList:true,subtree:true});observer.observe(select,{attributes:true,childList:true,subtree:true});
    const selected=options().find(b=>Number(b.dataset.index)===select.selectedIndex);
    (selected||(preferLast?options().at(-1):options()[0])||popup).focus({preventScroll:true});if(selected)selected.scrollIntoView({block:"nearest",inline:"nearest"});

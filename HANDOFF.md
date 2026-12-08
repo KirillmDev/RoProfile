@@ -6,6 +6,10 @@ Latest UI Editor work and pending acceptance are documented in [UI_EDITOR_2_PROG
 
 The Public Beta release integrates UI Editor 2.0 at /studio/ui-editor/. Review UI_EDITOR_2_PROGRESS.md and the two targeted Chromium suites for remaining native behavior and editor regression coverage. Verify Pages, Worker and IndexNow from their corresponding Actions runs.
 
+## Asset insertion and inspector fixes — 2026-12-08
+
+Branch `hotfix/editor-image-toolkit-properties` uses Roblox decal IDs when search metadata lacks a texture ID. The optional Worker detail lookup expires negative entries early and treats invalid upstream responses as errors. Toolkit controls stay visible across selections, and Properties scope and popup bounds follow the selected class and panel. Chromium passed the Creator Store drop, Luau/RBXMX round-trip, property filtering and panel resizing checks. Native Roblox Studio verification remains pending.
+
 ## Toolbox cards and scrolling — 2026-12-07
 
 The corrective hotfix is based on `3327fe9`. Toolbox uses the library grid and image drag helper. Toolbox results and actions share a native scroll surface, and Assets Library appends subsequent cards without rebuilding the scrolled grid. The same Worker route checks public decal details when a drop lacks a texture ID. Chromium smoke used real search results and a real Roblox detail response; hardware touchpad input requires a physical device.
