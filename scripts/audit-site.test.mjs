@@ -33,7 +33,7 @@ test("sitemap pages have matching canonical, one heading, unique IDs and aligned
   assert.equal((html.match(/<h1\b/g)||[]).length,1,path);
   const ids=[...html.matchAll(/\sid="([^"]+)"/g)].map(m=>m[1]);
   assert.equal(new Set(ids).size,ids.length,path);
-  for(const [asset,version] of versions)assert.ok(html.includes("/assets/"+asset+"?v="+(asset==="preferences.js"&&path.endsWith("studio/ui-editor/index.html")?"2.4.4":version)),path+" "+asset);
+  for(const [asset,version] of versions)assert.ok(html.includes("/assets/"+asset+"?v="+(asset==="preferences.js"&&path.endsWith("studio/ui-editor/index.html")?"2.4.5":version)),path+" "+asset);
  }
 });
 test("saved request storage drops malformed and duplicate records and canonicalizes IDs",()=>{
