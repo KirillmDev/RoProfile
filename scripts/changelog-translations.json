@@ -1,4 +1,16 @@
 {
+  "RoProfile UI Editor 2.0 — Initialization and activity — 2026-12-11": {
+    "ru": "RoProfile UI Editor 2.0 — Запуск и статистика — 2026-12-11",
+    "uk": "RoProfile UI Editor 2.0 — Запуск і статистика — 2026-12-11"
+  },
+  "Added a localized editor loading screen with recovery and offline support.": {
+    "ru": "Добавили локализованный экран загрузки редактора с повторной попыткой и поддержкой офлайн-режима.",
+    "uk": "Додали локалізований екран завантаження редактора з повторною спробою та підтримкою офлайн-режиму."
+  },
+  "Added consent-based aggregate editor activity with period filters, lifetime totals and a chart.": {
+    "ru": "Добавили агрегированную статистику редактора с учётом согласия на аналитику, фильтрами по периодам, общими итогами и графиком.",
+    "uk": "Додали агреговану статистику редактора з урахуванням згоди на аналітику, фільтрами за періодами, загальними підсумками та графіком."
+  },
   "RoProfile UI Editor 2.0 — Asset insertion and inspector fixes — 2026-12-08": {
     "ru": "RoProfile UI Editor 2.0 — Исправления вставки ресурсов и инспектора — 2026-12-08",
     "uk": "RoProfile UI Editor 2.0 — Виправлення вставлення ресурсів та інспектора — 2026-12-08"

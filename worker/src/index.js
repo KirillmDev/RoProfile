@@ -9,7 +9,7 @@ import {retrySeconds,retryTimestamp} from "./retry.js";
 import {installStats} from "./install-stats.js";
 import {playground} from "./playground.js";
 import {exchangeRates,exchangeHistory} from "./exchange-rates.js";
-import {admission} from "./traffic.js";
+import {admission,editorActivity} from "./traffic.js";
 export {TrafficGuard} from "./traffic.js";
 import {calculate,definitions} from "../../docs/assets/calculators.mjs";
 import {user,userById,thumbnail,stats,freshness} from "./roblox.js";
@@ -78,6 +78,19 @@ function boundedRequest(task,ms=30000){let timer;return Promise.race([task,new P
 function cors(r){return {"Access-Control-Allow-Origin":[ORIGIN,"https://www.roprofile.fun","https://kirillmdev.github.io"].includes(r.headers.get("Origin"))?r.headers.get("Origin"):"null","Vary":"Origin","Access-Control-Allow-Methods":"GET, OPTIONS","Access-Control-Allow-Headers":"Content-Type","X-Content-Type-Options":"nosniff","Cache-Control":"public, max-age=30"};}
 async function lookup(r,e){const h=cors(r);try{const params=new URL(r.url).searchParams;const id=params.get("id");const u=id!==null?await userById(/^\d+$/.test(id)?Number(id):NaN,e):await user(params.get("username"),e),s=await stats(u.id,e);return Response.json({user:{id:u.id,username:u.name,displayName:u.displayName,created:u.created,verified:u.hasVerifiedBadge??null,description:u.description||"",banned:u.isBanned??null},stats:s,cache:freshness(u,s)},{headers:h});}catch(err){const bad=err?.status===400||["Invalid Roblox username","User not found"].includes(err?.message);return Response.json({error:bad?err.message:"Roblox API temporarily unavailable"},{status:bad?400:err?.status===404?404:err?.status===429?429:503,headers:{...h,"Cache-Control":"no-store",...(err?.status===429?{"Retry-After":String(retrySeconds(err.retryAfter))}:{})}});}}
 export default {async fetch(r,e,ctx){const path=new URL(r.url).pathname;if(path==="/health"&&r.method==="GET")return Response.json({name:"RoProfile",version:VERSION,status:"online",integrations:{kv:!!e.ROPROFILE_CACHE,openCloudConfigured:!!e.ROBLOX_OPEN_CLOUD_API_KEY,rotunnelEnabled:e.ROTUNNEL_ENABLED==="true"}},{headers:{"Cache-Control":"no-store"}});
+if(path==="/api/editor-activity"){
+ const headers={...cors(r),"Access-Control-Allow-Methods":"GET, POST, OPTIONS","Cache-Control":"no-store"};
+ if(r.method==="OPTIONS")return new Response(null,{status:204,headers});
+ if(r.method==="POST"&&![ORIGIN,"https://www.roprofile.fun"].includes(r.headers.get("Origin")))return new Response(null,{status:403,headers});
+ if(["GET","POST"].includes(r.method)){
+  try{
+   const result=await editorActivity(e,r,r.headers.get("CF-Connecting-IP"));
+   if(result.ok&&r.method==="GET")headers["Cache-Control"]="public, max-age=300";
+   for(const name of ["Content-Type","Retry-After"])if(result.headers.has(name))headers[name]=result.headers.get(name);
+   return new Response(result.body,{status:result.status,headers});
+  }catch{return new Response(null,{status:503,headers});}
+ }
+}
 if(path==="/api/platform-stats"&&r.method==="OPTIONS")return new Response(null,{status:204,headers:cors(r)});
 if(path==="/api/platform-stats"&&r.method==="GET"){const d=await publicPlatformStats(e);return Response.json(d||{error:"Statistics unavailable"},{status:d?200:503,headers:{...cors(r),"Cache-Control":d?"public, max-age=300":"no-store"}});}
 if(path==="/api/platform-view"&&r.method==="OPTIONS")return new Response(null,{status:204,headers:{...cors(r),"Access-Control-Allow-Methods":"POST, OPTIONS","Cache-Control":"no-store"}});

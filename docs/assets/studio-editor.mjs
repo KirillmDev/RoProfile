@@ -1,3 +1,4 @@
+import {editorWorkspaceActivity,recordEditorActivity} from "./editor-activity.mjs?v=1";
 import {openLayoutSettings} from "./studio-editor-layout-settings.mjs?v=5";
 import {createEditorNotices} from "./studio-editor-notices.mjs?v=4";
 import {createEditorControls} from "./studio-editor-controls.mjs?v=1";
@@ -263,7 +264,7 @@ projectStatus.setAttribute("role","status");projectStatus.className="st-help";
 const [projectLabel,projectChoice]=control("project","Project","select");
 const [projectNameLabel,projectName]=control("project-name","Project name","text");projectName.maxLength=80;
 const projectActions=document.createElement("div");projectActions.className="ui-project-actions";
-const newButton=action("New project","Plus",()=>{addProject(tr("Untitled project"),[]);projectTools.hidden=false;projectName.focus();});
+const newButton=action("New project","Plus",()=>{if(addProject(tr("Untitled project"),[]))recordEditorActivity("created");projectTools.hidden=false;projectName.focus();});
 const deleteButton=action("Delete project","Trash",()=>{
  if(projects.length===1||!window.confirm(tr("Delete this local project?")))return;
  projects.splice(current,1);openProject(Math.min(current,projects.length-1));persist();
@@ -408,7 +409,7 @@ toolkit.prepend(action("Compare device previews","Monitor",()=>showDeviceCompari
 workbench.append(toolkitDialog);
 function download(content,suffix,type){
  const link=document.createElement("a"),url=URL.createObjectURL(new Blob([content],{type}));
- link.href=url;link.download="roprofile-"+suffix;link.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
+ link.href=url;link.download="roprofile-"+suffix;link.click();recordEditorActivity(suffix.split(".").at(-1));setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 const saveProject=action("Save project file","Download",()=>download(encodeProject("project",projects[current].name,nodes,projects[current].palette,projects[current].screen),"project.rpui","application/json"));
 const saveBranch=action("Save selected branch","Download",()=>{
@@ -465,19 +466,19 @@ openFile.onchange=async()=>{
     if(model){
      if(model.omitted.length){projectStatus.textContent=tr("Unsupported Roblox object classes")+" · "+model.omitted.join(", ");return;}
      if(addProject(file.name.slice(0,-6).slice(0,80)||tr("Untitled project"),model.nodes,[],model.screen))
-      projectStatus.textContent=tr("Roblox model imported.");
+      {recordEditorActivity("imported");projectStatus.textContent=tr("Roblox model imported.");}
      return;
     }
    }
   }
  }catch{}
  if(!data){projectStatus.textContent=usageMessage(failure??(file.size>fileLimit?["File size limit exceeded (bytes)",file.size,fileLimit]:["Damaged or unrecognized project file"]));return;}
- if(data.kind==="project"){addProject(data.name,data.nodes,data.palette,data.screen);return;}
+ if(data.kind==="project"){if(addProject(data.name,data.nodes,data.palette,data.screen))recordEditorActivity("imported");return;}
  const parent=nest.checked&&canContain(selected()?.kind)?active:null;
  const branch=migrateComponents(data.nodes);
  const result=insertBranch(nodes,branch,parent);
  if(!result){projectStatus.textContent=usageMessage(capacityError(nodes,branch)??["Cannot insert branch here"]);return;}
- nodes=result.nodes;search.value="";select(result.id);save();
+ nodes=result.nodes;search.value="";select(result.id);save();recordEditorActivity("imported");
 };
 const xmlModel=action("Download Roblox model","Download",()=>download(exportRbxmx(nodes,projects[current].screen),"ui.rbxmx","application/xml"));
 const branchLua=action("Download branch Luau","Code",()=>{
@@ -4024,6 +4025,7 @@ function launchWorkspace(open){
  }
  workspaceExit.hidden=!open;
  persistWorkspace();
+ editorWorkspaceActivity(open);
  if(open){workspaceExit.focus({preventScroll:true});notices.enter();}
  else{notices.leave();workspaceLaunch.focus({preventScroll:true});}
 }
@@ -4215,7 +4217,7 @@ for(const [id,section] of customPropertySections)restoreInspectorCategory(sectio
 restoreInspectorCategory(computedProperties,"computed");
 installInspectorInputNavigation();
 restoreTreeState();
-if(new URLSearchParams(location.search).get("workspace")==="1"||editorPrefs.restore&&launchSaved)launchWorkspace(true);
+
 placePanels(false);
 const viewportObserver=new ResizeObserver(()=>{updateZoom();placeGizmo();});viewportObserver.observe(canvasViewport);
 workbench.addEventListener("contextmenu",event=>{
@@ -4266,4 +4268,6 @@ const assetLibrary=createAssetLibrary({tr,action,control,show:showPanel,dragType
 }});
 function openAssetLibrary(){void assetLibrary.open();}
 workbench.append(assetLibrary.dialog);
+document.querySelector("[data-editor-initializing]")?.removeAttribute("data-editor-initializing");
 renderProjects();sync();updateHistoryButtons();persist();
+if(new URLSearchParams(location.search).get("workspace")==="1"||editorPrefs.restore&&launchSaved)launchWorkspace(true);

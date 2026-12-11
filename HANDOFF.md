@@ -6,6 +6,11 @@ Latest UI Editor work and pending acceptance are documented in [UI_EDITOR_2_PROG
 
 The Public Beta release integrates UI Editor 2.0 at /studio/ui-editor/. Review UI_EDITOR_2_PROGRESS.md and the two targeted Chromium suites for remaining native behavior and editor regression coverage. Verify Pages, Worker and IndexNow from their corresponding Actions runs.
 
+## Editor initialization and activity — 2026-12-11
+
+The editor initialization gate covers workspace controls while preserving the static guide. Public activity collects consented batches in the TrafficGuard SQLite Durable Object. The dashboard shows UTC-hour windows, up to 30 days of chart history, and lifetime aggregates. Export counting starts when the browser download is requested after successful generation.
+
+
 ## Asset insertion and inspector fixes — 2026-12-08
 
 Branch `hotfix/editor-image-toolkit-properties` uses Roblox decal IDs when search metadata lacks a texture ID. The optional Worker detail lookup expires negative entries early and treats invalid upstream responses as errors. Toolkit controls stay visible across selections, and Properties scope and popup bounds follow the selected class and panel. Chromium passed the Creator Store drop, Luau/RBXMX round-trip, property filtering and panel resizing checks. Native Roblox Studio verification remains pending.
