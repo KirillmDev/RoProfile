@@ -1,5 +1,9 @@
 # Changelog
 
+## RoProfile UI Editor 2.0 — Initialization and activity — 2026-12-11
+- Added a localized editor loading screen with recovery and offline support.
+- Added consent-based aggregate editor activity with period filters, lifetime totals and a chart.
+
 ## RoProfile UI Editor 2.0 — Asset insertion and inspector fixes — 2026-12-08
 - Creator Store insertion accepts a Roblox decal ID when the search result has no texture ID.
 - Kept the Scale Toolkit visible when the selection changes and limited Properties to applicable fields and menus that fit the panel.
