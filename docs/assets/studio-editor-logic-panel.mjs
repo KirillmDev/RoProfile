@@ -23,7 +23,7 @@ export function createLogicPanel({tr,action,getNodes,getAnimations,getProcedures
  const fieldsFor=id=>[...logicFields].filter(field=>field!=="text"||/^Text/.test(nodes().find(node=>node.id===id)?.kind??""));
  function field(parent,label,control){
   const wrapper=document.createElement("label"),caption=document.createElement("span");
-  caption.textContent=tr(label);wrapper.append(caption,control);parent.append(wrapper);
+  caption.textContent=tr(label);control.setAttribute("aria-label",tr(label));wrapper.append(caption,control);parent.append(wrapper);
   return control;
  }
  function pick(parent,label,items,value,change){

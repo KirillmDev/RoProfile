@@ -694,7 +694,7 @@ try{
  await menu("File","Interactive Logic Demo");
  await menu("View","Visual Logic Editor");
  const logic=dialog("Visual Logic Editor");
- await logic.getByLabel("Procedure").selectOption("open");
+ await logic.locator(".ui-logic-library select").selectOption("open");
  await logic.getByText("⠿ If / Else",{exact:true}).waitFor();
  await close("Visual Logic Editor");
  await menu("View","Preview mode");
