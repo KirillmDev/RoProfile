@@ -5,7 +5,7 @@ Draft development. Native Roblox Studio acceptance is tracked separately from br
 | Stage | Status and acceptance |
 | --- | --- |
 | 1. Project architecture | RPUI 11 animation schema with stable IDs, validation and legacy decoding. Finish lifecycle coverage for copying and script references. |
-| 2. Animation Library and Timeline | Implemented create, rename, duplicate, delete, search and grouping. Browser acceptance pending. Verify editing, multiselect, clipboard, snapping, zoom and Undo/Redo. |
+| 2. Animation Library and Timeline | Implemented create, rename, duplicate, delete, search and grouping. Keyframe inputs and drag, multiselect clipboard, snapping, zoom and Undo/Redo are available. Browser acceptance pending. |
 | 3. Animation Preview and Luau | Verify reversible Canvas playback and TweenService export. Verify easing, delays, repeats, interruption and completion in Roblox Studio. |
 | 4. Explorer and Script Editor | Add script hierarchy, manual and generated source editing, and source search/export. |
 | 5. Visual Logic Editor | Build class-aware event/action catalog and nested, editable procedures with clipboard and validation. |

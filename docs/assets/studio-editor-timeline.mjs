@@ -1,6 +1,6 @@
 import {animationFields,animationProperties,normalizeAnimations} from "./studio-editor-animation.mjs?v=1";
 
-export function createTimeline({tr,action,control,getClips,getNodes,commit,preview}){
+export function createTimeline({tr,action,control,getClips,getNodes,commit,preview,undo,redo}){
  const dialog=document.createElement("dialog");
  dialog.className="rp-color-dialog ui-editor-timeline";
  dialog.setAttribute("aria-label",tr("Animation Editor"));
@@ -28,6 +28,39 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
  scrub.setAttribute("aria-label",tr("Playhead (ms)"));
  const feedback=document.createElement("p");feedback.setAttribute("role","status");
  let selectedId="",selectedKey=null,cursor=0,frame=0,last=null;
+ const selectedFrames=new Set();
+ let clipboard=[],draggedFrame=null;
+ const frameId=(track,time)=>track.target+":"+track.property+":"+time;
+ const keyframes=()=>selectedClip()?.tracks.flatMap(track=>track.keys.map(key=>({track,key})))??[];
+ function copyFrames(){
+  const picked=keyframes().filter(({track,key})=>selectedFrames.has(frameId(track,key.time)));
+  if(!picked.length)return;
+  const start=Math.min(...picked.map(({key})=>key.time));
+  clipboard=picked.map(({track,key})=>({target:track.target,property:track.property,offset:key.time-start,values:[...key.values]}));
+ }
+ function pasteFrames(){
+  if(!clipboard.length||!selectedClip())return;
+  const targets=new Map(getNodes().map(node=>[node.id,node]));
+  update((_,clip)=>{
+   for(const item of clipboard){
+    const time=cursor+item.offset;
+    if(time>clip.duration||!animationFields(targets.get(item.target),item.property))continue;
+    let track=clip.tracks.find(track=>track.target===item.target&&track.property===item.property);
+    if(!track){track={target:item.target,property:item.property,keys:[]};clip.tracks.push(track);}
+    track.keys=track.keys.filter(key=>key.time!==time);
+    track.keys.push({time,values:[...item.values]});
+    track.keys.sort((a,b)=>a.time-b.time);
+   }
+  });
+ }
+ function deleteFrames(){
+  if(!selectedFrames.size||!selectedClip())return;
+  update((_,clip)=>{
+   for(const track of clip.tracks)track.keys=track.keys.filter(key=>!selectedFrames.has(frameId(track,key.time)));
+   clip.tracks=clip.tracks.filter(track=>track.keys.length);
+  });
+  selectedFrames.clear();selectedKey=null;refresh();
+ }
  const selectedClip=()=>getClips().find(item=>item.id===selectedId);
  const update=(patch)=>{
   const next=structuredClone(getClips());
@@ -40,6 +73,7 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
   const clip=selectedClip();
   cursor=clip?Math.round(Math.max(0,Math.min(clip.duration,Number(value)||0))):0;
   scrub.value=time.value=cursor;
+  timeline.style.setProperty("--playhead",clip?cursor/clip.duration*100+"%":"0%");
   if(show&&clip)preview(clip,cursor);
  }
  function pause(){cancelAnimationFrame(frame);frame=0;last=null;}
@@ -87,13 +121,53 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
    const row=document.createElement("div");row.className="ui-timeline-track";row.style.minWidth=(380*Number(zoom.value))+"px";
    const label=document.createElement("strong");label.textContent=node.name+" · "+track.property;
    const lane=document.createElement("div");lane.className="ui-timeline-lane";
+   lane.ondragover=event=>{
+    if(draggedFrame?.target===track.target&&draggedFrame.property===track.property){
+     event.preventDefault();event.dataTransfer.dropEffect="move";
+    }
+   };
+   lane.ondrop=event=>{
+    if(draggedFrame?.target!==track.target||draggedFrame.property!==track.property)return;
+    event.preventDefault();
+    const {left,width}=lane.getBoundingClientRect();
+    const unit=Math.max(1,Math.min(1000,snap.valueAsNumber||1));
+    const time=Math.max(0,Math.min(clip.duration,Math.round((event.clientX-left)/width*clip.duration/unit)*unit));
+    const oldTime=draggedFrame.time;
+    draggedFrame=null;
+    if(time===oldTime||track.keys.some(key=>key.time===time))return;
+    update((_,current)=>{
+     const keys=current.tracks.find(item=>item.target===track.target&&item.property===track.property).keys;
+     keys.find(key=>key.time===oldTime).time=time;
+     keys.sort((a,b)=>a.time-b.time);
+    });
+    selectedFrames.delete(frameId(track,oldTime));
+    selectedFrames.add(frameId(track,time));
+    selectedKey={target:track.target,property:track.property,time};
+    seek(time);refresh();
+   };
    for(const key of track.keys){
     const button=document.createElement("button");button.type="button";button.textContent="◆";
     button.style.left=(key.time/clip.duration*100)+"%";
     button.title=track.property+" · "+key.time+" ms";
     button.setAttribute("aria-label",button.title);
-    button.setAttribute("aria-pressed",String(selectedKey?.target===track.target&&selectedKey.property===track.property&&selectedKey.time===key.time));
-    button.onclick=()=>{selectedKey={target:track.target,property:track.property,time:key.time};pause();seek(key.time);refresh();};
+    const id=frameId(track,key.time);
+    button.setAttribute("aria-pressed",String(selectedFrames.has(id)));
+    button.onclick=event=>{
+     const wasSelected=selectedFrames.has(id);
+     if(!event.ctrlKey&&!event.metaKey&&!event.shiftKey)selectedFrames.clear();
+     if((event.ctrlKey||event.metaKey)&&wasSelected)selectedFrames.delete(id);
+     else selectedFrames.add(id);
+     selectedKey=selectedFrames.has(id)?{target:track.target,property:track.property,time:key.time}:null;
+     pause();seek(key.time);refresh();
+     timeline.querySelector('[data-key="'+id+'"]')?.focus({preventScroll:true});
+    };
+    button.dataset.key=id;button.draggable=true;
+    button.ondragstart=event=>{
+     pause();draggedFrame={target:track.target,property:track.property,time:key.time};
+     event.dataTransfer.effectAllowed="move";
+     event.dataTransfer.setData("application/x-roprofile-keyframe",id);
+    };
+    button.ondragend=()=>{draggedFrame=null;};
     lane.append(button);
    }
    row.append(label,lane);timeline.append(row);
@@ -123,7 +197,7 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
   editing.append(keyLabel,action("Save keyframe","Check",()=>edit()),action("Delete keyframe","Trash",()=>edit(true)));
   timeline.append(editing);
  }
- function choose(id){stop();selectedId=id;selectedKey=null;refresh();}
+ function choose(id){stop();selectedId=id;selectedKey=null;selectedFrames.clear();refresh();}
  search.oninput=refresh;zoom.onchange=refresh;clips.onchange=()=>choose(clips.value);target.onchange=refreshProperties;
  time.onchange=()=>{pause();seek(time.value);};scrub.oninput=()=>{pause();seek(scrub.value);};
  name.onchange=()=>update((_,clip)=>{clip.name=name.value.trim();});
@@ -138,7 +212,7 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
   if(getClips().some(item=>item.id===id))choose(id);
  }),action("Delete animation","Trash",()=>{const id=selectedId;choose("");update(list=>list.splice(list.findIndex(item=>item.id===id),1));}));
  transport.append(action("Start of animation","ArrowLeft",()=>{pause();seek(0);}),action("End of animation","ArrowRight",()=>{pause();seek(selectedClip().duration);}),action("Play","EditorMove",play),action("Pause","Minus",pause),action("Stop","Close",stop),timeLabel,speedLabel,loopLabel,reverseLabel,zoomLabel);
- trackControls.append(targetLabel,propertyLabel,snapLabel,action("Record keyframe","Plus",()=>{
+ trackControls.append(targetLabel,propertyLabel,snapLabel,action("Copy keyframes","Copy",copyFrames),action("Paste keyframes","Plus",pasteFrames),action("Delete selected keyframes","Trash",deleteFrames),action("Record keyframe","Plus",()=>{
   const clip=selectedClip(),node=getNodes().find(item=>item.id===Number(target.value)),key=property.value;
   const fields=animationFields(node,key);if(!fields)return;
   const unit=Math.max(1,Math.min(1000,snap.valueAsNumber||1));
@@ -152,6 +226,13 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
   });
  }));
  dialog.append(title,library,metadata,transport,scrub,trackControls,timeline,feedback);
+ dialog.addEventListener("keydown",event=>{
+  if(event.target.closest("input,textarea,select,[contenteditable]"))return;
+  const key=event.key.toLowerCase(),command=event.ctrlKey||event.metaKey;
+  const handler=command&&key==="c"?copyFrames:command&&key==="v"?pasteFrames:
+   command&&key==="z"?(event.shiftKey?redo:undo):command&&key==="y"?redo:key==="delete"?deleteFrames:null;
+  if(handler){event.preventDefault();event.stopPropagation();handler();}
+ });
  dialog.addEventListener("close",stop);
  return {dialog,refresh,stop};
 }

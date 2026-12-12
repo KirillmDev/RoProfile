@@ -1122,3 +1122,6 @@ body.roprofile-workspace-open{overflow:hidden;overscroll-behavior:none}
 .ui-timeline-lane button{position:absolute;top:0;transform:translateX(-50%);height:100%;border:0;background:transparent;color:var(--accent)}
 .ui-timeline-lane button[aria-pressed=true]{color:var(--text);background:var(--editor-selected);border-radius:4px}
 .ui-editor-timeline [role=status]:empty{display:none}
+.ui-timeline-lane::before{
+ content:"";position:absolute;inset-block:0;left:var(--playhead,0%);border-inline-start:1px solid var(--accent);pointer-events:none
+}

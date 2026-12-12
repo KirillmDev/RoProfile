@@ -786,6 +786,7 @@ function placeGizmo(){
 let animationPose=null;
 const animationEditor=createTimeline({tr,action,control,getClips:animationClips,getNodes:()=>nodes,
  commit(clips){projects[current].animations=clips;renderOutput();save();},
+ undo:()=>restoreHistory(history,future),redo:()=>restoreHistory(future,history),
  preview(clip,time){animationPose=clip?{clip,time}:null;renderStage();}
 });
 workbench.append(animationEditor.dialog);

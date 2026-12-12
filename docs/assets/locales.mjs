@@ -2283,3 +2283,6 @@ Object.assign(dictionaries.uk,{
  "Stop":"Зупинити","Record keyframe":"Записати ключовий кадр","Timeline zoom":"Масштаб шкали",
  "Start of animation":"На початок анімації","End of animation":"У кінець анімації"
 });
+
+Object.assign(dictionaries.ru,{"Copy keyframes":"Копировать ключевые кадры","Paste keyframes":"Вставить ключевые кадры","Delete selected keyframes":"Удалить выбранные ключевые кадры"});
+Object.assign(dictionaries.uk,{"Copy keyframes":"Копіювати ключові кадри","Paste keyframes":"Вставити ключові кадри","Delete selected keyframes":"Видалити вибрані ключові кадри"});
