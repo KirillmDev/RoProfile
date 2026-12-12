@@ -57,6 +57,17 @@ try{
  await page.goto(base+"/studio/ui-editor/",{waitUntil:"domcontentloaded"});
  await page.locator("#ui-editor-stage .ui-editor-layer").first().waitFor();
  assert.match(await page.locator("#ui-editor-code").inputValue(),/screenGui.Parent = playerGui/);
+ await page.setViewportSize({width:1366,height:768});
+ await page.evaluate(()=>{
+  localStorage.setItem("roprofile.editor.release.seen","post-release-refinement");
+  localStorage.setItem("roprofile.editor.mobile.dismissed","1");
+ });
+ await page.goto(base+"/studio/ui-editor/?workspace=1",{waitUntil:"domcontentloaded"});
+ const view=page.locator(".ui-editor-menus summary").filter({hasText:/^View$/});
+ await view.click();
+ await view.locator("..").getByRole("button",{name:"Visual Logic Editor",exact:true}).click();
+ await page.getByRole("dialog",{name:"Visual Logic Editor"}).waitFor();
+ await page.keyboard.press("Escape");
  const packaged=await page.evaluate(async()=>{
   const asset=await fetch("/assets/editor-library/kenney_ui-pack/Vector/Blue/arrow_basic_e.svg");
   return asset.ok&&(await asset.text()).includes("<svg");

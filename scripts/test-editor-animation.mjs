@@ -160,3 +160,26 @@ test("Luau tokenizer preserves source and indents structural openers",async()=>{
  assert.equal(luauIndent("  if ready then"),"      ");
  assert.equal(luauIndent("  print('then') -- do"),"  ");
 });
+
+test("interactive preview dispatches property changes and pointer leave without mutating the project",async()=>{
+ const {createInteractivePreview}=await import("../docs/assets/studio-editor-interactive.mjs");
+ const node=makeNode(1,"TextButton",null);
+ const original={requestAnimationFrame:globalThis.requestAnimationFrame,cancelAnimationFrame:globalThis.cancelAnimationFrame};
+ globalThis.requestAnimationFrame=()=>1;globalThis.cancelAnimationFrame=()=>{};
+ const set=(id,field,value)=>({id,type:"set",target:1,field,value:{kind:"literal",value}});
+ const procedures=[
+  {id:"enter",event:{type:"mouseEnter",target:1},blocks:[set("turn","rotation",20)]},
+  {id:"leave",event:{type:"mouseLeave",target:1},blocks:[set("restore","rotation",0)]},
+  {id:"change",event:{type:"propertyChanged",target:1,field:"rotation"},blocks:[set("notify","text","Rotation changed")]}
+ ];
+ try{
+  const preview=createInteractivePreview({nodes:[node],procedures,animations:[],redraw:()=>{}});
+  preview.emit("mouseEnter",1);
+  assert.equal(preview.snapshot()[0].rotation,20);
+  assert.equal(preview.snapshot()[0].text,"Rotation changed");
+  preview.emit("mouseLeave",1);
+  assert.equal(preview.snapshot()[0].rotation,0);
+  preview.dispose();
+  assert.notEqual(node.text,"Rotation changed");
+ }finally{Object.assign(globalThis,original);}
+});
