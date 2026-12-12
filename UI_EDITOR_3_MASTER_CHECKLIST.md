@@ -14,3 +14,5 @@ Draft development. Native Roblox Studio acceptance is tracked separately from br
 | 8. Demo project | File → Interactive Logic Demo creates a project with hover, Activated, open and close flows, plus variables and conditions. |
 | 9. UI, locales and PWA | Verify EN/RU/UK, both themes, window bounds, offline loading and large projects. |
 | 10. Final acceptance | Run focused regressions and native Studio checks. Await explicit publication approval. |
+
+Canvas Ctrl/Cmd selection uses the Explorer selection state and existing group transforms. Shared text properties apply to all selected text classes. The Chromium workspace regression covers these edits, reload and RPUI, Luau and RBXMX round trips. Native Studio verification of imported TextScaled remains open.

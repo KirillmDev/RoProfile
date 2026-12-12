@@ -1914,6 +1914,7 @@ const originalPropertyById=new Map(originalPropertyRows.map(entry=>[entry.id,ent
 const customPropertySections=new Map();
 const restrictedPropertySections=new Map();
 const textPropertyNames=new Set(["text","textSize","textColor"]);
+const sharedTextProperties=new Set([...textPropertyNames,...Array.from(typography.querySelectorAll("[name]"),field=>field.name)]);
 function propertyApplies(node,field){
  if(!node||modifierFields.has(field.name))return false;
  if(textPropertyNames.has(field.name)&&!isText(node.kind))return false;
@@ -2035,7 +2036,10 @@ function inspectSearch(){
 }
 propertySearch.oninput=inspectSearch;propertyMode.onchange=inspectSearch;
 function propertyTargets(node,field){
- return commonProperties.has(field.name)&&selection.size>1?nodes.filter(item=>!isComponent(item.kind)&&selection.has(item.id)):[node];
+ if(selection.size<2)return [node];
+ const supports=commonProperties.has(field.name)?item=>!isComponent(item.kind):
+  sharedTextProperties.has(field.name)&&isText(node.kind)?item=>isText(item.kind):null;
+ return supports?nodes.filter(item=>selection.has(item.id)&&supports(item)):[node];
 }
 const propertyMenu=document.createElement("div");propertyMenu.className="ui-editor-context";propertyMenu.setAttribute("popover","auto");workbench.append(propertyMenu);
 let propertyClipboard=null;
@@ -2144,6 +2148,12 @@ function select(id,keep=false,selectionOnly=false){
  for(let node=selected();node?.parent!=null;node=nodes.find(item=>item.id===node.parent))collapsed.delete(node.parent);
  if(selectionOnly)updateSelection();else sync();
 }
+function toggleSelection(id){
+ if(active!==null&&!selection.size)selection.add(active);
+ if(!selection.delete(id))selection.add(id);
+ selectionAnchor=id;
+ select(selection.has(id)?id:[...selection].at(-1)??null,true,true);
+}
 const imageAssetFields=new Set(["image","hoverImage","pressedImage","video",...scrollImages.map(([,key])=>key)]);
 for(const field of fields){
  if(bounds[field.name]){const [min,max,step=1]=bounds[field.name];Object.assign(field,{min,max,step});}
@@ -2197,10 +2207,7 @@ tree.addEventListener("click",event=>{
   selection.clear();for(const key of ordered.slice(start,end+1))selection.add(key);
   select(id,true,true);
  }else if(event.ctrlKey||event.metaKey){
-  if(active!==null&&!selection.size)selection.add(active);
-  if(!selection.delete(id))selection.add(id);
-  selectionAnchor=id;
-  select(selection.has(id)?id:[...selection].at(-1)??null,true,true);
+  toggleSelection(id);
  }else select(id,false,true);
  tree.querySelector(`[data-node="${active}"]`)?.focus();
 });
@@ -3364,8 +3371,9 @@ stage.addEventListener("contextmenu",event=>{
 stage.addEventListener("pointerdown",event=>{
  const gizmo=event.target.closest("[data-control-for]");
  let layer=gizmo?stage.querySelector(`[data-node="${gizmo.dataset.controlFor}"]`):event.target.closest("[data-node]");
+ const toggle=event.ctrlKey||event.metaKey;
  let moveSelected=false;
- if(!gizmo&&editorTool==="move"&&event.shiftKey&&active!==null){
+ if(!toggle&&!gizmo&&editorTool==="move"&&event.shiftKey&&active!==null){
   const chosen=stage.querySelector(`.ui-editor-layer[data-node="${active}"]`);
   if(chosen&&!editorHidden(active)&&!isLocked(active)&&!layoutManaged(selected())&&
    document.elementsFromPoint(event.clientX,event.clientY).includes(chosen)){layer=chosen;moveSelected=true;}
@@ -3373,6 +3381,9 @@ stage.addEventListener("pointerdown",event=>{
  if(spacePan||editorTool==="pan"||previewMode||!layer||!event.isPrimary||event.button!==0||isLocked(Number(layer.dataset.node)))return;
  event.preventDefault();
  const id=Number(layer.dataset.node);
+ if(toggle&&!gizmo){
+  toggleSelection(id);stage.focus({preventScroll:true});return;
+ }
  const handle=event.target.closest(".ui-editor-resize");
  const resize=editorTool==="rotate"?null:handle;
  const rotation=editorTool==="rotate"||Boolean(event.target.closest(".ui-editor-rotate"));

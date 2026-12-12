@@ -473,6 +473,56 @@ try{
  await page.mouse.up();
  assert.equal(await row(1).getAttribute("aria-pressed"),"true");
  assert.equal(await row(2).getAttribute("aria-pressed"),"true");
+ await page.evaluate(async()=>{
+  const {makeNode}=await import("/assets/studio-editor-core.mjs");
+  const nodes=["TextLabel","TextButton","TextBox"].map((kind,i)=>({
+   ...makeNode(i+1,kind,null),x:45+i*185,y:65,width:126,height:52,radius:0,
+   textScaled:i===0,wrapped:i===0,richText:i===0
+  }));
+  localStorage.setItem("roprofile.ui-editor.projects.v2",JSON.stringify({current:0,projects:[{name:"Text export regression",nodes}]}));
+ });
+ await page.reload();
+ await toolbarAction("Select tool");
+ const canvasText=id=>stage.locator('.ui-editor-layer[data-node="'+id+'"]');
+ await canvasText(1).click();
+ await canvasText(2).click({modifiers:["Control"]});
+ await canvasText(3).click({modifiers:["Meta"]});
+ assert.equal(await stage.locator(".ui-editor-layer.is-selected").count(),3);
+ assert.equal(await tree.locator('[data-node][aria-pressed="true"]').count(),3);
+ await canvasText(2).click({modifiers:["Control"]});
+ assert.equal(await row(2).getAttribute("aria-pressed"),"false");
+ await canvasText(2).click({modifiers:["Control"]});
+ await toolbarAction("Move tool");
+ const start=await canvasText(2).boundingBox();
+ await page.mouse.move(start.x+start.width*.3,start.y+start.height*.3);
+ await page.mouse.down();
+ await page.mouse.move(start.x+start.width*.3+35,start.y+start.height*.3,{steps:5});
+ await page.mouse.up();
+ const moved=await nodeState();
+ assert.ok(moved[0].x>45);
+ assert.deepEqual(moved.map(node=>node.x-moved[0].x),[0,185,370]);
+ const propertySearch=page.getByRole("textbox",{name:"Search properties"});
+ for(const [query,label] of [["TextScaled","Scale text"],["TextWrapped","Wrap text"],["RichText","RichText"]]){
+  await propertySearch.fill(query);
+  const field=page.getByRole("checkbox",{name:label,exact:true});
+  assert.equal(await field.evaluate(el=>el.indeterminate),true,label);
+  await field.check();
+ }
+ await propertySearch.fill("");
+ await page.reload();
+ assert.equal((await code()).match(/\.TextScaled = true/g)?.length,3);
+ assert.equal((await code()).match(/\.TextWrapped = true/g)?.length,3);
+ assert.equal((await code()).match(/\.RichText = true/g)?.length,3);
+ const exportedText=await page.evaluate(async()=>{
+  const {encodeProject,decodeProject,encodeLuauProject,decodeLuauProject}=await import("/assets/studio-editor-projects.mjs");
+  const {exportRbxmx,importRbxmx}=await import("/assets/studio-editor-rbxmx.mjs");
+  const {name,nodes}=JSON.parse(localStorage.getItem("roprofile.ui-editor.projects.v2")).projects[0];
+  const rpui=decodeProject(encodeProject("project",name,nodes));
+  const luau=decodeLuauProject(encodeLuauProject(name,rpui.nodes));
+  const rbxmx=importRbxmx(exportRbxmx(luau.nodes),{objects:true});
+  return [rpui,luau,rbxmx].map(result=>result.nodes.map(({kind,textScaled,wrapped,richText})=>[kind,textScaled,wrapped,richText]));
+ });
+ for(const format of exportedText)assert.deepEqual(format,["TextLabel","TextButton","TextBox"].map(kind=>[kind,true,true,true]));
  await setup();
  await toolbarAction("Fullscreen");
  await toolbarAction("Exit fullscreen");

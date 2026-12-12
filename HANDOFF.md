@@ -235,3 +235,7 @@ RPUI 12 persists visual procedures and animation timing. Open Visual Logic Edito
 Script Editor separates editable Luau from generated Luau. The editable buffer saves on blur or mode changes, and token highlighting, line numbers, find controls and indentation are available in the source surface. The Timeline has a scrubbable ruler, grouped keyframe dragging, and playback phase preservation on pause. Explorer Object events scopes Visual Logic to one object. Branch duplicate and clipboard paste remap linked tracks and procedures, preserving manual source. Clipboard copies to another project omit procedures that require external objects.
 
 Draft PR #70 provides a GitHub Actions artifact named RoProfile-UI-Editor-3-draft. Extract it and serve its docs directory on loopback using the enclosed README. Native Studio validation and large-project performance acceptance remain open.
+
+### Sprint 3 corrective fixes
+
+Canvas and Explorer share Ctrl/Cmd selection toggling. An unmodified drag on a selected Canvas object moves the existing group. Properties applies shared typography fields to selected text objects, including TextScaled, TextWrapped and RichText. The workspace audit edits mixed values and checks project reload plus RPUI, Luau and RBXMX round trips for TextLabel, TextButton and TextBox. Native Studio acceptance remains open.
