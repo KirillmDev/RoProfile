@@ -9,7 +9,7 @@ const groups={
 const literal=value=>({kind:"literal",value});
 const uuid=()=>crypto.randomUUID();
 
-export function createLogicPanel({tr,action,getNodes,getAnimations,getProcedures,commit}){
+export function createLogicPanel({tr,action,getNodes,getAnimations,getProcedures,commit,sourceFor}){
  const dialog=document.createElement("dialog");
  dialog.className="rp-color-dialog ui-logic-editor";
  dialog.setAttribute("aria-label",tr("Visual Logic Editor"));
@@ -17,7 +17,7 @@ export function createLogicPanel({tr,action,getNodes,getAnimations,getProcedures
  const library=document.createElement("div"),catalog=document.createElement("aside"),board=document.createElement("div"),body=document.createElement("div");
  const status=document.createElement("p");status.setAttribute("role","status");
  library.className="ui-logic-library";body.className="ui-logic-body";board.className="ui-logic-board";
- let current,owner,drag;
+ let current,owner,drag,clipboard,query="";
  const nodes=()=>getNodes().filter(node=>!node.props);
  const options=()=>nodes().map(node=>[node.id,node.name+" · #"+node.id]);
  const fieldsFor=id=>[...logicFields].filter(field=>field!=="text"||/^Text/.test(nodes().find(node=>node.id===id)?.kind??""));
@@ -45,6 +45,15 @@ export function createLogicPanel({tr,action,getNodes,getAnimations,getProcedures
    status.textContent=tr("Check the procedure parameters and references.");return;
   }
   commit(list);status.textContent="";render();
+ }
+ function copyBlock(block){
+  const copy=structuredClone(block);
+  function renew(item){
+   item.id=uuid();
+   for(const branch of [item.then,item.else,item.body])if(branch)branch.forEach(renew);
+  }
+  renew(copy);
+  return copy;
  }
  const defaultEvent=type=>type==="start"?{type}:type==="animationCompleted"?{type,animation:getAnimations()[0]?.id}:
   {type,target:nodes().find(node=>logicEvents(node).includes(type))?.id,...(type==="propertyChanged"?{field:"visible"}:{})};
@@ -116,12 +125,16 @@ export function createLogicPanel({tr,action,getNodes,getAnimations,getProcedures
      const list=listAt(proc,path);[list[index],list[index+delta]]=[list[index+delta],list[index]];
     }));
     button.disabled=!blocks[index+delta];return button;
-   }),action("Delete block","Trash",()=>update((_,proc)=>listAt(proc,path).splice(index,1))));
+   }),action("Copy block","Copy",()=>{clipboard=structuredClone(block);render();}),
+   action("Delete block","Trash",()=>update((_,proc)=>listAt(proc,path).splice(index,1))));
    dropAt(head,index);card.append(head,params);lane.append(card);
    if("target" in block)pick(params,"Object",options(),block.target,value=>update((_,proc)=>{
     const item=listAt(proc,path)[index];item.target=Number(value);if(item.field&&!fieldsFor(item.target).includes(item.field))item.field="visible";
    }));
-   if(block.type==="set")pick(params,"Property",fieldsFor(block.target).map(key=>[key,tr(key)]),block.field,value=>patch("field",value));
+   if(block.type==="set")pick(params,"Property",fieldsFor(block.target).map(key=>[key,tr(key)]),block.field,value=>update((_,proc)=>{
+    const item=listAt(proc,path)[index];
+    item.field=value;item.value=literal(value==="text"?"":value==="color"?"#ffffff":["rotation","transparency"].includes(value)?0:true);
+   }));
    if(block.type==="variable")input(params,"Variable",block.name,value=>patch("name",value));
    if(block.value)expression(params,block.value,value=>patch("value",value));
    if("animation" in block)pick(params,"Animation",getAnimations().map(a=>[a.id,a.name]),block.animation,value=>patch("animation",value));
@@ -141,6 +154,7 @@ export function createLogicPanel({tr,action,getNodes,getAnimations,getProcedures
   pick(add,"Add block",[["",tr("Drop a block here")],...Object.values(groups).flatMap(items=>Object.entries(items).map(([key,label])=>[key,tr(label)]))],"",type=>{
    if(type)update((_,proc)=>listAt(proc,path).push(makeBlock(type)));
   });
+  if(clipboard)add.append(action("Paste block","Plus",()=>update((_,proc)=>listAt(proc,path).push(copyBlock(clipboard)))));
   dropAt(add,blocks.length);lane.append(add);parent.append(lane);
  }
  const laneFn=lane;
@@ -167,14 +181,27 @@ export function createLogicPanel({tr,action,getNodes,getAnimations,getProcedures
    }
    list.forEach(item=>removeCalls(item.blocks));
   })));
-  for(const [category,items] of Object.entries(groups)){
-   const heading=document.createElement("h3");heading.textContent=tr(category);catalog.append(heading);
-   for(const [type,label] of Object.entries(items)){
-    const button=action(label,"Plus",()=>update((_,proc)=>proc.blocks.push(makeBlock(type))));
-    button.draggable=true;button.ondragstart=event=>{drag={type};event.dataTransfer.setData("text/plain",type);};
-    button.ondragend=()=>{drag=null;};catalog.append(button);
+  const filter=document.createElement("input");
+  filter.className="rp-tool-field";filter.type="search";filter.value=query;filter.placeholder=tr("Search blocks…");
+  filter.setAttribute("aria-label",tr("Search blocks…"));
+  catalog.append(filter);
+  const entries=document.createElement("div");entries.className="ui-logic-palette";
+  catalog.append(entries);
+  function renderPalette(){
+   entries.replaceChildren();
+   for(const [category,items] of Object.entries(groups)){
+    const matches=Object.entries(items).filter(([type,label])=>(tr(label)+" "+tr(category)+" "+type).toLocaleLowerCase().includes(query));
+    if(!matches.length)continue;
+    const heading=document.createElement("h3");heading.textContent=tr(category);entries.append(heading);
+    for(const [type,label] of matches){
+     const button=action(label,"Plus",()=>update((_,proc)=>proc.blocks.push(makeBlock(type))));
+     button.draggable=true;button.ondragstart=event=>{drag={type};event.dataTransfer.setData("text/plain",type);};
+     button.ondragend=()=>{drag=null;};entries.append(button);
+    }
    }
   }
+  filter.oninput=()=>{query=filter.value.trim().toLocaleLowerCase();renderPalette();};
+  renderPalette();
   const event=proc.event,eventCard=document.createElement("header");eventCard.className="ui-logic-event";board.append(eventCard);
   const eventTypes=new Set(["start",...nodes().flatMap(logicEvents)]);
   if(getAnimations().length)eventTypes.add("animationCompleted");else eventTypes.delete("animationCompleted");
@@ -183,6 +210,11 @@ export function createLogicPanel({tr,action,getNodes,getAnimations,getProcedures
   if(event.field)pick(eventCard,"Property",fieldsFor(event.target).map(key=>[key,tr(key)]),event.field,value=>update((_,proc)=>{proc.event.field=value;}));
   if(event.animation)pick(eventCard,"Animation",getAnimations().map(clip=>[clip.id,clip.name]),event.animation,value=>update((_,proc)=>{proc.event.animation=value;}));
   lane(board,proc.blocks,[]);
+  const source=document.createElement("details"),heading=document.createElement("summary"),text=document.createElement("textarea");
+  heading.textContent=tr("Generated Luau");text.readOnly=true;text.className="rp-tool-field";
+  text.setAttribute("aria-label",heading.textContent);
+  source.ontoggle=()=>{if(source.open)text.value=sourceFor();};
+  source.append(heading,text);board.append(source);
  }
  body.append(catalog,board);dialog.append(title,library,status,body);
  return {dialog,render,select(script){owner=script;current=undefined;status.textContent="";render();}};

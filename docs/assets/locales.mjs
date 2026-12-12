@@ -2316,3 +2316,5 @@ Object.assign(dictionaries.uk,{
  inputBegan:"Початок введення",inputEnded:"Кінець введення",textChanged:"Зміна тексту",focused:"Отримання фокуса",focusLost:"Втрата фокуса",propertyChanged:"Зміна властивості",animationCompleted:"Завершення анімації",
  literal:"Літерал",variable:"Змінна",property:"Властивість",equals:"Дорівнює",notEquals:"Не дорівнює",greater:"Більше",less:"Менше",and:"І",or:"Або",not:"Не",left:"Ліворуч",right:"Праворуч"
 });
+Object.assign(dictionaries.ru,{"Search blocks…":"Поиск блоков…","Copy block":"Копировать блок","Paste block":"Вставить блок","Generated Luau":"Сгенерированный Luau"});
+Object.assign(dictionaries.uk,{"Search blocks…":"Пошук блоків…","Copy block":"Копіювати блок","Paste block":"Вставити блок","Generated Luau":"Згенерований Luau"});

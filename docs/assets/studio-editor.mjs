@@ -841,7 +841,7 @@ scriptDialog.append(scriptTitle,sourceNote,sourceField,scriptMessage,
   if(editedScript())download(sourceField.value,"script.luau","text/plain");
  }),action("Close","Close",()=>scriptDialog.close()));
 workbench.append(scriptDialog);
-const logicPanel=createLogicPanel({tr,action,getNodes:()=>nodes,getAnimations:animationClips,getProcedures:logicProcedures,
+const logicPanel=createLogicPanel({tr,action,getNodes:()=>nodes,getAnimations:animationClips,getProcedures:logicProcedures,sourceFor:()=>projectLuau(nodes,projects[current].screen,animationClips(),logicProcedures()),
  commit(procedures){projects[current].procedures=procedures;save();renderOutput();}
 });
 workbench.append(logicPanel.dialog);
