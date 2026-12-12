@@ -1,3 +1,4 @@
+import {createLuauSource} from "./studio-editor-source.mjs?v=1";
 import {interactiveDemo} from "./studio-editor-interactive-demo.mjs?v=1";
 import {createLogicPanel} from "./studio-editor-logic-panel.mjs?v=1";
 import {createInteractivePreview} from "./studio-editor-interactive.mjs?v=1";
@@ -440,7 +441,9 @@ function renderProjects(){
  deleteButton.disabled=projects.length===1;newButton.disabled=projects.length>=projectLimit;
 }
 function openProject(index){
+ if(!flushScript())return;
  if(scriptDialog.open)scriptDialog.close();
+ scriptTarget=undefined;
  if(logicPanel.dialog.open)logicPanel.dialog.close();
  interactivePreview?.dispose();interactivePreview=null;
  current=index;nodes=projects[index].nodes;selection.clear();selectionAnchor=null;hiddenInEditor.clear();lockedInEditor.clear();active=nodes[0]?.id??null;
@@ -807,39 +810,57 @@ const scriptDialog=document.createElement("dialog"),scriptTitle=document.createE
 scriptDialog.className="rp-color-dialog ui-editor-script-dialog";
 scriptDialog.setAttribute("aria-label",tr("Script Editor"));
 scriptTitle.textContent=tr("Script Editor");
-const sourceField=document.createElement("textarea");
-sourceField.className="rp-tool-field";sourceField.spellcheck=false;sourceField.maxLength=scriptSourceLimit;
-sourceField.setAttribute("aria-label",tr("Luau source"));
 const scriptMessage=document.createElement("p");scriptMessage.setAttribute("role","status");
-let scriptTarget;
+let scriptTarget,scriptTab="source",draftSource="";
 const editedScript=()=>scriptTarget?.project===projects[current]?nodes.find(node=>node.id===scriptTarget.id&&isScript(node.kind)):null;
-function openScriptEditor(id){
- const node=nodes.find(node=>node.id===id&&isScript(node.kind));if(!node)return;
- if(scriptDialog.open)scriptDialog.close();
- scriptTarget={project:projects[current],id};
- scriptTitle.textContent=tr("Script Editor")+" · "+node.name;
- sourceField.value=node.props.Source;
- scriptMessage.textContent="";
- showPanel(scriptDialog,"script-editor",sourceField);
+const sourceEditor=createLuauSource({tr,action,limit:scriptSourceLimit,onEdit(value){if(scriptTab==="source")draftSource=value;}});
+const sourceField=sourceEditor.editor;
+function flushScript(){
+ const node=editedScript();
+ if(!node||node.props.Source===draftSource)return true;
+ const updated=normalizeComponent({...node,props:{...node.props,Source:draftSource}});
+ if(!updated){scriptMessage.textContent=tr("Invalid Luau source text.");return false;}
+ node.props=updated.props;save();return true;
 }
-const sourceNote=document.createElement("p");sourceNote.className="st-help";
-sourceNote.textContent=tr("RBXMX includes the script hierarchy. For Luau, download custom scripts separately and place them in Studio.");
-scriptDialog.append(scriptTitle,sourceNote,sourceField,scriptMessage,
- action("Visual Logic Editor","Code",()=>{
-  const node=editedScript();if(node?.kind==="LocalScript")openLogicEditor(node.id);
- }),
+const manualTab=action("Luau source","Edit",()=>showSourceTab("source"));
+const generatedTab=action("Generated Luau","Code",()=>showSourceTab("generated"));
+const logicTab=action("Visual Logic Editor","Code",()=>{
+ const node=editedScript();if(node?.kind==="LocalScript"&&flushScript())openLogicEditor(node.id);
+});
+const scriptTabs=document.createElement("nav");
+scriptTabs.className="ui-script-tabs";scriptTabs.append(manualTab,generatedTab,logicTab);
+function showSourceTab(tab){
+ if(!flushScript())return;
+ scriptTab=tab;
+ manualTab.setAttribute("aria-pressed",String(tab==="source"));generatedTab.setAttribute("aria-pressed",String(tab==="generated"));
+ const node=editedScript();
+ sourceEditor.setText(tab==="source"?draftSource:projectLuau(nodes,projects[current].screen,animationClips(),logicProcedures()),tab!=="source");
+ logicTab.hidden=node?.kind!=="LocalScript";
+}
+function openScriptEditor(id){
+ const node=nodes.find(node=>node.id===id&&isScript(node.kind));if(!node||!flushScript())return;
+ if(scriptDialog.open)scriptDialog.close();
+ scriptTarget={project:projects[current],id};draftSource=node.props.Source;
+ scriptTitle.textContent=tr("Script Editor")+" · "+node.name;
+ scriptMessage.textContent="";
+ showSourceTab("source");showPanel(scriptDialog,"script-editor",sourceField);
+}
+sourceField.addEventListener("blur",flushScript);
+scriptDialog.addEventListener("close",flushScript);
+window.addEventListener("pagehide",flushScript);
+scriptDialog.addEventListener("keydown",event=>{
+ if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="s"){
+  event.preventDefault();event.stopPropagation();if(flushScript())scriptMessage.textContent=tr("Saved");
+ }
+});
+scriptDialog.append(scriptTitle,scriptTabs,sourceEditor.root,scriptMessage,
  action("Copy Luau source","Copy",async()=>{
   try{await navigator.clipboard.writeText(sourceField.value);scriptMessage.textContent=tr("Copied!");}
   catch{sourceField.focus();sourceField.select();}
  }),
- action("Save script","Check",()=>{
-  const node=editedScript();if(!node)return;
-  const updated=normalizeComponent({...node,props:{...node.props,Source:sourceField.value}});
-  if(!updated){scriptMessage.textContent=tr("Invalid Luau source text.");return;}
-  node.props=updated.props;save();scriptMessage.textContent=tr("Saved");
- }),action("Download Luau source","Download",()=>{
-  if(editedScript())download(sourceField.value,"script.luau","text/plain");
- }),action("Close","Close",()=>scriptDialog.close()));
+ action("Save script","Check",()=>{if(flushScript())scriptMessage.textContent=tr("Saved");}),
+ action("Download Luau source","Download",()=>{if(editedScript())download(sourceField.value,"script.luau","text/plain");}),
+ action("Close","Close",()=>{if(flushScript())scriptDialog.close();}));
 workbench.append(scriptDialog);
 const logicPanel=createLogicPanel({tr,action,getNodes:()=>nodes,getAnimations:animationClips,getProcedures:logicProcedures,sourceFor:()=>projectLuau(nodes,projects[current].screen,animationClips(),logicProcedures()),
  commit(procedures){projects[current].procedures=procedures;save();renderOutput();}
