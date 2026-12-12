@@ -1,5 +1,5 @@
 import {layoutSchemas,nodeLayout,normalizeLayout} from "./studio-editor-layouts.mjs?v=5";
-import {scrollEnums,scrollImages,navigationLinks,remapNavigation,automaticSizes,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,fileLimit,capacityError,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp,isComponent,componentSchemas,makeComponent,canParent,guiCount} from "./studio-editor-core.mjs?v=22";
+import {scrollEnums,scrollImages,navigationLinks,remapNavigation,automaticSizes,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,fileLimit,capacityError,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp,isComponent,componentSchemas,makeComponent,canParent,guiCount} from "./studio-editor-core.mjs?v=23";
 
 const escapeXml=value=>String(value).replace(/[&<>"']/g,char=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&apos;"})[char]);
 const tag=(name,value)=>`<${name}>${value}</${name}>`;
@@ -53,7 +53,7 @@ export function exportRbxmx(nodes,screen){
      const xml=spec.values?spec.values.indexOf(value):spec.type==="UDim"?vector(["S","O"],value):
       spec.type==="UDim2"?vector(["XS","XO","YS","YO"],value):spec.type==="Vector2"?vector(["X","Y"],value):
       spec.type==="Color3"?rgb(value):spec.type==="ColorSequence"?value.map(([t,c])=>[t,...components(c),0].join(" ")).join(" ")+" ":
-      spec.type==="NumberSequence"?value.map(([t,v])=>[t,v,0].join(" ")).join(" ")+" ":value;
+      spec.type==="NumberSequence"?value.map(([t,v])=>[t,v,0].join(" ")).join(" ")+" ":spec.type==="ProtectedString"?escapeXml(value):value;
      return property(spec.type,name,xml);
     }).join("");
     return item(node.kind,properties,render(node.id));
@@ -117,6 +117,7 @@ function decode(type,element){
   return url?url.match(/^rbxassetid:\/\/(\d{1,18})$/)?.[1]??null:"";
  }
  if(type==="bool")return element.textContent==="true"?true:element.textContent==="false"?false:null;
+ if(type==="ProtectedString")return element.textContent;
  return type==="string"?(element.textContent==="\n"?"":element.textContent):number(element);
 }
 function sequence(element,size,convert){

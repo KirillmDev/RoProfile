@@ -34,3 +34,20 @@ test("component tracks sample properties with easing and export Roblox value typ
  assert.deepEqual(sampleAnimation(project.nodes,project.animations[0],500)[1].props.Offset,[.25,-.25]);
  assert.deepEqual(gradient.props.Offset,[0,0]);
 });
+
+test("manual scripts round-trip as inert source with stable hierarchy",async()=>{
+ const {makeComponent,projectGui}=await import("../docs/assets/studio-editor-core.mjs");
+ const {exportRbxmx}=await import("../docs/assets/studio-editor-rbxmx.mjs");
+ const source='return "<&script>"\n';
+ const nodes=[makeNode(1,"Frame",null),makeComponent(2,"LocalScript",1,{Source:source}),
+  makeComponent(3,"ModuleScript",2,{Source:source})];
+ const project=decodeProject(encodeProject("project","Scripts",nodes));
+ assert.deepEqual(project.nodes,nodes);
+ assert.equal(projectGui(nodes).length,1);
+ const luau=encodeLuauProject("Scripts",nodes);
+ assert.doesNotMatch(luau,/\.Source\s*=/);
+ assert.deepEqual(decodeLuauProject(luau).nodes,nodes);
+ const xml=exportRbxmx(nodes);
+ assert.match(xml,/<Item class="LocalScript"/);
+ assert.match(xml,/<ProtectedString name="Source">return &quot;&lt;&amp;script&gt;&quot;/);
+});

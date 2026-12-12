@@ -7,7 +7,7 @@ import {createEditorControls} from "./studio-editor-controls.mjs?v=1";
 import {bindAssetDrag,createAssetLibrary,loadEditorLibrary,packagedImage} from "./studio-editor-library.mjs?v=6";
 import {parseImageAsset,thumbnailLoader,readAssetCatalog,imageApiOrigin} from "./studio-editor-images.mjs?v=3";
 import {layoutSchemas,nodeLayout,layoutBoxes} from "./studio-editor-layouts.mjs?v=5";
-import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=17";
+import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=18";
 import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment,screenPreviewRegions} from "./studio-editor-geometry.mjs?v=18";
 import {createSequenceEditor,reverseSequence} from "./studio-editor-sequence.mjs?v=17";
 import {builtinTemplates} from "./studio-editor-templates.mjs?v=18";
@@ -15,7 +15,7 @@ import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {projectLimit,fileLimit,paletteLimit,normalizePalette,projectLuau,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=20";
 import {tr as translate} from "./locales.mjs?v=2.4.76";
-import {scrollEnums,scrollImages,navigationLinks,remapNavigation,automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=22";
+import {scrollEnums,scrollImages,navigationLinks,remapNavigation,automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,isScript,scriptSourceLimit,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=23";
 
 const $=selector=>document.querySelector(selector);
 const editorLocale=location.pathname.startsWith("/ru/")?"ru":location.pathname.startsWith("/uk/")?"uk":"en";
@@ -434,6 +434,7 @@ function renderProjects(){
  deleteButton.disabled=projects.length===1;newButton.disabled=projects.length>=projectLimit;
 }
 function openProject(index){
+ if(scriptDialog.open)scriptDialog.close();
  current=index;nodes=projects[index].nodes;selection.clear();selectionAnchor=null;hiddenInEditor.clear();lockedInEditor.clear();active=nodes[0]?.id??null;
  animationEditor.stop();animationEditor.refresh();
  previous=historySnapshot();history.length=future.length=0;collapsed.clear();restoreTreeState();search.value="";
@@ -530,7 +531,7 @@ function duplicateObject(){
  save();
 }
 rename.onclick=renameObject;duplicate.onclick=duplicateObject;
-const modifierIcons={UICorner:"EditorResponsive",UIStroke:"EditorStroke",UIGradient:"Image",UIScale:"EditorResize",
+const modifierIcons={LocalScript:"Code",ModuleScript:"Package",UICorner:"EditorResponsive",UIStroke:"EditorStroke",UIGradient:"Image",UIScale:"EditorResize",
  UIFlexItem:"EditorMove",UIPadding:"EditorPadding",UIAspectRatioConstraint:"Monitor",UISizeConstraint:"Maximize",UITextSizeConstraint:"Message"};
 const classIcon=kind=>objectIcons[kind]??modifierIcons[kind]??"List";
 function treeStorageKey(){return "roprofile.ui-editor.tree."+current;}
@@ -794,6 +795,41 @@ function openAnimationEditor(){
  animationEditor.refresh();
  showPanel(animationEditor.dialog,"animation");
 }
+const scriptDialog=document.createElement("dialog"),scriptTitle=document.createElement("h2");
+scriptDialog.className="rp-color-dialog ui-editor-script-dialog";
+scriptDialog.setAttribute("aria-label",tr("Script Editor"));
+scriptTitle.textContent=tr("Script Editor");
+const sourceField=document.createElement("textarea");
+sourceField.className="rp-tool-field";sourceField.spellcheck=false;sourceField.maxLength=scriptSourceLimit;
+sourceField.setAttribute("aria-label",tr("Luau source"));
+const scriptMessage=document.createElement("p");scriptMessage.setAttribute("role","status");
+let scriptTarget;
+const editedScript=()=>scriptTarget?.project===projects[current]?nodes.find(node=>node.id===scriptTarget.id&&isScript(node.kind)):null;
+function openScriptEditor(id){
+ const node=nodes.find(node=>node.id===id&&isScript(node.kind));if(!node)return;
+ if(scriptDialog.open)scriptDialog.close();
+ scriptTarget={project:projects[current],id};
+ scriptTitle.textContent=tr("Script Editor")+" · "+node.name;
+ sourceField.value=node.props.Source;
+ scriptMessage.textContent="";
+ showPanel(scriptDialog,"script-editor",sourceField);
+}
+const sourceNote=document.createElement("p");sourceNote.className="st-help";
+sourceNote.textContent=tr("RBXMX includes the script hierarchy. For Luau, download custom scripts separately and place them in Studio.");
+scriptDialog.append(scriptTitle,sourceNote,sourceField,scriptMessage,
+ action("Copy Luau source","Copy",async()=>{
+  try{await navigator.clipboard.writeText(sourceField.value);scriptMessage.textContent=tr("Copied!");}
+  catch{sourceField.focus();sourceField.select();}
+ }),
+ action("Save script","Check",()=>{
+  const node=editedScript();if(!node)return;
+  const updated=normalizeComponent({...node,props:{...node.props,Source:sourceField.value}});
+  if(!updated){scriptMessage.textContent=tr("Invalid Luau source text.");return;}
+  node.props=updated.props;save();scriptMessage.textContent=tr("Saved");
+ }),action("Download Luau source","Download",()=>{
+  if(editedScript())download(sourceField.value,"script.luau","text/plain");
+ }),action("Close","Close",()=>scriptDialog.close()));
+workbench.append(scriptDialog);
 function renderStage(){
  const [w,h]=dimensions();
  stage.style.aspectRatio=w+" / "+h;
@@ -1555,6 +1591,16 @@ function showComponentProperties(node){
  componentInspector.replaceChildren();
  const group=document.createElement("section"),title=document.createElement("h3");
  title.textContent=node.kind;addIcon(title,classIcon(node.kind));group.append(title);
+ if(isScript(node.kind)){
+  group.append(action("Open Script Editor","Code",()=>openScriptEditor(node.id)));
+  if(node.kind==="LocalScript"){
+   const [disabledLabel,disabled]=control("script-disabled","Disabled","checkbox");
+   disabled.checked=node.props.Disabled;
+   disabled.onchange=()=>{node.props.Disabled=disabled.checked;save();};
+   group.append(disabledLabel);
+  }
+  componentInspector.append(group);return;
+ }
  const targets=nodes.filter(item=>item.kind===node.kind&&(item===node||selection.has(item.id)));
  const ids=new Set(targets.map(item=>item.id));
  const multi=selection.size>1;
@@ -2606,7 +2652,7 @@ const insertGroups=[["Containers",["Frame","ScrollingFrame","CanvasGroup"]],
  ["Appearance modifiers",["UICorner","UIStroke","UIGradient"]],
  ["Layouts",Object.keys(layoutSchemas)],
  ["Constraints",["UIAspectRatioConstraint","UISizeConstraint","UITextSizeConstraint"]],
- ["Sizing and spacing",["UIScale","UIPadding","UIFlexItem"]]];
+ ["Sizing and spacing",["UIScale","UIPadding","UIFlexItem"]],["Scripts",["LocalScript","ModuleScript"]]];
 for(const [label,group] of insertGroups){
  const section=document.createElement("section"),title=document.createElement("h3");
  title.textContent=tr(label);section.append(title);insertCatalogue.append(section);
@@ -2965,7 +3011,10 @@ function stopDrag(){
 }
 document.addEventListener("dragend",stopDrag);
 tree.addEventListener("dblclick",event=>{
- const row=event.target.closest("[data-node]");if(row){select(Number(row.dataset.node));renameObject();}
+ const row=event.target.closest("[data-node]");
+ if(!row)return;
+ select(Number(row.dataset.node));
+ if(isScript(selected()?.kind))openScriptEditor(active);else renameObject();
 });
 function editText(){
  if(!isText(selected()?.kind))return;

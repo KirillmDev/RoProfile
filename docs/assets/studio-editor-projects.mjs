@@ -1,7 +1,7 @@
 import {animationLuau,normalizeAnimations} from "./studio-editor-animation.mjs?v=1";
-import {remapNavigation,paddedSize,restoreScreenGui,bounds,clamp,capacityError,fileLimit,makeNode,restoreNodes,removeNode,exportLayout,logicalNodeSize,isComponent,canParent,kinds} from "./studio-editor-core.mjs?v=22";
+import {remapNavigation,paddedSize,restoreScreenGui,isScript,bounds,clamp,capacityError,fileLimit,makeNode,restoreNodes,removeNode,exportLayout,logicalNodeSize,isComponent,canParent,kinds} from "./studio-editor-core.mjs?v=23";
 
-export {projectLimit,fileLimit} from "./studio-editor-core.mjs?v=22";
+export {projectLimit,fileLimit} from "./studio-editor-core.mjs?v=23";
 const format="roprofile.ui-editor";
 const version=11;
 const addedInV8=new Set(["paddingLeftScale","paddingRightScale","paddingTopScale","paddingBottomScale","flexEnabled","flexMode","flexGrow","flexShrink","flexAlignment"]);
@@ -18,7 +18,7 @@ export function normalizePalette(raw){
  return [...new Set(raw.map(value=>value.toLowerCase()))];
 }
 export function encodeProject(kind,name,nodes,palette,screen,indent=2,animations=[]){
- return JSON.stringify({format,version:kind==="project"&&animations.length?version:nodes.some(node=>isComponent(node.kind))?10:9,kind,name,nodes,...(kind==="project"&&animations.length?{animations}:{}),...(kind==="project"&&palette?.length?{palette}:{}),...(kind==="project"&&screen?{screen}:{})},null,indent);
+ return JSON.stringify({format,version:(kind==="project"&&animations.length||nodes.some(node=>isScript(node.kind)))?version:nodes.some(node=>isComponent(node.kind))?10:9,kind,name,nodes,...(kind==="project"&&animations.length?{animations}:{}),...(kind==="project"&&palette?.length?{palette}:{}),...(kind==="project"&&screen?{screen}:{})},null,indent);
 }
 export function decodeProject(text,report=()=>{}){
  if(typeof text!=="string"||text.length>fileLimit)return null;
@@ -32,7 +32,7 @@ export function decodeProject(text,report=()=>{}){
   }
   if(tag!==format||![1,2,3,4,5,6,7,8,9,10,version].includes(v)||!["project","branch"].includes(kind)||typeof name!=="string"||!name.trim()||name.length>80)return null;
   const fields=Object.keys(makeNode(1,"Frame",null)).filter(key=>(v!==1||!addedInV2.has(key))&&(v>=3||!addedInV3.has(key))&&(v>=4||!addedInV4.has(key))&&(v>=5||!addedInV5.has(key))&&(v>=6||key!=="layout")&&(v>=9||!["automaticSize","strokeEnabled"].includes(key))&&(v>=8||!addedInV8.has(key))&&(v>=7||!["uiScale","paddingLeft","paddingRight","paddingTop","paddingBottom"].includes(key)));
-  if(!Array.isArray(data)||data.some(node=>!node||(isComponent(node.kind)?v<10:fields.some(key=>!Object.hasOwn(node,key)))))return null;
+  if(!Array.isArray(data)||data.some(node=>!node||(isComponent(node.kind)?v<(isScript(node.kind)?11:10):fields.some(key=>!Object.hasOwn(node,key)))))return null;
   const nodes=restoreNodes(data,{detached:kind==="branch"});
   if(!nodes||(kind==="branch"&&nodes.filter(node=>node.parent===null).length!==1))return null;
   const result={kind,name,nodes};

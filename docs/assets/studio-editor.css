@@ -1125,3 +1125,6 @@ body.roprofile-workspace-open{overflow:hidden;overscroll-behavior:none}
 .ui-timeline-lane::before{
  content:"";position:absolute;inset-block:0;left:var(--playhead,0%);border-inline-start:1px solid var(--accent);pointer-events:none
 }
+.ui-editor-script-dialog{width:min(660px,calc(100vw - 24px))}
+.ui-editor-script-dialog textarea{display:block;width:100%;min-height:min(240px,40dvh);resize:vertical;font-family:ui-monospace,monospace;tab-size:4}
+.ui-editor-script-dialog button{margin-inline-end:6px}

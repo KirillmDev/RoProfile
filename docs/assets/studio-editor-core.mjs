@@ -149,7 +149,11 @@ const enumSpec=(name,values,value)=>({type:"token",name,values,default:value});
 const tuple=(type,...value)=>({type,default:value});
 const flag=value=>({type:"bool",default:value});
 const colorSpec={type:"Color3",default:"#ffffff"};
+export const isScript=kind=>kind==="LocalScript"||kind==="ModuleScript";
+export const scriptSourceLimit=100000;
 export const componentSchemas={
+ LocalScript:{Source:{type:"ProtectedString",default:""},Disabled:flag(false)},
+ ModuleScript:{Source:{type:"ProtectedString",default:"return {}\n"}},
  UICorner:{CornerRadius:tuple("UDim",0,12)},
  UIStroke:{Color:colorSpec,Thickness:numeric(1,0,100),Transparency:numeric(0,0,1),Enabled:flag(true),
   ApplyStrokeMode:enumSpec("ApplyStrokeMode",["Contextual","Border"],"Border"),LineJoinMode:enumSpec("LineJoinMode",["Round","Bevel","Miter"],"Round"),StrokeSizingMode:enumSpec("StrokeSizingMode",["FixedSize","ScaledSize"],"FixedSize"),BorderStrokePosition:enumSpec("BorderStrokePosition",["Outer","Center","Inner"],"Outer"),BorderOffset:tuple("UDim",0,0),ZIndex:numeric(1,0,10000,"int")},
@@ -168,6 +172,7 @@ export const componentSchemas={
 export const isComponent=kind=>Object.hasOwn(componentSchemas,kind);
 export const guiCount=nodes=>nodes.reduce((count,node)=>count+Number(!isComponent(node.kind)),0);
 export function canParent(kind,parent,detached=false){
+ if(isScript(kind))return parent===null||kinds.includes(parent)||isScript(parent);
  if(!isComponent(kind))return kinds.includes(kind)&&(parent===null||canContain(parent));
  if(parent===null)return detached||Object.hasOwn(layoutSchemas,kind)||kind==="UIPadding";
  if(parent==="UIStroke")return kind==="UIGradient";
@@ -184,6 +189,7 @@ function validComponentValue(spec,value){
  if(spec.type==="ColorSequence"||spec.type==="NumberSequence")return Array.isArray(value)&&validSequence(value,
   spec.type==="ColorSequence"?v=>typeof v==="string"&&/^#[0-9a-f]{6}$/i.test(v):v=>Number.isFinite(v)&&v>=0&&v<=1);
  if(spec.type==="bool")return typeof value==="boolean";
+ if(spec.type==="ProtectedString")return typeof value==="string"&&value.length<=scriptSourceLimit&&!/[\x00-\x08\x0b\x0c\x0e-\x1f]/.test(value);
  if(Array.isArray(spec.default))return Array.isArray(value)&&value.length===spec.default.length&&value.every((n,i)=>
   Number.isFinite(n)&&Math.abs(n)<=8192&&(spec.type==="Vector2"||(i%2?Number.isInteger(n):Math.abs(n)<=8)));
  return Number.isFinite(value)&&value>=spec.min&&value<=spec.max&&(spec.type!=="int"||Number.isInteger(value));
@@ -253,6 +259,7 @@ export function projectGui(nodes,isHidden=()=>false){
   seen.add(key);return true;
  }
  for(const {id,kind,parent,props} of nodes){
+  if(isScript(kind))continue;
   if(!isComponent(kind)||isHidden(id))continue;
   const host=byId.get(parent),owner=owners.get(host?.kind==="UIStroke"?host.parent:parent);
   if(!owner)continue;
@@ -380,6 +387,7 @@ export function exportLayout(nodes,screen){
  const lines=screenGuiLines("RoProfileUIEditor");
  if(screen)for(const [key,value] of Object.entries(screen))lines.push(`screenGui.${key} = ${screenGuiEnums[key]?`Enum.${key}.${value}`:value}`);
  nodes.forEach(item=>{
+  if(isScript(item.kind))return;
   const node="element"+item.id,corner="corner"+item.id;
   if(isComponent(item.kind)){
    lines.push("",`local ${node} = Instance.new("${item.kind}")`,`${node}.Name = ${quoteLuau(item.name)}`);
