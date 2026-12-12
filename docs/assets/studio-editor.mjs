@@ -1,3 +1,5 @@
+import {createTimeline} from "./studio-editor-timeline.mjs?v=1";
+import {normalizeAnimations,sampleAnimation} from "./studio-editor-animation.mjs?v=1";
 import {editorWorkspaceActivity,recordEditorActivity} from "./editor-activity.mjs?v=1";
 import {openLayoutSettings} from "./studio-editor-layout-settings.mjs?v=5";
 import {createEditorNotices} from "./studio-editor-notices.mjs?v=4";
@@ -11,8 +13,8 @@ import {createSequenceEditor,reverseSequence} from "./studio-editor-sequence.mjs
 import {builtinTemplates} from "./studio-editor-templates.mjs?v=18";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
-import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=19";
-import {tr as translate} from "./locales.mjs?v=2.4.74";
+import {projectLimit,fileLimit,paletteLimit,normalizePalette,projectLuau,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=20";
+import {tr as translate} from "./locales.mjs?v=2.4.76";
 import {scrollEnums,scrollImages,navigationLinks,remapNavigation,automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=22";
 
 const $=selector=>document.querySelector(selector);
@@ -179,7 +181,7 @@ try{
  if(Array.isArray(data?.projects)&&data.projects.length<=projectLimit){
   projects=data.projects.flatMap(project=>{
    const nodes=restoreNodes(project.nodes);
-   return nodes&&typeof project.name==="string"&&project.name.trim()&&project.name.length<=80?[{name:project.name,nodes:migrateComponents(nodes),palette:normalizePalette(project.palette)??[],screen:restoreScreenGui(project.screen)??undefined}]:[];
+   return nodes&&typeof project.name==="string"&&project.name.trim()&&project.name.length<=80?[{name:project.name,nodes:migrateComponents(nodes),palette:normalizePalette(project.palette)??[],screen:restoreScreenGui(project.screen)??undefined,animations:normalizeAnimations(project.animations??[],nodes)??[]}]:[];
   });
   if(Number.isInteger(data.current)&&data.current>=0&&data.current<projects.length)current=data.current;
  }
@@ -198,7 +200,9 @@ const dimensions=()=>viewport.value==="custom"?[customWidth.valueAsNumber,custom
  Number.isFinite(value)?Math.min(3840,Math.max(240,Math.round(value))):[800,450][index]):viewport.value.split("x").map(Number);
 const currentScreen=()=>projects[current].screen??screenGuiDefaults;
 const rootSize=()=>paddedSize(rootContainer(nodes.filter(node=>node.parent===null&&isComponent(node.kind))),...screenPreviewRegions(...dimensions(),currentScreen().ScreenInsets).layout.slice(2));
-let previous=JSON.stringify(nodes);
+const animationClips=()=>projects[current].animations??[];
+const historySnapshot=()=>JSON.stringify({nodes,animations:animationClips()});
+let previous=historySnapshot();
 const history=[],future=[];
 let saveFailed=false;
 let saved=false,saveRevision=0,queuedSnapshot=null,writing=false;
@@ -240,7 +244,9 @@ function persist(){
  renderStatus();
 }
 function save(){
- const snapshot=JSON.stringify(nodes);
+ const ids=new Set(nodes.map(node=>node.id));
+ projects[current].animations=animationClips().map(clip=>({...clip,tracks:clip.tracks.filter(track=>ids.has(track.target))}));
+ const snapshot=historySnapshot();
  if(snapshot!==previous){
   history.push(previous);
   if(history.length>30)history.shift();
@@ -253,8 +259,10 @@ function restoreHistory(from,to){
  if(!from.length)return;
  if(picker.dialog.open)picker.dismiss();
  if(gradientDialog.open)gradientDialog.close();
- to.push(JSON.stringify(nodes));
- previous=from.pop();nodes=JSON.parse(previous);selection.clear();
+ to.push(historySnapshot());
+ previous=from.pop();
+ const snapshot=JSON.parse(previous);nodes=snapshot.nodes;projects[current].animations=snapshot.animations;selection.clear();
+ animationEditor.stop();animationEditor.refresh();
  if(!selected())active=nodes[0]?.id??null;
  sync();persist();updateHistoryButtons();
 }
@@ -411,7 +419,7 @@ function download(content,suffix,type){
  const link=document.createElement("a"),url=URL.createObjectURL(new Blob([content],{type}));
  link.href=url;link.download="roprofile-"+suffix;link.click();recordEditorActivity(suffix.split(".").at(-1));setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-const saveProject=action("Save project file","Download",()=>download(encodeProject("project",projects[current].name,nodes,projects[current].palette,projects[current].screen),"project.rpui","application/json"));
+const saveProject=action("Save project file","Download",()=>download(encodeProject("project",projects[current].name,nodes,projects[current].palette,projects[current].screen,2,animationClips()),"project.rpui","application/json"));
 const saveBranch=action("Save selected branch","Download",()=>{
  const node=selected();if(node)download(encodeProject("branch",node.name,branchNodes(nodes,node.id)),"branch.rpui","application/json");
 });
@@ -427,18 +435,19 @@ function renderProjects(){
 }
 function openProject(index){
  current=index;nodes=projects[index].nodes;selection.clear();selectionAnchor=null;hiddenInEditor.clear();lockedInEditor.clear();active=nodes[0]?.id??null;
- previous=JSON.stringify(nodes);history.length=future.length=0;collapsed.clear();restoreTreeState();search.value="";
+ animationEditor.stop();animationEditor.refresh();
+ previous=historySnapshot();history.length=future.length=0;collapsed.clear();restoreTreeState();search.value="";
  renderProjects();sync();updateHistoryButtons();
 }
 function usageMessage(error){
  const [message,...numbers]=error;
  return tr(message)+(numbers.length?": "+numbers.map(value=>value.toLocaleString(editorLocale)).join(" / "):"");
 }
-function addProject(title,content,palette=[],screen){
+function addProject(title,content,palette=[],screen,animations=[]){
  const migrated=migrateComponents(content);
  const failure=capacityError(migrated)??(projects.length>=projectLimit?["Local project limit exceeded",projects.length+1,projectLimit]:null);
  if(failure){projectStatus.textContent=usageMessage(failure);return false;}
- projects.push({name:title,nodes:migrated,palette,screen});openProject(projects.length-1);persist();return true;
+ projects.push({name:title,nodes:migrated,palette,screen,animations});openProject(projects.length-1);persist();return true;
 }
 projectChoice.onchange=()=>{openProject(Number(projectChoice.value));persist();};
 function commitProjectName(value){
@@ -473,7 +482,7 @@ openFile.onchange=async()=>{
   }
  }catch{}
  if(!data){projectStatus.textContent=usageMessage(failure??(file.size>fileLimit?["File size limit exceeded (bytes)",file.size,fileLimit]:["Damaged or unrecognized project file"]));return;}
- if(data.kind==="project"){if(addProject(data.name,data.nodes,data.palette,data.screen))recordEditorActivity("imported");return;}
+ if(data.kind==="project"){if(addProject(data.name,data.nodes,data.palette,data.screen,data.animations))recordEditorActivity("imported");return;}
  const parent=nest.checked&&canContain(selected()?.kind)?active:null;
  const branch=migrateComponents(data.nodes);
  const result=insertBranch(nodes,branch,parent);
@@ -484,7 +493,7 @@ const xmlModel=action("Download Roblox model","Download",()=>download(exportRbxm
 const branchLua=action("Download branch Luau","Code",()=>{
  const node=selected();if(node)download(exportLayout(branchNodes(nodes,node.id)),"branch.luau","text/plain");
 });
-const lua=action("Download Luau","Download",()=>download(encodeLuauProject(projects[current].name,nodes,projects[current].palette,projects[current].screen),"ui.luau","text/plain"));
+const lua=action("Download Luau","Download",()=>download(encodeLuauProject(projects[current].name,nodes,projects[current].palette,projects[current].screen,animationClips()),"ui.luau","text/plain"));
 $("#ui-editor-copy").after(lua);
 const explorerTools=document.createElement("div"),treeFeedback=document.createElement("p");
 explorerTools.className="ui-editor-explorer-tools";
@@ -774,13 +783,23 @@ function placeGizmo(){
  Object.assign(gizmo.style,{left:box.left+box.width/2-canvas.left+"px",top:box.top+box.height/2-canvas.top+"px",
   width:(group?.width??width*scale)+"px",height:(group?.height??height*scale)+"px",transform:`translate(-50%,-50%) rotate(${group?0:parentRotation(node)+node.rotation}deg)`});
 }
+let animationPose=null;
+const animationEditor=createTimeline({tr,action,control,getClips:animationClips,getNodes:()=>nodes,
+ commit(clips){projects[current].animations=clips;renderOutput();save();},
+ preview(clip,time){animationPose=clip?{clip,time}:null;renderStage();}
+});
+workbench.append(animationEditor.dialog);
+function openAnimationEditor(){
+ animationEditor.refresh();
+ showPanel(animationEditor.dialog,"animation");
+}
 function renderStage(){
  const [w,h]=dimensions();
  stage.style.aspectRatio=w+" / "+h;
  updateZoom();
  stage.classList.toggle("has-grid",grid.checked&&!previewMode);
  stage.style.backgroundSize=step()/w*100+"% "+step()/h*100+"%";
- renderLayers(stage,w,h,nodes,previewMode,true);
+ renderLayers(stage,w,h,animationPose?sampleAnimation(nodes,animationPose.clip,animationPose.time):nodes,previewMode||Boolean(animationPose),true);
  placeGizmo();
  if(showRulers&&!previewMode)stage.append(rulerOverlay,customGuideOverlay);
  updateComputedProperties();
@@ -1947,8 +1966,8 @@ function syncFields(){
  parentChoice.value=node.parent??"";
  inspectSearch();
 }
-function renderOutput(){output.value=exportLayout(nodes,projects[current].screen);renderStatus();}
-function sync(){renderTree();syncFields();renderStage();renderOutput();}
+function renderOutput(){output.value=projectLuau(nodes,projects[current].screen,animationClips());renderStatus();}
+function sync(){renderTree();syncFields();renderStage();renderOutput();if(animationEditor.dialog.open)animationEditor.refresh();}
 let pendingPropertyPaint=0;
 function change(){
  diagnostics.replaceChildren();
@@ -3637,7 +3656,7 @@ const togglePanel=key=>{arrangement[key]=!arrangement[key];placePanels();};
 menu("File",[newButton,["Rename project","Edit",openProjectRename],importButton,saveProject,saveBranch,xmlModel,branchLua,["Export Luau","Code",()=>lua.click()],deleteButton]);
 menu("Edit",[["Undo","ArrowLeft",()=>undo.click()],["Redo","ArrowRight",()=>redo.click()],["Rename object","Edit",renameObject],["Duplicate branch","Copy",duplicateObject],["Align and distribute","EditorMove",[["Align left","Grid",()=>alignSelection(0,0)],["Center horizontally","Grid",()=>alignSelection(0,.5)],["Align right","Grid",()=>alignSelection(0,1)],["Align top","Grid",()=>alignSelection(1,0)],["Center vertically","Grid",()=>alignSelection(1,.5)],["Align bottom","Grid",()=>alignSelection(1,1)],["Distribute horizontally","Grid",()=>distributeSelection(0)],["Distribute vertically","Grid",()=>distributeSelection(1)]]],["Delete selected element","Trash",deleteObject]]);
 menu("Insert",[["RoProfile Assets Library","Layers",openAssetLibrary],["Object templates","EditorTemplates",openTemplates],["Insert object","Plus",openInsert],["Roblox Toolbox","Image",openImageToolbox]]);
-menu("View",[["Launch workspace","Maximize",()=>launchWorkspace(true)],["Fullscreen","Monitor",()=>fullscreen.click()],["Preview mode","Eye",()=>previewButton.click()],["Toggle rulers","Grid",toggleRulers],["Show grid","Grid",()=>toggleCheckbox(grid)],["Snap to grid","Grid",()=>toggleCheckbox(snapping)],
+menu("View",[["Animation Editor","EditorMove",openAnimationEditor],["Launch workspace","Maximize",()=>launchWorkspace(true)],["Fullscreen","Monitor",()=>fullscreen.click()],["Preview mode","Eye",()=>previewButton.click()],["Toggle rulers","Grid",toggleRulers],["Show grid","Grid",()=>toggleCheckbox(grid)],["Snap to grid","Grid",()=>toggleCheckbox(snapping)],
  ["Expand all","Layers",()=>{collapsed.clear();renderTree();}],
  ["Collapse all","Layers",()=>{nodes.forEach(node=>collapsed.add(node.id));renderTree();}],
  ["Expand selected branch","Layers",()=>{if(selected())for(const node of branchNodes(nodes,active))collapsed.delete(node.id);select(active,true);}],
@@ -3968,7 +3987,7 @@ usageButton.classList.add("ui-editor-usage-trigger");state.before(usageButton);u
 usageBody.className="ui-editor-usage-body";
 function renderUsage(){
  const gui=guiCount(nodes),images=new Set(nodes.flatMap(node=>[node.image,node.hoverImage,node.pressedImage]).filter(Boolean)).size;
- const bytes=new TextEncoder().encode(encodeProject("project",projects[current].name,nodes,projects[current].palette,projects[current].screen)).length;
+ const bytes=new TextEncoder().encode(encodeProject("project",projects[current].name,nodes,projects[current].palette,projects[current].screen,2,animationClips())).length;
  const rows=[["GUI objects",gui,limit],["Instances",nodes.length,instanceLimit],["Modifiers",nodes.length-gui],["Used images",images],
   ["Project size (bytes)",bytes,fileLimit],["Local projects",projects.length,projectLimit]];
  usageBody.replaceChildren(...rows.map(([name,count,max])=>{

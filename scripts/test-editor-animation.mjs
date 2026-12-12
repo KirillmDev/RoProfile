@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {makeNode} from "../docs/assets/studio-editor-core.mjs";
-import {encodeProject,decodeProject} from "../docs/assets/studio-editor-projects.mjs";
+import {encodeProject,decodeProject,encodeLuauProject,decodeLuauProject} from "../docs/assets/studio-editor-projects.mjs";
 import {sampleAnimation} from "../docs/assets/studio-editor-animation.mjs";
 
 test("RPUI animation tracks use IDs and leave base nodes untouched",()=>{
@@ -12,6 +12,9 @@ test("RPUI animation tracks use IDs and leave base nodes untouched",()=>{
  const saved=encodeProject("project","Animated",[{...node,name:"Renamed"}],null,null,2,[clip]);
  const loaded=decodeProject(saved);
  assert.deepEqual(loaded.animations,[clip]);
+ const luau=encodeLuauProject("Animated",[node],null,null,[clip]);
+ assert.match(luau,/TweenService:Create/);
+ assert.deepEqual(decodeLuauProject(luau).animations,[clip]);
  assert.equal(sampleAnimation(loaded.nodes,clip,500)[0].rotation,45);
  assert.equal(loaded.nodes[0].rotation,node.rotation);
  const invalid=JSON.parse(saved);

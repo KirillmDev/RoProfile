@@ -75,3 +75,71 @@ export function sampleAnimation(nodes,clip,time){
  }
  return nodes.map(node=>patches.has(node.id)?{...node,...patches.get(node.id)}:node);
 }
+
+function luauValue(property,values){
+ if(property==="Position"||property==="Size")return "UDim2.new("+values.join(", ")+")";
+ if(property==="AnchorPoint"||property==="CanvasPosition")return "Vector2.new("+values.join(", ")+")";
+ if(typeof values[0]==="string")return 'Color3.fromHex("'+values[0].slice(1)+'")';
+ return String(values[0]);
+}
+
+export function animationLuau(clips){
+ if(!clips.length)return "";
+ const lines=['local TweenService = game:GetService("TweenService")','local animations = {}'];
+ for(const clip of clips){
+  lines.push("",'animations["'+clip.id+'"] = {');
+  for(const track of clip.tracks){
+   lines.push('    { target = element'+track.target+', property = "'+track.property+'", keys = {');
+   for(const key of track.keys){
+    lines.push("        {time = "+key.time/1000+", value = "+luauValue(track.property,key.values)+"},");
+   }
+   lines.push("    } },");
+  }
+  lines.push("}");
+ }
+ return lines.join("\n")+`
+
+local activeTracks = setmetatable({}, {__mode = "k"})
+local function playAnimation(id)
+    for _, track in ipairs(animations[id] or {}) do
+        local target, property = track.target, track.property
+        local properties = activeTracks[target] or {}
+        activeTracks[target] = properties
+        local previous = properties[property]
+        local playback = {}
+        properties[property] = playback
+        if previous and previous.tween then
+            previous.tween:Cancel()
+        end
+        task.spawn(function()
+            local time = 0
+            for _, key in ipairs(track.keys) do
+                if properties[property] ~= playback or not target.Parent then
+                    break
+                end
+                local duration = key.time - time
+                if duration == 0 then
+                    target[property] = key.value
+                else
+                    local tween = TweenService:Create(target, TweenInfo.new(duration, Enum.EasingStyle.Linear), {
+                        [property] = key.value,
+                    })
+                    playback.tween = tween
+                    tween:Play()
+                    local state = tween.Completed:Wait()
+                    if state ~= Enum.PlaybackState.Completed then
+                        break
+                    end
+                end
+                time = key.time
+            end
+            if properties[property] == playback then
+                properties[property] = nil
+            end
+        end)
+    end
+end
+
+-- Call playAnimation with an animation ID from the table above.
+`;
+}

@@ -1,4 +1,4 @@
-import {normalizeAnimations} from "./studio-editor-animation.mjs?v=1";
+import {animationLuau,normalizeAnimations} from "./studio-editor-animation.mjs?v=1";
 import {remapNavigation,paddedSize,restoreScreenGui,bounds,clamp,capacityError,fileLimit,makeNode,restoreNodes,removeNode,exportLayout,logicalNodeSize,isComponent,canParent,kinds} from "./studio-editor-core.mjs?v=22";
 
 export {projectLimit,fileLimit} from "./studio-editor-core.mjs?v=22";
@@ -121,11 +121,15 @@ export function scaleNode(node,[width,height],scope="both",unit="scale"){
 
 
 const luauMarker="-- RoProfile UI project: ";
-export function encodeLuauProject(name,nodes,palette,screen){
- const data=new TextEncoder().encode(encodeProject("project",name,nodes,palette,screen,0));
+export function projectLuau(nodes,screen,animations=[]){
+ const layout=exportLayout(nodes,screen);
+ return animations.length?layout+"\n\n"+animationLuau(animations).trimEnd():layout;
+}
+export function encodeLuauProject(name,nodes,palette,screen,animations=[]){
+ const data=new TextEncoder().encode(encodeProject("project",name,nodes,palette,screen,0,animations));
  let binary="";
  for(const byte of data)binary+=String.fromCharCode(byte);
- return luauMarker+btoa(binary)+"\n"+exportLayout(nodes,screen);
+ return luauMarker+btoa(binary)+"\n"+projectLuau(nodes,screen,animations);
 }
 export function decodeLuauProject(text,report=()=>{}){
  if(typeof text!=="string"||text.length>fileLimit||!text.startsWith(luauMarker))return null;
@@ -138,6 +142,6 @@ export function decodeLuauProject(text,report=()=>{}){
   const data=decodeProject(source,report);
   if(!data)return null;
   const version=JSON.parse(source).version;
-  return data?.kind==="project"&&(version<9||exportLayout(data.nodes,data.screen)===code)?data:null;
+  return data?.kind==="project"&&(version<9||projectLuau(data.nodes,data.screen,data.animations)===code)?data:null;
  }catch{return null;}
 }

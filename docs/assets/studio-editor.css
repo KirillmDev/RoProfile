@@ -1109,3 +1109,16 @@ body.roprofile-workspace-open{overflow:hidden;overscroll-behavior:none}
 @keyframes editor-initializing{to{transform:translateX(138%)}}
 @media(prefers-reduced-motion:reduce){.ui-editor-init-progress::after{animation:none}}
 [data-motion=off] .ui-editor-init-progress::after{animation:none}
+
+.ui-editor-timeline{width:min(700px,calc(100vw - 24px))}
+.ui-timeline-controls:not([hidden]){display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin-block:10px}
+.ui-timeline-controls>label{display:grid;gap:4px;max-width:min(180px,100%)}
+.ui-timeline-controls>label:has(input[type=checkbox]){display:flex;align-items:center}
+.ui-editor-timeline input[type=range]{width:100%;accent-color:var(--accent)}
+.ui-timeline-tracks{overflow:auto;padding:4px;max-height:36vh}
+.ui-timeline-track{display:grid;grid-template-columns:minmax(116px,1fr) 3fr;min-width:380px;gap:12px;align-items:center;min-height:34px}
+.ui-timeline-track strong{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.82em}
+.ui-timeline-lane{position:relative;height:30px;margin-inline:13px;background:var(--control-bg);border-block:1px solid var(--panel-border)}
+.ui-timeline-lane button{position:absolute;top:0;transform:translateX(-50%);height:100%;border:0;background:transparent;color:var(--accent)}
+.ui-timeline-lane button[aria-pressed=true]{color:var(--text);background:var(--editor-selected);border-radius:4px}
+.ui-editor-timeline [role=status]:empty{display:none}

@@ -2262,3 +2262,24 @@ Object.assign(dictionaries.ru,{"UI Editor activity": "Активность UI Ed
 Object.assign(dictionaries.uk,{"UI Editor activity": "Активність UI Editor", "Editor sessions": "Сеанси редактора", "Projects created": "Створено проєктів", "Projects imported": "Імпортовано проєктів", "RBXMX exports": "Експортів RBXMX", "Luau exports": "Експортів Luau", "RPUI exports": "Експортів RPUI", "Activity period": "Період активності", "Last 24 hours": "Останні 24 години", "Last 7 days": "Останні 7 днів", "Last 30 days": "Останні 30 днів", "All time": "За весь час", "Activity metric": "Показник активності", "Refresh activity": "Оновити активність", "Loading editor activity…": "Завантаження статистики редактора…", "Editor activity is temporarily unavailable.": "Статистика редактора тимчасово недоступна.", "Editor activity could not refresh. Showing the last response.": "Не вдалося оновити статистику редактора. Показано останні отримані дані.", "Editor activity counts consented operations. Sessions are workspace launches, not unique people. Periods are rounded to UTC hours and the chart shows up to 30 days.": "Враховуються операції за згодою на аналітику. Сеанси означають запуски робочого простору. Періоди округлено до годин UTC, на графіку показано до 30 днів."});
 Object.assign(dictionaries.ru,{"UI Editor could not start. Reload to try again.": "Редактор не запустился. Перезагрузите страницу и попробуйте снова.", "Initializing UI Editor…": "Запуск редактора UI…", "Try again": "Повторить", "JavaScript is required to open the workspace.": "Для рабочего пространства нужен JavaScript."});
 Object.assign(dictionaries.uk,{"UI Editor could not start. Reload to try again.": "Редактор не запустився. Перезавантажте сторінку та спробуйте ще раз.", "Initializing UI Editor…": "Запуск редактора UI…", "Try again": "Повторити", "JavaScript is required to open the workspace.": "Для робочого простору потрібен JavaScript."});
+
+Object.assign(dictionaries.ru,{
+ "Animation Editor":"Редактор анимаций","Animation Library":"Библиотека анимаций","Search animations":"Поиск анимаций",
+ "Animation group":"Группа анимаций","Duration (ms)":"Длительность (мс)","Playhead (ms)":"Курсор времени (мс)","Snap (ms)":"Шаг привязки (мс)",
+ "Playback speed":"Скорость воспроизведения","Loop":"Зациклить","Reverse":"В обратную сторону","Select animation":"Выберите анимацию",
+ "Check animation values and limits.":"Проверьте значения и ограничения анимации.","Keyframe time (ms)":"Время ключевого кадра (мс)",
+ "Save keyframe":"Сохранить ключевой кадр","Delete keyframe":"Удалить ключевой кадр","New animation":"Новая анимация",
+ "Duplicate animation":"Дублировать анимацию","Delete animation":"Удалить анимацию","Play":"Воспроизвести","Pause":"Пауза",
+ "Stop":"Остановить","Record keyframe":"Записать ключевой кадр","Timeline zoom":"Масштаб шкалы",
+ "Start of animation":"В начало анимации","End of animation":"В конец анимации"
+});
+Object.assign(dictionaries.uk,{
+ "Animation Editor":"Редактор анімацій","Animation Library":"Бібліотека анімацій","Search animations":"Пошук анімацій",
+ "Animation group":"Група анімацій","Duration (ms)":"Тривалість (мс)","Playhead (ms)":"Курсор часу (мс)","Snap (ms)":"Крок прив’язки (мс)",
+ "Playback speed":"Швидкість відтворення","Loop":"Зациклити","Reverse":"У зворотному напрямку","Select animation":"Виберіть анімацію",
+ "Check animation values and limits.":"Перевірте значення та обмеження анімації.","Keyframe time (ms)":"Час ключового кадру (мс)",
+ "Save keyframe":"Зберегти ключовий кадр","Delete keyframe":"Видалити ключовий кадр","New animation":"Нова анімація",
+ "Duplicate animation":"Дублювати анімацію","Delete animation":"Видалити анімацію","Play":"Відтворити","Pause":"Пауза",
+ "Stop":"Зупинити","Record keyframe":"Записати ключовий кадр","Timeline zoom":"Масштаб шкали",
+ "Start of animation":"На початок анімації","End of animation":"У кінець анімації"
+});
