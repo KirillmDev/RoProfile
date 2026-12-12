@@ -715,7 +715,7 @@ try{
  const logic=dialog("Visual Logic Editor");
  await logic.getByLabel("Procedure",{exact:true}).selectOption("open");
  await logic.getByText("⠿ If / Else",{exact:true}).waitFor();
- await close("Visual Logic Editor");
+ await button("Close",logic.locator(".ui-editor-panel-header")).click();
  await menu("View","Preview mode");
  const visualCanvas=page.locator("#ui-editor-stage");
  await visualCanvas.getByRole("button",{name:"Open menu"}).click();
