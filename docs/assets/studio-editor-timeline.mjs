@@ -1,4 +1,4 @@
-import {animationFields,animationOptions,animationValues,easingDirections,easingStyles,normalizeAnimations} from "./studio-editor-animation.mjs?v=1";
+import {animationClock,animationFields,animationOptions,animationValues,easingDirections,easingStyles,normalizeAnimations} from "./studio-editor-animation.mjs?v=2";
 
 export function createTimeline({tr,action,control,getClips,getNodes,commit,preview,undo,redo}){
  const dialog=document.createElement("dialog");
@@ -13,6 +13,11 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
  const [folderLabel,folder]=control("animation-group","Animation group","text");folder.maxLength=80;
  const [durationLabel,duration]=control("animation-duration","Duration (ms)","number");
  Object.assign(duration,{min:1,max:120000,step:1});
+ const [delayLabel,delay]=control("animation-delay","Delay (ms)","number");
+ Object.assign(delay,{min:0,max:30000,step:1});
+ const [repeatLabel,repeats]=control("animation-repeats","Repeat count","number");
+ Object.assign(repeats,{min:0,max:20,step:1});
+ const [yoyoLabel,yoyo]=control("animation-yoyo","Reverse after each pass","checkbox");
  const [targetLabel,target]=control("animation-target","Object","select");
  const [propertyLabel,property]=control("animation-property","Property","select");
  const [timeLabel,time]=control("animation-time","Playhead (ms)","number");
@@ -82,17 +87,19 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
   const clip=selectedClip();if(!clip||frame)return;
   const backwards=reverse.checked;
   if(backwards?cursor<=0:cursor>=clip.duration)seek(backwards?clip.duration:0);
-  let position=cursor;
+  let position=backwards?clip.duration-cursor:cursor;
   function tick(now){
    const current=selectedClip();
    if(!dialog.open||current?.id!==clip.id){stop();return;}
-   if(last!==null)position+=(now-last)*Number(speed.value)*(backwards?-1:1);
+   if(last!==null)position+=(now-last)*Number(speed.value);
    last=now;
-   if(position<0||position>current.duration){
-    if(!loop.checked){seek(backwards?0:current.duration);pause();return;}
-    position=((position%current.duration)+current.duration)%current.duration;
+   const pose=animationClock(current,position,backwards);
+   if(position>=(current.timing?.delay??0))seek(pose.time);
+   if(pose.done){
+    if(!loop.checked){pause();feedback.textContent=tr("Animation completed.");return;}
+    position=0;
    }
-   seek(position);frame=requestAnimationFrame(tick);
+   frame=requestAnimationFrame(tick);
   }
   frame=requestAnimationFrame(tick);
  }
@@ -110,11 +117,16 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
   metadata.hidden=transport.hidden=trackControls.hidden=scrub.hidden=!clip;
   timeline.replaceChildren();
   if(!clip)return;
-  name.value=clip.name;folder.value=clip.group;duration.value=clip.duration;time.max=scrub.max=clip.duration;
+  name.value=clip.name;folder.value=clip.group;duration.value=clip.duration;
+  delay.value=clip.timing?.delay??0;repeats.value=clip.timing?.repeats??0;yoyo.checked=clip.timing?.yoyo??false;time.max=scrub.max=clip.duration;
   const oldTarget=target.value;
   target.replaceChildren(...getNodes().filter(node=>animationOptions(node).length).map(node=>new Option(node.name+" · #"+node.id,node.id)));
   if([...target.options].some(option=>option.value===oldTarget))target.value=oldTarget;
   refreshProperties();seek(cursor,false);
+  const ruler=document.createElement("div");ruler.className="ui-timeline-ruler";
+  ruler.style.minWidth=(380*Number(zoom.value))+"px";
+  for(let i=0;i<=4;i++){const tick=document.createElement("span");tick.textContent=(clip.duration*i/4000).toLocaleString()+" s";ruler.append(tick);}
+  timeline.append(ruler);
   for(const track of clip.tracks){
    const node=getNodes().find(item=>item.id===track.target);
    if(!node)continue;
@@ -211,7 +223,10 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
   const id=crypto.randomUUID();update(list=>list.push({id,name:tr("New animation"),group:"",duration:1000,tracks:[]}));
   if(getClips().some(item=>item.id===id))choose(id);
  }));
- metadata.append(nameLabel,folderLabel,durationLabel,action("Duplicate animation","Copy",()=>{
+ for(const control of [delay,repeats,yoyo])control.onchange=()=>update((_,clip)=>{
+  clip.timing={delay:delay.valueAsNumber,repeats:repeats.valueAsNumber,yoyo:yoyo.checked};
+ });
+ metadata.append(nameLabel,folderLabel,durationLabel,delayLabel,repeatLabel,yoyoLabel,action("Duplicate animation","Copy",()=>{
   const id=crypto.randomUUID();update((list,clip)=>list.push({...structuredClone(clip),id}));
   if(getClips().some(item=>item.id===id))choose(id);
  }),action("Delete animation","Trash",()=>{const id=selectedId;choose("");update(list=>list.splice(list.findIndex(item=>item.id===id),1));}));

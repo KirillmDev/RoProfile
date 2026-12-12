@@ -70,3 +70,26 @@ test("typed visual procedures reject incompatible events and limit recursive exe
  await runLogic(input,"click",host,{signal:controller.signal});
  assert.equal(state.visible,true);
 });
+
+test("visual demo survives RPUI and Luau, with event bindings and typed metadata in RBXMX",async()=>{
+ const {interactiveDemo}=await import("../docs/assets/studio-editor-interactive-demo.mjs");
+ const {exportRbxmx}=await import("../docs/assets/studio-editor-rbxmx.mjs");
+ const {validateLogic}=await import("../docs/assets/studio-editor-logic.mjs");
+ const {animationClock}=await import("../docs/assets/studio-editor-animation.mjs");
+ const {name,nodes,animations,procedures}=interactiveDemo();
+ assert.ok(validateLogic(procedures,nodes,animations));
+ const timed={...animations[0],duration:100,timing:{delay:10,repeats:1,yoyo:true}};
+ assert.deepEqual(animationClock(timed,160),{time:50,done:false});
+ assert.deepEqual(animationClock(timed,410),{time:0,done:true});
+ assert.deepEqual(animationClock(timed,10,true),{time:100,done:false});
+ const loaded=decodeProject(encodeProject("project",name,nodes,[],undefined,2,animations,procedures));
+ assert.deepEqual(loaded.procedures,procedures);
+ const lua=encodeLuauProject(name,nodes,[],undefined,animations,procedures);
+ assert.match(lua,/element1\.Activated:Connect/);
+ assert.match(lua,/onAnimationComplete\(/);
+ assert.deepEqual(decodeLuauProject(lua).procedures,procedures);
+ const xml=exportRbxmx(nodes,undefined,animations,procedures);
+ assert.match(xml,/<Ref name="Value">GUI1<\/Ref>/);
+ assert.match(xml,/objects\[1\]\.Activated:Connect/);
+ assert.match(xml,/RoProfile visual metadata:/);
+});

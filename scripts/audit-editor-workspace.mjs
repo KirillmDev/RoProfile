@@ -691,6 +691,29 @@ try{
  await button("Save script",script).click();
  await script.getByRole("status").filter({hasText:"Saved"}).waitFor();
  await page.keyboard.press("Escape");
+ await menu("File","Interactive Logic Demo");
+ await menu("View","Visual Logic Editor");
+ const logic=dialog("Visual Logic Editor");
+ await logic.getByLabel("Procedure").selectOption("open");
+ await logic.getByText("⠿ If / Else",{exact:true}).waitFor();
+ await close("Visual Logic Editor");
+ await menu("View","Preview mode");
+ const visualCanvas=page.locator("#ui-editor-stage");
+ await visualCanvas.getByRole("button",{name:"Open menu"}).click();
+ const mainMenu=visualCanvas.locator('[data-node="2"]');
+ await mainMenu.waitFor({state:"visible"});
+ await visualCanvas.getByRole("button",{name:"Close",exact:true}).click();
+ await mainMenu.waitFor({state:"hidden"});
+ await menu("View","Preview mode");
+ await mainMenu.waitFor({state:"hidden"});
+ const modelRoundTrip=await page.evaluate(async()=>{
+  const {interactiveDemo}=await import("/assets/studio-editor-interactive-demo.mjs");
+  const {exportRbxmx,importRbxmx}=await import("/assets/studio-editor-rbxmx.mjs");
+  const demo=interactiveDemo();
+  const restored=importRbxmx(exportRbxmx(demo.nodes,undefined,demo.animations,demo.procedures),{objects:true});
+  return restored?.procedures.find(proc=>proc.id==="open")?.event.type;
+ });
+ assert.equal(modelRoundTrip,"activated");
  const phone=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try{
   const mobile=await phone.newPage();

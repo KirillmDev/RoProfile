@@ -1,6 +1,9 @@
+import {interactiveDemo} from "./studio-editor-interactive-demo.mjs?v=1";
+import {createLogicPanel} from "./studio-editor-logic-panel.mjs?v=1";
+import {createInteractivePreview} from "./studio-editor-interactive.mjs?v=1";
 import {reconcileLogic,validateLogic} from "./studio-editor-logic.mjs?v=1";
-import {createTimeline} from "./studio-editor-timeline.mjs?v=1";
-import {normalizeAnimations,sampleAnimation} from "./studio-editor-animation.mjs?v=1";
+import {createTimeline} from "./studio-editor-timeline.mjs?v=2";
+import {normalizeAnimations,sampleAnimation} from "./studio-editor-animation.mjs?v=2";
 import {editorWorkspaceActivity,recordEditorActivity} from "./editor-activity.mjs?v=1";
 import {openLayoutSettings} from "./studio-editor-layout-settings.mjs?v=5";
 import {createEditorNotices} from "./studio-editor-notices.mjs?v=4";
@@ -8,14 +11,14 @@ import {createEditorControls} from "./studio-editor-controls.mjs?v=1";
 import {bindAssetDrag,createAssetLibrary,loadEditorLibrary,packagedImage} from "./studio-editor-library.mjs?v=6";
 import {parseImageAsset,thumbnailLoader,readAssetCatalog,imageApiOrigin} from "./studio-editor-images.mjs?v=3";
 import {layoutSchemas,nodeLayout,layoutBoxes} from "./studio-editor-layouts.mjs?v=5";
-import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=18";
+import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=19";
 import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment,screenPreviewRegions} from "./studio-editor-geometry.mjs?v=18";
 import {createSequenceEditor,reverseSequence} from "./studio-editor-sequence.mjs?v=17";
 import {builtinTemplates} from "./studio-editor-templates.mjs?v=18";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
-import {projectLimit,fileLimit,paletteLimit,normalizePalette,projectLuau,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=20";
-import {tr as translate} from "./locales.mjs?v=2.4.76";
+import {projectLimit,fileLimit,paletteLimit,normalizePalette,projectLuau,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=21";
+import {tr as translate} from "./locales.mjs?v=2.4.77";
 import {scrollEnums,scrollImages,navigationLinks,remapNavigation,automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,isScript,scriptSourceLimit,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=23";
 
 const $=selector=>document.querySelector(selector);
@@ -139,7 +142,7 @@ document.addEventListener("keydown",event=>{
 });
 updateFullscreen();
 const collapsed=new Set();
-let previewMode=false;
+let previewMode=false,interactivePreview=null;
 const grips=[[1,1,"se"],[0,1,"s"],[-1,1,"sw"],[-1,0,"w"],[-1,-1,"nw"],[0,-1,"n"],[1,-1,"ne"],[1,0,"e"]];
 const sample=[
  makeNode(1,"Frame",null),
@@ -438,10 +441,12 @@ function renderProjects(){
 }
 function openProject(index){
  if(scriptDialog.open)scriptDialog.close();
+ if(logicPanel.dialog.open)logicPanel.dialog.close();
+ interactivePreview?.dispose();interactivePreview=null;
  current=index;nodes=projects[index].nodes;selection.clear();selectionAnchor=null;hiddenInEditor.clear();lockedInEditor.clear();active=nodes[0]?.id??null;
  animationEditor.stop();animationEditor.refresh();
  previous=historySnapshot();history.length=future.length=0;collapsed.clear();restoreTreeState();search.value="";
- renderProjects();sync();updateHistoryButtons();
+ renderProjects();sync();updateHistoryButtons();if(previewMode)startInteractivePreview();
 }
 function usageMessage(error){
  const [message,...numbers]=error;
@@ -478,7 +483,7 @@ openFile.onchange=async()=>{
     const model=importRbxmx(await file.text(),{objects:true,report});
     if(model){
      if(model.omitted.length){projectStatus.textContent=tr("Unsupported Roblox object classes")+" · "+model.omitted.join(", ");return;}
-     if(addProject(file.name.slice(0,-6).slice(0,80)||tr("Untitled project"),model.nodes,[],model.screen))
+     if(addProject(file.name.slice(0,-6).slice(0,80)||tr("Untitled project"),model.nodes,[],model.screen,model.animations,model.procedures))
       {recordEditorActivity("imported");projectStatus.textContent=tr("Roblox model imported.");}
      return;
     }
@@ -493,7 +498,7 @@ openFile.onchange=async()=>{
  if(!result){projectStatus.textContent=usageMessage(capacityError(nodes,branch)??["Cannot insert branch here"]);return;}
  nodes=result.nodes;search.value="";select(result.id);save();recordEditorActivity("imported");
 };
-const xmlModel=action("Download Roblox model","Download",()=>download(exportRbxmx(nodes,projects[current].screen),"ui.rbxmx","application/xml"));
+const xmlModel=action("Download Roblox model","Download",()=>download(exportRbxmx(nodes,projects[current].screen,animationClips(),logicProcedures()),"ui.rbxmx","application/xml"));
 const branchLua=action("Download branch Luau","Code",()=>{
  const node=selected();if(node)download(exportLayout(branchNodes(nodes,node.id)),"branch.luau","text/plain");
 });
@@ -820,6 +825,9 @@ function openScriptEditor(id){
 const sourceNote=document.createElement("p");sourceNote.className="st-help";
 sourceNote.textContent=tr("RBXMX includes the script hierarchy. For Luau, download custom scripts separately and place them in Studio.");
 scriptDialog.append(scriptTitle,sourceNote,sourceField,scriptMessage,
+ action("Visual Logic Editor","Code",()=>{
+  const node=editedScript();if(node?.kind==="LocalScript")openLogicEditor(node.id);
+ }),
  action("Copy Luau source","Copy",async()=>{
   try{await navigator.clipboard.writeText(sourceField.value);scriptMessage.textContent=tr("Copied!");}
   catch{sourceField.focus();sourceField.select();}
@@ -833,13 +841,54 @@ scriptDialog.append(scriptTitle,sourceNote,sourceField,scriptMessage,
   if(editedScript())download(sourceField.value,"script.luau","text/plain");
  }),action("Close","Close",()=>scriptDialog.close()));
 workbench.append(scriptDialog);
+const logicPanel=createLogicPanel({tr,action,getNodes:()=>nodes,getAnimations:animationClips,getProcedures:logicProcedures,
+ commit(procedures){projects[current].procedures=procedures;save();renderOutput();}
+});
+workbench.append(logicPanel.dialog);
+function openLogicEditor(owner){
+ if(logicPanel.dialog.open)logicPanel.dialog.close();
+ logicPanel.select(owner);
+ showPanel(logicPanel.dialog,"visual-logic");
+}
+function startInteractivePreview(){
+ interactivePreview?.dispose();
+ interactivePreview=createInteractivePreview({nodes,procedures:logicProcedures(),animations:animationClips(),redraw:renderStage});
+ interactivePreview.emit("start");
+}
+let restoringPreviewFocus=false;
+const previewEvents={click:"activated",pointerdown:"mouseDown",pointerup:"mouseUp",focusin:"focused",focusout:"focusLost",input:"textChanged",keydown:"activated"};
+for(const [type,eventName] of Object.entries(previewEvents))stage.addEventListener(type,event=>{
+ if(!interactivePreview||restoringPreviewFocus)return;
+ const id=Number(event.target.closest("[data-node]")?.dataset.node);
+ if(!id)return;
+ if(type==="keydown"){
+  if(!["Enter"," "].includes(event.key)||event.repeat||event.target instanceof HTMLInputElement)return;
+  event.preventDefault();
+ }
+ if(type==="input"&&event.target instanceof HTMLInputElement)interactivePreview.write(id,"text",event.target.value);
+ interactivePreview.emit(eventName,id);
+ if(type==="pointerdown"||type==="pointerup")interactivePreview.emit(type==="pointerdown"?"inputBegan":"inputEnded",id);
+});
+let hoveredPreviewNode;
+stage.addEventListener("pointermove",event=>{
+ if(!interactivePreview)return;
+ const id=Number(event.target.closest("[data-node]")?.dataset.node)||undefined;
+ if(hoveredPreviewNode===id)return;
+ if(hoveredPreviewNode)interactivePreview.emit("mouseLeave",hoveredPreviewNode);
+ hoveredPreviewNode=id;
+ if(id)interactivePreview.emit("mouseEnter",id);
+});
+stage.addEventListener("pointerleave",()=>{
+ if(hoveredPreviewNode)interactivePreview?.emit("mouseLeave",hoveredPreviewNode);
+ hoveredPreviewNode=undefined;
+});
 function renderStage(){
  const [w,h]=dimensions();
  stage.style.aspectRatio=w+" / "+h;
  updateZoom();
  stage.classList.toggle("has-grid",grid.checked&&!previewMode);
  stage.style.backgroundSize=step()/w*100+"% "+step()/h*100+"%";
- renderLayers(stage,w,h,animationPose?sampleAnimation(nodes,animationPose.clip,animationPose.time):nodes,previewMode||Boolean(animationPose),true);
+ renderLayers(stage,w,h,interactivePreview?interactivePreview.snapshot():animationPose?sampleAnimation(nodes,animationPose.clip,animationPose.time):nodes,previewMode||Boolean(animationPose),true);
  placeGizmo();
  if(showRulers&&!previewMode)stage.append(rulerOverlay,customGuideOverlay);
  updateComputedProperties();
@@ -1044,6 +1093,9 @@ function renderLayers(surface,w,h,items,preview,editing=false){
  const rootPadding=paddingInsets(rootLayout,safeWidth,safeHeight);
  for(const [id,point] of layoutBoxes(nodeLayout(rootLayout),children.get(null)??[],
   ...paddedSize(rootLayout,safeWidth,safeHeight),measure,pageIndex.get(null),id=>children.get(id)??[]))positions.set(id,point);
+ const focused=editing&&interactivePreview&&surface.contains(document.activeElement)?document.activeElement:null;
+ const focusId=focused?.closest("[data-node]")?.dataset.node;
+ const selectionRange=focused instanceof HTMLInputElement?[focused.selectionStart,focused.selectionEnd]:null;
  surface.replaceChildren();
  const root=document.createElement("div");
  Object.assign(root.style,{position:"absolute",inset:"0"});
@@ -1056,6 +1108,7 @@ function renderLayers(surface,w,h,items,preview,editing=false){
   const node=editing&&item.id===colorDraft?.id?{...item,...colorDraft.values}:item;
   const element=document.createElement("div");
   if(preview&&node.visible&&node.selectable&&node.interactable){
+   if(["ImageButton","TextButton"].includes(node.kind))element.setAttribute("role","button");
    element.tabIndex=0;
    element.addEventListener("keydown",event=>{
     const direction={ArrowUp:"Up",ArrowDown:"Down",ArrowLeft:"Left",ArrowRight:"Right"}[event.key];
@@ -1153,6 +1206,12 @@ function renderLayers(surface,w,h,items,preview,editing=false){
      webkitTextStroke:100/w+"cqw color-mix(in srgb, "+node.textStrokeColor+" "+strength+"%, transparent)"});
     for(const run of outline.querySelectorAll("span"))run.style.removeProperty("color");
     element.append(outline);
+   }
+   if(editing&&interactivePreview&&node.kind==="TextBox"&&node.interactable){
+    const editor=document.createElement("input");editor.type="text";editor.value=node.text;
+    editor.placeholder=node.placeholder;editor.readOnly=!node.textEditable;editor.maxLength=120;
+    editor.setAttribute("aria-label",node.name);editor.className="ui-preview-textbox";
+    content.replaceChildren(editor);
    }
    element.append(content);
    if(preview&&node.kind==="ImageButton"&&node.interactable&&editorPrefs.thumbnails){
@@ -1252,6 +1311,14 @@ function renderLayers(surface,w,h,items,preview,editing=false){
    element.append(clip);layers.set(node.id,clip);
   }else layers.set(node.id,element);
  });
+ if(focusId){
+  const layer=layers.get(Number(focusId)),next=selectionRange?layer?.querySelector("input"):layer;
+  if(next?.getClientRects().length){
+   restoringPreviewFocus=true;
+   try{next.focus({preventScroll:true});if(selectionRange)next.setSelectionRange(...selectionRange);}
+   finally{restoringPreviewFocus=false;}
+  }
+ }
 }
 function responsiveIssues(surface,width,height,items){
  const byId=new Map(items.map(node=>[node.id,node]));
@@ -2016,7 +2083,7 @@ function syncFields(){
  parentChoice.value=node.parent??"";
  inspectSearch();
 }
-function renderOutput(){output.value=projectLuau(nodes,projects[current].screen,animationClips());renderStatus();}
+function renderOutput(){output.value=projectLuau(nodes,projects[current].screen,animationClips(),logicProcedures());renderStatus();}
 function sync(){renderTree();syncFields();renderStage();renderOutput();if(animationEditor.dialog.open)animationEditor.refresh();}
 let pendingPropertyPaint=0;
 function change(){
@@ -3624,7 +3691,11 @@ function focusLayer(){
 }
 const previewButton=action("Preview mode","Eye",()=>{
  previewMode=!previewMode;previewButton.setAttribute("aria-pressed",String(previewMode));
- stage.classList.toggle("is-preview",previewMode);renderStage();
+ stage.classList.toggle("is-preview",previewMode);
+ hoveredPreviewNode=undefined;
+ if(previewMode)startInteractivePreview();
+ else{interactivePreview?.dispose();interactivePreview=null;}
+ renderStage();
 });
 previewButton.setAttribute("aria-pressed","false");
 toolbar.append(previewButton);
@@ -3706,10 +3777,10 @@ document.addEventListener("pointerdown",event=>{
  if(!menus.contains(event.target))for(const menu of menus.children)menu.open=false;
 });
 const togglePanel=key=>{arrangement[key]=!arrangement[key];placePanels();};
-menu("File",[newButton,["Rename project","Edit",openProjectRename],importButton,saveProject,saveBranch,xmlModel,branchLua,["Export Luau","Code",()=>lua.click()],deleteButton]);
+menu("File",[newButton,["Interactive Logic Demo","Code",()=>{const demo=interactiveDemo(tr);addProject(demo.name,demo.nodes,[],undefined,demo.animations,demo.procedures);}],["Rename project","Edit",openProjectRename],importButton,saveProject,saveBranch,xmlModel,branchLua,["Export Luau","Code",()=>lua.click()],deleteButton]);
 menu("Edit",[["Undo","ArrowLeft",()=>undo.click()],["Redo","ArrowRight",()=>redo.click()],["Rename object","Edit",renameObject],["Duplicate branch","Copy",duplicateObject],["Align and distribute","EditorMove",[["Align left","Grid",()=>alignSelection(0,0)],["Center horizontally","Grid",()=>alignSelection(0,.5)],["Align right","Grid",()=>alignSelection(0,1)],["Align top","Grid",()=>alignSelection(1,0)],["Center vertically","Grid",()=>alignSelection(1,.5)],["Align bottom","Grid",()=>alignSelection(1,1)],["Distribute horizontally","Grid",()=>distributeSelection(0)],["Distribute vertically","Grid",()=>distributeSelection(1)]]],["Delete selected element","Trash",deleteObject]]);
 menu("Insert",[["RoProfile Assets Library","Layers",openAssetLibrary],["Object templates","EditorTemplates",openTemplates],["Insert object","Plus",openInsert],["Roblox Toolbox","Image",openImageToolbox]]);
-menu("View",[["Animation Editor","EditorMove",openAnimationEditor],["Launch workspace","Maximize",()=>launchWorkspace(true)],["Fullscreen","Monitor",()=>fullscreen.click()],["Preview mode","Eye",()=>previewButton.click()],["Toggle rulers","Grid",toggleRulers],["Show grid","Grid",()=>toggleCheckbox(grid)],["Snap to grid","Grid",()=>toggleCheckbox(snapping)],
+menu("View",[["Visual Logic Editor","Code",()=>openLogicEditor()],["Animation Editor","EditorMove",openAnimationEditor],["Launch workspace","Maximize",()=>launchWorkspace(true)],["Fullscreen","Monitor",()=>fullscreen.click()],["Preview mode","Eye",()=>previewButton.click()],["Toggle rulers","Grid",toggleRulers],["Show grid","Grid",()=>toggleCheckbox(grid)],["Snap to grid","Grid",()=>toggleCheckbox(snapping)],
  ["Expand all","Layers",()=>{collapsed.clear();renderTree();}],
  ["Collapse all","Layers",()=>{nodes.forEach(node=>collapsed.add(node.id));renderTree();}],
  ["Expand selected branch","Layers",()=>{if(selected())for(const node of branchNodes(nodes,active))collapsed.delete(node.id);select(active,true);}],

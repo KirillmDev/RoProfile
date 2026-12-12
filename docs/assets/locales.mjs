@@ -2290,3 +2290,29 @@ Object.assign(dictionaries.ru,{"Easing style":"Стиль интерполяци
 Object.assign(dictionaries.uk,{"Easing style":"Стиль інтерполяції","Easing direction":"Напрямок інтерполяції"});
 Object.assign(dictionaries.ru,{"Scripts":"Скрипты","Script Editor":"Редактор скриптов","Open Script Editor":"Открыть редактор скриптов","Luau source":"Исходный код Luau","Save script":"Сохранить скрипт","Copy Luau source":"Копировать код Luau","Download Luau source":"Скачать исходник Luau","Invalid Luau source text.":"Недопустимый текст исходного кода Luau.","Disabled":"Выключен","RBXMX includes the script hierarchy. For Luau, download custom scripts separately and place them in Studio.":"RBXMX сохраняет скрипты в иерархии. Для Luau скачайте пользовательские скрипты отдельно и разместите их в Studio."});
 Object.assign(dictionaries.uk,{"Scripts":"Скрипти","Script Editor":"Редактор скриптів","Open Script Editor":"Відкрити редактор скриптів","Luau source":"Вихідний код Luau","Save script":"Зберегти скрипт","Copy Luau source":"Копіювати код Luau","Download Luau source":"Завантажити вихідний код Luau","Invalid Luau source text.":"Неприпустимий текст вихідного коду Luau.","Disabled":"Вимкнено","RBXMX includes the script hierarchy. For Luau, download custom scripts separately and place them in Studio.":"RBXMX зберігає скрипти в ієрархії. Для Luau завантажте користувацькі скрипти окремо й розмістіть їх у Studio."});
+Object.assign(dictionaries.ru,{
+ "Visual Logic Editor":"Редактор визуальной логики","New procedure":"Новая процедура","Select procedure":"Выберите процедуру","Delete procedure":"Удалить процедуру",
+ "Check the procedure parameters and references.":"Проверьте параметры процедуры и её ссылки.","Drop a block here":"Перетащите блок сюда",
+ "Add block":"Добавить блок","Delete block":"Удалить блок","Set property":"Задать свойство","Run procedure":"Выполнить процедуру",
+ "Wait for animation":"Дождаться анимации","Play animation":"Запустить анимацию","Pause animation":"Приостановить анимацию","Stop animation":"Остановить анимацию",
+ "Reverse animation":"Развернуть анимацию","If / Else":"Если / Иначе","Set variable":"Задать переменную","Value type":"Тип значения","Literal type":"Тип литерала",
+ "Delay (ms)":"Задержка (мс)","Repeat count":"Количество повторов","Reverse after each pass":"Обратный ход после прохода","Animation completed.":"Анимация завершилась.",
+ "Interactive Logic Demo":"Демо интерактивной логики","Initialize menu":"Инициализировать меню","Interactive menu":"Интерактивное меню","Open menu":"Открыть меню",
+ "Show menu after animation":"Показать меню после анимации","Hide menu after animation":"Скрыть меню после анимации",
+ start:"При запуске",mouseEnter:"Наведение",mouseLeave:"Уход указателя",activated:"Активация",mouseDown:"Нажатие мыши",mouseUp:"Отпускание мыши",
+ inputBegan:"Начало ввода",inputEnded:"Конец ввода",textChanged:"Изменение текста",focused:"Получение фокуса",focusLost:"Потеря фокуса",propertyChanged:"Изменение свойства",animationCompleted:"Завершение анимации",
+ literal:"Литерал",variable:"Переменная",property:"Свойство",equals:"Равно",notEquals:"Не равно",greater:"Больше",less:"Меньше",and:"И",or:"Или",not:"Не",left:"Слева",right:"Справа"
+});
+Object.assign(dictionaries.uk,{
+ "Visual Logic Editor":"Редактор візуальної логіки","New procedure":"Нова процедура","Select procedure":"Виберіть процедуру","Delete procedure":"Видалити процедуру",
+ "Check the procedure parameters and references.":"Перевірте параметри процедури та її посилання.","Drop a block here":"Перетягніть блок сюди",
+ "Add block":"Додати блок","Delete block":"Видалити блок","Set property":"Задати властивість","Run procedure":"Виконати процедуру",
+ "Wait for animation":"Дочекатися анімації","Play animation":"Запустити анімацію","Pause animation":"Призупинити анімацію","Stop animation":"Зупинити анімацію",
+ "Reverse animation":"Розвернути анімацію","If / Else":"Якщо / Інакше","Set variable":"Задати змінну","Value type":"Тип значення","Literal type":"Тип літерала",
+ "Delay (ms)":"Затримка (мс)","Repeat count":"Кількість повторів","Reverse after each pass":"Зворотний хід після проходу","Animation completed.":"Анімацію завершено.",
+ "Interactive Logic Demo":"Демо інтерактивної логіки","Initialize menu":"Ініціалізувати меню","Interactive menu":"Інтерактивне меню","Open menu":"Відкрити меню",
+ "Show menu after animation":"Показати меню після анімації","Hide menu after animation":"Приховати меню після анімації",
+ start:"Під час запуску",mouseEnter:"Наведення",mouseLeave:"Вихід вказівника",activated:"Активація",mouseDown:"Натискання миші",mouseUp:"Відпускання миші",
+ inputBegan:"Початок введення",inputEnded:"Кінець введення",textChanged:"Зміна тексту",focused:"Отримання фокуса",focusLost:"Втрата фокуса",propertyChanged:"Зміна властивості",animationCompleted:"Завершення анімації",
+ literal:"Літерал",variable:"Змінна",property:"Властивість",equals:"Дорівнює",notEquals:"Не дорівнює",greater:"Більше",less:"Менше",and:"І",or:"Або",not:"Не",left:"Ліворуч",right:"Праворуч"
+});

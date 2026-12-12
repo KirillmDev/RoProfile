@@ -1,5 +1,6 @@
+import {logicLuau} from "./studio-editor-logic-luau.mjs?v=1";
 import {validateLogic} from "./studio-editor-logic.mjs?v=1";
-import {animationLuau,normalizeAnimations} from "./studio-editor-animation.mjs?v=1";
+import {animationLuau,interactiveAnimationLuau,normalizeAnimations} from "./studio-editor-animation.mjs?v=2";
 import {remapNavigation,paddedSize,restoreScreenGui,isScript,bounds,clamp,capacityError,fileLimit,makeNode,restoreNodes,removeNode,exportLayout,logicalNodeSize,isComponent,canParent,kinds} from "./studio-editor-core.mjs?v=23";
 
 export {projectLimit,fileLimit} from "./studio-editor-core.mjs?v=23";
@@ -19,7 +20,7 @@ export function normalizePalette(raw){
  return [...new Set(raw.map(value=>value.toLowerCase()))];
 }
 export function encodeProject(kind,name,nodes,palette,screen,indent=2,animations=[],procedures=[]){
- return JSON.stringify({format,version:kind==="project"&&procedures.length?version:(kind==="project"&&animations.length||nodes.some(node=>isScript(node.kind)))?11:nodes.some(node=>isComponent(node.kind))?10:9,kind,name,nodes,...(kind==="project"&&animations.length?{animations}:{}),...(kind==="project"&&procedures.length?{procedures}:{}),...(kind==="project"&&palette?.length?{palette}:{}),...(kind==="project"&&screen?{screen}:{})},null,indent);
+ return JSON.stringify({format,version:kind==="project"&&(procedures.length||animations.some(clip=>clip.timing))?version:(kind==="project"&&animations.length||nodes.some(node=>isScript(node.kind)))?11:nodes.some(node=>isComponent(node.kind))?10:9,kind,name,nodes,...(kind==="project"&&animations.length?{animations}:{}),...(kind==="project"&&procedures.length?{procedures}:{}),...(kind==="project"&&palette?.length?{palette}:{}),...(kind==="project"&&screen?{screen}:{})},null,indent);
 }
 export function decodeProject(text,report=()=>{}){
  if(typeof text!=="string"||text.length>fileLimit)return null;
@@ -126,15 +127,16 @@ export function scaleNode(node,[width,height],scope="both",unit="scale"){
 
 
 const luauMarker="-- RoProfile UI project: ";
-export function projectLuau(nodes,screen,animations=[]){
+export function projectLuau(nodes,screen,animations=[],procedures=[]){
  const layout=exportLayout(nodes,screen);
+ if(procedures.length||animations.some(clip=>clip.timing))return layout+"\n\n"+interactiveAnimationLuau(animations).trimEnd()+"\n\n"+logicLuau(procedures,nodes).trimEnd();
  return animations.length?layout+"\n\n"+animationLuau(animations).trimEnd():layout;
 }
 export function encodeLuauProject(name,nodes,palette,screen,animations=[],procedures=[]){
  const data=new TextEncoder().encode(encodeProject("project",name,nodes,palette,screen,0,animations,procedures));
  let binary="";
  for(const byte of data)binary+=String.fromCharCode(byte);
- return luauMarker+btoa(binary)+"\n"+projectLuau(nodes,screen,animations);
+ return luauMarker+btoa(binary)+"\n"+projectLuau(nodes,screen,animations,procedures).trimEnd();
 }
 export function decodeLuauProject(text,report=()=>{}){
  if(typeof text!=="string"||text.length>fileLimit||!text.startsWith(luauMarker))return null;
@@ -147,6 +149,6 @@ export function decodeLuauProject(text,report=()=>{}){
   const data=decodeProject(source,report);
   if(!data)return null;
   const version=JSON.parse(source).version;
-  return data?.kind==="project"&&(version<9||projectLuau(data.nodes,data.screen,data.animations)===code)?data:null;
+  return data?.kind==="project"&&(version<9||projectLuau(data.nodes,data.screen,data.animations,data.procedures).trimEnd()===code)?data:null;
  }catch{return null;}
 }

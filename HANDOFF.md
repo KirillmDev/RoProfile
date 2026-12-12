@@ -225,3 +225,7 @@ The draft includes an Animation Editor under View, with a searchable animation l
 LocalScript and ModuleScript are represented as regular hierarchy instances with validated inert source. Use Insert → Scripts and double-click a script in Explorer. RBXMX serializes source as ProtectedString. For standalone Luau, custom scripts are available as separate downloads because a running game script cannot write Script.Source. Visual Logic, native script import acceptance and automated demo integration remain open.
 
 The standalone Visual Logic validator and interpreter cover class-aware events, typed values, property actions, conditions, variables, bounded repeats and calls, plus animation host hooks. The browser currently has no Visual Logic editor or runtime host. Next wire the procedure model to RPUI and scripts, then implement editing and Canvas event dispatch with cancellation.
+
+### Sprint 2
+
+RPUI 12 persists visual procedures and animation timing. Open Visual Logic Editor from View or a LocalScript's editor. File → Interactive Logic Demo creates a local example. Canvas Preview uses a disposable state projection, and generated RBXMX uses ObjectValue bindings plus metadata so visual references can be remapped on import. The added Chromium audit covers demo activation and the RBXMX browser-parser round trip. Native Studio validation remains open. Visual Logic palette search, clipboard and source highlighting, along with window polish, are tracked in the checklist.

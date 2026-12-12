@@ -1,3 +1,6 @@
+import {validateLogic} from "./studio-editor-logic.mjs?v=1";
+import {interactiveAnimationLuau,normalizeAnimations} from "./studio-editor-animation.mjs?v=2";
+import {logicLuau} from "./studio-editor-logic-luau.mjs?v=1";
 import {layoutSchemas,nodeLayout,normalizeLayout} from "./studio-editor-layouts.mjs?v=5";
 import {scrollEnums,scrollImages,navigationLinks,remapNavigation,automaticSizes,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,kinds,makeNode,restoreNodes,fileLimit,capacityError,isText,isImage,gradientSequences,hasObjectGradient,bounds,clamp,isComponent,componentSchemas,makeComponent,canParent,guiCount} from "./studio-editor-core.mjs?v=23";
 
@@ -43,7 +46,8 @@ function enumFields(kind){
 const encode=(type,value)=>type==="Color3"?rgb(value):type==="Content"?tag(value?"url":"null",value?"rbxassetid://"+value:""):escapeXml(value);
 const pair=(name,x,y)=>property("Vector2",name,vector(["X","Y"],[x,y]));
 const dim=(name,xs,xo,ys,yo)=>property("UDim2",name,vector(["XS","XO","YS","YO"],[xs,xo,ys,yo]));
-export function exportRbxmx(nodes,screen){
+const logicMarker="-- RoProfile visual metadata: ";
+export function exportRbxmx(nodes,screen,animations=[],procedures=[]){
  const guiIds=new Set(nodes.filter(node=>!isComponent(node.kind)).map(node=>node.id));
  function render(parent){
   return nodes.filter(node=>node.parent===parent).map(node=>{
@@ -56,7 +60,7 @@ export function exportRbxmx(nodes,screen){
       spec.type==="NumberSequence"?value.map(([t,v])=>[t,v,0].join(" ")).join(" ")+" ":spec.type==="ProtectedString"?escapeXml(value):value;
      return property(spec.type,name,xml);
     }).join("");
-    return item(node.kind,properties,render(node.id));
+    return item(node.kind,properties,render(node.id),"GUI"+node.id);
    }
    let properties=property("string","Name",escapeXml(node.name))+dim("Position",node.xScale,node.x,node.yScale,node.y)+
     dim("Size",node.widthScale,node.width,node.heightScale,node.height)+pair("AnchorPoint",node.anchorX,node.anchorY);
@@ -100,7 +104,20 @@ export function exportRbxmx(nodes,screen){
  }
  let id=0;
  const rootFields=screen?Object.entries(screen).map(([key,value])=>property(screenGuiEnums[key]?"token":typeof value==="boolean"?"bool":"int",key,screenGuiEnums[key]?.indexOf(value)??value)).join(""):property("bool","ResetOnSpawn","false");
- return ('<roblox version="4">'+item("ScreenGui",property("string","Name","RoProfileUIEditor")+rootFields,render(null))+"</roblox>")
+ let generated="";
+ const reference=id=>"objects["+id+"]";
+ const logic=logicLuau(procedures,nodes,reference);
+ if(logic||animations.length){
+  const targets=nodes.filter(node=>!isComponent(node.kind)||animations.some(clip=>clip.tracks.some(track=>track.target===node.id)));
+  // A table plus a scoped rewrite keeps generated Luau below its local-variable limit.
+  const names="local objects = {}\n"+targets.map(node=>reference(node.id)+' = script:WaitForChild("Binding'+node.id+'").Value').join("\n");
+  const bindings=targets.map(node=>item("ObjectValue",property("string","Name","Binding"+node.id)+property("Ref","Value","GUI"+node.id))).join("");
+  const bytes=new TextEncoder().encode(JSON.stringify({animations,procedures}));
+  const metadata=btoa(Array.from(bytes,byte=>String.fromCharCode(byte)).join(""));
+  const source=logicMarker+metadata+"\n"+names+"\n"+interactiveAnimationLuau(animations,reference)+"\n"+logic;
+  generated=item("LocalScript",property("string","Name","RoProfile Visual Logic")+property("ProtectedString","Source",escapeXml(source)),bindings);
+ }
+ return ('<roblox version="4">'+item("ScreenGui",property("string","Name","RoProfileUIEditor")+rootFields,render(null)+generated)+"</roblox>")
   .replace(/<Item class="(\w+)">/g,(_,kind)=>`<Item class="${kind}" referent="RBX${++id}">`);
 }
 
@@ -131,7 +148,7 @@ export function importRbxmx(source,{objects=false,report=()=>{}}={}){
  const doc=new DOMParser().parseFromString(source,"application/xml"),root=doc.documentElement;
  if(root.tagName!=="roblox"||doc.querySelector("parsererror"))return null;
  if(root.getAttribute("version")!=="4"){report(["Unsupported project format version",root.getAttribute("version")??"?"]);return null;}
- const nodes=[],omitted=new Set(),refs=new Map();let screen;
+ const nodes=[],omitted=new Set(),refs=new Map();let screen,visualMetadata;
  if(objects){
   const raw=[...root.querySelectorAll("Item")];
   const supported=raw.flatMap(item=>{
@@ -155,6 +172,14 @@ export function importRbxmx(source,{objects=false,report=()=>{}}={}){
     screen=restoreScreenGui(values);if(!screen)throw Error("ScreenGui");
     scan(entry,null,depth+1);continue;
    }
+   const source=kind==="LocalScript"?read(direct(entry,"Properties"),"Source")?.textContent:"";
+   if(objects&&owner===null&&source?.startsWith(logicMarker)){
+    if(visualMetadata)throw Error("Duplicate visual metadata");
+    const encoded=source.split("\n",1)[0].slice(logicMarker.length);
+    visualMetadata=JSON.parse(new TextDecoder("utf-8",{fatal:true}).decode(Uint8Array.from(atob(encoded),char=>char.charCodeAt(0))));
+    if(!Array.isArray(visualMetadata?.animations)||!Array.isArray(visualMetadata.procedures))throw Error("Visual metadata");
+    continue;
+   }
    if(objects&&isComponent(kind)){
     const host=nodes.find(node=>node.id===owner);
     if(!canParent(kind,host?.kind??null)){omitted.add(kind);continue;}
@@ -168,6 +193,7 @@ export function importRbxmx(source,{objects=false,report=()=>{}}={}){
     }
     const component=makeComponent(nodes.length+1,kind,owner,fields);
     component.name=read(props,"Name")?.textContent||kind;
+    const ref=entry.getAttribute("referent");if(ref)refs.set(ref,component.id);
     nodes.push(component);scan(entry,component.id,depth+1);continue;
    }
    if(!kinds.includes(kind)||!canParent(kind,owner===null?null:nodes[owner-1]?.kind)){omitted.add(kind);continue;}
@@ -279,5 +305,19 @@ export function importRbxmx(source,{objects=false,report=()=>{}}={}){
 
   }
  }
- try{scan(root);const valid=restoreNodes(nodes.map(node=>remapNavigation(node,id=>refs.get(id))));return valid&&(valid.length||screen)?{nodes:valid,omitted:[...omitted],screen}:null;}catch{return null;}
+ try{
+  scan(root);
+  const valid=restoreNodes(nodes.map(node=>remapNavigation(node,id=>refs.get(id))));
+  if(!valid||!valid.length&&!screen)return null;
+  const result={nodes:valid,omitted:[...omitted],screen};
+  if(visualMetadata){
+   const remap=id=>refs.get("GUI"+id)??0;
+   const animations=visualMetadata.animations.map(clip=>({...clip,tracks:clip.tracks.map(track=>({...track,target:remap(track.target)}))}));
+   const remapReferences=(key,value)=>["target","owner"].includes(key)?remap(value):value;
+   const procedures=JSON.parse(JSON.stringify(visualMetadata.procedures),remapReferences);
+   if(!normalizeAnimations(animations,valid)||!validateLogic(procedures,valid,animations))return null;
+   Object.assign(result,{animations,procedures});
+  }
+  return result;
+ }catch{return null;}
 }
