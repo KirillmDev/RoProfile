@@ -1,3 +1,11 @@
+import {copyLinkedEditorData} from "./studio-editor-linked-copy.mjs?v=1";
+import {createLuauSource} from "./studio-editor-source.mjs?v=1";
+import {interactiveDemo} from "./studio-editor-interactive-demo.mjs?v=1";
+import {createLogicPanel} from "./studio-editor-logic-panel.mjs?v=2";
+import {createInteractivePreview} from "./studio-editor-interactive.mjs?v=1";
+import {reconcileLogic,validateLogic} from "./studio-editor-logic.mjs?v=1";
+import {createTimeline} from "./studio-editor-timeline.mjs?v=3";
+import {normalizeAnimations,sampleAnimation} from "./studio-editor-animation.mjs?v=2";
 import {editorWorkspaceActivity,recordEditorActivity} from "./editor-activity.mjs?v=1";
 import {openLayoutSettings} from "./studio-editor-layout-settings.mjs?v=5";
 import {createEditorNotices} from "./studio-editor-notices.mjs?v=4";
@@ -5,15 +13,15 @@ import {createEditorControls} from "./studio-editor-controls.mjs?v=1";
 import {bindAssetDrag,createAssetLibrary,loadEditorLibrary,packagedImage} from "./studio-editor-library.mjs?v=6";
 import {parseImageAsset,thumbnailLoader,readAssetCatalog,imageApiOrigin} from "./studio-editor-images.mjs?v=3";
 import {layoutSchemas,nodeLayout,layoutBoxes} from "./studio-editor-layouts.mjs?v=5";
-import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=17";
+import {exportRbxmx,importRbxmx} from "./studio-editor-rbxmx.mjs?v=19";
 import {resizeGeometry,rotateVector,wrappedRotation,nearestAlignment,screenPreviewRegions} from "./studio-editor-geometry.mjs?v=18";
 import {createSequenceEditor,reverseSequence} from "./studio-editor-sequence.mjs?v=17";
 import {builtinTemplates} from "./studio-editor-templates.mjs?v=18";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
-import {projectLimit,fileLimit,paletteLimit,normalizePalette,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=19";
-import {tr as translate} from "./locales.mjs?v=2.4.74";
-import {scrollEnums,scrollImages,navigationLinks,remapNavigation,automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=22";
+import {projectLimit,fileLimit,paletteLimit,normalizePalette,projectLuau,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=22";
+import {tr as translate} from "./locales.mjs?v=2.4.78";
+import {scrollEnums,scrollImages,navigationLinks,remapNavigation,automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,isScript,scriptSourceLimit,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=24";
 
 const $=selector=>document.querySelector(selector);
 const editorLocale=location.pathname.startsWith("/ru/")?"ru":location.pathname.startsWith("/uk/")?"uk":"en";
@@ -136,7 +144,7 @@ document.addEventListener("keydown",event=>{
 });
 updateFullscreen();
 const collapsed=new Set();
-let previewMode=false;
+let previewMode=false,interactivePreview=null;
 const grips=[[1,1,"se"],[0,1,"s"],[-1,1,"sw"],[-1,0,"w"],[-1,-1,"nw"],[0,-1,"n"],[1,-1,"ne"],[1,0,"e"]];
 const sample=[
  makeNode(1,"Frame",null),
@@ -179,7 +187,7 @@ try{
  if(Array.isArray(data?.projects)&&data.projects.length<=projectLimit){
   projects=data.projects.flatMap(project=>{
    const nodes=restoreNodes(project.nodes);
-   return nodes&&typeof project.name==="string"&&project.name.trim()&&project.name.length<=80?[{name:project.name,nodes:migrateComponents(nodes),palette:normalizePalette(project.palette)??[],screen:restoreScreenGui(project.screen)??undefined}]:[];
+   return nodes&&typeof project.name==="string"&&project.name.trim()&&project.name.length<=80?[{name:project.name,nodes:migrateComponents(nodes),palette:normalizePalette(project.palette)??[],screen:restoreScreenGui(project.screen)??undefined,animations:normalizeAnimations(project.animations??[],nodes)??[],procedures:validateLogic(project.procedures??[],nodes,project.animations??[])?project.procedures:[]}]:[];
   });
   if(Number.isInteger(data.current)&&data.current>=0&&data.current<projects.length)current=data.current;
  }
@@ -191,14 +199,17 @@ if(!projects.length){
 }
 let nodes=projects[current].nodes,active=nodes[0]?.id??null,drag=null;
 const selection=new Set(),hiddenInEditor=new Set(),lockedInEditor=new Set();
-let branchClipboard=[];
+let branchClipboard=[],branchClipboardLinks,branchClipboardProject;
 let selectionAnchor=null;
 const selected=()=>nodes.find(node=>node.id===active);
 const dimensions=()=>viewport.value==="custom"?[customWidth.valueAsNumber,customHeight.valueAsNumber].map((value,index)=>
  Number.isFinite(value)?Math.min(3840,Math.max(240,Math.round(value))):[800,450][index]):viewport.value.split("x").map(Number);
 const currentScreen=()=>projects[current].screen??screenGuiDefaults;
 const rootSize=()=>paddedSize(rootContainer(nodes.filter(node=>node.parent===null&&isComponent(node.kind))),...screenPreviewRegions(...dimensions(),currentScreen().ScreenInsets).layout.slice(2));
-let previous=JSON.stringify(nodes);
+const animationClips=()=>projects[current].animations??[];
+const logicProcedures=()=>projects[current].procedures??[];
+const historySnapshot=()=>JSON.stringify({nodes,animations:animationClips(),procedures:logicProcedures()});
+let previous=historySnapshot();
 const history=[],future=[];
 let saveFailed=false;
 let saved=false,saveRevision=0,queuedSnapshot=null,writing=false;
@@ -240,7 +251,10 @@ function persist(){
  renderStatus();
 }
 function save(){
- const snapshot=JSON.stringify(nodes);
+ const ids=new Set(nodes.map(node=>node.id));
+ projects[current].animations=animationClips().map(clip=>({...clip,tracks:clip.tracks.filter(track=>ids.has(track.target))}));
+ projects[current].procedures=reconcileLogic(logicProcedures(),nodes,animationClips());
+ const snapshot=historySnapshot();
  if(snapshot!==previous){
   history.push(previous);
   if(history.length>30)history.shift();
@@ -253,8 +267,12 @@ function restoreHistory(from,to){
  if(!from.length)return;
  if(picker.dialog.open)picker.dismiss();
  if(gradientDialog.open)gradientDialog.close();
- to.push(JSON.stringify(nodes));
- previous=from.pop();nodes=JSON.parse(previous);selection.clear();
+ to.push(historySnapshot());
+ previous=from.pop();
+ const snapshot=JSON.parse(previous);nodes=snapshot.nodes;projects[current].animations=snapshot.animations;projects[current].procedures=snapshot.procedures;selection.clear();
+ animationEditor.stop();animationEditor.refresh();
+ if(editedScript()){draftSource=editedScript().props.Source;if(scriptDialog.open)showSourceTab(scriptTab);}
+ if(logicPanel.dialog.open)logicPanel.render();
  if(!selected())active=nodes[0]?.id??null;
  sync();persist();updateHistoryButtons();
 }
@@ -411,7 +429,7 @@ function download(content,suffix,type){
  const link=document.createElement("a"),url=URL.createObjectURL(new Blob([content],{type}));
  link.href=url;link.download="roprofile-"+suffix;link.click();recordEditorActivity(suffix.split(".").at(-1));setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-const saveProject=action("Save project file","Download",()=>download(encodeProject("project",projects[current].name,nodes,projects[current].palette,projects[current].screen),"project.rpui","application/json"));
+const saveProject=action("Save project file","Download",()=>download(encodeProject("project",projects[current].name,nodes,projects[current].palette,projects[current].screen,2,animationClips(),logicProcedures()),"project.rpui","application/json"));
 const saveBranch=action("Save selected branch","Download",()=>{
  const node=selected();if(node)download(encodeProject("branch",node.name,branchNodes(nodes,node.id)),"branch.rpui","application/json");
 });
@@ -426,19 +444,25 @@ function renderProjects(){
  deleteButton.disabled=projects.length===1;newButton.disabled=projects.length>=projectLimit;
 }
 function openProject(index){
+ if(!flushScript())return;
+ if(scriptDialog.open)scriptDialog.close();
+ scriptTarget=undefined;
+ if(logicPanel.dialog.open)logicPanel.dialog.close();
+ interactivePreview?.dispose();interactivePreview=null;
  current=index;nodes=projects[index].nodes;selection.clear();selectionAnchor=null;hiddenInEditor.clear();lockedInEditor.clear();active=nodes[0]?.id??null;
- previous=JSON.stringify(nodes);history.length=future.length=0;collapsed.clear();restoreTreeState();search.value="";
- renderProjects();sync();updateHistoryButtons();
+ animationEditor.stop();animationEditor.refresh();
+ previous=historySnapshot();history.length=future.length=0;collapsed.clear();restoreTreeState();search.value="";
+ renderProjects();sync();updateHistoryButtons();if(previewMode)startInteractivePreview();
 }
 function usageMessage(error){
  const [message,...numbers]=error;
  return tr(message)+(numbers.length?": "+numbers.map(value=>value.toLocaleString(editorLocale)).join(" / "):"");
 }
-function addProject(title,content,palette=[],screen){
+function addProject(title,content,palette=[],screen,animations=[],procedures=[]){
  const migrated=migrateComponents(content);
  const failure=capacityError(migrated)??(projects.length>=projectLimit?["Local project limit exceeded",projects.length+1,projectLimit]:null);
  if(failure){projectStatus.textContent=usageMessage(failure);return false;}
- projects.push({name:title,nodes:migrated,palette,screen});openProject(projects.length-1);persist();return true;
+ projects.push({name:title,nodes:migrated,palette,screen,animations,procedures});openProject(projects.length-1);persist();return true;
 }
 projectChoice.onchange=()=>{openProject(Number(projectChoice.value));persist();};
 function commitProjectName(value){
@@ -465,7 +489,7 @@ openFile.onchange=async()=>{
     const model=importRbxmx(await file.text(),{objects:true,report});
     if(model){
      if(model.omitted.length){projectStatus.textContent=tr("Unsupported Roblox object classes")+" · "+model.omitted.join(", ");return;}
-     if(addProject(file.name.slice(0,-6).slice(0,80)||tr("Untitled project"),model.nodes,[],model.screen))
+     if(addProject(file.name.slice(0,-6).slice(0,80)||tr("Untitled project"),model.nodes,[],model.screen,model.animations,model.procedures))
       {recordEditorActivity("imported");projectStatus.textContent=tr("Roblox model imported.");}
      return;
     }
@@ -473,18 +497,18 @@ openFile.onchange=async()=>{
   }
  }catch{}
  if(!data){projectStatus.textContent=usageMessage(failure??(file.size>fileLimit?["File size limit exceeded (bytes)",file.size,fileLimit]:["Damaged or unrecognized project file"]));return;}
- if(data.kind==="project"){if(addProject(data.name,data.nodes,data.palette,data.screen))recordEditorActivity("imported");return;}
+ if(data.kind==="project"){if(addProject(data.name,data.nodes,data.palette,data.screen,data.animations,data.procedures))recordEditorActivity("imported");return;}
  const parent=nest.checked&&canContain(selected()?.kind)?active:null;
  const branch=migrateComponents(data.nodes);
  const result=insertBranch(nodes,branch,parent);
  if(!result){projectStatus.textContent=usageMessage(capacityError(nodes,branch)??["Cannot insert branch here"]);return;}
  nodes=result.nodes;search.value="";select(result.id);save();recordEditorActivity("imported");
 };
-const xmlModel=action("Download Roblox model","Download",()=>download(exportRbxmx(nodes,projects[current].screen),"ui.rbxmx","application/xml"));
+const xmlModel=action("Download Roblox model","Download",()=>download(exportRbxmx(nodes,projects[current].screen,animationClips(),logicProcedures()),"ui.rbxmx","application/xml"));
 const branchLua=action("Download branch Luau","Code",()=>{
  const node=selected();if(node)download(exportLayout(branchNodes(nodes,node.id)),"branch.luau","text/plain");
 });
-const lua=action("Download Luau","Download",()=>download(encodeLuauProject(projects[current].name,nodes,projects[current].palette,projects[current].screen),"ui.luau","text/plain"));
+const lua=action("Download Luau","Download",()=>download(encodeLuauProject(projects[current].name,nodes,projects[current].palette,projects[current].screen,animationClips(),logicProcedures()),"ui.luau","text/plain"));
 $("#ui-editor-copy").after(lua);
 const explorerTools=document.createElement("div"),treeFeedback=document.createElement("p");
 explorerTools.className="ui-editor-explorer-tools";
@@ -511,17 +535,25 @@ function renameObject(){
   node.name=next;sync();save();
  });
 }
+function linkedEditorData(){return {animations:animationClips(),procedures:logicProcedures()};}
+function applyLinkedCopy(result,source,sameProject){
+ const links=copyLinkedEditorData({source,ids:result.ids,destination:linkedEditorData(),nodes:result.nodes,sameProject});
+ if(!links){projectStatus.textContent=tr("The copy exceeds animation or procedure limits.");return false;}
+ nodes=result.nodes;
+ projects[current].animations=links.animations;projects[current].procedures=links.procedures;
+ return links;
+}
 function duplicateObject(){
  const result=duplicateBranch(nodes,active);
  if(!result){treeFeedback.textContent=usageMessage(capacityError(nodes,branchNodes(nodes,active))??["Cannot insert branch here"]);return;}
- nodes=result.nodes;
+ if(!applyLinkedCopy(result,linkedEditorData(),true))return;
  search.value="";
  select(result.id);
  tree.querySelector(`[data-node="${active}"]`)?.focus();
  save();
 }
 rename.onclick=renameObject;duplicate.onclick=duplicateObject;
-const modifierIcons={UICorner:"EditorResponsive",UIStroke:"EditorStroke",UIGradient:"Image",UIScale:"EditorResize",
+const modifierIcons={LocalScript:"Code",ModuleScript:"Package",UICorner:"EditorResponsive",UIStroke:"EditorStroke",UIGradient:"Image",UIScale:"EditorResize",
  UIFlexItem:"EditorMove",UIPadding:"EditorPadding",UIAspectRatioConstraint:"Monitor",UISizeConstraint:"Maximize",UITextSizeConstraint:"Message"};
 const classIcon=kind=>objectIcons[kind]??modifierIcons[kind]??"List";
 function treeStorageKey(){return "roprofile.ui-editor.tree."+current;}
@@ -774,13 +806,121 @@ function placeGizmo(){
  Object.assign(gizmo.style,{left:box.left+box.width/2-canvas.left+"px",top:box.top+box.height/2-canvas.top+"px",
   width:(group?.width??width*scale)+"px",height:(group?.height??height*scale)+"px",transform:`translate(-50%,-50%) rotate(${group?0:parentRotation(node)+node.rotation}deg)`});
 }
+let animationPose=null;
+const animationEditor=createTimeline({tr,action,control,getClips:animationClips,getNodes:()=>nodes,
+ commit(clips){projects[current].animations=clips;renderOutput();save();},
+ undo:()=>restoreHistory(history,future),redo:()=>restoreHistory(future,history),
+ preview(clip,time){animationPose=clip?{clip,time}:null;renderStage();}
+});
+workbench.append(animationEditor.dialog);
+function openAnimationEditor(){
+ animationEditor.refresh();
+ showPanel(animationEditor.dialog,"animation");
+}
+const scriptDialog=document.createElement("dialog"),scriptTitle=document.createElement("h2");
+scriptDialog.className="rp-color-dialog ui-editor-script-dialog";
+scriptDialog.setAttribute("aria-label",tr("Script Editor"));
+scriptTitle.textContent=tr("Script Editor");
+const scriptMessage=document.createElement("p");scriptMessage.setAttribute("role","status");
+let scriptTarget,scriptTab="source",draftSource="";
+const editedScript=()=>scriptTarget?.project===projects[current]?nodes.find(node=>node.id===scriptTarget.id&&isScript(node.kind)):null;
+const sourceEditor=createLuauSource({tr,action,limit:scriptSourceLimit,onEdit(value){if(scriptTab==="source")draftSource=value;}});
+const sourceField=sourceEditor.editor;
+function flushScript(){
+ const node=editedScript();
+ if(!node||node.props.Source===draftSource)return true;
+ const updated=normalizeComponent({...node,props:{...node.props,Source:draftSource}});
+ if(!updated){scriptMessage.textContent=tr("Invalid Luau source text.");return false;}
+ node.props=updated.props;save();return true;
+}
+const manualTab=action("Luau source","Edit",()=>showSourceTab("source"));
+const generatedTab=action("Generated Luau","Code",()=>showSourceTab("generated"));
+const logicTab=action("Visual Logic Editor","Code",()=>{
+ const node=editedScript();if(node?.kind==="LocalScript"&&flushScript())openLogicEditor(node.id);
+});
+const scriptTabs=document.createElement("nav");
+scriptTabs.className="ui-script-tabs";scriptTabs.append(manualTab,generatedTab,logicTab);
+function showSourceTab(tab){
+ if(!flushScript())return;
+ scriptTab=tab;
+ manualTab.setAttribute("aria-pressed",String(tab==="source"));generatedTab.setAttribute("aria-pressed",String(tab==="generated"));
+ const node=editedScript();
+ sourceEditor.setText(tab==="source"?draftSource:projectLuau(nodes,projects[current].screen,animationClips(),logicProcedures()),tab!=="source");
+ logicTab.hidden=node?.kind!=="LocalScript";
+}
+function openScriptEditor(id){
+ const node=nodes.find(node=>node.id===id&&isScript(node.kind));if(!node||!flushScript())return;
+ if(scriptDialog.open)scriptDialog.close();
+ scriptTarget={project:projects[current],id};draftSource=node.props.Source;
+ scriptTitle.textContent=tr("Script Editor")+" · "+node.name;
+ scriptMessage.textContent="";
+ showSourceTab("source");showPanel(scriptDialog,"script-editor",sourceField);
+}
+sourceField.addEventListener("blur",flushScript);
+scriptDialog.addEventListener("close",flushScript);
+window.addEventListener("pagehide",flushScript);
+scriptDialog.addEventListener("keydown",event=>{
+ if((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==="s"){
+  event.preventDefault();event.stopPropagation();if(flushScript())scriptMessage.textContent=tr("Saved");
+ }
+});
+scriptDialog.append(scriptTitle,scriptTabs,sourceEditor.root,scriptMessage,
+ action("Copy Luau source","Copy",async()=>{
+  try{await navigator.clipboard.writeText(sourceField.value);scriptMessage.textContent=tr("Copied!");}
+  catch{sourceField.focus();sourceField.select();}
+ }),
+ action("Save script","Check",()=>{if(flushScript())scriptMessage.textContent=tr("Saved");}),
+ action("Download Luau source","Download",()=>{if(editedScript())download(sourceField.value,"script.luau","text/plain");}),
+ action("Close","Close",()=>{if(flushScript())scriptDialog.close();}));
+workbench.append(scriptDialog);
+const logicPanel=createLogicPanel({tr,action,getNodes:()=>nodes,getAnimations:animationClips,getProcedures:logicProcedures,sourceFor:()=>projectLuau(nodes,projects[current].screen,animationClips(),logicProcedures()),
+ commit(procedures){projects[current].procedures=procedures;save();renderOutput();}
+});
+workbench.append(logicPanel.dialog);
+function openLogicEditor(owner,object){
+ if(logicPanel.dialog.open)logicPanel.dialog.close();
+ logicPanel.select(owner,object);
+ showPanel(logicPanel.dialog,"visual-logic");
+}
+function startInteractivePreview(){
+ interactivePreview?.dispose();
+ interactivePreview=createInteractivePreview({nodes,procedures:logicProcedures(),animations:animationClips(),redraw:renderStage});
+ interactivePreview.emit("start");
+}
+let restoringPreviewFocus=false;
+const previewEvents={click:"activated",pointerdown:"mouseDown",pointerup:"mouseUp",focusin:"focused",focusout:"focusLost",input:"textChanged",keydown:"activated"};
+for(const [type,eventName] of Object.entries(previewEvents))stage.addEventListener(type,event=>{
+ if(!interactivePreview||restoringPreviewFocus)return;
+ const id=Number(event.target.closest("[data-node]")?.dataset.node);
+ if(!id)return;
+ if(type==="keydown"){
+  if(!["Enter"," "].includes(event.key)||event.repeat||event.target instanceof HTMLInputElement)return;
+  event.preventDefault();
+ }
+ if(type==="input"&&event.target instanceof HTMLInputElement)interactivePreview.write(id,"text",event.target.value);
+ interactivePreview.emit(eventName,id);
+ if(type==="pointerdown"||type==="pointerup")interactivePreview.emit(type==="pointerdown"?"inputBegan":"inputEnded",id);
+});
+let hoveredPreviewNode;
+stage.addEventListener("pointermove",event=>{
+ if(!interactivePreview)return;
+ const id=Number(event.target.closest("[data-node]")?.dataset.node)||undefined;
+ if(hoveredPreviewNode===id)return;
+ if(hoveredPreviewNode)interactivePreview.emit("mouseLeave",hoveredPreviewNode);
+ hoveredPreviewNode=id;
+ if(id)interactivePreview.emit("mouseEnter",id);
+});
+stage.addEventListener("pointerleave",()=>{
+ if(hoveredPreviewNode)interactivePreview?.emit("mouseLeave",hoveredPreviewNode);
+ hoveredPreviewNode=undefined;
+});
 function renderStage(){
  const [w,h]=dimensions();
  stage.style.aspectRatio=w+" / "+h;
  updateZoom();
  stage.classList.toggle("has-grid",grid.checked&&!previewMode);
  stage.style.backgroundSize=step()/w*100+"% "+step()/h*100+"%";
- renderLayers(stage,w,h,nodes,previewMode,true);
+ renderLayers(stage,w,h,interactivePreview?interactivePreview.snapshot():animationPose?sampleAnimation(nodes,animationPose.clip,animationPose.time):nodes,previewMode||Boolean(animationPose),true);
  placeGizmo();
  if(showRulers&&!previewMode)stage.append(rulerOverlay,customGuideOverlay);
  updateComputedProperties();
@@ -985,6 +1125,9 @@ function renderLayers(surface,w,h,items,preview,editing=false){
  const rootPadding=paddingInsets(rootLayout,safeWidth,safeHeight);
  for(const [id,point] of layoutBoxes(nodeLayout(rootLayout),children.get(null)??[],
   ...paddedSize(rootLayout,safeWidth,safeHeight),measure,pageIndex.get(null),id=>children.get(id)??[]))positions.set(id,point);
+ const focused=editing&&interactivePreview&&surface.contains(document.activeElement)?document.activeElement:null;
+ const focusId=focused?.closest("[data-node]")?.dataset.node;
+ const selectionRange=focused instanceof HTMLInputElement?[focused.selectionStart,focused.selectionEnd]:null;
  surface.replaceChildren();
  const root=document.createElement("div");
  Object.assign(root.style,{position:"absolute",inset:"0"});
@@ -997,6 +1140,7 @@ function renderLayers(surface,w,h,items,preview,editing=false){
   const node=editing&&item.id===colorDraft?.id?{...item,...colorDraft.values}:item;
   const element=document.createElement("div");
   if(preview&&node.visible&&node.selectable&&node.interactable){
+   if(["ImageButton","TextButton"].includes(node.kind))element.setAttribute("role","button");
    element.tabIndex=0;
    element.addEventListener("keydown",event=>{
     const direction={ArrowUp:"Up",ArrowDown:"Down",ArrowLeft:"Left",ArrowRight:"Right"}[event.key];
@@ -1094,6 +1238,12 @@ function renderLayers(surface,w,h,items,preview,editing=false){
      webkitTextStroke:100/w+"cqw color-mix(in srgb, "+node.textStrokeColor+" "+strength+"%, transparent)"});
     for(const run of outline.querySelectorAll("span"))run.style.removeProperty("color");
     element.append(outline);
+   }
+   if(editing&&interactivePreview&&node.kind==="TextBox"&&node.interactable){
+    const editor=document.createElement("input");editor.type="text";editor.value=node.text;
+    editor.placeholder=node.placeholder;editor.readOnly=!node.textEditable;editor.maxLength=120;
+    editor.setAttribute("aria-label",node.name);editor.className="ui-preview-textbox";
+    content.replaceChildren(editor);
    }
    element.append(content);
    if(preview&&node.kind==="ImageButton"&&node.interactable&&editorPrefs.thumbnails){
@@ -1193,6 +1343,14 @@ function renderLayers(surface,w,h,items,preview,editing=false){
    element.append(clip);layers.set(node.id,clip);
   }else layers.set(node.id,element);
  });
+ if(focusId){
+  const layer=layers.get(Number(focusId)),next=selectionRange?layer?.querySelector("input"):layer;
+  if(next?.getClientRects().length){
+   restoringPreviewFocus=true;
+   try{next.focus({preventScroll:true});if(selectionRange)next.setSelectionRange(...selectionRange);}
+   finally{restoringPreviewFocus=false;}
+  }
+ }
 }
 function responsiveIssues(surface,width,height,items){
  const byId=new Map(items.map(node=>[node.id,node]));
@@ -1535,6 +1693,16 @@ function showComponentProperties(node){
  componentInspector.replaceChildren();
  const group=document.createElement("section"),title=document.createElement("h3");
  title.textContent=node.kind;addIcon(title,classIcon(node.kind));group.append(title);
+ if(isScript(node.kind)){
+  group.append(action("Open Script Editor","Code",()=>openScriptEditor(node.id)));
+  if(node.kind==="LocalScript"){
+   const [disabledLabel,disabled]=control("script-disabled","Disabled","checkbox");
+   disabled.checked=node.props.Disabled;
+   disabled.onchange=()=>{node.props.Disabled=disabled.checked;save();};
+   group.append(disabledLabel);
+  }
+  componentInspector.append(group);return;
+ }
  const targets=nodes.filter(item=>item.kind===node.kind&&(item===node||selection.has(item.id)));
  const ids=new Set(targets.map(item=>item.id));
  const multi=selection.size>1;
@@ -1746,6 +1914,7 @@ const originalPropertyById=new Map(originalPropertyRows.map(entry=>[entry.id,ent
 const customPropertySections=new Map();
 const restrictedPropertySections=new Map();
 const textPropertyNames=new Set(["text","textSize","textColor"]);
+const sharedTextProperties=new Set([...textPropertyNames,...Array.from(typography.querySelectorAll("[name]"),field=>field.name)]);
 function propertyApplies(node,field){
  if(!node||modifierFields.has(field.name))return false;
  if(textPropertyNames.has(field.name)&&!isText(node.kind))return false;
@@ -1867,7 +2036,10 @@ function inspectSearch(){
 }
 propertySearch.oninput=inspectSearch;propertyMode.onchange=inspectSearch;
 function propertyTargets(node,field){
- return commonProperties.has(field.name)&&selection.size>1?nodes.filter(item=>!isComponent(item.kind)&&selection.has(item.id)):[node];
+ if(selection.size<2)return [node];
+ const supports=commonProperties.has(field.name)?item=>!isComponent(item.kind):
+  sharedTextProperties.has(field.name)&&isText(node.kind)?item=>isText(item.kind):null;
+ return supports?nodes.filter(item=>selection.has(item.id)&&supports(item)):[node];
 }
 const propertyMenu=document.createElement("div");propertyMenu.className="ui-editor-context";propertyMenu.setAttribute("popover","auto");workbench.append(propertyMenu);
 let propertyClipboard=null;
@@ -1947,8 +2119,8 @@ function syncFields(){
  parentChoice.value=node.parent??"";
  inspectSearch();
 }
-function renderOutput(){output.value=exportLayout(nodes,projects[current].screen);renderStatus();}
-function sync(){renderTree();syncFields();renderStage();renderOutput();}
+function renderOutput(){output.value=projectLuau(nodes,projects[current].screen,animationClips(),logicProcedures());renderStatus();}
+function sync(){renderTree();syncFields();renderStage();renderOutput();if(animationEditor.dialog.open)animationEditor.refresh();}
 let pendingPropertyPaint=0;
 function change(){
  diagnostics.replaceChildren();
@@ -1975,6 +2147,12 @@ function select(id,keep=false,selectionOnly=false){
  active=id;
  for(let node=selected();node?.parent!=null;node=nodes.find(item=>item.id===node.parent))collapsed.delete(node.parent);
  if(selectionOnly)updateSelection();else sync();
+}
+function toggleSelection(id){
+ if(active!==null&&!selection.size)selection.add(active);
+ if(!selection.delete(id))selection.add(id);
+ selectionAnchor=id;
+ select(selection.has(id)?id:[...selection].at(-1)??null,true,true);
 }
 const imageAssetFields=new Set(["image","hoverImage","pressedImage","video",...scrollImages.map(([,key])=>key)]);
 for(const field of fields){
@@ -2029,10 +2207,7 @@ tree.addEventListener("click",event=>{
   selection.clear();for(const key of ordered.slice(start,end+1))selection.add(key);
   select(id,true,true);
  }else if(event.ctrlKey||event.metaKey){
-  if(active!==null&&!selection.size)selection.add(active);
-  if(!selection.delete(id))selection.add(id);
-  selectionAnchor=id;
-  select(selection.has(id)?id:[...selection].at(-1)??null,true,true);
+  toggleSelection(id);
  }else select(id,false,true);
  tree.querySelector(`[data-node="${active}"]`)?.focus();
 });
@@ -2586,7 +2761,7 @@ const insertGroups=[["Containers",["Frame","ScrollingFrame","CanvasGroup"]],
  ["Appearance modifiers",["UICorner","UIStroke","UIGradient"]],
  ["Layouts",Object.keys(layoutSchemas)],
  ["Constraints",["UIAspectRatioConstraint","UISizeConstraint","UITextSizeConstraint"]],
- ["Sizing and spacing",["UIScale","UIPadding","UIFlexItem"]]];
+ ["Sizing and spacing",["UIScale","UIPadding","UIFlexItem"]],["Scripts",["LocalScript","ModuleScript"]]];
 for(const [label,group] of insertGroups){
  const section=document.createElement("section"),title=document.createElement("h3");
  title.textContent=tr(label);section.append(title);insertCatalogue.append(section);
@@ -2790,19 +2965,23 @@ function copyBranches(){
   if(!candidates.has(node.id))return false;
   for(let id=node.parent;id!==null;id=byId.get(id)?.parent??null)if(candidates.has(id))return false;
   return true;
- }).map(node=>branchNodes(nodes,node.id).map(item=>({...item})));
+ }).map(node=>structuredClone(branchNodes(nodes,node.id)));
+ branchClipboardLinks=structuredClone(linkedEditorData());branchClipboardProject=projects[current];
 }
 function pasteBranches(){
  if(!branchClipboard.length)return;
  const node=selected();
- let next=nodes,last;
+ let next=nodes,last;const ids=new Map();
  for(const branch of branchClipboard){
   const root=branch[0],parent=node&&canParent(root.kind,node.kind)?node.id:node?.parent??null;
   const added=insertBranch(next,branch,parent);
   if(!added){projectStatus.textContent=usageMessage(capacityError(next,branch)??["Cannot insert branch here"]);return;}
-  next=added.nodes;last=added.id;
+  next=added.nodes;last=added.id;for(const [oldId,newId] of added.ids)ids.set(oldId,newId);
  }
- nodes=next;select(last);save();
+ const links=applyLinkedCopy({nodes:next,ids},branchClipboardLinks,branchClipboardProject===projects[current]);
+ if(!links)return;
+ select(last);save();
+ if(links.omitted)projectStatus.textContent=tr("Some copied procedures reference objects outside this project.");
 }
 const contextMenu=document.createElement("div");
 let contextMenuReturnFocus;
@@ -2821,6 +3000,7 @@ function openTreeMenu(id,x,y,canvas=false){
  const commands=[
   ["Insert object","Plus",()=>openInsert(id)],["Rename object","Edit",renameObject],["Copy branch","Copy",copyBranches],
   ["Paste branch","Package",pasteBranches],["Duplicate branch","Copy",duplicateObject],
+  ...(!isComponent(selected()?.kind)?[["Object events","Code",()=>openLogicEditor(undefined,id)]]:[]),
   [hiddenInEditor.has(id)?"Show in editor":"Hide in editor","Eye",()=>togglePreviewFlag(hiddenInEditor)],
   [lockedInEditor.has(id)?"Unlock in editor":"Lock in editor","Lock",()=>togglePreviewFlag(lockedInEditor)],
   ["Delete selected element","Trash",deleteObject]
@@ -2945,7 +3125,10 @@ function stopDrag(){
 }
 document.addEventListener("dragend",stopDrag);
 tree.addEventListener("dblclick",event=>{
- const row=event.target.closest("[data-node]");if(row){select(Number(row.dataset.node));renameObject();}
+ const row=event.target.closest("[data-node]");
+ if(!row)return;
+ select(Number(row.dataset.node));
+ if(isScript(selected()?.kind))openScriptEditor(active);else renameObject();
 });
 function editText(){
  if(!isText(selected()?.kind))return;
@@ -3188,8 +3371,9 @@ stage.addEventListener("contextmenu",event=>{
 stage.addEventListener("pointerdown",event=>{
  const gizmo=event.target.closest("[data-control-for]");
  let layer=gizmo?stage.querySelector(`[data-node="${gizmo.dataset.controlFor}"]`):event.target.closest("[data-node]");
+ const toggle=event.ctrlKey||event.metaKey;
  let moveSelected=false;
- if(!gizmo&&editorTool==="move"&&event.shiftKey&&active!==null){
+ if(!toggle&&!gizmo&&editorTool==="move"&&event.shiftKey&&active!==null){
   const chosen=stage.querySelector(`.ui-editor-layer[data-node="${active}"]`);
   if(chosen&&!editorHidden(active)&&!isLocked(active)&&!layoutManaged(selected())&&
    document.elementsFromPoint(event.clientX,event.clientY).includes(chosen)){layer=chosen;moveSelected=true;}
@@ -3197,6 +3381,9 @@ stage.addEventListener("pointerdown",event=>{
  if(spacePan||editorTool==="pan"||previewMode||!layer||!event.isPrimary||event.button!==0||isLocked(Number(layer.dataset.node)))return;
  event.preventDefault();
  const id=Number(layer.dataset.node);
+ if(toggle&&!gizmo){
+  toggleSelection(id);stage.focus({preventScroll:true});return;
+ }
  const handle=event.target.closest(".ui-editor-resize");
  const resize=editorTool==="rotate"?null:handle;
  const rotation=editorTool==="rotate"||Boolean(event.target.closest(".ui-editor-rotate"));
@@ -3552,7 +3739,11 @@ function focusLayer(){
 }
 const previewButton=action("Preview mode","Eye",()=>{
  previewMode=!previewMode;previewButton.setAttribute("aria-pressed",String(previewMode));
- stage.classList.toggle("is-preview",previewMode);renderStage();
+ stage.classList.toggle("is-preview",previewMode);
+ hoveredPreviewNode=undefined;
+ if(previewMode)startInteractivePreview();
+ else{interactivePreview?.dispose();interactivePreview=null;}
+ renderStage();
 });
 previewButton.setAttribute("aria-pressed","false");
 toolbar.append(previewButton);
@@ -3634,10 +3825,10 @@ document.addEventListener("pointerdown",event=>{
  if(!menus.contains(event.target))for(const menu of menus.children)menu.open=false;
 });
 const togglePanel=key=>{arrangement[key]=!arrangement[key];placePanels();};
-menu("File",[newButton,["Rename project","Edit",openProjectRename],importButton,saveProject,saveBranch,xmlModel,branchLua,["Export Luau","Code",()=>lua.click()],deleteButton]);
+menu("File",[newButton,["Interactive Logic Demo","Code",()=>{const demo=interactiveDemo(tr);addProject(demo.name,demo.nodes,[],undefined,demo.animations,demo.procedures);}],["Rename project","Edit",openProjectRename],importButton,saveProject,saveBranch,xmlModel,branchLua,["Export Luau","Code",()=>lua.click()],deleteButton]);
 menu("Edit",[["Undo","ArrowLeft",()=>undo.click()],["Redo","ArrowRight",()=>redo.click()],["Rename object","Edit",renameObject],["Duplicate branch","Copy",duplicateObject],["Align and distribute","EditorMove",[["Align left","Grid",()=>alignSelection(0,0)],["Center horizontally","Grid",()=>alignSelection(0,.5)],["Align right","Grid",()=>alignSelection(0,1)],["Align top","Grid",()=>alignSelection(1,0)],["Center vertically","Grid",()=>alignSelection(1,.5)],["Align bottom","Grid",()=>alignSelection(1,1)],["Distribute horizontally","Grid",()=>distributeSelection(0)],["Distribute vertically","Grid",()=>distributeSelection(1)]]],["Delete selected element","Trash",deleteObject]]);
 menu("Insert",[["RoProfile Assets Library","Layers",openAssetLibrary],["Object templates","EditorTemplates",openTemplates],["Insert object","Plus",openInsert],["Roblox Toolbox","Image",openImageToolbox]]);
-menu("View",[["Launch workspace","Maximize",()=>launchWorkspace(true)],["Fullscreen","Monitor",()=>fullscreen.click()],["Preview mode","Eye",()=>previewButton.click()],["Toggle rulers","Grid",toggleRulers],["Show grid","Grid",()=>toggleCheckbox(grid)],["Snap to grid","Grid",()=>toggleCheckbox(snapping)],
+menu("View",[["Visual Logic Editor","Code",()=>openLogicEditor()],["Animation Editor","EditorMove",openAnimationEditor],["Launch workspace","Maximize",()=>launchWorkspace(true)],["Fullscreen","Monitor",()=>fullscreen.click()],["Preview mode","Eye",()=>previewButton.click()],["Toggle rulers","Grid",toggleRulers],["Show grid","Grid",()=>toggleCheckbox(grid)],["Snap to grid","Grid",()=>toggleCheckbox(snapping)],
  ["Expand all","Layers",()=>{collapsed.clear();renderTree();}],
  ["Collapse all","Layers",()=>{nodes.forEach(node=>collapsed.add(node.id));renderTree();}],
  ["Expand selected branch","Layers",()=>{if(selected())for(const node of branchNodes(nodes,active))collapsed.delete(node.id);select(active,true);}],
@@ -3968,7 +4159,7 @@ usageButton.classList.add("ui-editor-usage-trigger");state.before(usageButton);u
 usageBody.className="ui-editor-usage-body";
 function renderUsage(){
  const gui=guiCount(nodes),images=new Set(nodes.flatMap(node=>[node.image,node.hoverImage,node.pressedImage]).filter(Boolean)).size;
- const bytes=new TextEncoder().encode(encodeProject("project",projects[current].name,nodes,projects[current].palette,projects[current].screen)).length;
+ const bytes=new TextEncoder().encode(encodeProject("project",projects[current].name,nodes,projects[current].palette,projects[current].screen,2,animationClips(),logicProcedures())).length;
  const rows=[["GUI objects",gui,limit],["Instances",nodes.length,instanceLimit],["Modifiers",nodes.length-gui],["Used images",images],
   ["Project size (bytes)",bytes,fileLimit],["Local projects",projects.length,projectLimit]];
  usageBody.replaceChildren(...rows.map(([name,count,max])=>{

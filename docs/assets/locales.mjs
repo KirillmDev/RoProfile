@@ -2262,3 +2262,77 @@ Object.assign(dictionaries.ru,{"UI Editor activity": "Активность UI Ed
 Object.assign(dictionaries.uk,{"UI Editor activity": "Активність UI Editor", "Editor sessions": "Сеанси редактора", "Projects created": "Створено проєктів", "Projects imported": "Імпортовано проєктів", "RBXMX exports": "Експортів RBXMX", "Luau exports": "Експортів Luau", "RPUI exports": "Експортів RPUI", "Activity period": "Період активності", "Last 24 hours": "Останні 24 години", "Last 7 days": "Останні 7 днів", "Last 30 days": "Останні 30 днів", "All time": "За весь час", "Activity metric": "Показник активності", "Refresh activity": "Оновити активність", "Loading editor activity…": "Завантаження статистики редактора…", "Editor activity is temporarily unavailable.": "Статистика редактора тимчасово недоступна.", "Editor activity could not refresh. Showing the last response.": "Не вдалося оновити статистику редактора. Показано останні отримані дані.", "Editor activity counts consented operations. Sessions are workspace launches, not unique people. Periods are rounded to UTC hours and the chart shows up to 30 days.": "Враховуються операції за згодою на аналітику. Сеанси означають запуски робочого простору. Періоди округлено до годин UTC, на графіку показано до 30 днів."});
 Object.assign(dictionaries.ru,{"UI Editor could not start. Reload to try again.": "Редактор не запустился. Перезагрузите страницу и попробуйте снова.", "Initializing UI Editor…": "Запуск редактора UI…", "Try again": "Повторить", "JavaScript is required to open the workspace.": "Для рабочего пространства нужен JavaScript."});
 Object.assign(dictionaries.uk,{"UI Editor could not start. Reload to try again.": "Редактор не запустився. Перезавантажте сторінку та спробуйте ще раз.", "Initializing UI Editor…": "Запуск редактора UI…", "Try again": "Повторити", "JavaScript is required to open the workspace.": "Для робочого простору потрібен JavaScript."});
+
+Object.assign(dictionaries.ru,{
+ "Animation Editor":"Редактор анимаций","Animation Library":"Библиотека анимаций","Search animations":"Поиск анимаций",
+ "Animation group":"Группа анимаций","Duration (ms)":"Длительность (мс)","Playhead (ms)":"Курсор времени (мс)","Snap (ms)":"Шаг привязки (мс)",
+ "Playback speed":"Скорость воспроизведения","Loop":"Зациклить","Reverse":"В обратную сторону","Select animation":"Выберите анимацию",
+ "Check animation values and limits.":"Проверьте значения и ограничения анимации.","Keyframe time (ms)":"Время ключевого кадра (мс)",
+ "Save keyframe":"Сохранить ключевой кадр","Delete keyframe":"Удалить ключевой кадр","New animation":"Новая анимация",
+ "Duplicate animation":"Дублировать анимацию","Delete animation":"Удалить анимацию","Play":"Воспроизвести","Pause":"Пауза",
+ "Stop":"Остановить","Record keyframe":"Записать ключевой кадр","Timeline zoom":"Масштаб шкалы",
+ "Start of animation":"В начало анимации","End of animation":"В конец анимации"
+});
+Object.assign(dictionaries.uk,{
+ "Animation Editor":"Редактор анімацій","Animation Library":"Бібліотека анімацій","Search animations":"Пошук анімацій",
+ "Animation group":"Група анімацій","Duration (ms)":"Тривалість (мс)","Playhead (ms)":"Курсор часу (мс)","Snap (ms)":"Крок прив’язки (мс)",
+ "Playback speed":"Швидкість відтворення","Loop":"Зациклити","Reverse":"У зворотному напрямку","Select animation":"Виберіть анімацію",
+ "Check animation values and limits.":"Перевірте значення та обмеження анімації.","Keyframe time (ms)":"Час ключового кадру (мс)",
+ "Save keyframe":"Зберегти ключовий кадр","Delete keyframe":"Видалити ключовий кадр","New animation":"Нова анімація",
+ "Duplicate animation":"Дублювати анімацію","Delete animation":"Видалити анімацію","Play":"Відтворити","Pause":"Пауза",
+ "Stop":"Зупинити","Record keyframe":"Записати ключовий кадр","Timeline zoom":"Масштаб шкали",
+ "Start of animation":"На початок анімації","End of animation":"У кінець анімації"
+});
+
+Object.assign(dictionaries.ru,{"Copy keyframes":"Копировать ключевые кадры","Paste keyframes":"Вставить ключевые кадры","Delete selected keyframes":"Удалить выбранные ключевые кадры"});
+Object.assign(dictionaries.uk,{"Copy keyframes":"Копіювати ключові кадри","Paste keyframes":"Вставити ключові кадри","Delete selected keyframes":"Видалити вибрані ключові кадри"});
+Object.assign(dictionaries.ru,{"Easing style":"Стиль интерполяции","Easing direction":"Направление интерполяции"});
+Object.assign(dictionaries.uk,{"Easing style":"Стиль інтерполяції","Easing direction":"Напрямок інтерполяції"});
+Object.assign(dictionaries.ru,{"Scripts":"Скрипты","Script Editor":"Редактор скриптов","Open Script Editor":"Открыть редактор скриптов","Luau source":"Исходный код Luau","Save script":"Сохранить скрипт","Copy Luau source":"Копировать код Luau","Download Luau source":"Скачать исходник Luau","Invalid Luau source text.":"Недопустимый текст исходного кода Luau.","Disabled":"Выключен","RBXMX includes the script hierarchy. For Luau, download custom scripts separately and place them in Studio.":"RBXMX сохраняет скрипты в иерархии. Для Luau скачайте пользовательские скрипты отдельно и разместите их в Studio."});
+Object.assign(dictionaries.uk,{"Scripts":"Скрипти","Script Editor":"Редактор скриптів","Open Script Editor":"Відкрити редактор скриптів","Luau source":"Вихідний код Luau","Save script":"Зберегти скрипт","Copy Luau source":"Копіювати код Luau","Download Luau source":"Завантажити вихідний код Luau","Invalid Luau source text.":"Неприпустимий текст вихідного коду Luau.","Disabled":"Вимкнено","RBXMX includes the script hierarchy. For Luau, download custom scripts separately and place them in Studio.":"RBXMX зберігає скрипти в ієрархії. Для Luau завантажте користувацькі скрипти окремо й розмістіть їх у Studio."});
+Object.assign(dictionaries.ru,{
+ "Visual Logic Editor":"Редактор визуальной логики","New procedure":"Новая процедура","Select procedure":"Выберите процедуру","Delete procedure":"Удалить процедуру",
+ "Check the procedure parameters and references.":"Проверьте параметры процедуры и её ссылки.","Drop a block here":"Перетащите блок сюда",
+ "Add block":"Добавить блок","Delete block":"Удалить блок","Set property":"Задать свойство","Run procedure":"Выполнить процедуру",
+ "Wait for animation":"Дождаться анимации","Play animation":"Запустить анимацию","Pause animation":"Приостановить анимацию","Stop animation":"Остановить анимацию",
+ "Reverse animation":"Развернуть анимацию","If / Else":"Если / Иначе","Set variable":"Задать переменную","Value type":"Тип значения","Literal type":"Тип литерала",
+ "Delay (ms)":"Задержка (мс)","Repeat count":"Количество повторов","Reverse after each pass":"Обратный ход после прохода","Animation completed.":"Анимация завершилась.",
+ "Interactive Logic Demo":"Демо интерактивной логики","Initialize menu":"Инициализировать меню","Interactive menu":"Интерактивное меню","Open menu":"Открыть меню",
+ "Show menu after animation":"Показать меню после анимации","Hide menu after animation":"Скрыть меню после анимации",
+ start:"При запуске",mouseEnter:"Наведение",mouseLeave:"Уход указателя",activated:"Активация",mouseDown:"Нажатие мыши",mouseUp:"Отпускание мыши",
+ inputBegan:"Начало ввода",inputEnded:"Конец ввода",textChanged:"Изменение текста",focused:"Получение фокуса",focusLost:"Потеря фокуса",propertyChanged:"Изменение свойства",animationCompleted:"Завершение анимации",
+ literal:"Литерал",variable:"Переменная",property:"Свойство",equals:"Равно",notEquals:"Не равно",greater:"Больше",less:"Меньше",and:"И",or:"Или",not:"Не",left:"Слева",right:"Справа"
+});
+Object.assign(dictionaries.uk,{
+ "Visual Logic Editor":"Редактор візуальної логіки","New procedure":"Нова процедура","Select procedure":"Виберіть процедуру","Delete procedure":"Видалити процедуру",
+ "Check the procedure parameters and references.":"Перевірте параметри процедури та її посилання.","Drop a block here":"Перетягніть блок сюди",
+ "Add block":"Додати блок","Delete block":"Видалити блок","Set property":"Задати властивість","Run procedure":"Виконати процедуру",
+ "Wait for animation":"Дочекатися анімації","Play animation":"Запустити анімацію","Pause animation":"Призупинити анімацію","Stop animation":"Зупинити анімацію",
+ "Reverse animation":"Розвернути анімацію","If / Else":"Якщо / Інакше","Set variable":"Задати змінну","Value type":"Тип значення","Literal type":"Тип літерала",
+ "Delay (ms)":"Затримка (мс)","Repeat count":"Кількість повторів","Reverse after each pass":"Зворотний хід після проходу","Animation completed.":"Анімацію завершено.",
+ "Interactive Logic Demo":"Демо інтерактивної логіки","Initialize menu":"Ініціалізувати меню","Interactive menu":"Інтерактивне меню","Open menu":"Відкрити меню",
+ "Show menu after animation":"Показати меню після анімації","Hide menu after animation":"Приховати меню після анімації",
+ start:"Під час запуску",mouseEnter:"Наведення",mouseLeave:"Вихід вказівника",activated:"Активація",mouseDown:"Натискання миші",mouseUp:"Відпускання миші",
+ inputBegan:"Початок введення",inputEnded:"Кінець введення",textChanged:"Зміна тексту",focused:"Отримання фокуса",focusLost:"Втрата фокуса",propertyChanged:"Зміна властивості",animationCompleted:"Завершення анімації",
+ literal:"Літерал",variable:"Змінна",property:"Властивість",equals:"Дорівнює",notEquals:"Не дорівнює",greater:"Більше",less:"Менше",and:"І",or:"Або",not:"Не",left:"Ліворуч",right:"Праворуч"
+});
+Object.assign(dictionaries.ru,{"Search blocks…":"Поиск блоков…","Copy block":"Копировать блок","Paste block":"Вставить блок","Generated Luau":"Сгенерированный Luau"});
+Object.assign(dictionaries.uk,{"Search blocks…":"Пошук блоків…","Copy block":"Копіювати блок","Paste block":"Вставити блок","Generated Luau":"Згенерований Luau"});
+Object.assign(dictionaries.ru,{
+ "Find in source":"Найти в исходнике","Previous match":"Предыдущее совпадение","Next match":"Следующее совпадение",
+ "No matches found.":"Совпадений нет.","Line":"Строка","Tracks":"Дорожки",
+ "Filter by event object":"Фильтр по объекту события","All objects":"Все объекты","Object events":"События объекта",
+ "Create a procedure to connect an event to blocks.":"Создайте процедуру, чтобы связать событие с блоками.",
+ "Keyframes must stay within the timeline and cannot overlap on a track.":"Кадры должны оставаться в пределах шкалы и не совпадать по времени на одной дорожке.",
+ "The copy exceeds animation or procedure limits.":"Копирование превышает лимит анимаций или процедур.",
+ "Some copied procedures reference objects outside this project.":"Некоторые процедуры ссылаются на объекты за пределами этого проекта."
+});
+Object.assign(dictionaries.uk,{
+ "Find in source":"Знайти у вихідному коді","Previous match":"Попередній збіг","Next match":"Наступний збіг",
+ "No matches found.":"Збігів немає.","Line":"Рядок","Tracks":"Доріжки",
+ "Filter by event object":"Фільтр за об’єктом події","All objects":"Усі об’єкти","Object events":"Події об’єкта",
+ "Create a procedure to connect an event to blocks.":"Створіть процедуру, щоб пов’язати подію з блоками.",
+ "Keyframes must stay within the timeline and cannot overlap on a track.":"Кадри мають залишатися в межах шкали та не збігатися за часом на одній доріжці.",
+ "The copy exceeds animation or procedure limits.":"Копіювання перевищує ліміт анімацій або процедур.",
+ "Some copied procedures reference objects outside this project.":"Деякі процедури посилаються на об’єкти поза цим проєктом."
+});

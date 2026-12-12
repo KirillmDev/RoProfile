@@ -215,3 +215,27 @@ In Move mode, Shift-drag within the current object to move it through overlappin
 ### Creator Store search and results
 
 The Toolbox submits Creator Store queries with Enter or Search. Typing and changing filters only prepare the next query. Pagination remains explicit. Creator Store results use thumbnail cards with asset title and creator, while locally available sources still filter on input.
+
+## UI Editor 3.0 draft
+
+Work continues on `feat/ui-editor-3`. Use [UI_EDITOR_3_MASTER_CHECKLIST.md](UI_EDITOR_3_MASTER_CHECKLIST.md) for acceptance. Existing RPUI v1–10 files retain their format. Animation-bearing projects introduce v11, keyed by clip ID and numeric GUI object ID. Canvas sampling is a pure projection over the saved nodes. Browser preview will interpret typed data only.
+
+The draft includes an Animation Editor under View, with a searchable animation library, track recording and editing, reversible Canvas sampling, and Luau output for TweenService tracks. RPUI and RoProfile Luau containers preserve clip metadata. Pending acceptance includes browser verification of keyframe multiselect and clipboard, advanced tween timing, and all interactive scripting stages. The local Chromium renderer crashed during initial Canvas render on both the main baseline and this branch. See the checklist before advancing verification status.
+
+LocalScript and ModuleScript are represented as regular hierarchy instances with validated inert source. Use Insert → Scripts and double-click a script in Explorer. RBXMX serializes source as ProtectedString. For standalone Luau, custom scripts are available as separate downloads because a running game script cannot write Script.Source. Visual Logic, native script import acceptance and automated demo integration remain open.
+
+The standalone Visual Logic validator and interpreter cover class-aware events, typed values, property actions, conditions, variables, bounded repeats and calls, plus animation host hooks. The browser currently has no Visual Logic editor or runtime host. Next wire the procedure model to RPUI and scripts, then implement editing and Canvas event dispatch with cancellation.
+
+### Sprint 2
+
+RPUI 12 persists visual procedures and animation timing. Open Visual Logic Editor from View or a LocalScript's editor. File → Interactive Logic Demo creates a local example. Canvas Preview uses a disposable state projection, and generated RBXMX uses ObjectValue bindings plus metadata so visual references can be remapped on import. The added Chromium audit covers demo activation and the RBXMX browser-parser round trip. Native Studio validation remains open. Visual Logic source highlighting and window polish, are tracked in the checklist.
+
+### Sprint 3
+
+Script Editor separates editable Luau from generated Luau. The editable buffer saves on blur or mode changes, and token highlighting, line numbers, find controls and indentation are available in the source surface. The Timeline has a scrubbable ruler, grouped keyframe dragging, and playback phase preservation on pause. Explorer Object events scopes Visual Logic to one object. Branch duplicate and clipboard paste remap linked tracks and procedures, preserving manual source. Clipboard copies to another project omit procedures that require external objects.
+
+Draft PR #70 provides a GitHub Actions artifact named RoProfile-UI-Editor-3-draft. Extract it and serve its docs directory on loopback using the enclosed README. Native Studio validation and large-project performance acceptance remain open.
+
+### Sprint 3 corrective fixes
+
+Canvas and Explorer share Ctrl/Cmd selection toggling. An unmodified drag on a selected Canvas object moves the existing group. Properties applies shared typography fields to selected text objects, including TextScaled, TextWrapped and RichText. The workspace audit edits mixed values and checks project reload plus RPUI, Luau and RBXMX round trips for TextLabel, TextButton and TextBox. Native Studio acceptance remains open.

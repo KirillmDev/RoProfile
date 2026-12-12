@@ -1,3 +1,4 @@
+import "./test-editor-animation.mjs";
 import {nearestAlignment,resizeGeometry,rotateVector,wrappedRotation} from "../docs/assets/studio-editor-geometry.mjs";
 import {branchNodes,decodeProject,dropBranch,encodeProject,encodeLuauProject,decodeLuauProject,insertBranch,parentSize,scaleNode} from "../docs/assets/studio-editor-projects.mjs";
 import {exportLayout,logicalNodeSize,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch} from "../docs/assets/studio-editor-core.mjs";
@@ -800,13 +801,13 @@ test("RoProfile asset catalog keeps store and image IDs separate",async()=>{
 });
 
 test("explicit GUI components preserve identities, legacy effects and detached branches",async()=>{
- const {componentSchemas,isComponent,makeComponent,migrateComponents,projectGui}=await import("../docs/assets/studio-editor-core.mjs");
+ const {componentSchemas,isComponent,isScript,makeComponent,migrateComponents,projectGui}=await import("../docs/assets/studio-editor-core.mjs");
  const frame={...makeNode(1,"Frame",null),stroke:4,gradient:true,gradientTarget:"stroke",gradientStart:"#102030",
   uiScale:1.4,layout:{kind:"UIListLayout",Padding:[0,8]},paddingTop:14,aspectConstraint:true,sizeConstraint:true};
  const text={...makeNode(2,"TextLabel",1),textScaled:true,textConstraint:true,flexEnabled:true};
  const nodes=migrateComponents([frame,text]);
  assert.deepEqual(migrateComponents(nodes),nodes);
- assert.equal(Object.keys(componentSchemas).length,13);
+ assert.equal(Object.keys(componentSchemas).filter(kind=>!isScript(kind)).length,13);
  const stroke=nodes.find(node=>node.kind==="UIStroke");
  const gradient=nodes.find(node=>node.kind==="UIGradient");
  assert.equal(gradient.parent,stroke.id);

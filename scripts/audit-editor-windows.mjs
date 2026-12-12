@@ -152,6 +152,10 @@ try{
    for(const name of ["Object templates","Insert object","Roblox Toolbox","RoProfile Assets Library"]){
     await menu("Insert",name);await check(name);
    }
+   if([390,1366].includes(width)){
+    await menu("View","Animation Editor");await check("Animation Editor");
+    await menu("View","Visual Logic Editor");await check("Visual Logic Editor");
+   }
    await menu("Help","Desktop shortcuts");await check("Desktop shortcuts");
    await workspace.locator(".ui-editor-tree-root").click();await check("ScreenGui");
    await workspace.locator(".ui-editor-usage-trigger").click();await check("Project Usage");

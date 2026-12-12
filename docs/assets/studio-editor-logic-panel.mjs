@@ -1,0 +1,234 @@
+import {logicEvents,logicFields,validateLogic} from "./studio-editor-logic.mjs?v=1";
+
+const groups={
+ Actions:{set:"Set property",toggle:"Toggle visibility",call:"Run procedure",wait:"Wait"},
+ Animations:{play:"Play animation",stop:"Stop animation",pause:"Pause animation",reverse:"Reverse animation",waitAnimation:"Wait for animation"},
+ Conditions:{if:"If / Else",repeat:"Repeat"},
+ Variables:{variable:"Set variable"}
+};
+const literal=value=>({kind:"literal",value});
+const uuid=()=>crypto.randomUUID();
+
+export function createLogicPanel({tr,action,getNodes,getAnimations,getProcedures,commit,sourceFor}){
+ const dialog=document.createElement("dialog");
+ dialog.className="rp-color-dialog ui-logic-editor";
+ dialog.setAttribute("aria-label",tr("Visual Logic Editor"));
+ const title=document.createElement("h2");title.textContent=tr("Visual Logic Editor");
+ const library=document.createElement("div"),catalog=document.createElement("aside"),board=document.createElement("div"),body=document.createElement("div");
+ const status=document.createElement("p");status.setAttribute("role","status");
+ library.className="ui-logic-library";body.className="ui-logic-body";board.className="ui-logic-board";
+ let current,owner,objectFilter,drag,clipboard,query="";
+ const nodes=()=>getNodes().filter(node=>!node.props);
+ const options=()=>nodes().map(node=>[node.id,node.name+" · #"+node.id]);
+ const fieldsFor=id=>[...logicFields].filter(field=>field!=="text"||/^Text/.test(nodes().find(node=>node.id===id)?.kind??""));
+ function field(parent,label,control){
+  const wrapper=document.createElement("label"),caption=document.createElement("span");
+  caption.textContent=tr(label);control.setAttribute("aria-label",tr(label));wrapper.append(caption,control);parent.append(wrapper);
+  return control;
+ }
+ function pick(parent,label,items,value,change){
+  const control=document.createElement("select");control.className="rp-tool-field";
+  for(const [id,name] of items)control.add(new Option(name,id));
+  control.value=value??"";
+  control.onchange=()=>change(control.value);
+  return field(parent,label,control);
+ }
+ function input(parent,label,value,change,type="text"){
+  const control=document.createElement("input");control.className="rp-tool-field";control.type=type;control.value=value;
+  control.onchange=()=>change(type==="number"?control.valueAsNumber:control.value);
+  return field(parent,label,control);
+ }
+ function update(change){
+  const list=structuredClone(getProcedures());
+  change(list,list.find(proc=>proc.id===current));
+  if(!validateLogic(list,getNodes(),getAnimations())){
+   render();status.textContent=tr("Check the procedure parameters and references.");return;
+  }
+  commit(list);status.textContent="";render();
+ }
+ function copyBlock(block){
+  const copy=structuredClone(block);
+  function renew(item){
+   item.id=uuid();
+   for(const branch of [item.then,item.else,item.body])if(branch)branch.forEach(renew);
+  }
+  renew(copy);
+  return copy;
+ }
+ const defaultEvent=type=>type==="start"?{type}:type==="animationCompleted"?{type,animation:getAnimations()[0]?.id}:
+  {type,target:nodes().find(node=>node.id===objectFilter&&logicEvents(node).includes(type))?.id??nodes().find(node=>logicEvents(node).includes(type))?.id,...(type==="propertyChanged"?{field:"visible"}:{})};
+ function makeBlock(type){
+  const id=uuid(),target=nodes()[0]?.id,animation=getAnimations()[0]?.id;
+  const block={id,type};
+  switch(type){
+   case "if":return {...block,test:literal(true),then:[],else:[]};
+   case "repeat":return {...block,count:2,body:[]};
+   case "set":return {...block,target,field:"visible",value:literal(true)};
+   case "toggle":return {...block,target};
+   case "variable":return {...block,name:"flag",value:literal(true)};
+   case "call":return {...block,procedure:current};
+   case "wait":return {...block,ms:250};
+   default:return {...block,animation};
+  }
+ }
+ function listAt(proc,path){return path.reduce((list,[index,key])=>list[index][key],proc.blocks);}
+ function expression(parent,expr,change,conditional=false,depth=0){
+  const kinds=["literal","variable",...(nodes().length?["property"]:[]),...(conditional?["equals","notEquals","greater","less","and","or","not"]:[])];
+  const defaults={literal:literal(true),variable:{kind:"variable",name:"flag"},property:{kind:"property",target:nodes()[0]?.id,field:"visible"}};
+  if(depth<10)pick(parent,"Value type",kinds.map(kind=>[kind,tr(kind)]),expr.kind,kind=>{
+   change(defaults[kind]??(kind==="not"?{kind,value:literal(true)}:{kind,left:literal(true),right:literal(true)}));
+  });
+  if(expr.kind==="literal"){
+   const value=expr.value;
+   pick(parent,"Literal type",["boolean","number","string"].map(type=>[type,tr(type)]),typeof value,type=>change(literal(type==="boolean"?true:type==="number"?0:"")));
+   if(typeof value==="boolean")pick(parent,"Value",[["true",tr("True")],["false",tr("False")]],String(value),value=>change(literal(value==="true")));
+   else input(parent,"Value",value,value=>change(literal(value)),typeof value==="number"?"number":"text");
+  }else if(expr.kind==="variable")input(parent,"Variable",expr.name,name=>change({...expr,name}));
+  else if(expr.kind==="property"){
+   pick(parent,"Object",options(),expr.target,value=>change({...expr,target:Number(value),field:"visible"}));
+   pick(parent,"Property",fieldsFor(expr.target).map(key=>[key,tr(key)]),expr.field,value=>change({...expr,field:value}));
+  }else for(const side of expr.kind==="not"?["value"]:["left","right"]){
+   const nested=document.createElement("fieldset"),legend=document.createElement("legend");legend.textContent=tr(side);
+   nested.append(legend);parent.append(nested);
+   expression(nested,expr[side],value=>change({...expr,[side]:value}),["and","or","not"].includes(expr.kind),depth+1);
+  }
+ }
+ function lane(parent,blocks,path,label){
+  const lane=document.createElement("section");lane.className="ui-logic-lane";
+  if(label){const heading=document.createElement("strong");heading.textContent=tr(label);lane.append(heading);}
+  const dropAt=(container,index)=>{
+   container.ondragover=event=>{if(drag){event.preventDefault();event.stopPropagation();}};
+   container.ondrop=event=>{
+    if(!drag)return;
+    event.preventDefault();event.stopPropagation();const item=drag;drag=null;
+    if(item.type){update((_,proc)=>listAt(proc,path).splice(index,0,makeBlock(item.type)));return;}
+    if(path.some(([at],depth)=>depth===item.path.length&&at===item.index&&
+      JSON.stringify(path.slice(0,depth))===JSON.stringify(item.path)))return;
+    update((_,proc)=>{
+     const source=listAt(proc,item.path),target=listAt(proc,path);
+     const [block]=source.splice(item.index,1);
+     target.splice(source===target&&item.index<index?index-1:index,0,block);
+    });
+   };
+  };
+  blocks.forEach((block,index)=>{
+   const card=document.createElement("article"),head=document.createElement("header"),params=document.createElement("div");
+   card.className="ui-logic-block";params.className="ui-logic-params";
+   const [category,entries]=Object.entries(groups).find(([,entries])=>entries[block.type]);
+   card.dataset.category=category.toLowerCase();head.draggable=true;
+   head.ondragstart=event=>{drag={path,index};event.dataTransfer.setData("text/plain",block.id);};
+   head.ondragend=()=>{drag=null;};
+   const caption=document.createElement("strong");caption.textContent="⠿ "+tr(entries[block.type]);
+   const patch=(key,value)=>update((_,proc)=>{listAt(proc,path)[index][key]=value;});
+   head.append(caption,...[-1,1].map(delta=>{
+    const button=action(delta<0?"Move up":"Move down",delta<0?"ChevronUp":"ChevronDown",()=>update((_,proc)=>{
+     const list=listAt(proc,path);[list[index],list[index+delta]]=[list[index+delta],list[index]];
+    }));
+    button.disabled=!blocks[index+delta];return button;
+   }),action("Copy block","Copy",()=>{clipboard=structuredClone(block);render();}),
+   action("Delete block","Trash",()=>update((_,proc)=>listAt(proc,path).splice(index,1))));
+   dropAt(head,index);card.append(head,params);lane.append(card);
+   if("target" in block)pick(params,"Object",options(),block.target,value=>update((_,proc)=>{
+    const item=listAt(proc,path)[index];item.target=Number(value);if(item.field&&!fieldsFor(item.target).includes(item.field))item.field="visible";
+   }));
+   if(block.type==="set")pick(params,"Property",fieldsFor(block.target).map(key=>[key,tr(key)]),block.field,value=>update((_,proc)=>{
+    const item=listAt(proc,path)[index];
+    item.field=value;item.value=literal(value==="text"?"":value==="color"?"#ffffff":["rotation","transparency"].includes(value)?0:true);
+   }));
+   if(block.type==="variable")input(params,"Variable",block.name,value=>patch("name",value));
+   if(block.value)expression(params,block.value,value=>patch("value",value));
+   if("animation" in block)pick(params,"Animation",getAnimations().map(a=>[a.id,a.name]),block.animation,value=>patch("animation",value));
+   if(block.type==="call")pick(params,"Procedure",getProcedures().map(proc=>[proc.id,proc.name]),block.procedure,value=>patch("procedure",value));
+   if(block.type==="wait")input(params,"Duration (ms)",block.ms,value=>patch("ms",value),"number");
+   if(block.type==="repeat"){
+    input(params,"Repeat count",block.count,value=>patch("count",value),"number");
+    laneBlock("body","Repeat");
+   }
+   if(block.type==="if"){
+    expression(params,block.test,value=>patch("test",value),true);
+    laneBlock("then","Then");laneBlock("else","Else");
+   }
+   function laneBlock(key,label){laneFn(card,block[key]??[],[...path,[index,key]],label);}
+  });
+  const add=document.createElement("div");add.className="ui-logic-drop";
+  pick(add,"Add block",[["",tr("Drop a block here")],...Object.values(groups).flatMap(items=>Object.entries(items).map(([key,label])=>[key,tr(label)]))],"",type=>{
+   if(type)update((_,proc)=>listAt(proc,path).push(makeBlock(type)));
+  });
+  if(clipboard)add.append(action("Paste block","Plus",()=>update((_,proc)=>listAt(proc,path).push(copyBlock(clipboard)))));
+  dropAt(add,blocks.length);lane.append(add);parent.append(lane);
+ }
+ const laneFn=lane;
+ function render(){
+  const list=getProcedures().filter(proc=>(owner===undefined||proc.owner===owner)&&
+   (objectFilter===undefined||proc.event.target===objectFilter));
+  const proc=list.find(proc=>proc.id===current)??list[0];
+  current=proc?.id;
+  library.replaceChildren();catalog.replaceChildren();board.replaceChildren();
+  pick(library,"Filter by event object",[["",tr("All objects")],...options()],objectFilter,value=>{
+   objectFilter=value?Number(value):undefined;current=undefined;render();
+  });
+  pick(library,"Procedure",[["",tr("Select procedure")],...list.map(proc=>[proc.id,proc.name])],current,value=>{current=value;render();});
+  library.append(action("New procedure","Plus",()=>{
+   const id=uuid();
+   current=id;update(list=>list.push({id,name:tr("New procedure"),...(owner===undefined?{}:{owner}),event:objectFilter===undefined?{type:"start"}:{type:"mouseEnter",target:objectFilter},blocks:[]}));
+  }));
+  if(!proc){
+   const empty=document.createElement("p");empty.textContent=tr("Create a procedure to connect an event to blocks.");board.append(empty);return;
+  }
+  const procedures=document.createElement("nav");procedures.className="ui-logic-procedures";
+  for(const item of list){
+   const jump=action(item.name,"Code",()=>{current=item.id;render();});
+   jump.setAttribute("aria-pressed",String(item.id===current));jump.title=tr(item.event.type);
+   procedures.append(jump);
+  }
+  board.append(procedures);
+  input(library,"Name",proc.name,name=>update((_,proc)=>{proc.name=name.trim();}));
+  library.append(action("Delete procedure","Trash",()=>update(list=>{
+   list.splice(list.findIndex(item=>item.id===current),1);
+   function removeCalls(blocks){
+    for(let i=blocks.length-1;i>=0;i--){
+     const block=blocks[i];
+     if(block.type==="call"&&block.procedure===current){blocks.splice(i,1);continue;}
+     for(const branch of [block.then,block.else,block.body])if(branch)removeCalls(branch);
+    }
+   }
+   list.forEach(item=>removeCalls(item.blocks));
+  })));
+  const filter=document.createElement("input");
+  filter.className="rp-tool-field";filter.type="search";filter.value=query;filter.placeholder=tr("Search blocks…");
+  filter.setAttribute("aria-label",tr("Search blocks…"));
+  catalog.append(filter);
+  const entries=document.createElement("div");entries.className="ui-logic-palette";
+  catalog.append(entries);
+  function renderPalette(){
+   entries.replaceChildren();
+   for(const [category,items] of Object.entries(groups)){
+    const matches=Object.entries(items).filter(([type,label])=>(tr(label)+" "+tr(category)+" "+type).toLocaleLowerCase().includes(query));
+    if(!matches.length)continue;
+    const heading=document.createElement("h3");heading.textContent=tr(category);entries.append(heading);
+    for(const [type,label] of matches){
+     const button=action(label,"Plus",()=>update((_,proc)=>proc.blocks.push(makeBlock(type))));
+     button.draggable=true;button.ondragstart=event=>{drag={type};event.dataTransfer.setData("text/plain",type);};
+     button.ondragend=()=>{drag=null;};entries.append(button);
+    }
+   }
+  }
+  filter.oninput=()=>{query=filter.value.trim().toLocaleLowerCase();renderPalette();};
+  renderPalette();
+  const event=proc.event,eventCard=document.createElement("header");eventCard.className="ui-logic-event";board.append(eventCard);
+  const eventTypes=new Set(["start",...nodes().flatMap(logicEvents)]);
+  if(getAnimations().length)eventTypes.add("animationCompleted");else eventTypes.delete("animationCompleted");
+  pick(eventCard,"Event",[...eventTypes].map(type=>[type,tr(type)]),event.type,type=>update((_,proc)=>{proc.event=defaultEvent(type);}));
+  if(event.target)pick(eventCard,"Object",options().filter(([id])=>logicEvents(nodes().find(node=>node.id===id)).includes(event.type)),event.target,value=>update((_,proc)=>{proc.event.target=Number(value);if(event.field)proc.event.field="visible";}));
+  if(event.field)pick(eventCard,"Property",fieldsFor(event.target).map(key=>[key,tr(key)]),event.field,value=>update((_,proc)=>{proc.event.field=value;}));
+  if(event.animation)pick(eventCard,"Animation",getAnimations().map(clip=>[clip.id,clip.name]),event.animation,value=>update((_,proc)=>{proc.event.animation=value;}));
+  lane(board,proc.blocks,[]);
+  const source=document.createElement("details"),heading=document.createElement("summary"),text=document.createElement("textarea");
+  heading.textContent=tr("Generated Luau");text.readOnly=true;text.className="rp-tool-field";
+  text.setAttribute("aria-label",heading.textContent);
+  source.ontoggle=()=>{if(source.open)text.value=sourceFor();};
+  source.append(heading,text);board.append(source);
+ }
+ body.append(catalog,board);dialog.append(title,library,status,body);
+ return {dialog,render,select(script,object){owner=script;objectFilter=object;current=undefined;status.textContent="";render();}};
+}

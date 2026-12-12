@@ -1,0 +1,18 @@
+# RoProfile UI Editor 3.0
+
+Draft development. Native Roblox Studio acceptance is tracked separately from browser verification. See [handoff](HANDOFF.md).
+
+| Stage | Status and acceptance |
+| --- | --- |
+| 1. Project architecture | RPUI 11 animation schema and RPUI 12 procedure/timing schema with stable IDs, validation and legacy decoding. Explorer duplicate/paste remap owned procedures, animation tracks and references together. Cross-project copies omit procedures with external references. |
+| 2. Animation Library and Timeline | Implemented create, rename, duplicate, delete, search and grouping. Keyframe inputs and drag, multiselect clipboard, snapping, zoom and Undo/Redo are available. Scrubbable ruler, pause/resume and grouped keyframe dragging added. Browser audit includes animation library create, rename, duplicate and delete. |
+| 3. Animation Preview and Luau | Canvas sampling and TweenService output cover Linear, Quad, Cubic and Sine, plus UIScale, UIStroke and UIGradient tracks. Delay, finite repeats, yoyo and completion are implemented. Native Studio acceptance remains open. |
+| 4. Explorer and Script Editor | LocalScript and ModuleScript use the existing hierarchy. Manual edit, save, copy, download and RBXMX source serialization are implemented. Source and generated views include Luau highlighting, line numbers, search and indentation. Manual changes save independently of generated Luau. |
+| 5. Visual Logic Editor | Canvas-object and clip selectors, draggable block stacks, nested branches, property values, conditions, variables, RPUI storage and Luau compilation are wired. Palette search, block clipboard and a generated Luau view are available. Explorer Object events opens an object-scoped procedure list. Native acceptance remains open. |
+| 6. Interactive Preview | Canvas dispatches pointer, keyboard and text events to a bounded, isolated runtime. Demo activation and reset are covered by the existing Chromium audit. Verify more native event parity in Studio. |
+| 7. Import and export | RPUI legacy decoding and generated RBXMX restoration are covered by regression tests. Native Roblox Studio execution remains open. |
+| 8. Demo project | File → Interactive Logic Demo creates a project with hover, Activated, open and close flows, plus variables and conditions. |
+| 9. UI, locales and PWA | Verify EN/RU/UK, both themes, window bounds, offline loading and large projects. |
+| 10. Final acceptance | Run focused regressions and native Studio checks. Await explicit publication approval. |
+
+Canvas Ctrl/Cmd selection uses the Explorer selection state and existing group transforms. Shared text properties apply to all selected text classes. The Chromium workspace regression covers these edits, reload and RPUI, Luau and RBXMX round trips. Native Studio verification of imported TextScaled remains open.

@@ -473,6 +473,56 @@ try{
  await page.mouse.up();
  assert.equal(await row(1).getAttribute("aria-pressed"),"true");
  assert.equal(await row(2).getAttribute("aria-pressed"),"true");
+ await page.evaluate(async()=>{
+  const {makeNode}=await import("/assets/studio-editor-core.mjs");
+  const nodes=["TextLabel","TextButton","TextBox"].map((kind,i)=>({
+   ...makeNode(i+1,kind,null),x:45+i*185,y:65,width:126,height:52,radius:0,
+   textScaled:i===0,wrapped:i===0,richText:i===0
+  }));
+  localStorage.setItem("roprofile.ui-editor.projects.v2",JSON.stringify({current:0,projects:[{name:"Text export regression",nodes}]}));
+ });
+ await page.reload();
+ await toolbarAction("Select tool");
+ const canvasText=id=>stage.locator('.ui-editor-layer[data-node="'+id+'"]');
+ await canvasText(1).click();
+ await canvasText(2).click({modifiers:["Control"]});
+ await canvasText(3).click({modifiers:["Meta"]});
+ assert.equal(await stage.locator(".ui-editor-layer.is-selected").count(),3);
+ assert.equal(await tree.locator('[data-node][aria-pressed="true"]').count(),3);
+ await canvasText(2).click({modifiers:["Control"]});
+ assert.equal(await row(2).getAttribute("aria-pressed"),"false");
+ await canvasText(2).click({modifiers:["Control"]});
+ await toolbarAction("Move tool");
+ const start=await canvasText(2).boundingBox();
+ await page.mouse.move(start.x+start.width*.3,start.y+start.height*.3);
+ await page.mouse.down();
+ await page.mouse.move(start.x+start.width*.3+35,start.y+start.height*.3,{steps:5});
+ await page.mouse.up();
+ const moved=await nodeState();
+ assert.ok(moved[0].x>45);
+ assert.deepEqual(moved.map(node=>node.x-moved[0].x),[0,185,370]);
+ const propertySearch=page.getByRole("textbox",{name:"Search properties"});
+ for(const [query,label] of [["TextScaled","Scale text"],["TextWrapped","Wrap text"],["RichText","RichText"]]){
+  await propertySearch.fill(query);
+  const field=page.getByRole("checkbox",{name:label,exact:true});
+  assert.equal(await field.evaluate(el=>el.indeterminate),true,label);
+  await field.check();
+ }
+ await propertySearch.fill("");
+ await page.reload();
+ assert.equal((await code()).match(/\.TextScaled = true/g)?.length,3);
+ assert.equal((await code()).match(/\.TextWrapped = true/g)?.length,3);
+ assert.equal((await code()).match(/\.RichText = true/g)?.length,3);
+ const exportedText=await page.evaluate(async()=>{
+  const {encodeProject,decodeProject,encodeLuauProject,decodeLuauProject}=await import("/assets/studio-editor-projects.mjs");
+  const {exportRbxmx,importRbxmx}=await import("/assets/studio-editor-rbxmx.mjs");
+  const {name,nodes}=JSON.parse(localStorage.getItem("roprofile.ui-editor.projects.v2")).projects[0];
+  const rpui=decodeProject(encodeProject("project",name,nodes));
+  const luau=decodeLuauProject(encodeLuauProject(name,rpui.nodes));
+  const rbxmx=importRbxmx(exportRbxmx(luau.nodes),{objects:true});
+  return [rpui,luau,rbxmx].map(result=>result.nodes.map(({kind,textScaled,wrapped,richText})=>[kind,textScaled,wrapped,richText]));
+ });
+ for(const format of exportedText)assert.deepEqual(format,["TextLabel","TextButton","TextBox"].map(kind=>[kind,true,true,true]));
  await setup();
  await toolbarAction("Fullscreen");
  await toolbarAction("Exit fullscreen");
@@ -665,6 +715,74 @@ try{
   await capture("RoProfile-Whats-New-"+(prefix.slice(1)||"en"));
   await page.keyboard.press("Escape");
  }
+ await page.goto(origin+"/studio/ui-editor/?workspace=1");
+ await menu("View","Animation Editor");
+ const animation=dialog("Animation Editor");
+ await button("New animation",animation).click();
+ await animation.locator('[name="animation-property"]').selectOption("Rotation");
+ await button("Record keyframe",animation).click();
+ await button("End of animation",animation).click();
+ await button("Record keyframe",animation).click();
+ await button("Rotation · 1000 ms",animation).click();
+ await animation.locator('[name="key-value-0"]').fill("90");
+ await button("Save keyframe",animation).click();
+ await button("Rotation · 1000 ms",animation).click();
+ const clipTarget=await animation.locator('[name="animation-target"]').inputValue();
+ const posedLayer=page.locator(`#ui-editor-stage [data-node="${clipTarget}"]`);
+ assert.match(await posedLayer.evaluate(layer=>layer.style.transform),/90deg/);
+ await button("Stop",animation).click();
+ assert.doesNotMatch(await posedLayer.evaluate(layer=>layer.style.transform),/90deg/);
+ await close("Animation Editor");
+ await menu("Insert","Insert object");
+ await button("LocalScript",dialog("Insert object")).click();
+ await page.locator('#ui-editor-tree [data-node][aria-pressed="true"]').dblclick();
+ const script=dialog(/Script Editor/);
+ const source=script.getByRole("textbox",{name:"Luau source"});
+ await source.fill('local message = "ready"');
+ await script.locator('[data-token="keyword"]').filter({hasText:"local"}).waitFor();
+ await source.press("End");await source.press("Enter");
+ assert.equal(await script.locator(".ui-luau-gutter").textContent(),"1\n2\n");
+ await button("Generated Luau",script).click();
+ assert.equal(await source.evaluate(field=>field.readOnly),true);
+ await button("Luau source",script).click();
+ assert.match(await source.inputValue(),/local message = "ready"/);
+
+ await button("Save script",script).click();
+ await script.getByRole("status").filter({hasText:"Saved"}).waitFor();
+ await page.keyboard.press("Escape");
+ await menu("File","Interactive Logic Demo");
+ await menu("View","Animation Editor");
+ const libraryPanel=dialog("Animation Editor");
+ await button("New animation",libraryPanel).click();
+ const animationName=libraryPanel.locator('[name="animation-name"]');
+ await animationName.fill("Sprint 3 test");await animationName.press("Tab");
+ await button("Duplicate animation",libraryPanel).click();
+ assert.equal(await libraryPanel.locator('option').filter({hasText:/^Sprint 3 test$/}).count(),2);
+ await button("Delete animation",libraryPanel).click();
+ assert.equal(await libraryPanel.locator('option').filter({hasText:/^Sprint 3 test$/}).count(),1);
+ await close("Animation Editor");
+ await menu("View","Visual Logic Editor");
+ const logic=dialog("Visual Logic Editor");
+ await logic.getByLabel("Procedure",{exact:true}).selectOption("open");
+ await logic.getByText("⠿ If / Else",{exact:true}).waitFor();
+ await button("Close",logic.locator(".ui-editor-panel-header")).click();
+ await menu("View","Preview mode");
+ const visualCanvas=page.locator("#ui-editor-stage");
+ await visualCanvas.getByRole("button",{name:"Open menu"}).click();
+ const mainMenu=visualCanvas.locator('[data-node="2"]');
+ await mainMenu.waitFor({state:"visible"});
+ await visualCanvas.getByRole("button",{name:"Close",exact:true}).click();
+ await mainMenu.waitFor({state:"hidden"});
+ await menu("View","Preview mode");
+ await mainMenu.waitFor({state:"hidden"});
+ const modelRoundTrip=await page.evaluate(async()=>{
+  const {interactiveDemo}=await import("/assets/studio-editor-interactive-demo.mjs");
+  const {exportRbxmx,importRbxmx}=await import("/assets/studio-editor-rbxmx.mjs");
+  const demo=interactiveDemo();
+  const restored=importRbxmx(exportRbxmx(demo.nodes,undefined,demo.animations,demo.procedures),{objects:true});
+  return restored?.procedures.find(proc=>proc.id==="open")?.event.type;
+ });
+ assert.equal(modelRoundTrip,"activated");
  const phone=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try{
   const mobile=await phone.newPage();
