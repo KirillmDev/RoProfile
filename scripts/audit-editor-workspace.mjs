@@ -501,7 +501,7 @@ try{
  const moved=await nodeState();
  assert.ok(moved[0].x>45);
  assert.deepEqual(moved.map(node=>node.x-moved[0].x),[0,185,370]);
- const propertySearch=page.getByRole("textbox",{name:"Search properties"});
+ const propertySearch=page.getByRole("searchbox",{name:"Search properties"});
  for(const [query,label] of [["TextScaled","Scale text"],["TextWrapped","Wrap text"],["RichText","RichText"]]){
   await propertySearch.fill(query);
   const field=page.getByRole("checkbox",{name:label,exact:true});
