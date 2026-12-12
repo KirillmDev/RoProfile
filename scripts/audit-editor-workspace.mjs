@@ -509,7 +509,9 @@ try{
   await field.check();
  }
  await propertySearch.fill("");
+ assert.deepEqual((await nodeState()).map(({textScaled,wrapped,richText})=>[textScaled,wrapped,richText]),Array.from({length:3},()=>[true,true,true]));
  await page.reload();
+ await row(3).waitFor();
  assert.equal((await code()).match(/\.TextScaled = true/g)?.length,3);
  assert.equal((await code()).match(/\.TextWrapped = true/g)?.length,3);
  assert.equal((await code()).match(/\.RichText = true/g)?.length,3);
