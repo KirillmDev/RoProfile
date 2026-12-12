@@ -7,7 +7,7 @@ const events=new Set(["start","mouseEnter","mouseLeave","activated","mouseDown",
 const buttons=new Set(["TextButton","ImageButton"]);
 const textboxEvents=new Set(["textChanged","focused","focusLost"]);
 const buttonEvents=new Set(["activated","mouseDown","mouseUp"]);
-const fields=new Set(["visible","text","color","interactable","transparency","rotation"]);
+export const logicFields=new Set(["visible","text","color","interactable","transparency","rotation"]);
 
 export function logicEvents(node){
  return [...events].filter(event=>event==="start"||event==="animationCompleted"||
@@ -17,6 +17,7 @@ export function logicEvents(node){
 export function validateLogic(procedures,nodes,animations){
  if(!Array.isArray(procedures)||procedures.length>64)return false;
  const byId=new Map(nodes.filter(node=>!node.props).map(node=>[node.id,node]));
+ const owners=new Set(nodes.filter(node=>node.kind==="LocalScript").map(node=>node.id));
  const clipIds=new Set(animations.map(clip=>clip.id)),procedureIds=new Set(procedures.map(proc=>proc?.id));
  const blockIds=new Set();
  let count=0;
@@ -26,7 +27,7 @@ export function validateLogic(procedures,nodes,animations){
   if(!expr||typeof expr!=="object")return false;
   if(expr.kind==="literal")return primitive(expr.value);
   if(expr.kind==="variable")return identifier(expr.name);
-  return expr.kind==="property"&&fields.has(expr.field)&&target(expr.target,expr.field);
+  return expr.kind==="property"&&logicFields.has(expr.field)&&target(expr.target,expr.field);
  };
  function condition(expr,depth){
   if(!expr||depth>12||++count>512)return false;
@@ -40,7 +41,7 @@ export function validateLogic(procedures,nodes,animations){
    if(!block||++count>512||!identifier(block.id)||blockIds.has(block.id))return false;
    blockIds.add(block.id);
    switch(block.type){
-    case "set":return fields.has(block.field)&&target(block.target,block.field)&&valueOf(block.value);
+    case "set":return logicFields.has(block.field)&&target(block.target,block.field)&&valueOf(block.value);
     case "toggle":return target(block.target,"visible");
     case "variable":return identifier(block.name)&&valueOf(block.value);
     case "wait":return Number.isInteger(block.ms)&&block.ms>=0&&block.ms<=30000;
@@ -54,6 +55,7 @@ export function validateLogic(procedures,nodes,animations){
  }
  return procedureIds.size===procedures.length&&procedures.every(proc=>{
   if(!proc||!identifier(proc.id)||typeof proc.name!=="string"||!proc.name.trim()||proc.name.length>80)return false;
+  if(proc.owner!==undefined&&!owners.has(proc.owner))return false;
   const {event}=proc;
   if(!events.has(event?.type))return false;
   if(event.type==="animationCompleted"){
@@ -61,7 +63,7 @@ export function validateLogic(procedures,nodes,animations){
   }else if(event.type!=="start"){
    const node=byId.get(event.target);
    if(!node||!logicEvents(node).includes(event.type))return false;
-   if(event.type==="propertyChanged"&&(!fields.has(event.field)||!target(event.target,event.field)))return false;
+   if(event.type==="propertyChanged"&&(!logicFields.has(event.field)||!target(event.target,event.field)))return false;
   }
   return blocks(proc.blocks,0);
  });
@@ -118,4 +120,16 @@ export function runLogic(procedures,id,host,{signal,variables=new Map(),limit=10
   }
  }
  return execute(byId.get(id)?.blocks??[],0);
+}
+
+// Remove procedures whose dependencies were deleted, including callers.
+export function reconcileLogic(procedures,nodes,animations){
+ let remaining=procedures;
+ while(true){
+  const next=remaining.filter(proc=>validateLogic([
+   proc,...remaining.filter(other=>other!==proc).map(other=>({id:other.id,name:other.name,event:{type:"start"},blocks:[]}))
+  ],nodes,animations));
+  if(next.length===remaining.length)return next;
+  remaining=next;
+ }
 }

@@ -1,3 +1,4 @@
+import {reconcileLogic,validateLogic} from "./studio-editor-logic.mjs?v=1";
 import {createTimeline} from "./studio-editor-timeline.mjs?v=1";
 import {normalizeAnimations,sampleAnimation} from "./studio-editor-animation.mjs?v=1";
 import {editorWorkspaceActivity,recordEditorActivity} from "./editor-activity.mjs?v=1";
@@ -181,7 +182,7 @@ try{
  if(Array.isArray(data?.projects)&&data.projects.length<=projectLimit){
   projects=data.projects.flatMap(project=>{
    const nodes=restoreNodes(project.nodes);
-   return nodes&&typeof project.name==="string"&&project.name.trim()&&project.name.length<=80?[{name:project.name,nodes:migrateComponents(nodes),palette:normalizePalette(project.palette)??[],screen:restoreScreenGui(project.screen)??undefined,animations:normalizeAnimations(project.animations??[],nodes)??[]}]:[];
+   return nodes&&typeof project.name==="string"&&project.name.trim()&&project.name.length<=80?[{name:project.name,nodes:migrateComponents(nodes),palette:normalizePalette(project.palette)??[],screen:restoreScreenGui(project.screen)??undefined,animations:normalizeAnimations(project.animations??[],nodes)??[],procedures:validateLogic(project.procedures??[],nodes,project.animations??[])?project.procedures:[]}]:[];
   });
   if(Number.isInteger(data.current)&&data.current>=0&&data.current<projects.length)current=data.current;
  }
@@ -201,7 +202,8 @@ const dimensions=()=>viewport.value==="custom"?[customWidth.valueAsNumber,custom
 const currentScreen=()=>projects[current].screen??screenGuiDefaults;
 const rootSize=()=>paddedSize(rootContainer(nodes.filter(node=>node.parent===null&&isComponent(node.kind))),...screenPreviewRegions(...dimensions(),currentScreen().ScreenInsets).layout.slice(2));
 const animationClips=()=>projects[current].animations??[];
-const historySnapshot=()=>JSON.stringify({nodes,animations:animationClips()});
+const logicProcedures=()=>projects[current].procedures??[];
+const historySnapshot=()=>JSON.stringify({nodes,animations:animationClips(),procedures:logicProcedures()});
 let previous=historySnapshot();
 const history=[],future=[];
 let saveFailed=false;
@@ -246,6 +248,7 @@ function persist(){
 function save(){
  const ids=new Set(nodes.map(node=>node.id));
  projects[current].animations=animationClips().map(clip=>({...clip,tracks:clip.tracks.filter(track=>ids.has(track.target))}));
+ projects[current].procedures=reconcileLogic(logicProcedures(),nodes,animationClips());
  const snapshot=historySnapshot();
  if(snapshot!==previous){
   history.push(previous);
@@ -261,7 +264,7 @@ function restoreHistory(from,to){
  if(gradientDialog.open)gradientDialog.close();
  to.push(historySnapshot());
  previous=from.pop();
- const snapshot=JSON.parse(previous);nodes=snapshot.nodes;projects[current].animations=snapshot.animations;selection.clear();
+ const snapshot=JSON.parse(previous);nodes=snapshot.nodes;projects[current].animations=snapshot.animations;projects[current].procedures=snapshot.procedures;selection.clear();
  animationEditor.stop();animationEditor.refresh();
  if(!selected())active=nodes[0]?.id??null;
  sync();persist();updateHistoryButtons();
@@ -419,7 +422,7 @@ function download(content,suffix,type){
  const link=document.createElement("a"),url=URL.createObjectURL(new Blob([content],{type}));
  link.href=url;link.download="roprofile-"+suffix;link.click();recordEditorActivity(suffix.split(".").at(-1));setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
-const saveProject=action("Save project file","Download",()=>download(encodeProject("project",projects[current].name,nodes,projects[current].palette,projects[current].screen,2,animationClips()),"project.rpui","application/json"));
+const saveProject=action("Save project file","Download",()=>download(encodeProject("project",projects[current].name,nodes,projects[current].palette,projects[current].screen,2,animationClips(),logicProcedures()),"project.rpui","application/json"));
 const saveBranch=action("Save selected branch","Download",()=>{
  const node=selected();if(node)download(encodeProject("branch",node.name,branchNodes(nodes,node.id)),"branch.rpui","application/json");
 });
@@ -444,11 +447,11 @@ function usageMessage(error){
  const [message,...numbers]=error;
  return tr(message)+(numbers.length?": "+numbers.map(value=>value.toLocaleString(editorLocale)).join(" / "):"");
 }
-function addProject(title,content,palette=[],screen,animations=[]){
+function addProject(title,content,palette=[],screen,animations=[],procedures=[]){
  const migrated=migrateComponents(content);
  const failure=capacityError(migrated)??(projects.length>=projectLimit?["Local project limit exceeded",projects.length+1,projectLimit]:null);
  if(failure){projectStatus.textContent=usageMessage(failure);return false;}
- projects.push({name:title,nodes:migrated,palette,screen,animations});openProject(projects.length-1);persist();return true;
+ projects.push({name:title,nodes:migrated,palette,screen,animations,procedures});openProject(projects.length-1);persist();return true;
 }
 projectChoice.onchange=()=>{openProject(Number(projectChoice.value));persist();};
 function commitProjectName(value){
@@ -483,7 +486,7 @@ openFile.onchange=async()=>{
   }
  }catch{}
  if(!data){projectStatus.textContent=usageMessage(failure??(file.size>fileLimit?["File size limit exceeded (bytes)",file.size,fileLimit]:["Damaged or unrecognized project file"]));return;}
- if(data.kind==="project"){if(addProject(data.name,data.nodes,data.palette,data.screen,data.animations))recordEditorActivity("imported");return;}
+ if(data.kind==="project"){if(addProject(data.name,data.nodes,data.palette,data.screen,data.animations,data.procedures))recordEditorActivity("imported");return;}
  const parent=nest.checked&&canContain(selected()?.kind)?active:null;
  const branch=migrateComponents(data.nodes);
  const result=insertBranch(nodes,branch,parent);
@@ -494,7 +497,7 @@ const xmlModel=action("Download Roblox model","Download",()=>download(exportRbxm
 const branchLua=action("Download branch Luau","Code",()=>{
  const node=selected();if(node)download(exportLayout(branchNodes(nodes,node.id)),"branch.luau","text/plain");
 });
-const lua=action("Download Luau","Download",()=>download(encodeLuauProject(projects[current].name,nodes,projects[current].palette,projects[current].screen,animationClips()),"ui.luau","text/plain"));
+const lua=action("Download Luau","Download",()=>download(encodeLuauProject(projects[current].name,nodes,projects[current].palette,projects[current].screen,animationClips(),logicProcedures()),"ui.luau","text/plain"));
 $("#ui-editor-copy").after(lua);
 const explorerTools=document.createElement("div"),treeFeedback=document.createElement("p");
 explorerTools.className="ui-editor-explorer-tools";
@@ -4037,7 +4040,7 @@ usageButton.classList.add("ui-editor-usage-trigger");state.before(usageButton);u
 usageBody.className="ui-editor-usage-body";
 function renderUsage(){
  const gui=guiCount(nodes),images=new Set(nodes.flatMap(node=>[node.image,node.hoverImage,node.pressedImage]).filter(Boolean)).size;
- const bytes=new TextEncoder().encode(encodeProject("project",projects[current].name,nodes,projects[current].palette,projects[current].screen,2,animationClips())).length;
+ const bytes=new TextEncoder().encode(encodeProject("project",projects[current].name,nodes,projects[current].palette,projects[current].screen,2,animationClips(),logicProcedures())).length;
  const rows=[["GUI objects",gui,limit],["Instances",nodes.length,instanceLimit],["Modifiers",nodes.length-gui],["Used images",images],
   ["Project size (bytes)",bytes,fileLimit],["Local projects",projects.length,projectLimit]];
  usageBody.replaceChildren(...rows.map(([name,count,max])=>{

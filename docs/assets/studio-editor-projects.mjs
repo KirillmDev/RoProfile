@@ -1,9 +1,10 @@
+import {validateLogic} from "./studio-editor-logic.mjs?v=1";
 import {animationLuau,normalizeAnimations} from "./studio-editor-animation.mjs?v=1";
 import {remapNavigation,paddedSize,restoreScreenGui,isScript,bounds,clamp,capacityError,fileLimit,makeNode,restoreNodes,removeNode,exportLayout,logicalNodeSize,isComponent,canParent,kinds} from "./studio-editor-core.mjs?v=23";
 
 export {projectLimit,fileLimit} from "./studio-editor-core.mjs?v=23";
 const format="roprofile.ui-editor";
-const version=11;
+const version=12;
 const addedInV8=new Set(["paddingLeftScale","paddingRightScale","paddingTopScale","paddingBottomScale","flexEnabled","flexMode","flexGrow","flexShrink","flexAlignment"]);
 const addedInV5=new Set(["listLayout","listGap"]);
 const addedInV4=new Set(["placeholderColor","clearText","multiLine","textEditable","groupColor","groupTransparency","imageColor","scaleType",
@@ -17,20 +18,20 @@ export function normalizePalette(raw){
  if(!Array.isArray(raw)||raw.length>paletteLimit||raw.some(value=>typeof value!=="string"||!/^#[0-9a-f]{6}$/i.test(value)))return null;
  return [...new Set(raw.map(value=>value.toLowerCase()))];
 }
-export function encodeProject(kind,name,nodes,palette,screen,indent=2,animations=[]){
- return JSON.stringify({format,version:(kind==="project"&&animations.length||nodes.some(node=>isScript(node.kind)))?version:nodes.some(node=>isComponent(node.kind))?10:9,kind,name,nodes,...(kind==="project"&&animations.length?{animations}:{}),...(kind==="project"&&palette?.length?{palette}:{}),...(kind==="project"&&screen?{screen}:{})},null,indent);
+export function encodeProject(kind,name,nodes,palette,screen,indent=2,animations=[],procedures=[]){
+ return JSON.stringify({format,version:kind==="project"&&procedures.length?version:(kind==="project"&&animations.length||nodes.some(node=>isScript(node.kind)))?11:nodes.some(node=>isComponent(node.kind))?10:9,kind,name,nodes,...(kind==="project"&&animations.length?{animations}:{}),...(kind==="project"&&procedures.length?{procedures}:{}),...(kind==="project"&&palette?.length?{palette}:{}),...(kind==="project"&&screen?{screen}:{})},null,indent);
 }
 export function decodeProject(text,report=()=>{}){
  if(typeof text!=="string"||text.length>fileLimit)return null;
  try{
-  const {format:tag,version:v,kind,name,nodes:data,palette:rawPalette,screen:rawScreen,animations}=JSON.parse(text);
+  const {format:tag,version:v,kind,name,nodes:data,palette:rawPalette,screen:rawScreen,animations,procedures}=JSON.parse(text);
   if(tag===format&&Number.isInteger(v)&&(v<1||v>version)){report(["Unsupported project format version",v]);return null;}
   if(tag===format&&Array.isArray(data)&&data.every(node=>node&&typeof node.kind==="string")){
    const failure=capacityError(data);
    if(failure){report(failure);return null;}
    if(data.some(node=>!isComponent(node.kind)&&!kinds.includes(node.kind))){report(["Unsupported Roblox object classes"]);return null;}
   }
-  if(tag!==format||![1,2,3,4,5,6,7,8,9,10,version].includes(v)||!["project","branch"].includes(kind)||typeof name!=="string"||!name.trim()||name.length>80)return null;
+  if(tag!==format||![1,2,3,4,5,6,7,8,9,10,11,version].includes(v)||!["project","branch"].includes(kind)||typeof name!=="string"||!name.trim()||name.length>80)return null;
   const fields=Object.keys(makeNode(1,"Frame",null)).filter(key=>(v!==1||!addedInV2.has(key))&&(v>=3||!addedInV3.has(key))&&(v>=4||!addedInV4.has(key))&&(v>=5||!addedInV5.has(key))&&(v>=6||key!=="layout")&&(v>=9||!["automaticSize","strokeEnabled"].includes(key))&&(v>=8||!addedInV8.has(key))&&(v>=7||!["uiScale","paddingLeft","paddingRight","paddingTop","paddingBottom"].includes(key)));
   if(!Array.isArray(data)||data.some(node=>!node||(isComponent(node.kind)?v<(isScript(node.kind)?11:10):fields.some(key=>!Object.hasOwn(node,key)))))return null;
   const nodes=restoreNodes(data,{detached:kind==="branch"});
@@ -42,6 +43,10 @@ export function decodeProject(text,report=()=>{}){
    if(kind!=="project"||v<11)return null;
    result.animations=normalizeAnimations(animations,nodes);
    if(!result.animations)return null;
+  }
+  if(procedures!==undefined){
+   if(kind!=="project"||v<12||!validateLogic(procedures,nodes,result.animations??[]))return null;
+   result.procedures=procedures;
   }
   return result;
  }catch{return null;}
@@ -125,8 +130,8 @@ export function projectLuau(nodes,screen,animations=[]){
  const layout=exportLayout(nodes,screen);
  return animations.length?layout+"\n\n"+animationLuau(animations).trimEnd():layout;
 }
-export function encodeLuauProject(name,nodes,palette,screen,animations=[]){
- const data=new TextEncoder().encode(encodeProject("project",name,nodes,palette,screen,0,animations));
+export function encodeLuauProject(name,nodes,palette,screen,animations=[],procedures=[]){
+ const data=new TextEncoder().encode(encodeProject("project",name,nodes,palette,screen,0,animations,procedures));
  let binary="";
  for(const byte of data)binary+=String.fromCharCode(byte);
  return luauMarker+btoa(binary)+"\n"+projectLuau(nodes,screen,animations);
