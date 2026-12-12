@@ -51,3 +51,22 @@ test("manual scripts round-trip as inert source with stable hierarchy",async()=>
  assert.match(xml,/<Item class="LocalScript"/);
  assert.match(xml,/<ProtectedString name="Source">return &quot;&lt;&amp;script&gt;&quot;/);
 });
+
+test("typed visual procedures reject incompatible events and limit recursive execution",async()=>{
+ const {validateLogic,runLogic}=await import("../docs/assets/studio-editor-logic.mjs");
+ const button=makeNode(1,"TextButton",null);
+ const input=[{id:"click",name:"Click",event:{type:"activated",target:1},blocks:[
+  {id:"toggle",type:"toggle",target:1},
+  {id:"repeat",type:"call",procedure:"click"}
+ ]}];
+ assert.ok(validateLogic(input,[button],[]));
+ assert.equal(validateLogic(input,[makeNode(1,"Frame",null)],[]),false);
+ const state={visible:true};
+ const host={read:(_,key)=>state[key],write:(_,key,value)=>{state[key]=value;}};
+ await assert.rejects(runLogic(input,"click",host,{limit:3}),/instruction limit/);
+ assert.equal(state.visible,true);
+ const controller=new AbortController();
+ controller.abort();
+ await runLogic(input,"click",host,{signal:controller.signal});
+ assert.equal(state.visible,true);
+});
