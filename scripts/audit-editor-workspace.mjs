@@ -665,6 +665,32 @@ try{
   await capture("RoProfile-Whats-New-"+(prefix.slice(1)||"en"));
   await page.keyboard.press("Escape");
  }
+ await page.goto(origin+"/studio/ui-editor/?workspace=1");
+ await menu("View","Animation Editor");
+ const animation=dialog("Animation Editor");
+ await button("New animation",animation).click();
+ await animation.locator('[name="animation-property"]').selectOption("Rotation");
+ await button("Record keyframe",animation).click();
+ await button("End of animation",animation).click();
+ await button("Record keyframe",animation).click();
+ await button("Rotation · 1000 ms",animation).click();
+ await animation.locator('[name="key-value-0"]').fill("90");
+ await button("Save keyframe",animation).click();
+ await button("Rotation · 1000 ms",animation).click();
+ const clipTarget=await animation.locator('[name="animation-target"]').inputValue();
+ const posedLayer=page.locator(`#ui-editor-stage [data-node="${clipTarget}"]`);
+ assert.match(await posedLayer.evaluate(layer=>layer.style.transform),/90deg/);
+ await button("Stop",animation).click();
+ assert.doesNotMatch(await posedLayer.evaluate(layer=>layer.style.transform),/90deg/);
+ await close("Animation Editor");
+ await menu("Insert","Insert object");
+ await button("LocalScript",dialog("Insert object")).click();
+ await page.locator('#ui-editor-tree [data-node][aria-pressed="true"]').dblclick();
+ const script=dialog(/Script Editor/);
+ await script.getByRole("textbox",{name:"Luau source"}).fill('print("ready")');
+ await button("Save script",script).click();
+ await script.getByRole("status").filter({hasText:"Saved"}).waitFor();
+ await page.keyboard.press("Escape");
  const phone=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try{
   const mobile=await phone.newPage();
