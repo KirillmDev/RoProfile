@@ -1,0 +1,16 @@
+# RoProfile UI Editor 3.0
+
+Draft development. Native Roblox Studio acceptance is tracked separately from browser verification. See [handoff](HANDOFF.md).
+
+| Stage | Status and acceptance |
+| --- | --- |
+| 1. Project architecture | RPUI 11 animation schema with stable IDs, validation and legacy decoding. Finish lifecycle coverage for copying and script references. |
+| 2. Animation Library and Timeline | Verify create, rename, duplicate, delete, search and grouping. Verify editing, multiselect, clipboard, snapping, zoom and Undo/Redo. |
+| 3. Animation Preview and Luau | Verify reversible Canvas playback and TweenService export. Verify easing, delays, repeats, interruption and completion in Roblox Studio. |
+| 4. Explorer and Script Editor | Add script hierarchy, manual and generated source editing, and source search/export. |
+| 5. Visual Logic Editor | Build class-aware event/action catalog and nested, editable procedures with clipboard and validation. |
+| 6. Interactive Preview | Implement bounded block interpretation, cancellation and reset. Never execute imported source in the browser. |
+| 7. Import and export | Verify RPUI compatibility and RBXMX script preservation. Document Roblox Studio execution and Script.Source limitations. |
+| 8. Demo project | Provide hover, activated, open and close flows with variables and conditions. |
+| 9. UI, locales and PWA | Verify EN/RU/UK, both themes, window bounds, offline loading and large projects. |
+| 10. Final acceptance | Run focused regressions and native Studio checks. Await explicit publication approval. |

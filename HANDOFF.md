@@ -215,3 +215,7 @@ In Move mode, Shift-drag within the current object to move it through overlappin
 ### Creator Store search and results
 
 The Toolbox submits Creator Store queries with Enter or Search. Typing and changing filters only prepare the next query. Pagination remains explicit. Creator Store results use thumbnail cards with asset title and creator, while locally available sources still filter on input.
+
+## UI Editor 3.0 draft
+
+Work continues on `feat/ui-editor-3`. Use [UI_EDITOR_3_MASTER_CHECKLIST.md](UI_EDITOR_3_MASTER_CHECKLIST.md) for acceptance. Existing RPUI v1–10 files retain their format. Animation-bearing projects introduce v11, keyed by clip ID and numeric GUI object ID. Canvas sampling is a pure projection over the saved nodes. Browser preview will interpret typed data only.

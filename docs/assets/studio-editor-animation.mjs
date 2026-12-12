@@ -1,0 +1,77 @@
+import {bounds,isText,isImage,isComponent} from "./studio-editor-core.mjs?v=22";
+
+export const animationProperties={
+ Position:["xScale","x","yScale","y"],
+ Size:["widthScale","width","heightScale","height"],
+ Rotation:["rotation"],AnchorPoint:["anchorX","anchorY"],
+ BackgroundColor3:["color"],BackgroundTransparency:["transparency"],
+ TextColor3:["textColor"],TextTransparency:["textTransparency"],
+ TextStrokeColor3:["textStrokeColor"],TextStrokeTransparency:["textStrokeTransparency"],TextSize:["textSize"],
+ ImageColor3:["imageColor"],ImageTransparency:["imageTransparency"],
+ GroupTransparency:["groupTransparency"],CanvasPosition:["canvasPositionX","canvasPositionY"]
+};
+const rgb=value=>typeof value==="string"&&/^#[0-9a-f]{6}$/i.test(value);
+export function animationFields(node,property){
+ if(!node||isComponent(node.kind)||!Object.hasOwn(animationProperties,property))return null;
+ if(property.startsWith("Text")&&!isText(node.kind)||property.startsWith("Image")&&!isImage(node.kind))return null;
+ if(property==="GroupTransparency"&&node.kind!=="CanvasGroup"||property==="CanvasPosition"&&node.kind!=="ScrollingFrame")return null;
+ return animationProperties[property];
+}
+
+export function normalizeAnimations(raw,nodes){
+ if(!Array.isArray(raw)||raw.length>64)return null;
+ const objects=new Map(nodes.map(node=>[node.id,node])),ids=new Set(),result=[];
+ for(const clip of raw){
+  if(typeof clip?.id!=="string"||!/^[a-f\d-]{36}$/i.test(clip.id)||ids.has(clip.id)||
+     typeof clip.name!=="string"||!clip.name.trim()||clip.name.length>80||typeof clip.group!=="string"||clip.group.length>80||
+     !Number.isInteger(clip.duration)||clip.duration<1||clip.duration>120000||
+     !Array.isArray(clip.tracks)||clip.tracks.length>128)return null;
+  ids.add(clip.id);
+  const tracks=[],targets=new Set();
+  for(const track of clip.tracks){
+   if(!track||!Number.isSafeInteger(track.target))return null;
+   const fields=animationFields(objects.get(track.target),track.property),key=track.target+":"+track.property;
+   if(!fields||targets.has(key)||!Array.isArray(track.keys)||!track.keys.length||track.keys.length>256)return null;
+   targets.add(key);
+   let previous=-1;
+   const keys=[];
+   for(const frame of track.keys){
+    if(!Number.isInteger(frame?.time)||frame.time<=previous||frame.time>clip.duration||
+       !Array.isArray(frame.values)||frame.values.length!==fields.length)return null;
+    if(!fields.every((field,i)=>{
+     const value=frame.values[i],range=bounds[field];
+     return range?Number.isFinite(value)&&value>=range[0]&&value<=range[1]:rgb(value);
+    }))return null;
+    previous=frame.time;keys.push({time:frame.time,values:[...frame.values]});
+   }
+   tracks.push({target:track.target,property:track.property,keys});
+  }
+  result.push({id:clip.id,name:clip.name,group:clip.group,duration:clip.duration,tracks});
+ }
+ return result;
+}
+
+function interpolate(a,b,t){
+ if(typeof a==="number")return a+(b-a)*t;
+ return "#"+[1,3,5].map(i=>{
+  const start=parseInt(a.slice(i,i+2),16),end=parseInt(b.slice(i,i+2),16);
+  return Math.round(start+(end-start)*t).toString(16).padStart(2,"0");
+ }).join("");
+}
+
+export function sampleAnimation(nodes,clip,time){
+ const patches=new Map(),objects=new Map(nodes.map(node=>[node.id,node]));
+ for(const track of clip.tracks){
+  const node=objects.get(track.target),fields=animationFields(node,track.property);
+  if(!fields)continue;
+  const next=track.keys.findIndex(frame=>frame.time>time);
+  const base={time:0,values:fields.map(field=>node[field])};
+  const before=next<0?track.keys.at(-1):track.keys[next-1]??base;
+  const after=next<0?before:track.keys[next];
+  const fraction=after.time===before.time?0:(time-before.time)/(after.time-before.time);
+  const patch=patches.get(node.id)??{};
+  fields.forEach((field,i)=>{patch[field]=interpolate(before.values[i],after.values[i],fraction);});
+  patches.set(node.id,patch);
+ }
+ return nodes.map(node=>patches.has(node.id)?{...node,...patches.get(node.id)}:node);
+}
