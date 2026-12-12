@@ -21,3 +21,16 @@ test("RPUI animation tracks use IDs and leave base nodes untouched",()=>{
  invalid.animations[0].tracks[0].property="TextColor3";
  assert.equal(decodeProject(JSON.stringify(invalid)),null);
 });
+
+test("component tracks sample properties with easing and export Roblox value types",async()=>{
+ const {makeComponent}=await import("../docs/assets/studio-editor-core.mjs");
+ const root=makeNode(10,"Frame",null);
+ const gradient=makeComponent(11,"UIGradient",10,{Offset:[0,0]});
+ const clip={id:"fe592331-ae24-4a4b-b6fd-cff59b9b2568",name:"Glow",group:"",duration:1000,
+  tracks:[{target:11,property:"Offset",keys:[{time:1000,values:[1,-1],style:"Quad",direction:"In"}]}]};
+ const luau=encodeLuauProject("Animated",[root,gradient],null,null,[clip]);
+ assert.match(luau,/Vector2.new\(1, -1\).*Enum.EasingStyle.Quad/);
+ const project=decodeLuauProject(luau);
+ assert.deepEqual(sampleAnimation(project.nodes,project.animations[0],500)[1].props.Offset,[.25,-.25]);
+ assert.deepEqual(gradient.props.Offset,[0,0]);
+});

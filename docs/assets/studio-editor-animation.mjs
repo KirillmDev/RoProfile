@@ -1,4 +1,4 @@
-import {bounds,isText,isImage,isComponent} from "./studio-editor-core.mjs?v=22";
+import {bounds,componentSchemas,isText,isImage,isComponent} from "./studio-editor-core.mjs?v=22";
 
 export const animationProperties={
  Position:["xScale","x","yScale","y"],
@@ -10,9 +10,27 @@ export const animationProperties={
  ImageColor3:["imageColor"],ImageTransparency:["imageTransparency"],
  GroupTransparency:["groupTransparency"],CanvasPosition:["canvasPositionX","canvasPositionY"]
 };
+const modifierProperties={UIScale:["Scale"],UIStroke:["Color","Thickness","Transparency"],UIGradient:["Rotation","Offset"]};
+export const easingStyles=["Linear","Quad","Cubic","Sine"];
+export const easingDirections=["In","Out","InOut"];
+export function animationOptions(node){
+ return isComponent(node?.kind)?modifierProperties[node.kind]??[]:Object.keys(animationProperties).filter(property=>animationFields(node,property));
+}
+export function animationValues(node,property){
+ if(isComponent(node.kind)){
+  const value=node.props[property];
+  return Array.isArray(value)?[...value]:[value];
+ }
+ return animationFields(node,property).map(field=>node[field]);
+}
 const rgb=value=>typeof value==="string"&&/^#[0-9a-f]{6}$/i.test(value);
 export function animationFields(node,property){
- if(!node||isComponent(node.kind)||!Object.hasOwn(animationProperties,property))return null;
+ if(!node)return null;
+ if(isComponent(node.kind)){
+  if(!modifierProperties[node.kind]?.includes(property))return null;
+  return property==="Offset"?["X","Y"]:[property];
+ }
+ if(!Object.hasOwn(animationProperties,property))return null;
  if(property.startsWith("Text")&&!isText(node.kind)||property.startsWith("Image")&&!isImage(node.kind))return null;
  if(property==="GroupTransparency"&&node.kind!=="CanvasGroup"||property==="CanvasPosition"&&node.kind!=="ScrollingFrame")return null;
  return animationProperties[property];
@@ -30,7 +48,7 @@ export function normalizeAnimations(raw,nodes){
   const tracks=[],targets=new Set();
   for(const track of clip.tracks){
    if(!track||!Number.isSafeInteger(track.target))return null;
-   const fields=animationFields(objects.get(track.target),track.property),key=track.target+":"+track.property;
+   const node=objects.get(track.target),fields=animationFields(node,track.property),key=track.target+":"+track.property;
    if(!fields||targets.has(key)||!Array.isArray(track.keys)||!track.keys.length||track.keys.length>256)return null;
    targets.add(key);
    let previous=-1;
@@ -39,10 +57,14 @@ export function normalizeAnimations(raw,nodes){
     if(!Number.isInteger(frame?.time)||frame.time<=previous||frame.time>clip.duration||
        !Array.isArray(frame.values)||frame.values.length!==fields.length)return null;
     if(!fields.every((field,i)=>{
-     const value=frame.values[i],range=bounds[field];
+     const value=frame.values[i];
+     const spec=componentSchemas[node.kind]?.[track.property];
+     const range=spec?.type==="Vector2"?[-10000,10000]:spec?.min!==undefined?[spec.min,spec.max]:spec?null:bounds[field];
      return range?Number.isFinite(value)&&value>=range[0]&&value<=range[1]:rgb(value);
     }))return null;
-    previous=frame.time;keys.push({time:frame.time,values:[...frame.values]});
+    if(frame.style!==undefined&&!easingStyles.includes(frame.style)||frame.direction!==undefined&&!easingDirections.includes(frame.direction))return null;
+    previous=frame.time;
+    keys.push({time:frame.time,values:[...frame.values],...(frame.style?{style:frame.style}:{}),...(frame.direction?{direction:frame.direction}:{})});
    }
    tracks.push({target:track.target,property:track.property,keys});
   }
@@ -59,18 +81,29 @@ function interpolate(a,b,t){
  }).join("");
 }
 
+function ease(t,style,direction){
+ const input=style==="Quad"?v=>v*v:style==="Cubic"?v=>v*v*v:style==="Sine"?v=>1-Math.cos(v*Math.PI/2):v=>v;
+ if(direction==="Out")return 1-input(1-t);
+ if(direction==="InOut")return t<=.5?input(t*2)/2:1-input(2-2*t)/2;
+ return input(t);
+}
 export function sampleAnimation(nodes,clip,time){
  const patches=new Map(),objects=new Map(nodes.map(node=>[node.id,node]));
  for(const track of clip.tracks){
   const node=objects.get(track.target),fields=animationFields(node,track.property);
   if(!fields)continue;
   const next=track.keys.findIndex(frame=>frame.time>time);
-  const base={time:0,values:fields.map(field=>node[field])};
+  const base={time:0,values:animationValues(node,track.property)};
   const before=next<0?track.keys.at(-1):track.keys[next-1]??base;
   const after=next<0?before:track.keys[next];
   const fraction=after.time===before.time?0:(time-before.time)/(after.time-before.time);
   const patch=patches.get(node.id)??{};
-  fields.forEach((field,i)=>{patch[field]=interpolate(before.values[i],after.values[i],fraction);});
+  const progress=ease(fraction,after.style,after.direction);
+  const values=fields.map((_,i)=>interpolate(before.values[i],after.values[i],progress));
+  if(isComponent(node.kind)){
+   patch.props??={...node.props};
+   patch.props[track.property]=fields.length===1?values[0]:values;
+  }else fields.forEach((field,i)=>{patch[field]=values[i];});
   patches.set(node.id,patch);
  }
  return nodes.map(node=>patches.has(node.id)?{...node,...patches.get(node.id)}:node);
@@ -78,7 +111,7 @@ export function sampleAnimation(nodes,clip,time){
 
 function luauValue(property,values){
  if(property==="Position"||property==="Size")return "UDim2.new("+values.join(", ")+")";
- if(property==="AnchorPoint"||property==="CanvasPosition")return "Vector2.new("+values.join(", ")+")";
+ if(property==="AnchorPoint"||property==="CanvasPosition"||property==="Offset")return "Vector2.new("+values.join(", ")+")";
  if(typeof values[0]==="string")return 'Color3.fromHex("'+values[0].slice(1)+'")';
  return String(values[0]);
 }
@@ -91,7 +124,7 @@ export function animationLuau(clips){
   for(const track of clip.tracks){
    lines.push('    { target = element'+track.target+', property = "'+track.property+'", keys = {');
    for(const key of track.keys){
-    lines.push("        {time = "+key.time/1000+", value = "+luauValue(track.property,key.values)+"},");
+    lines.push("        {time = "+key.time/1000+", value = "+luauValue(track.property,key.values)+", style = Enum.EasingStyle."+(key.style??"Linear")+", direction = Enum.EasingDirection."+(key.direction??"In")+"},");
    }
    lines.push("    } },");
   }
@@ -121,7 +154,7 @@ local function playAnimation(id)
                 if duration == 0 then
                     target[property] = key.value
                 else
-                    local tween = TweenService:Create(target, TweenInfo.new(duration, Enum.EasingStyle.Linear), {
+                    local tween = TweenService:Create(target, TweenInfo.new(duration, key.style, key.direction), {
                         [property] = key.value,
                     })
                     playback.tween = tween

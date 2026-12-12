@@ -2286,3 +2286,5 @@ Object.assign(dictionaries.uk,{
 
 Object.assign(dictionaries.ru,{"Copy keyframes":"Копировать ключевые кадры","Paste keyframes":"Вставить ключевые кадры","Delete selected keyframes":"Удалить выбранные ключевые кадры"});
 Object.assign(dictionaries.uk,{"Copy keyframes":"Копіювати ключові кадри","Paste keyframes":"Вставити ключові кадри","Delete selected keyframes":"Видалити вибрані ключові кадри"});
+Object.assign(dictionaries.ru,{"Easing style":"Стиль интерполяции","Easing direction":"Направление интерполяции"});
+Object.assign(dictionaries.uk,{"Easing style":"Стиль інтерполяції","Easing direction":"Напрямок інтерполяції"});

@@ -1,4 +1,4 @@
-import {animationFields,animationProperties,normalizeAnimations} from "./studio-editor-animation.mjs?v=1";
+import {animationFields,animationOptions,animationValues,easingDirections,easingStyles,normalizeAnimations} from "./studio-editor-animation.mjs?v=1";
 
 export function createTimeline({tr,action,control,getClips,getNodes,commit,preview,undo,redo}){
  const dialog=document.createElement("dialog");
@@ -36,7 +36,7 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
   const picked=keyframes().filter(({track,key})=>selectedFrames.has(frameId(track,key.time)));
   if(!picked.length)return;
   const start=Math.min(...picked.map(({key})=>key.time));
-  clipboard=picked.map(({track,key})=>({target:track.target,property:track.property,offset:key.time-start,values:[...key.values]}));
+  clipboard=picked.map(({track,key})=>({target:track.target,property:track.property,offset:key.time-start,frame:structuredClone(key)}));
  }
  function pasteFrames(){
   if(!clipboard.length||!selectedClip())return;
@@ -48,7 +48,7 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
     let track=clip.tracks.find(track=>track.target===item.target&&track.property===item.property);
     if(!track){track={target:item.target,property:item.property,keys:[]};clip.tracks.push(track);}
     track.keys=track.keys.filter(key=>key.time!==time);
-    track.keys.push({time,values:[...item.values]});
+    track.keys.push({...structuredClone(item.frame),time});
     track.keys.sort((a,b)=>a.time-b.time);
    }
   });
@@ -98,7 +98,7 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
  }
  function refreshProperties(){
   const node=getNodes().find(item=>item.id===Number(target.value)),previous=property.value;
-  property.replaceChildren(...Object.keys(animationProperties).filter(key=>animationFields(node,key)).map(key=>new Option(key,key)));
+  property.replaceChildren(...animationOptions(node).map(key=>new Option(key,key)));
   if([...property.options].some(option=>option.value===previous))property.value=previous;
  }
  function refresh(){
@@ -112,7 +112,7 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
   if(!clip)return;
   name.value=clip.name;folder.value=clip.group;duration.value=clip.duration;time.max=scrub.max=clip.duration;
   const oldTarget=target.value;
-  target.replaceChildren(...getNodes().filter(node=>animationFields(node,"Position")).map(node=>new Option(node.name+" · #"+node.id,node.id)));
+  target.replaceChildren(...getNodes().filter(node=>animationOptions(node).length).map(node=>new Option(node.name+" · #"+node.id,node.id)));
   if([...target.options].some(option=>option.value===oldTarget))target.value=oldTarget;
   refreshProperties();seek(cursor,false);
   for(const track of clip.tracks){
@@ -183,13 +183,17 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
    const [label,input]=control("key-value-"+i,fields[i],typeof value==="number"?"number":"color");
    input.value=value;input.step="any";editing.append(label);return input;
   });
+  const [styleLabel,style]=control("key-style","Easing style","select",easingStyles);
+  const [directionLabel,direction]=control("key-direction","Easing direction","select",easingDirections);
+  style.value=key.style??"Linear";direction.value=key.direction??"In";
+  editing.append(styleLabel,directionLabel);
   const edit=(remove=false)=>{
    const nextTime=keyTime.valueAsNumber;
    if(!remove&&!Number.isInteger(nextTime)){feedback.textContent=tr("Check animation values and limits.");return;}
    update((_,current)=>{
     const trackIndex=current.tracks.findIndex(item=>item.target===track.target&&item.property===track.property);
     const frames=current.tracks[trackIndex].keys.filter(item=>item.time!==key.time);
-    if(!remove)frames.push({time:nextTime,values:values.map(input=>input.type==="number"?input.valueAsNumber:input.value)});
+    if(!remove)frames.push({time:nextTime,style:style.value,direction:direction.value,values:values.map(input=>input.type==="number"?input.valueAsNumber:input.value)});
     if(frames.length)current.tracks[trackIndex].keys=frames.sort((a,b)=>a.time-b.time);
     else current.tracks.splice(trackIndex,1);
    });
@@ -221,7 +225,7 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
    let track=current.tracks.find(item=>item.target===node.id&&item.property===key);
    if(!track){track={target:node.id,property:key,keys:[]};current.tracks.push(track);}
    track.keys=track.keys.filter(item=>item.time!==recordedTime);
-   track.keys.push({time:recordedTime,values:fields.map(field=>node[field])});
+   track.keys.push({time:recordedTime,values:animationValues(node,key)});
    track.keys.sort((a,b)=>a.time-b.time);
   });
  }));

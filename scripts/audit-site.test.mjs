@@ -1,3 +1,4 @@
+import "./test-editor-animation.mjs";
 import {nearestAlignment,resizeGeometry,rotateVector,wrappedRotation} from "../docs/assets/studio-editor-geometry.mjs";
 import {branchNodes,decodeProject,dropBranch,encodeProject,encodeLuauProject,decodeLuauProject,insertBranch,parentSize,scaleNode} from "../docs/assets/studio-editor-projects.mjs";
 import {exportLayout,logicalNodeSize,makeNode,removeNode,restoreNodes,moveInto,duplicateBranch} from "../docs/assets/studio-editor-core.mjs";
