@@ -1151,7 +1151,7 @@ body.roprofile-workspace-open{overflow:hidden;overscroll-behavior:none}
 .ui-logic-drop{border-style:dashed}
 .ui-logic-editor [role=status]:empty{display:none}
 .ui-timeline-ruler{display:flex;justify-content:space-between;padding-inline-start:25%;padding-block:4px;color:var(--muted);font:.75rem ui-monospace,monospace}
-.ui-preview-textbox{width:100%;height:100%;padding:0;border:0;background:transparent;color:inherit;font:inherit}
+.ui-preview-textbox{pointer-events:auto;width:100%;height:100%;padding:0;border:0;background:transparent;color:inherit;font:inherit}
 @media(max-width:640px){.ui-logic-body{grid-template-columns:1fr;grid-template-rows:minmax(80px,25%) minmax(200px,1fr)}}
 .ui-logic-palette{display:grid;gap:4px}
 .ui-logic-board details{margin-block-start:10px}

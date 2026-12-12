@@ -8,6 +8,7 @@ export function createInteractivePreview({nodes,procedures,animations,redraw,now
  const patches=new Map(),playing=new Map(),variables=new Map();
  const enabled=procedures.filter(proc=>!proc.owner||base.get(proc.owner)?.props.Disabled!==true);
  let running=0,frame=0,events=0,epoch=0;
+ const clipDelay=clip=>clip.timing?.delay??0;
  const read=(id,field)=>patches.get(id)?.[field]??base.get(id)?.[field];
  function write(id,field,value,notify=true){
   const previous=read(id,field);
@@ -41,7 +42,14 @@ export function createInteractivePreview({nodes,procedures,animations,redraw,now
   if(command==="stop"){finish(id,false);return;}
   if(command==="pause"){if(state)state.paused=true;return;}
   if(state){
-   if(command==="reverse")state.direction*=-1;
+   if(command==="reverse"){
+    const delay=clipDelay(state.clip);
+    if(state.elapsed>=delay){
+     const progress=state.elapsed-delay,duration=state.clip.duration;
+     state.elapsed=delay+Math.floor(progress/duration)*duration+Math.min(duration-0.001,duration-progress%duration);
+    }
+    state.direction*=-1;
+   }
    state.last=now();state.paused=false;schedule();return;
   }
   const clip=clips.get(id);if(!clip)return;
@@ -70,7 +78,7 @@ export function createInteractivePreview({nodes,procedures,animations,redraw,now
    if(state.paused)continue;
    const time=now();
    state.elapsed+=time-state.last;state.last=time;
-   if(state.elapsed<(state.clip.timing?.delay??0))continue;
+   if(state.elapsed<clipDelay(state.clip))continue;
    const pose=animationClock(state.clip,state.elapsed,state.direction===-1);
    const sampled=new Map(sampleAnimation(state.initial,state.clip,pose.time).map(node=>[node.id,node]));
    for(const track of state.clip.tracks){

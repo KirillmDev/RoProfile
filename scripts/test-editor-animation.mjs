@@ -93,3 +93,33 @@ test("visual demo survives RPUI and Luau, with event bindings and typed metadata
  assert.match(xml,/objects\[1\]\.Activated:Connect/);
  assert.match(xml,/RoProfile visual metadata:/);
 });
+
+test("interactive demo opens and closes its menu while leaving original nodes intact",async()=>{
+ const {interactiveDemo}=await import("../docs/assets/studio-editor-interactive-demo.mjs");
+ const {createInteractivePreview}=await import("../docs/assets/studio-editor-interactive.mjs");
+ const demo=interactiveDemo();
+ const queue=new Map();
+ let time=0,next=0;
+ const original={requestAnimationFrame:globalThis.requestAnimationFrame,cancelAnimationFrame:globalThis.cancelAnimationFrame};
+ globalThis.requestAnimationFrame=callback=>{queue.set(++next,callback);return next;};
+ globalThis.cancelAnimationFrame=id=>queue.delete(id);
+ const advance=ms=>{
+  time+=ms;
+  const callbacks=[...queue.values()];queue.clear();
+  callbacks.forEach(callback=>callback(time));
+ };
+ try{
+  const preview=createInteractivePreview({...demo,redraw:()=>{},now:()=>time});
+  preview.emit("start");
+  preview.emit("mouseEnter",1);advance(180);
+  assert.equal(preview.snapshot().find(node=>node.id===1).rotation,-4);
+  preview.emit("activated",1);advance(160);
+  assert.equal(preview.snapshot().find(node=>node.id===2).visible,true);
+  preview.emit("activated",4);advance(220);
+  assert.equal(preview.snapshot().find(node=>node.id===2).visible,false);
+  preview.dispose();
+  assert.equal(queue.size,0);
+  assert.equal(demo.nodes.find(node=>node.id===1).rotation,0);
+  assert.equal(demo.nodes.find(node=>node.id===2).visible,false);
+ }finally{Object.assign(globalThis,original);}
+});

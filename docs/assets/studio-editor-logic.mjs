@@ -15,10 +15,10 @@ export function logicEvents(node){
 }
 
 export function validateLogic(procedures,nodes,animations){
- if(!Array.isArray(procedures)||procedures.length>64)return false;
+ if(!Array.isArray(procedures)||procedures.length>64||!Array.isArray(animations))return false;
  const byId=new Map(nodes.filter(node=>!node.props).map(node=>[node.id,node]));
  const owners=new Set(nodes.filter(node=>node.kind==="LocalScript").map(node=>node.id));
- const clipIds=new Set(animations.map(clip=>clip.id)),procedureIds=new Set(procedures.map(proc=>proc?.id));
+ const clipIds=new Set(animations.map(clip=>clip?.id)),procedureIds=new Set(procedures.map(proc=>proc?.id));
  const blockIds=new Set();
  let count=0;
  const target=(node,field)=>Object.hasOwn(byId.get(node)??{},field)&&

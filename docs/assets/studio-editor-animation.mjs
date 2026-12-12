@@ -200,7 +200,14 @@ local function controlAnimation(command, id)
     if command == "stop" then playing[id] = nil; return end
     if command == "pause" then if state then state.paused = true end; return end
     if state then
-        if command == "reverse" then state.reverse = not state.reverse end
+        if command == "reverse" then
+            if state.elapsed >= clip.delay then
+                local progress = state.elapsed - clip.delay
+                state.elapsed = clip.delay + math.floor(progress / clip.duration) * clip.duration
+                    + math.min(clip.duration - 0.000001, clip.duration - progress % clip.duration)
+            end
+            state.reverse = not state.reverse
+        end
         state.paused = false
         return
     end
