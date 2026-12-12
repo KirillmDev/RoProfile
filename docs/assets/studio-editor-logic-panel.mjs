@@ -17,7 +17,7 @@ export function createLogicPanel({tr,action,getNodes,getAnimations,getProcedures
  const library=document.createElement("div"),catalog=document.createElement("aside"),board=document.createElement("div"),body=document.createElement("div");
  const status=document.createElement("p");status.setAttribute("role","status");
  library.className="ui-logic-library";body.className="ui-logic-body";board.className="ui-logic-board";
- let current,owner,drag,clipboard,query="";
+ let current,owner,objectFilter,drag,clipboard,query="";
  const nodes=()=>getNodes().filter(node=>!node.props);
  const options=()=>nodes().map(node=>[node.id,node.name+" · #"+node.id]);
  const fieldsFor=id=>[...logicFields].filter(field=>field!=="text"||/^Text/.test(nodes().find(node=>node.id===id)?.kind??""));
@@ -42,7 +42,7 @@ export function createLogicPanel({tr,action,getNodes,getAnimations,getProcedures
   const list=structuredClone(getProcedures());
   change(list,list.find(proc=>proc.id===current));
   if(!validateLogic(list,getNodes(),getAnimations())){
-   status.textContent=tr("Check the procedure parameters and references.");return;
+   render();status.textContent=tr("Check the procedure parameters and references.");return;
   }
   commit(list);status.textContent="";render();
  }
@@ -56,7 +56,7 @@ export function createLogicPanel({tr,action,getNodes,getAnimations,getProcedures
   return copy;
  }
  const defaultEvent=type=>type==="start"?{type}:type==="animationCompleted"?{type,animation:getAnimations()[0]?.id}:
-  {type,target:nodes().find(node=>logicEvents(node).includes(type))?.id,...(type==="propertyChanged"?{field:"visible"}:{})};
+  {type,target:nodes().find(node=>node.id===objectFilter&&logicEvents(node).includes(type))?.id??nodes().find(node=>logicEvents(node).includes(type))?.id,...(type==="propertyChanged"?{field:"visible"}:{})};
  function makeBlock(type){
   const id=uuid(),target=nodes()[0]?.id,animation=getAnimations()[0]?.id;
   const block={id,type};
@@ -159,16 +159,29 @@ export function createLogicPanel({tr,action,getNodes,getAnimations,getProcedures
  }
  const laneFn=lane;
  function render(){
-  const list=getProcedures().filter(proc=>owner===undefined||proc.owner===owner);
+  const list=getProcedures().filter(proc=>(owner===undefined||proc.owner===owner)&&
+   (objectFilter===undefined||proc.event.target===objectFilter));
   const proc=list.find(proc=>proc.id===current)??list[0];
   current=proc?.id;
   library.replaceChildren();catalog.replaceChildren();board.replaceChildren();
+  pick(library,"Filter by event object",[["",tr("All objects")],...options()],objectFilter,value=>{
+   objectFilter=value?Number(value):undefined;current=undefined;render();
+  });
   pick(library,"Procedure",[["",tr("Select procedure")],...list.map(proc=>[proc.id,proc.name])],current,value=>{current=value;render();});
   library.append(action("New procedure","Plus",()=>{
    const id=uuid();
-   current=id;update(list=>list.push({id,name:tr("New procedure"),...(owner===undefined?{}:{owner}),event:{type:"start"},blocks:[]}));
+   current=id;update(list=>list.push({id,name:tr("New procedure"),...(owner===undefined?{}:{owner}),event:objectFilter===undefined?{type:"start"}:{type:"mouseEnter",target:objectFilter},blocks:[]}));
   }));
-  if(!proc)return;
+  if(!proc){
+   const empty=document.createElement("p");empty.textContent=tr("Create a procedure to connect an event to blocks.");board.append(empty);return;
+  }
+  const procedures=document.createElement("nav");procedures.className="ui-logic-procedures";
+  for(const item of list){
+   const jump=action(item.name,"Code",()=>{current=item.id;render();});
+   jump.setAttribute("aria-pressed",String(item.id===current));jump.title=tr(item.event.type);
+   procedures.append(jump);
+  }
+  board.append(procedures);
   input(library,"Name",proc.name,name=>update((_,proc)=>{proc.name=name.trim();}));
   library.append(action("Delete procedure","Trash",()=>update(list=>{
    list.splice(list.findIndex(item=>item.id===current),1);
@@ -217,5 +230,5 @@ export function createLogicPanel({tr,action,getNodes,getAnimations,getProcedures
   source.append(heading,text);board.append(source);
  }
  body.append(catalog,board);dialog.append(title,library,status,body);
- return {dialog,render,select(script){owner=script;current=undefined;status.textContent="";render();}};
+ return {dialog,render,select(script,object){owner=script;objectFilter=object;current=undefined;status.textContent="";render();}};
 }

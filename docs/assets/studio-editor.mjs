@@ -1,9 +1,10 @@
+import {copyLinkedEditorData} from "./studio-editor-linked-copy.mjs?v=1";
 import {createLuauSource} from "./studio-editor-source.mjs?v=1";
 import {interactiveDemo} from "./studio-editor-interactive-demo.mjs?v=1";
-import {createLogicPanel} from "./studio-editor-logic-panel.mjs?v=1";
+import {createLogicPanel} from "./studio-editor-logic-panel.mjs?v=2";
 import {createInteractivePreview} from "./studio-editor-interactive.mjs?v=1";
 import {reconcileLogic,validateLogic} from "./studio-editor-logic.mjs?v=1";
-import {createTimeline} from "./studio-editor-timeline.mjs?v=2";
+import {createTimeline} from "./studio-editor-timeline.mjs?v=3";
 import {normalizeAnimations,sampleAnimation} from "./studio-editor-animation.mjs?v=2";
 import {editorWorkspaceActivity,recordEditorActivity} from "./editor-activity.mjs?v=1";
 import {openLayoutSettings} from "./studio-editor-layout-settings.mjs?v=5";
@@ -18,9 +19,9 @@ import {createSequenceEditor,reverseSequence} from "./studio-editor-sequence.mjs
 import {builtinTemplates} from "./studio-editor-templates.mjs?v=18";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
-import {projectLimit,fileLimit,paletteLimit,normalizePalette,projectLuau,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=21";
-import {tr as translate} from "./locales.mjs?v=2.4.77";
-import {scrollEnums,scrollImages,navigationLinks,remapNavigation,automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,isScript,scriptSourceLimit,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=23";
+import {projectLimit,fileLimit,paletteLimit,normalizePalette,projectLuau,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=22";
+import {tr as translate} from "./locales.mjs?v=2.4.78";
+import {scrollEnums,scrollImages,navigationLinks,remapNavigation,automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,isScript,scriptSourceLimit,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=24";
 
 const $=selector=>document.querySelector(selector);
 const editorLocale=location.pathname.startsWith("/ru/")?"ru":location.pathname.startsWith("/uk/")?"uk":"en";
@@ -198,7 +199,7 @@ if(!projects.length){
 }
 let nodes=projects[current].nodes,active=nodes[0]?.id??null,drag=null;
 const selection=new Set(),hiddenInEditor=new Set(),lockedInEditor=new Set();
-let branchClipboard=[];
+let branchClipboard=[],branchClipboardLinks,branchClipboardProject;
 let selectionAnchor=null;
 const selected=()=>nodes.find(node=>node.id===active);
 const dimensions=()=>viewport.value==="custom"?[customWidth.valueAsNumber,customHeight.valueAsNumber].map((value,index)=>
@@ -270,6 +271,8 @@ function restoreHistory(from,to){
  previous=from.pop();
  const snapshot=JSON.parse(previous);nodes=snapshot.nodes;projects[current].animations=snapshot.animations;projects[current].procedures=snapshot.procedures;selection.clear();
  animationEditor.stop();animationEditor.refresh();
+ if(editedScript()){draftSource=editedScript().props.Source;if(scriptDialog.open)showSourceTab(scriptTab);}
+ if(logicPanel.dialog.open)logicPanel.render();
  if(!selected())active=nodes[0]?.id??null;
  sync();persist();updateHistoryButtons();
 }
@@ -532,10 +535,18 @@ function renameObject(){
   node.name=next;sync();save();
  });
 }
+function linkedEditorData(){return {animations:animationClips(),procedures:logicProcedures()};}
+function applyLinkedCopy(result,source,sameProject){
+ const links=copyLinkedEditorData({source,ids:result.ids,destination:linkedEditorData(),nodes:result.nodes,sameProject});
+ if(!links){projectStatus.textContent=tr("The copy exceeds animation or procedure limits.");return false;}
+ nodes=result.nodes;
+ projects[current].animations=links.animations;projects[current].procedures=links.procedures;
+ return links;
+}
 function duplicateObject(){
  const result=duplicateBranch(nodes,active);
  if(!result){treeFeedback.textContent=usageMessage(capacityError(nodes,branchNodes(nodes,active))??["Cannot insert branch here"]);return;}
- nodes=result.nodes;
+ if(!applyLinkedCopy(result,linkedEditorData(),true))return;
  search.value="";
  select(result.id);
  tree.querySelector(`[data-node="${active}"]`)?.focus();
@@ -866,9 +877,9 @@ const logicPanel=createLogicPanel({tr,action,getNodes:()=>nodes,getAnimations:an
  commit(procedures){projects[current].procedures=procedures;save();renderOutput();}
 });
 workbench.append(logicPanel.dialog);
-function openLogicEditor(owner){
+function openLogicEditor(owner,object){
  if(logicPanel.dialog.open)logicPanel.dialog.close();
- logicPanel.select(owner);
+ logicPanel.select(owner,object);
  showPanel(logicPanel.dialog,"visual-logic");
 }
 function startInteractivePreview(){
@@ -2947,19 +2958,23 @@ function copyBranches(){
   if(!candidates.has(node.id))return false;
   for(let id=node.parent;id!==null;id=byId.get(id)?.parent??null)if(candidates.has(id))return false;
   return true;
- }).map(node=>branchNodes(nodes,node.id).map(item=>({...item})));
+ }).map(node=>structuredClone(branchNodes(nodes,node.id)));
+ branchClipboardLinks=structuredClone(linkedEditorData());branchClipboardProject=projects[current];
 }
 function pasteBranches(){
  if(!branchClipboard.length)return;
  const node=selected();
- let next=nodes,last;
+ let next=nodes,last;const ids=new Map();
  for(const branch of branchClipboard){
   const root=branch[0],parent=node&&canParent(root.kind,node.kind)?node.id:node?.parent??null;
   const added=insertBranch(next,branch,parent);
   if(!added){projectStatus.textContent=usageMessage(capacityError(next,branch)??["Cannot insert branch here"]);return;}
-  next=added.nodes;last=added.id;
+  next=added.nodes;last=added.id;for(const [oldId,newId] of added.ids)ids.set(oldId,newId);
  }
- nodes=next;select(last);save();
+ const links=applyLinkedCopy({nodes:next,ids},branchClipboardLinks,branchClipboardProject===projects[current]);
+ if(!links)return;
+ select(last);save();
+ if(links.omitted)projectStatus.textContent=tr("Some copied procedures reference objects outside this project.");
 }
 const contextMenu=document.createElement("div");
 let contextMenuReturnFocus;
@@ -2978,6 +2993,7 @@ function openTreeMenu(id,x,y,canvas=false){
  const commands=[
   ["Insert object","Plus",()=>openInsert(id)],["Rename object","Edit",renameObject],["Copy branch","Copy",copyBranches],
   ["Paste branch","Package",pasteBranches],["Duplicate branch","Copy",duplicateObject],
+  ...(!isComponent(selected()?.kind)?[["Object events","Code",()=>openLogicEditor(undefined,id)]]:[]),
   [hiddenInEditor.has(id)?"Show in editor":"Hide in editor","Eye",()=>togglePreviewFlag(hiddenInEditor)],
   [lockedInEditor.has(id)?"Unlock in editor":"Lock in editor","Lock",()=>togglePreviewFlag(lockedInEditor)],
   ["Delete selected element","Trash",deleteObject]

@@ -3,7 +3,7 @@
  const message=screen.querySelector("[data-editor-init-message]");
  const retry=screen.querySelector("button");
  retry.onclick=()=>location.reload();
- import("./studio-editor.mjs?v=70").then(()=>{
+ import("./studio-editor.mjs?v=71").then(()=>{
   screen.hidden=true;
   screen.closest("main").removeAttribute("data-editor-initializing");
  }).catch(()=>{

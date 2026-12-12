@@ -141,7 +141,7 @@ export function duplicateBranch(nodes,id){
  do{label=root.name.slice(0,72)+" ("+(suffix++)+")";}while(names.has(label));
  const copies=branch.map(node=>({...node,id:ids.get(node.id),parent:ids.get(node.parent)??node.parent,
   ...(node.id===id?{name:label,...(!isComponent(node.kind)?{x:clamp("x",node.x+16),y:clamp("y",node.y+16)}:{})}:{})}));
- return {nodes:[...nodes,...copies.map(node=>remapNavigation(node,target=>ids.get(target)??target))],id:ids.get(id)};
+ return {nodes:[...nodes,...copies.map(node=>remapNavigation(node,target=>ids.get(target)??target))],id:ids.get(id),ids};
 }
 
 const numeric=(value,min,max,type="float")=>({type,default:value,min,max});

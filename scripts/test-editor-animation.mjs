@@ -123,3 +123,40 @@ test("interactive demo opens and closes its menu while leaving original nodes in
   assert.equal(demo.nodes.find(node=>node.id===2).visible,false);
  }finally{Object.assign(globalThis,original);}
 });
+
+test("Explorer copy remaps clip, event, owner and nested procedure references",async()=>{
+ const {copyLinkedEditorData}=await import("../docs/assets/studio-editor-linked-copy.mjs");
+ const {makeComponent,duplicateBranch}=await import("../docs/assets/studio-editor-core.mjs");
+ const {insertBranch,branchNodes}=await import("../docs/assets/studio-editor-projects.mjs");
+ const root=makeNode(10,"TextButton",null),child=makeNode(11,"Frame",10);
+ const script=makeComponent(12,"LocalScript",10);
+ const nodes=[root,child,script];
+ const id="d1111111-1111-4111-8111-111111111111";
+ const source={animations:[{id,name:"Open",group:"",duration:250,tracks:[{target:11,property:"Rotation",keys:[{time:0,values:[15]}]}]}],
+  procedures:[{id:"open",name:"Open",owner:12,event:{type:"activated",target:10},blocks:[
+   {id:"if",type:"if",test:{kind:"property",target:11,field:"visible"},then:[{id:"play",type:"play",animation:id}]}
+  ]}]};
+ const copy=duplicateBranch(nodes,10);
+ const linked=copyLinkedEditorData({source,ids:copy.ids,destination:source,nodes:copy.nodes,sameProject:true});
+ assert.equal(linked.animations[1].tracks[0].target,copy.ids.get(11));
+ assert.equal(linked.procedures[1].event.target,copy.ids.get(10));
+ assert.equal(linked.procedures[1].owner,copy.ids.get(12));
+ assert.equal(linked.procedures[1].blocks[0].test.target,copy.ids.get(11));
+ assert.equal(linked.procedures[1].blocks[0].then[0].animation,linked.animations[1].id);
+ assert.notEqual(linked.procedures[1].blocks[0].id,source.procedures[0].blocks[0].id);
+ const foreign=insertBranch([makeNode(11,"Frame",null)],branchNodes(nodes,12),null);
+ const copied=copyLinkedEditorData({source,ids:foreign.ids,destination:{animations:[],procedures:[]},nodes:foreign.nodes,sameProject:false});
+ assert.deepEqual(copied.procedures,[]);assert.equal(copied.omitted,1);
+});
+
+test("Luau tokenizer preserves source and indents structural openers",async()=>{
+ const {tokenizeLuau,luauIndent}=await import("../docs/assets/studio-editor-source.mjs");
+ const source='--[=[note\n]=]\nlocal label = "if"\nlocal count = 0x10';
+ const tokens=tokenizeLuau(source);
+ assert.equal(tokens.map(token=>token.value).join(""),source);
+ assert.ok(tokens.some(token=>token.kind==="comment"&&token.value.includes("note")));
+ assert.ok(tokens.some(token=>token.kind==="string"&&token.value==='"if"'));
+ assert.ok(tokens.some(token=>token.kind==="number"&&token.value==="0x10"));
+ assert.equal(luauIndent("  if ready then"),"      ");
+ assert.equal(luauIndent("  print('then') -- do"),"  ");
+});

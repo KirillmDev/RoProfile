@@ -1,4 +1,4 @@
-import {bounds,componentSchemas,isText,isImage,isComponent} from "./studio-editor-core.mjs?v=23";
+import {bounds,componentSchemas,isText,isImage,isComponent} from "./studio-editor-core.mjs?v=24";
 
 export const animationProperties={
  Position:["xScale","x","yScale","y"],

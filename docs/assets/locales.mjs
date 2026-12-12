@@ -2318,3 +2318,21 @@ Object.assign(dictionaries.uk,{
 });
 Object.assign(dictionaries.ru,{"Search blocks…":"Поиск блоков…","Copy block":"Копировать блок","Paste block":"Вставить блок","Generated Luau":"Сгенерированный Luau"});
 Object.assign(dictionaries.uk,{"Search blocks…":"Пошук блоків…","Copy block":"Копіювати блок","Paste block":"Вставити блок","Generated Luau":"Згенерований Luau"});
+Object.assign(dictionaries.ru,{
+ "Find in source":"Найти в исходнике","Previous match":"Предыдущее совпадение","Next match":"Следующее совпадение",
+ "No matches found.":"Совпадений нет.","Line":"Строка","Tracks":"Дорожки",
+ "Filter by event object":"Фильтр по объекту события","All objects":"Все объекты","Object events":"События объекта",
+ "Create a procedure to connect an event to blocks.":"Создайте процедуру, чтобы связать событие с блоками.",
+ "Keyframes must stay within the timeline and cannot overlap on a track.":"Кадры должны оставаться в пределах шкалы и не совпадать по времени на одной дорожке.",
+ "The copy exceeds animation or procedure limits.":"Копирование превышает лимит анимаций или процедур.",
+ "Some copied procedures reference objects outside this project.":"Некоторые процедуры ссылаются на объекты за пределами этого проекта."
+});
+Object.assign(dictionaries.uk,{
+ "Find in source":"Знайти у вихідному коді","Previous match":"Попередній збіг","Next match":"Наступний збіг",
+ "No matches found.":"Збігів немає.","Line":"Рядок","Tracks":"Доріжки",
+ "Filter by event object":"Фільтр за об’єктом події","All objects":"Усі об’єкти","Object events":"Події об’єкта",
+ "Create a procedure to connect an event to blocks.":"Створіть процедуру, щоб пов’язати подію з блоками.",
+ "Keyframes must stay within the timeline and cannot overlap on a track.":"Кадри мають залишатися в межах шкали та не збігатися за часом на одній доріжці.",
+ "The copy exceeds animation or procedure limits.":"Копіювання перевищує ліміт анімацій або процедур.",
+ "Some copied procedures reference objects outside this project.":"Деякі процедури посилаються на об’єкти поза цим проєктом."
+});

@@ -35,6 +35,7 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
  let selectedId="",selectedKey=null,cursor=0,frame=0,last=null;
  const selectedFrames=new Set();
  let clipboard=[],draggedFrame=null;
+ let playback=null;
  const frameId=(track,time)=>track.target+":"+track.property+":"+time;
  const keyframes=()=>selectedClip()?.tracks.flatMap(track=>track.keys.map(key=>({track,key})))??[];
  function copyFrames(){
@@ -71,8 +72,8 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
   const next=structuredClone(getClips());
   patch(next,next.find(item=>item.id===selectedId));
   const valid=normalizeAnimations(next,getNodes());
-  if(!valid){feedback.textContent=tr("Check animation values and limits.");return;}
-  feedback.textContent="";commit(valid);refresh();seek(cursor,false);
+  if(!valid){feedback.textContent=tr("Check animation values and limits.");return false;}
+  feedback.textContent="";playback=null;pause();commit(valid);refresh();seek(cursor,false);return true;
  };
  function seek(value,show=true){
   const clip=selectedClip();
@@ -82,22 +83,26 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
   if(show&&clip)preview(clip,cursor);
  }
  function pause(){cancelAnimationFrame(frame);frame=0;last=null;}
- function stop(){pause();seek(0,false);preview(null,0);}
+ function scrubTo(value){pause();playback=null;seek(value);}
+ function stop(){pause();playback=null;seek(0,false);preview(null,0);}
  function play(){
   const clip=selectedClip();if(!clip||frame)return;
   const backwards=reverse.checked;
-  if(backwards?cursor<=0:cursor>=clip.duration)seek(backwards?clip.duration:0);
-  let position=backwards?clip.duration-cursor:cursor;
+  if(playback?.id!==clip.id||playback.reverse!==backwards){
+   if(backwards?cursor<=0:cursor>=clip.duration)seek(backwards?clip.duration:0,false);
+   playback={id:clip.id,reverse:backwards,position:cursor===0&&backwards?0:backwards?clip.duration-cursor:cursor};
+  }
+  feedback.textContent="";
   function tick(now){
    const current=selectedClip();
    if(!dialog.open||current?.id!==clip.id){stop();return;}
-   if(last!==null)position+=(now-last)*Number(speed.value);
+   if(last!==null)playback.position+=(now-last)*Number(speed.value);
    last=now;
-   const pose=animationClock(current,position,backwards);
-   if(position>=(current.timing?.delay??0))seek(pose.time);
+   const pose=animationClock(current,playback.position,backwards);
+   if(playback.position>=(current.timing?.delay??0))seek(pose.time);
    if(pose.done){
-    if(!loop.checked){pause();feedback.textContent=tr("Animation completed.");return;}
-    position=0;
+    if(!loop.checked){pause();playback=null;feedback.textContent=tr("Animation completed.");return;}
+    playback.position=0;
    }
    frame=requestAnimationFrame(tick);
   }
@@ -123,9 +128,17 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
   target.replaceChildren(...getNodes().filter(node=>animationOptions(node).length).map(node=>new Option(node.name+" · #"+node.id,node.id)));
   if([...target.options].some(option=>option.value===oldTarget))target.value=oldTarget;
   refreshProperties();seek(cursor,false);
-  const ruler=document.createElement("div");ruler.className="ui-timeline-ruler";
+  const ruler=document.createElement("div");ruler.className="ui-timeline-ruler ui-timeline-track";
+  const rulerLabel=document.createElement("strong");rulerLabel.textContent=tr("Tracks");
+  const ticks=document.createElement("div");ticks.className="ui-timeline-ticks";
+  ruler.append(rulerLabel,ticks);
   ruler.style.minWidth=(380*Number(zoom.value))+"px";
-  for(let i=0;i<=4;i++){const tick=document.createElement("span");tick.textContent=(clip.duration*i/4000).toLocaleString()+" s";ruler.append(tick);}
+  for(let i=0;i<=4;i++){const tick=document.createElement("span");tick.textContent=(clip.duration*i/4000).toLocaleString()+" s";ticks.append(tick);}
+  ticks.addEventListener("pointerdown",event=>{
+   if(event.button!==0)return;
+   const {left,width}=ticks.getBoundingClientRect();
+   scrubTo((event.clientX-left)/width*clip.duration);
+  });
   timeline.append(ruler);
   for(const track of clip.tracks){
    const node=getNodes().find(item=>item.id===track.target);
@@ -146,16 +159,30 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
     const time=Math.max(0,Math.min(clip.duration,Math.round((event.clientX-left)/width*clip.duration/unit)*unit));
     const oldTime=draggedFrame.time;
     draggedFrame=null;
-    if(time===oldTime||track.keys.some(key=>key.time===time))return;
-    update((_,current)=>{
-     const keys=current.tracks.find(item=>item.target===track.target&&item.property===track.property).keys;
-     keys.find(key=>key.time===oldTime).time=time;
-     keys.sort((a,b)=>a.time-b.time);
-    });
-    selectedFrames.delete(frameId(track,oldTime));
-    selectedFrames.add(frameId(track,time));
+    if(time===oldTime)return;
+    const anchor=frameId(track,oldTime);
+    const moving=selectedFrames.has(anchor)?selectedFrames:new Set([anchor]);
+    const delta=time-oldTime;
+    const moved=new Set();
+    for(const item of clip.tracks){
+     const occupied=new Set(item.keys.filter(key=>!moving.has(frameId(item,key.time))).map(key=>key.time));
+     for(const key of item.keys)if(moving.has(frameId(item,key.time))){
+      const next=key.time+delta;
+      if(next<0||next>clip.duration||occupied.has(next)){
+       feedback.textContent=tr("Keyframes must stay within the timeline and cannot overlap on a track.");return;
+      }
+      moved.add(frameId(item,next));
+     }
+    }
+    if(!update((_,current)=>{
+     for(const item of current.tracks){
+      for(const key of item.keys)if(moving.has(frameId(item,key.time)))key.time+=delta;
+      item.keys.sort((a,b)=>a.time-b.time);
+     }
+    }))return;
+    selectedFrames.clear();moved.forEach(id=>selectedFrames.add(id));
     selectedKey={target:track.target,property:track.property,time};
-    seek(time);refresh();
+    scrubTo(time);refresh();
    };
    for(const key of track.keys){
     const button=document.createElement("button");button.type="button";button.textContent="◆";
@@ -170,7 +197,7 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
      if((event.ctrlKey||event.metaKey)&&wasSelected)selectedFrames.delete(id);
      else selectedFrames.add(id);
      selectedKey=selectedFrames.has(id)?{target:track.target,property:track.property,time:key.time}:null;
-     pause();seek(key.time);refresh();
+     scrubTo(key.time);refresh();
      timeline.querySelector('[data-key="'+id+'"]')?.focus({preventScroll:true});
     };
     button.dataset.key=id;button.draggable=true;
@@ -215,7 +242,7 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
  }
  function choose(id){stop();selectedId=id;selectedKey=null;selectedFrames.clear();refresh();}
  search.oninput=refresh;zoom.onchange=refresh;clips.onchange=()=>choose(clips.value);target.onchange=refreshProperties;
- time.onchange=()=>{pause();seek(time.value);};scrub.oninput=()=>{pause();seek(scrub.value);};
+ time.onchange=()=>scrubTo(time.value);scrub.oninput=()=>scrubTo(scrub.value);
  name.onchange=()=>update((_,clip)=>{clip.name=name.value.trim();});
  folder.onchange=()=>update((_,clip)=>{clip.group=folder.value.trim();});
  duration.onchange=()=>update((_,clip)=>{clip.duration=duration.valueAsNumber;});
@@ -230,7 +257,7 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
   const id=crypto.randomUUID();update((list,clip)=>list.push({...structuredClone(clip),id}));
   if(getClips().some(item=>item.id===id))choose(id);
  }),action("Delete animation","Trash",()=>{const id=selectedId;choose("");update(list=>list.splice(list.findIndex(item=>item.id===id),1));}));
- transport.append(action("Start of animation","ArrowLeft",()=>{pause();seek(0);}),action("End of animation","ArrowRight",()=>{pause();seek(selectedClip().duration);}),action("Play","EditorMove",play),action("Pause","Minus",pause),action("Stop","Close",stop),timeLabel,speedLabel,loopLabel,reverseLabel,zoomLabel);
+ transport.append(action("Start of animation","ArrowLeft",()=>scrubTo(0)),action("End of animation","ArrowRight",()=>scrubTo(selectedClip().duration)),action("Play","EditorMove",play),action("Pause","Minus",pause),action("Stop","Close",stop),timeLabel,speedLabel,loopLabel,reverseLabel,zoomLabel);
  trackControls.append(targetLabel,propertyLabel,snapLabel,action("Copy keyframes","Copy",copyFrames),action("Paste keyframes","Plus",pasteFrames),action("Delete selected keyframes","Trash",deleteFrames),action("Record keyframe","Plus",()=>{
   const clip=selectedClip(),node=getNodes().find(item=>item.id===Number(target.value)),key=property.value;
   const fields=animationFields(node,key);if(!fields)return;

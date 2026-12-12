@@ -1,4 +1,4 @@
-import {makeNode} from "./studio-editor-core.mjs?v=23";
+import {makeNode} from "./studio-editor-core.mjs?v=24";
 
 export function interactiveDemo(tr=key=>key){
  const nodes=[

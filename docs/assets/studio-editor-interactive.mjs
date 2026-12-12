@@ -1,4 +1,4 @@
-import {bounds} from "./studio-editor-core.mjs?v=23";
+import {bounds} from "./studio-editor-core.mjs?v=24";
 import {runLogic} from "./studio-editor-logic.mjs?v=1";
 import {animationClock,animationFields,sampleAnimation} from "./studio-editor-animation.mjs?v=2";
 

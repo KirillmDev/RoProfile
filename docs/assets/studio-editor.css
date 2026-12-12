@@ -1179,3 +1179,15 @@ body.roprofile-workspace-open{overflow:hidden;overscroll-behavior:none}
 [data-theme=light] .ui-luau-code [data-token=keyword]{color:#6732ae}
 [data-theme=light] .ui-luau-code [data-token=string]{color:#137450}
 [data-theme=light] .ui-luau-code [data-token=number]{color:#9a530a}
+.ui-luau-pane .ui-luau-input{min-height:0;resize:none}
+.ui-timeline-track{grid-template-columns:minmax(116px,1fr) minmax(0,3fr)}
+.ui-timeline-ruler{display:grid;padding:4px 0;position:sticky;top:0;background:var(--panel);z-index:2}
+.ui-timeline-ticks{display:flex;justify-content:space-between;margin-inline:13px;cursor:crosshair}
+.ui-logic-procedures{display:flex;gap:6px;overflow:auto;margin-block-end:10px}
+.ui-logic-procedures [aria-pressed=true]{border-color:var(--accent);background:var(--editor-selected)}
+.ui-logic-block+ .ui-logic-block,.ui-logic-event+.ui-logic-lane{position:relative}
+.ui-logic-block+ .ui-logic-block::before,.ui-logic-event+.ui-logic-lane::before{
+ content:"";position:absolute;top:-9px;left:20px;height:9px;border-inline-start:2px solid var(--accent);pointer-events:none
+}
+.ui-logic-block header:focus-within{outline:1px solid var(--accent);outline-offset:2px}
+.ui-logic-block header:has(button:hover){cursor:default}

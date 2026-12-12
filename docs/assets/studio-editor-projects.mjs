@@ -1,9 +1,9 @@
 import {logicLuau} from "./studio-editor-logic-luau.mjs?v=1";
 import {validateLogic} from "./studio-editor-logic.mjs?v=1";
 import {animationLuau,interactiveAnimationLuau,normalizeAnimations} from "./studio-editor-animation.mjs?v=2";
-import {remapNavigation,paddedSize,restoreScreenGui,isScript,bounds,clamp,capacityError,fileLimit,makeNode,restoreNodes,removeNode,exportLayout,logicalNodeSize,isComponent,canParent,kinds} from "./studio-editor-core.mjs?v=23";
+import {remapNavigation,paddedSize,restoreScreenGui,isScript,bounds,clamp,capacityError,fileLimit,makeNode,restoreNodes,removeNode,exportLayout,logicalNodeSize,isComponent,canParent,kinds} from "./studio-editor-core.mjs?v=24";
 
-export {projectLimit,fileLimit} from "./studio-editor-core.mjs?v=23";
+export {projectLimit,fileLimit} from "./studio-editor-core.mjs?v=24";
 const format="roprofile.ui-editor";
 const version=12;
 const addedInV8=new Set(["paddingLeftScale","paddingRightScale","paddingTopScale","paddingBottomScale","flexEnabled","flexMode","flexGrow","flexShrink","flexAlignment"]);
@@ -67,7 +67,7 @@ export function insertBranch(nodes,branch,parent){
   const id=next++;ids.set(node.id,id);
   return {...node,id,parent:node.parent===null?parent:ids.get(node.parent)};
  });
- return {nodes:[...nodes,...copies.map(node=>remapNavigation(node,id=>ids.get(id)))],id:copies[0].id};
+ return {nodes:[...nodes,...copies.map(node=>remapNavigation(node,id=>ids.get(id)))],id:copies[0].id,ids};
 }
 export function dropBranch(nodes,id,target,placement,reposition){
  const selected=new Set(Array.isArray(id)?id:[id]),byId=new Map(nodes.map(node=>[node.id,node]));

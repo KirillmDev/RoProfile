@@ -229,3 +229,9 @@ The standalone Visual Logic validator and interpreter cover class-aware events, 
 ### Sprint 2
 
 RPUI 12 persists visual procedures and animation timing. Open Visual Logic Editor from View or a LocalScript's editor. File → Interactive Logic Demo creates a local example. Canvas Preview uses a disposable state projection, and generated RBXMX uses ObjectValue bindings plus metadata so visual references can be remapped on import. The added Chromium audit covers demo activation and the RBXMX browser-parser round trip. Native Studio validation remains open. Visual Logic source highlighting and window polish, are tracked in the checklist.
+
+### Sprint 3
+
+Script Editor separates editable Luau from generated Luau. The editable buffer saves on blur or mode changes, and token highlighting, line numbers, find controls and indentation are available in the source surface. The Timeline has a scrubbable ruler, grouped keyframe dragging, and playback phase preservation on pause. Explorer Object events scopes Visual Logic to one object. Branch duplicate and clipboard paste remap linked tracks and procedures, preserving manual source. Clipboard copies to another project omit procedures that require external objects.
+
+Draft PR #70 provides a GitHub Actions artifact named RoProfile-UI-Editor-3-draft. Extract it and serve its docs directory on loopback using the enclosed README. Native Studio validation and large-project performance acceptance remain open.
