@@ -1191,3 +1191,60 @@ body.roprofile-workspace-open{overflow:hidden;overscroll-behavior:none}
 }
 .ui-logic-block header:focus-within{outline:1px solid var(--accent);outline-offset:2px}
 .ui-logic-block header:has(button:hover){cursor:default}
+
+/* Animation workspace */
+#ui-editor-workbench .ui-editor-timeline.is-docked[open]{
+ position:relative!important;inset:auto!important;margin:0;flex:none;width:100%!important;
+ height:min(var(--timeline-height,290px),55dvh)!important;max-width:none;max-height:none;
+ min-height:0;z-index:auto!important;overflow:auto;border-radius:var(--editor-corner);
+}
+.ui-timeline-dock-grip{display:none}
+.is-docked>.ui-timeline-dock-grip{display:block;position:sticky;top:0;height:6px;background:var(--panel-border);cursor:ns-resize;touch-action:none;z-index:4}
+#ui-editor-workbench .is-docked>.ui-editor-window-resize-frame{display:none}
+.ui-timeline-transport .button{min-width:30px;min-height:30px;padding:5px 7px}
+.ui-editor-timeline .ui-timeline-controls:not([hidden]){gap:6px;margin-block:6px}
+.ui-editor-timeline>details{color:var(--muted);font-size:.85em}
+.ui-timeline-track{grid-template-columns:148px minmax(0,1fr);gap:0}
+.ui-timeline-track-name{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:start}
+.ui-timeline-object{min-height:24px;padding-block:2px;font-weight:650}
+.ui-timeline-lane,.ui-timeline-ticks{margin-inline:12px}
+.ui-timeline-lane{
+ background-color:var(--control-bg);
+ background-image:linear-gradient(to right,var(--panel-border) 1px,transparent 1px);
+ background-size:25% 100%;
+}
+.ui-timeline-ticks{position:relative;padding-block:5px;border-bottom:1px solid var(--panel-border)}
+.ui-timeline-ticks::after{
+ content:"";position:absolute;inset-block:0;left:var(--playhead,0%);border-inline-start:1px solid var(--accent);pointer-events:none
+}
+.ui-timeline-lane button[data-key]{
+ top:0;display:grid;place-items:center;width:24px;height:100%;padding:0;
+ translate:-50% 0;transform:none!important;transition:background-color .12s,color .12s;
+}
+.ui-timeline-lane button[data-key]:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ui-timeline-graph{width:100%;height:215px;display:block;color:var(--muted)}
+.ui-timeline-graph text{fill:currentColor;font-size:12px}
+.ui-timeline-graph .graph-grid{stroke:var(--panel-border)}
+.ui-timeline-graph .graph-segment{fill:none;stroke:var(--accent);stroke-width:3;cursor:pointer}
+.ui-timeline-graph .graph-key{fill:var(--accent);stroke:var(--panel);stroke-width:2;cursor:pointer}
+.ui-timeline-graph .graph-key[aria-pressed=true]{stroke:var(--text)}
+.ui-property-keyframe:not([hidden]){min-width:24px;padding:0 4px;color:var(--muted);font-size:11px}
+.ui-property-keyframe.has-track:not([hidden]){color:var(--accent)}
+.ui-editor-fields label:has(.ui-property-keyframe:not([hidden])){grid-template-columns:minmax(0,1fr) minmax(0,var(--property-value-width,44%)) auto}
+
+.ui-logic-block{width:fit-content;min-width:min(230px,100%);max-width:100%;padding:5px 8px;border-radius:7px;background:color-mix(in srgb,var(--block-color,var(--accent)) 17%,var(--panel));border-inline-start-color:var(--block-color,var(--accent))}
+.ui-logic-block[data-category=animations]{--block-color:#6e77e6}
+.ui-logic-block[data-category=conditions]{--block-color:#c88c42}
+.ui-logic-block[data-category=variables]{--block-color:#46a877}
+.ui-logic-block[data-category=actions]{--block-color:#488dc0}
+.ui-logic-block header{gap:12px}
+.ui-logic-block-menu{position:relative}
+.ui-logic-block-menu summary{cursor:pointer;list-style:none;padding-inline:6px}
+.ui-logic-block-menu>div{position:absolute;z-index:8;inset-inline-end:0;display:grid;min-width:max-content;padding:4px;background:var(--panel);border:1px solid var(--panel-border);border-radius:6px}
+.ui-logic-block>.ui-logic-lane{border-inline-start:3px solid var(--block-color);border-block-end:3px solid var(--block-color);border-radius:0 0 0 7px;margin:5px 0}
+.ui-logic-lane .is-drop-target{outline:2px solid var(--accent);outline-offset:2px}
+.ui-logic-zoom{display:flex;justify-content:end;gap:4px}
+.ui-logic-zoom~.ui-logic-lane{zoom:var(--logic-scale,1)}
+.ui-timeline-tracks{position:relative}
+.ui-timeline-marquee{position:absolute;z-index:3;pointer-events:none;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
+.ui-logic-board{overflow:auto}

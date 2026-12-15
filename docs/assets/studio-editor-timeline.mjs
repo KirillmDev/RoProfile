@@ -1,6 +1,6 @@
-import {animationClock,animationFields,animationOptions,animationValues,easingDirections,easingStyles,normalizeAnimations} from "./studio-editor-animation.mjs?v=2";
+import {animationClock,animationFields,animationOptions,animationValues,animationEase,easingDirections,easingStyles,normalizeAnimations} from "./studio-editor-animation.mjs?v=3";
 
-export function createTimeline({tr,action,control,getClips,getNodes,commit,preview,undo,redo}){
+export function createTimeline({tr,action,control,getClips,getNodes,commit,preview,undo,redo,setDocked,selectObject}){
  const dialog=document.createElement("dialog");
  dialog.className="rp-color-dialog ui-editor-timeline";
  dialog.setAttribute("aria-label",tr("Animation Editor"));
@@ -26,16 +26,83 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
  Object.assign(snap,{min:1,max:1000,step:1,value:10});
  const [speedLabel,speed]=control("animation-speed","Playback speed","select",["0.5","1","2"]);speed.value="1";
  const [zoomLabel,zoom]=control("animation-zoom","Timeline zoom","select",["1","2","4"]);zoom.value="1";
+ const [channelLabel,channel]=control("animation-channel","Value channel","select");channel.onchange=refresh;
  const [loopLabel,loop]=control("animation-loop","Loop","checkbox");
  const [reverseLabel,reverse]=control("animation-reverse","Reverse","checkbox");
  const timeline=document.createElement("div");timeline.className="ui-timeline-tracks";
- const scrub=document.createElement("input");scrub.type="range";scrub.min=0;scrub.step=1;
- scrub.setAttribute("aria-label",tr("Playhead (ms)"));
+ const [autoLabel,auto]=control("animation-auto-key","Auto Key","checkbox");
+ auto.onchange=()=>scrubTo(cursor);
+ const dock=action("Dock / float Timeline","Layers",()=>setDocked(!dialog.classList.contains("is-docked")));
+ const settings=document.createElement("details"),settingsLabel=document.createElement("summary");
+ settingsLabel.textContent=tr("Animation settings");settings.append(settingsLabel,metadata);
+ const frameMenu=document.createElement("div");frameMenu.className="ui-editor-context";frameMenu.setAttribute("popover","auto");
  const feedback=document.createElement("p");feedback.setAttribute("role","status");
  let selectedId="",selectedKey=null,cursor=0,frame=0,last=null;
  const selectedFrames=new Set();
  let clipboard=[],draggedFrame=null;
- let playback=null;
+ let playback=null,graphMode=false;
+ const collapsedTargets=new Set();
+ const graphButton=action("Value Graph","Grid",()=>{
+  graphMode=!graphMode;graphButton.setAttribute("aria-pressed",String(graphMode));refresh();
+ });
+ const percent=(time,clip)=>time/clip.duration*100;
+ const timeAt=(event,lane,clip)=>{
+  const box=lane.getBoundingClientRect();
+  return Math.max(0,Math.min(clip.duration,(event.clientX-box.left)/box.width*clip.duration));
+ };
+ function moveToKey(step){
+  const times=[...new Set(keyframes().map(({key})=>key.time))].sort((a,b)=>a-b);
+  const next=step>0?times.find(time=>time>cursor):times.findLast(time=>time<cursor);
+  if(next!==undefined)scrubTo(next);
+ }
+ function renderGraph(clip){
+  const track=clip.tracks.find(t=>t.target===Number(target.value)&&t.property===property.value);
+  const fields=animationFields(getNodes().find(node=>node.id===Number(target.value)),property.value);
+  const previous=channel.value;
+  channel.replaceChildren(...(track?.keys[0]?.values??[]).flatMap((value,i)=>typeof value==="number"?[new Option(fields[i],i)]:[]));
+  if([...channel.options].some(option=>option.value===previous))channel.value=previous;
+  if(!channel.options.length||!track)return;
+  const index=Number(channel.value),keys=track.keys;
+  const svg=document.createElementNS("http://www.w3.org/2000/svg","svg");
+  svg.setAttribute("viewBox","0 0 720 210");
+  svg.classList.add("ui-timeline-graph");svg.style.minWidth=380*Number(zoom.value)+"px";
+  const values=keys.map(key=>key.values[index]);
+  const min=Math.min(...values),max=Math.max(...values);
+  const x=time=>72+percent(time,clip)*6.2,y=value=>max===min?99:172-(value-min)/(max-min)*142;
+  function shape(tag,attrs,label){
+   const el=document.createElementNS(svg.namespaceURI,tag);
+   for(const [key,value] of Object.entries(attrs))el.setAttribute(key,value);
+   el.textContent=label??"";svg.append(el);return el;
+  }
+  for(let i=0;i<=4;i++){
+   const instant=clip.duration*i/4,level=min+(max-min)*i/4;
+   shape("line",{x1:x(instant),x2:x(instant),y1:26,y2:172,class:"graph-grid"});
+   shape("text",{x:x(instant),y:195,"text-anchor":"middle"},(instant/1000).toLocaleString()+" s");
+   if(max!==min||i===0){
+    shape("line",{x1:72,x2:692,y1:y(level),y2:y(level),class:"graph-grid"});
+    shape("text",{x:3,y:y(level)+4},Number(level.toPrecision(4)).toLocaleString());
+   }
+  }
+  function pick(key){
+   selectObject(track.target);selectedFrames.clear();selectedFrames.add(frameId(track,key.time));
+   selectedKey={target:track.target,property:track.property,time:key.time};scrubTo(key.time);refresh();
+  }
+  for(let i=1;i<keys.length;i++){
+   const start=keys[i-1],end=keys[i];
+   const points=Array.from({length:33},(_,j)=>{
+    const t=j/32,alpha=animationEase(t,end.style,end.direction);
+    return x(start.time+(end.time-start.time)*t)+","+y(start.values[index]+(end.values[index]-start.values[index])*alpha);
+   }).join(" ");
+   const segment=shape("polyline",{points,class:"graph-segment",tabindex:0,"aria-label":end.time+" ms"});
+   segment.onclick=()=>pick(end);segment.onkeydown=event=>{if(event.key==="Enter")pick(end);};
+  }
+  for(const key of keys){
+   const point=shape("circle",{cx:x(key.time),cy:y(key.values[index]),r:6,tabindex:0,class:"graph-key","aria-pressed":String(selectedFrames.has(frameId(track,key.time)))});
+   point.onclick=()=>pick(key);point.onkeydown=event=>{if(event.key==="Enter")pick(key);};
+  }
+  timeline.append(svg);
+ }
+
  const frameId=(track,time)=>track.target+":"+track.property+":"+time;
  const keyframes=()=>selectedClip()?.tracks.flatMap(track=>track.keys.map(key=>({track,key})))??[];
  function copyFrames(){
@@ -73,13 +140,13 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
   patch(next,next.find(item=>item.id===selectedId));
   const valid=normalizeAnimations(next,getNodes());
   if(!valid){feedback.textContent=tr("Check animation values and limits.");return false;}
-  feedback.textContent="";playback=null;pause();commit(valid);refresh();seek(cursor,false);return true;
+  feedback.textContent="";playback=null;pause();commit(valid);refresh();seek(cursor,auto.checked);return true;
  };
  function seek(value,show=true){
   const clip=selectedClip();
   cursor=clip?Math.round(Math.max(0,Math.min(clip.duration,Number(value)||0))):0;
-  scrub.value=time.value=cursor;
-  timeline.style.setProperty("--playhead",clip?cursor/clip.duration*100+"%":"0%");
+  time.value=cursor;
+  timeline.style.setProperty("--playhead",clip?percent(cursor,clip)+"%":"0%");
   if(show&&clip)preview(clip,cursor);
  }
  function pause(){cancelAnimationFrame(frame);frame=0;last=null;}
@@ -119,11 +186,12 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
   clips.replaceChildren(new Option(tr("Select animation"),""),...all.filter(item=>item.id===selectedId||
    (item.name+" "+item.group).toLocaleLowerCase().includes(query)).map(item=>new Option(item.group?item.group+" / "+item.name:item.name,item.id)));
   clips.value=selectedId;
-  metadata.hidden=transport.hidden=trackControls.hidden=scrub.hidden=!clip;
+  metadata.hidden=transport.hidden=trackControls.hidden=settings.hidden=!clip;
+  channelLabel.hidden=!graphMode;
   timeline.replaceChildren();
   if(!clip)return;
   name.value=clip.name;folder.value=clip.group;duration.value=clip.duration;
-  delay.value=clip.timing?.delay??0;repeats.value=clip.timing?.repeats??0;yoyo.checked=clip.timing?.yoyo??false;time.max=scrub.max=clip.duration;
+  delay.value=clip.timing?.delay??0;repeats.value=clip.timing?.repeats??0;yoyo.checked=clip.timing?.yoyo??false;time.max=clip.duration;
   const oldTarget=target.value;
   target.replaceChildren(...getNodes().filter(node=>animationOptions(node).length).map(node=>new Option(node.name+" · #"+node.id,node.id)));
   if([...target.options].some(option=>option.value===oldTarget))target.value=oldTarget;
@@ -136,15 +204,25 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
   for(let i=0;i<=4;i++){const tick=document.createElement("span");tick.textContent=(clip.duration*i/4000).toLocaleString()+" s";ticks.append(tick);}
   ticks.addEventListener("pointerdown",event=>{
    if(event.button!==0)return;
-   const {left,width}=ticks.getBoundingClientRect();
-   scrubTo((event.clientX-left)/width*clip.duration);
+   scrubTo(timeAt(event,ticks,clip));
   });
   timeline.append(ruler);
-  for(const track of clip.tracks){
+  const seenTargets=new Set();
+  for(const track of graphMode?[]:clip.tracks){
    const node=getNodes().find(item=>item.id===track.target);
    if(!node)continue;
+   if(!seenTargets.has(node.id)){
+    seenTargets.add(node.id);
+    const heading=action(node.name,collapsedTargets.has(node.id)?"ChevronDown":"ChevronUp",()=>{
+     if(!collapsedTargets.delete(node.id))collapsedTargets.add(node.id);
+     selectObject(node.id);refresh();
+    });
+    heading.classList.add("ui-timeline-object");heading.setAttribute("aria-expanded",String(!collapsedTargets.has(node.id)));
+    timeline.append(heading);
+   }
+   if(collapsedTargets.has(node.id))continue;
    const row=document.createElement("div");row.className="ui-timeline-track";row.style.minWidth=(380*Number(zoom.value))+"px";
-   const label=document.createElement("strong");label.textContent=node.name+" · "+track.property;
+   const label=action(node.name+" · "+track.property,"Layers",()=>selectObject(track.target));label.classList.add("ui-timeline-track-name");
    const lane=document.createElement("div");lane.className="ui-timeline-lane";
    lane.ondragover=event=>{
     if(draggedFrame?.target===track.target&&draggedFrame.property===track.property){
@@ -154,9 +232,8 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
    lane.ondrop=event=>{
     if(draggedFrame?.target!==track.target||draggedFrame.property!==track.property)return;
     event.preventDefault();
-    const {left,width}=lane.getBoundingClientRect();
     const unit=Math.max(1,Math.min(1000,snap.valueAsNumber||1));
-    const time=Math.max(0,Math.min(clip.duration,Math.round((event.clientX-left)/width*clip.duration/unit)*unit));
+    const time=Math.max(0,Math.min(clip.duration,Math.round(timeAt(event,lane,clip)/unit)*unit));
     const oldTime=draggedFrame.time;
     draggedFrame=null;
     if(time===oldTime)return;
@@ -186,7 +263,7 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
    };
    for(const key of track.keys){
     const button=document.createElement("button");button.type="button";button.textContent="◆";
-    button.style.left=(key.time/clip.duration*100)+"%";
+    button.style.left=percent(key.time,clip)+"%";
     button.title=track.property+" · "+key.time+" ms";
     button.setAttribute("aria-label",button.title);
     const id=frameId(track,key.time);
@@ -197,8 +274,26 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
      if((event.ctrlKey||event.metaKey)&&wasSelected)selectedFrames.delete(id);
      else selectedFrames.add(id);
      selectedKey=selectedFrames.has(id)?{target:track.target,property:track.property,time:key.time}:null;
+     selectObject(track.target);target.value=track.target;refreshProperties();property.value=track.property;
      scrubTo(key.time);refresh();
      timeline.querySelector('[data-key="'+id+'"]')?.focus({preventScroll:true});
+    };
+    button.oncontextmenu=event=>{
+     event.preventDefault();event.stopPropagation();
+     if(!selectedFrames.has(id)){selectedFrames.clear();selectedFrames.add(id);}
+     selectedKey={target:track.target,property:track.property,time:key.time};
+     scrubTo(key.time);refresh();
+     frameMenu.replaceChildren(
+      action("Copy keyframes","Copy",()=>{frameMenu.hidePopover();copyFrames();}),
+      action("Paste keyframes","Plus",()=>{frameMenu.hidePopover();pasteFrames();}),
+      action("Duplicate keyframes","Copy",()=>{
+       frameMenu.hidePopover();copyFrames();seek(Math.min(clip.duration,cursor+(snap.valueAsNumber||1)),false);pasteFrames();
+      }),
+      action("Delete selected keyframes","Trash",()=>{frameMenu.hidePopover();deleteFrames();})
+     );
+     frameMenu.showPopover();
+     frameMenu.style.left=Math.max(0,Math.min(event.clientX,innerWidth-frameMenu.offsetWidth))+"px";
+     frameMenu.style.top=Math.max(0,Math.min(event.clientY,innerHeight-frameMenu.offsetHeight))+"px";
     };
     button.dataset.key=id;button.draggable=true;
     button.ondragstart=event=>{
@@ -211,6 +306,7 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
    }
    row.append(label,lane);timeline.append(row);
   }
+  if(graphMode)renderGraph(clip);
   if(!selectedKey)return;
   const track=clip.tracks.find(item=>item.target===selectedKey.target&&item.property===selectedKey.property);
   const key=track?.keys.find(item=>item.time===selectedKey.time);
@@ -240,9 +336,9 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
   editing.append(keyLabel,action("Save keyframe","Check",()=>edit()),action("Delete keyframe","Trash",()=>edit(true)));
   timeline.append(editing);
  }
- function choose(id){stop();selectedId=id;selectedKey=null;selectedFrames.clear();refresh();}
- search.oninput=refresh;zoom.onchange=refresh;clips.onchange=()=>choose(clips.value);target.onchange=refreshProperties;
- time.onchange=()=>scrubTo(time.value);scrub.oninput=()=>scrubTo(scrub.value);
+ function choose(id){stop();selectedId=id;selectedKey=null;selectedFrames.clear();refresh();if(id&&auto.checked)seek(0);else preview(null,0);}
+ search.oninput=refresh;zoom.onchange=refresh;clips.onchange=()=>choose(clips.value);target.onchange=()=>{refreshProperties();if(graphMode)refresh();};property.onchange=()=>{if(graphMode)refresh();};
+ time.onchange=()=>scrubTo(time.value);
  name.onchange=()=>update((_,clip)=>{clip.name=name.value.trim();});
  folder.onchange=()=>update((_,clip)=>{clip.group=folder.value.trim();});
  duration.onchange=()=>update((_,clip)=>{clip.duration=duration.valueAsNumber;});
@@ -271,7 +367,76 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
    track.keys.sort((a,b)=>a.time-b.time);
   });
  }));
- dialog.append(title,library,metadata,transport,scrub,trackControls,timeline,feedback);
+ transport.classList.add("ui-timeline-transport");
+ for(const button of transport.querySelectorAll("button")){
+  const label=button.textContent.trim();button.title=label;button.setAttribute("aria-label",label);
+  for(const part of [...button.childNodes])if(part.nodeType===Node.TEXT_NODE)part.remove();
+ }
+ transport.prepend(autoLabel);
+ for(const [label,icon,direction] of [["Previous keyframe","ArrowLeft",-1],["Next keyframe","ArrowRight",1]]){
+  const button=action(label,icon,()=>moveToKey(direction));button.title=tr(label);button.setAttribute("aria-label",tr(label));
+  for(const part of [...button.childNodes])if(part.nodeType===Node.TEXT_NODE)part.remove();
+  transport.prepend(button);
+ }
+ library.append(dock);trackControls.prepend(graphButton,channelLabel);channelLabel.hidden=true;
+
+ dialog.append(title,library,settings,transport,trackControls,timeline,feedback,frameMenu);
+ const marquee=document.createElement("div");marquee.className="ui-timeline-marquee";
+ let box;
+ timeline.addEventListener("pointerdown",event=>{
+  if(event.button!==0||!event.target.closest(".ui-timeline-lane")||event.target.closest("button"))return;
+  box={x:event.clientX,y:event.clientY,id:event.pointerId,extend:event.ctrlKey||event.metaKey||event.shiftKey};
+  timeline.setPointerCapture(event.pointerId);
+ });
+ function marqueeBounds(event){return [Math.min(box.x,event.clientX),Math.min(box.y,event.clientY),Math.max(box.x,event.clientX),Math.max(box.y,event.clientY)];}
+ timeline.addEventListener("pointermove",event=>{
+  if(box?.id!==event.pointerId)return;
+  const [x,y,right,bottom]=marqueeBounds(event);
+  if(right-x+bottom-y<4)return;
+  const origin=timeline.getBoundingClientRect();
+  Object.assign(marquee.style,{left:x-origin.left+timeline.scrollLeft+"px",top:y-origin.top+timeline.scrollTop+"px",width:right-x+"px",height:bottom-y+"px"});
+  if(!marquee.isConnected)timeline.append(marquee);
+ });
+ for(const type of ["pointerup","pointercancel","lostpointercapture"])timeline.addEventListener(type,event=>{
+  if(box?.id!==event.pointerId)return;
+  if(type==="pointerup"&&marquee.isConnected){
+   const [left,top,right,bottom]=marqueeBounds(event);
+   if(!box.extend)selectedFrames.clear();
+   for(const point of timeline.querySelectorAll("[data-key]")){
+    const rect=point.getBoundingClientRect(),x=(rect.left+rect.right)/2,y=(rect.top+rect.bottom)/2;
+    if(x>=left&&x<=right&&y>=top&&y<=bottom)selectedFrames.add(point.dataset.key);
+   }
+   refresh();
+  }
+  marquee.remove();box=null;
+ });
+
+ function recordEdits(edits){
+  if(!edits.length)return false;
+  return update((_,clip)=>{
+   const recordedTime=Math.min(clip.duration,Math.round(cursor/(snap.valueAsNumber||1))*(snap.valueAsNumber||1));
+   for(const {node,key,values} of edits){
+    let track=clip.tracks.find(item=>item.target===node.id&&item.property===key);
+    if(!track){
+     track={target:node.id,property:key,keys:recordedTime?[{time:0,values:animationValues(node,key)}]:[]};
+     clip.tracks.push(track);
+    }
+    const existing=track.keys.find(frame=>frame.time===recordedTime);
+    if(existing)existing.values=values;
+    else track.keys.push({time:recordedTime,values});
+    track.keys.sort((a,b)=>a.time-b.time);
+   }
+  });
+ }
+ function captureChanges(before,after){
+  const originals=new Map(getNodes().map(node=>[node.id,node]));
+  return recordEdits(after.flatMap((item,i)=>animationOptions(item).flatMap(key=>{
+   const values=animationValues(item,key);
+   const previous=animationValues(before[i],key);
+   return values.some((value,j)=>typeof value==="number"?Math.abs(value-previous[j])>1e-8:value!==previous[j])?[{node:originals.get(item.id),key,values}]:[];
+  })));
+ }
+
  dialog.addEventListener("keydown",event=>{
   if(event.target.closest("input,textarea,select,[contenteditable]"))return;
   const key=event.key.toLowerCase(),command=event.ctrlKey||event.metaKey;
@@ -280,5 +445,10 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
   if(handler){event.preventDefault();event.stopPropagation();handler();}
  });
  dialog.addEventListener("close",stop);
- return {dialog,refresh,stop};
+ return {dialog,refresh,stop,captureChanges,recordEdits,
+  get activeClip(){return dialog.open&&Boolean(selectedClip());},
+  get autoKey(){return dialog.open&&auto.checked&&Boolean(selectedClip())&&!frame;},
+  reveal(id){if(dialog.open&&[...target.options].some(option=>Number(option.value)===id)){target.value=id;refreshProperties();}},
+  hasTrack(id,key){return selectedClip()?.tracks.some(track=>track.target===id&&track.property===key);}
+ };
 }

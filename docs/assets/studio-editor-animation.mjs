@@ -11,7 +11,7 @@ export const animationProperties={
  GroupTransparency:["groupTransparency"],CanvasPosition:["canvasPositionX","canvasPositionY"]
 };
 const modifierProperties={UIScale:["Scale"],UIStroke:["Color","Thickness","Transparency"],UIGradient:["Rotation","Offset"]};
-export const easingStyles=["Linear","Quad","Cubic","Sine"];
+export const easingStyles=["Linear","Quad","Cubic","Quart","Quint","Sine","Circular","Exponential","Back","Bounce","Elastic"];
 export const easingDirections=["In","Out","InOut"];
 export function animationOptions(node){
  return isComponent(node?.kind)?modifierProperties[node.kind]??[]:Object.keys(animationProperties).filter(property=>animationFields(node,property));
@@ -79,12 +79,31 @@ function interpolate(a,b,t){
  if(typeof a==="number")return a+(b-a)*t;
  return "#"+[1,3,5].map(i=>{
   const start=parseInt(a.slice(i,i+2),16),end=parseInt(b.slice(i,i+2),16);
-  return Math.round(start+(end-start)*t).toString(16).padStart(2,"0");
+  return Math.max(0,Math.min(255,Math.round(start+(end-start)*t))).toString(16).padStart(2,"0");
  }).join("");
 }
 
-function ease(t,style,direction){
- const input=style==="Quad"?v=>v*v:style==="Cubic"?v=>v*v*v:style==="Sine"?v=>1-Math.cos(v*Math.PI/2):v=>v;
+export function animationEase(t,style,direction){
+ function bounceOut(v){
+  if(v<1/2.75)return 7.5625*v*v;
+  if(v<2/2.75)return 7.5625*(v-1.5/2.75)**2+.75;
+  if(v<2.5/2.75)return 7.5625*(v-2.25/2.75)**2+.9375;
+  return 7.5625*(v-2.625/2.75)**2+.984375;
+ }
+ const power={Quad:2,Cubic:3,Quart:4,Quint:5}[style];
+ const input=v=>{
+  if(v===0||v===1)return v;
+  if(power)return v**power;
+  switch(style){
+   case "Sine":return 1-Math.cos(v*Math.PI/2);
+   case "Circular":return 1-Math.sqrt(1-v*v);
+   case "Exponential":return 2**(10*v-10);
+   case "Back":return 2.70158*v**3-1.70158*v*v;
+   case "Bounce":return 1-bounceOut(1-v);
+   case "Elastic":return -(2**(10*v-10))*Math.sin((10*v-10.75)*2*Math.PI/3);
+   default:return v;
+  }
+ };
  if(direction==="Out")return 1-input(1-t);
  if(direction==="InOut")return t<=.5?input(t*2)/2:1-input(2-2*t)/2;
  return input(t);
@@ -100,7 +119,7 @@ export function sampleAnimation(nodes,clip,time){
   const after=next<0?before:track.keys[next];
   const fraction=after.time===before.time?0:(time-before.time)/(after.time-before.time);
   const patch=patches.get(node.id)??{};
-  const progress=ease(fraction,after.style,after.direction);
+  const progress=animationEase(fraction,after.style,after.direction);
   const values=fields.map((_,i)=>interpolate(before.values[i],after.values[i],progress));
   if(isComponent(node.kind)){
    patch.props??={...node.props};

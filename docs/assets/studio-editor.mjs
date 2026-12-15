@@ -1,11 +1,11 @@
 import {copyLinkedEditorData} from "./studio-editor-linked-copy.mjs?v=1";
 import {createLuauSource} from "./studio-editor-source.mjs?v=1";
 import {interactiveDemo} from "./studio-editor-interactive-demo.mjs?v=1";
-import {createLogicPanel} from "./studio-editor-logic-panel.mjs?v=2";
+import {createLogicPanel} from "./studio-editor-logic-panel.mjs?v=3";
 import {createInteractivePreview} from "./studio-editor-interactive.mjs?v=1";
 import {reconcileLogic,validateLogic} from "./studio-editor-logic.mjs?v=1";
-import {createTimeline} from "./studio-editor-timeline.mjs?v=3";
-import {normalizeAnimations,sampleAnimation} from "./studio-editor-animation.mjs?v=2";
+import {createTimeline} from "./studio-editor-timeline.mjs?v=4";
+import {animationFields,animationOptions,animationValues,normalizeAnimations,sampleAnimation} from "./studio-editor-animation.mjs?v=3";
 import {editorWorkspaceActivity,recordEditorActivity} from "./editor-activity.mjs?v=1";
 import {openLayoutSettings} from "./studio-editor-layout-settings.mjs?v=5";
 import {createEditorNotices} from "./studio-editor-notices.mjs?v=4";
@@ -20,7 +20,7 @@ import {builtinTemplates} from "./studio-editor-templates.mjs?v=18";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {projectLimit,fileLimit,paletteLimit,normalizePalette,projectLuau,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=22";
-import {tr as translate} from "./locales.mjs?v=2.4.78";
+import {tr as translate} from "./locales.mjs?v=2.4.79";
 import {scrollEnums,scrollImages,navigationLinks,remapNavigation,automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,isScript,scriptSourceLimit,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=24";
 
 const $=selector=>document.querySelector(selector);
@@ -781,7 +781,7 @@ function placeMeasurements(node,layer){
 }
 function placeGizmo(){
  placeSelectionOutlines();
- const node=selected(),layer=stage.querySelector(`[data-node="${active}"]`);
+ const node=drag?.targets.find(target=>target.item.id===active)?.item??(animationEditor.autoKey?posedNodes().find(item=>item.id===active):selected()),layer=stage.querySelector(`[data-node="${active}"]`);
  placeAnchorIndicator(node,layer);
  placeMeasurements(node,layer);
  let gizmo=stage.querySelector(".ui-editor-gizmo");
@@ -807,14 +807,28 @@ function placeGizmo(){
   width:(group?.width??width*scale)+"px",height:(group?.height??height*scale)+"px",transform:`translate(-50%,-50%) rotate(${group?0:parentRotation(node)+node.rotation}deg)`});
 }
 let animationPose=null;
+let timelineDocked=localStorage.getItem("roprofile.timeline.docked")!=="false";
+const timelineHeight=Number(localStorage.getItem("roprofile.timeline.height"))||320;
+workbench.style.setProperty("--timeline-height",timelineHeight+"px");
+function setTimelineDocked(value){
+ timelineDocked=value;
+ animationEditor.dialog.classList.toggle("is-docked",value);
+ try{localStorage.setItem("roprofile.timeline.docked",String(value));}catch{}
+ requestAnimationFrame(()=>{renderStage();placeGizmo();});
+}
+function posedNodes(){return animationPose?sampleAnimation(nodes,animationPose.clip,animationPose.time):nodes;}
+
 const animationEditor=createTimeline({tr,action,control,getClips:animationClips,getNodes:()=>nodes,
  commit(clips){projects[current].animations=clips;renderOutput();save();},
  undo:()=>restoreHistory(history,future),redo:()=>restoreHistory(future,history),
- preview(clip,time){animationPose=clip?{clip,time}:null;renderStage();}
+ setDocked:setTimelineDocked,selectObject:id=>select(id,false,true),
+ preview(clip,time){animationPose=clip?{clip,time}:null;renderStage();syncFields();}
+
 });
 workbench.append(animationEditor.dialog);
 function openAnimationEditor(){
  animationEditor.refresh();
+ setTimelineDocked(timelineDocked);
  showPanel(animationEditor.dialog,"animation");
 }
 const scriptDialog=document.createElement("dialog"),scriptTitle=document.createElement("h2");
@@ -920,7 +934,7 @@ function renderStage(){
  updateZoom();
  stage.classList.toggle("has-grid",grid.checked&&!previewMode);
  stage.style.backgroundSize=step()/w*100+"% "+step()/h*100+"%";
- renderLayers(stage,w,h,interactivePreview?interactivePreview.snapshot():animationPose?sampleAnimation(nodes,animationPose.clip,animationPose.time):nodes,previewMode||Boolean(animationPose),true);
+ renderLayers(stage,w,h,interactivePreview?interactivePreview.snapshot():drag?.recording?posedNodes().map(node=>drag.targets.find(target=>target.item.id===node.id)?.item??node):posedNodes(),previewMode||Boolean(animationPose&&!animationEditor.autoKey),true);
  placeGizmo();
  if(showRulers&&!previewMode)stage.append(rulerOverlay,customGuideOverlay);
  updateComputedProperties();
@@ -1914,6 +1928,18 @@ const originalPropertyById=new Map(originalPropertyRows.map(entry=>[entry.id,ent
 const customPropertySections=new Map();
 const restrictedPropertySections=new Map();
 const textPropertyNames=new Set(["text","textSize","textColor"]);
+const keyframeButtons=new Map();
+for(const field of fields){
+ const insert=action("Record keyframe","Plus",()=>{
+  const original=selected(),value=posedNodes().find(item=>item.id===original?.id);
+  const key=animationOptions(value).find(key=>animationFields(value,key).includes(field.name));
+  if(key)animationEditor.recordEdits([{node:original,key,values:animationValues(value,key)}]);
+ });
+ insert.classList.add("ui-property-keyframe");insert.textContent="◆";insert.title=tr("Record keyframe");
+ insert.setAttribute("aria-label",tr("Record keyframe")+" · "+field.name);
+ insert.hidden=true;field.closest("label").append(insert);
+ keyframeButtons.set(field,insert);
+}
 const sharedTextProperties=new Set([...textPropertyNames,...Array.from(typography.querySelectorAll("[name]"),field=>field.name)]);
 function propertyApplies(node,field){
  if(!node||modifierFields.has(field.name))return false;
@@ -2073,7 +2099,7 @@ form.addEventListener("contextmenu",event=>{
  reset.focus();
 });
 function syncFields(){
- const node=selected();
+ const node=animationEditor.autoKey?posedNodes().find(item=>item.id===active):selected();
  const component=isComponent(node?.kind);
  form.hidden=propertyControls.hidden=!node||component;
  componentInspector.hidden=!component;
@@ -2107,6 +2133,10 @@ function syncFields(){
    field.replaceChildren(new Option(tr("None"),""),...nodes.filter(candidate=>candidate.id!==node.id&&!isComponent(candidate.kind))
     .map(candidate=>new Option(candidate.name+" · #"+candidate.id,candidate.id)));
   }
+  const key=animationEditor.activeClip&&animationOptions(node).find(key=>animationFields(node,key).includes(field.name));
+  const keyButton=keyframeButtons.get(field);
+  keyButton.hidden=!key;
+  keyButton.classList.toggle("has-track",Boolean(key&&animationEditor.hasTrack(node.id,key)));
   const mixed=propertyTargets(node,field).some(item=>item[field.name]!==node[field.name]);
   if(field.type==="checkbox"){field.checked=node[field.name];field.indeterminate=mixed;}
   else field.value=mixed&&field.type==="number"?"":node[field.name]??"";
@@ -2144,7 +2174,7 @@ function select(id,keep=false,selectionOnly=false){
   propertyScroll.scrollTop=0;
  }
  if(!keep){selection.clear();selectionAnchor=id;}
- active=id;
+ active=id;animationEditor.reveal(id);
  for(let node=selected();node?.parent!=null;node=nodes.find(item=>item.id===node.parent))collapsed.delete(node.parent);
  if(selectionOnly)updateSelection();else sync();
 }
@@ -2165,7 +2195,15 @@ for(const field of fields){
   const atMost={sliceLeft:"sliceRight",sliceTop:"sliceBottom",minWidth:"maxWidth",minHeight:"maxHeight",minText:"maxText"}[field.name];
   const atLeast={sliceRight:"sliceLeft",sliceBottom:"sliceTop",maxWidth:"minWidth",maxHeight:"minHeight",maxText:"minText"}[field.name];
   if((atMost&&value>node[atMost])||(atLeast&&value<node[atLeast]))return;
-  for(const item of propertyTargets(node,field))item[field.name]=value;
+  const targets=propertyTargets(node,field);
+  const key=animationEditor.autoKey&&animationOptions(node).find(key=>animationFields(node,key).includes(field.name));
+  if(key){
+   const posed=posedNodes();
+   const before=targets.map(item=>posed.find(source=>source.id===item.id));
+   animationEditor.captureChanges(before,before.map(item=>({...item,[field.name]:value})));
+   return;
+  }
+  for(const item of targets)item[field.name]=value;
   palettes.get(field)?.();
   if(field===name)renderTree();
   if(selection.size>1&&field.type!=="number")syncFields();
@@ -2236,13 +2274,14 @@ tree.addEventListener("keydown",event=>{
  }
  if(!direction||!selected()||event.target.dataset.node!==String(active)||isLocked(active)||layoutManaged(selected()))return;
  event.preventDefault();
- const distance=snapping.checked?step()*(event.shiftKey?5:1):event.shiftKey?10:1,node=selected();
+ const distance=snapping.checked?step()*(event.shiftKey?5:1):event.shiftKey?10:1;
+ const before=animationEditor.autoKey?posedNodes().find(item=>item.id===active):null,node=before?{...before}:selected();
  for(const [key,delta] of [["x",direction[0]],["y",direction[1]]]){
   if(!delta)continue;
   const origin=snapping.checked?Math.round(node[key]/step())*step():node[key];
   node[key]=clamp(key,origin+delta*distance);
  }
- syncFields();change();
+ if(before)animationEditor.captureChanges([before],[node]);else{syncFields();change();}
 });
 const add=$(".ui-editor-add");
 const insertDialog=document.createElement("dialog");insertDialog.className="rp-color-dialog ui-editor-insert-dialog";
@@ -2254,7 +2293,7 @@ const floatingPanels=new WeakSet();
 let panelLayer=150;
 function showPanel(dialog,title,focus){
  if(dialog.open){dialog.close();return;}
- const desktop=editorPrefs.floatPanels&&matchMedia("(min-width: 900px) and (pointer:fine)").matches;
+ const desktop=dialog.classList.contains("is-docked")||editorPrefs.floatPanels&&matchMedia("(min-width: 900px) and (pointer:fine)").matches;
  const heading=dialog.querySelector("h2,h3");
  const key="roprofile.ui-editor.panel."+title;
  if(!floatingPanels.has(dialog)){
@@ -2328,7 +2367,7 @@ function showPanel(dialog,title,focus){
   dialog.addEventListener("focusin",raise);
   let drag;
   heading.addEventListener("pointerdown",event=>{
-   if(event.button!==0||restoreBox||dialog.matches(":modal"))return;
+   if(event.button!==0||restoreBox||dialog.matches(":modal,.is-docked"))return;
    event.preventDefault();
    const box=dialog.getBoundingClientRect();
    drag=[event.clientX-box.left,event.clientY-box.top];heading.setPointerCapture(event.pointerId);
@@ -3389,18 +3428,21 @@ stage.addEventListener("pointerdown",event=>{
  const rotation=editorTool==="rotate"||Boolean(event.target.closest(".ui-editor-rotate"));
  select(id,selection.has(id));stage.focus({preventScroll:true});
  if(editorTool==="select"||editorTool==="resize"&&!resize||layoutManaged(selected()))return;
- const node=selected(),guis=projectGui(nodes);
+ const recording=animationEditor.autoKey;
+ const pose=recording?posedNodes():nodes;
+ const node=pose.find(item=>item.id===id),guis=projectGui(pose);
  const possibleGroup=resize||rotation?groupTargets(node):[];
  const group=rotation||canResizeGroup(possibleGroup,guis)?groupBounds(possibleGroup):null;
  const targets=moveSelected?[node]:group?possibleGroup:dragSelection(node,resize||rotation);
  const box=group??layer.getBoundingClientRect(),center=[box.left+box.width/2,box.top+box.height/2];
  const effective=guis.find(item=>item.id===id);
  const canSnapResize=!node.rotation&&!parentRotation(node)&&!effective.aspectConstraint&&!effective.sizeConstraint&&node.automaticSize==="None";
- drag={nodeId:id,mouse:event.pointerType==="mouse",moved:false,id:event.pointerId,x:event.clientX,y:event.clientY,
+ drag={recording,nodeId:id,mouse:event.pointerType==="mouse",moved:false,id:event.pointerId,x:event.clientX,y:event.clientY,
   resize:resize?.dataset.axes.split(",").map(Number),rotation:!!rotation,center,group,
   guides:!group&&!rotation&&(!resize||canSnapResize)?snapTargets(stage.querySelector(`[data-node="${id}"]`),targets):null,
   startAngle:Math.atan2(event.clientY-center[1],event.clientX-center[0]),
-  targets:targets.map(item=>{
+  targets:targets.map(source=>{
+   const item=recording?{...pose.find(node=>node.id===source.id)}:source;
    const layer=stage.querySelector(`[data-node="${item.id}"]`),geometry=renderedGeometry.get(layer);
    return {item,before:{...item},layer,geometry,box:layer?.getBoundingClientRect(),angle:parentRotation(item),effective:guis.find(node=>node.id===item.id)};
   }).filter(target=>target.geometry),
@@ -3434,7 +3476,7 @@ stage.addEventListener("pointermove",event=>{
    }
   }
  }
- const node=selected();
+ const node=drag.recording?drag.targets.find(target=>target.item.id===active)?.item:selected();
  if(node){
   const [width,height]=logicalNodeSize(node,...parentSize(projectGui(nodes),node.id,rootSize()));
   canvasInfo.textContent=`X ${node.x} · Y ${node.y} · ${Math.round(width)} × ${Math.round(height)} · ${node.rotation}°`;
@@ -3446,7 +3488,7 @@ stage.addEventListener("pointermove",event=>{
  }else placeGizmo();
  if(!livePropertiesFrame)livePropertiesFrame=requestAnimationFrame(()=>{
   livePropertiesFrame=0;
-  const node=selected();if(!drag||!node)return;
+  const node=drag?.recording?drag.targets.find(target=>target.item.id===active)?.item:selected();if(!drag||!node)return;
   for(const key of ["x","y","xScale","yScale","width","height","rotation"]){
    const field=form.elements[key];
    if(document.activeElement!==field)field.value=node[key];
@@ -3457,9 +3499,12 @@ let livePropertiesFrame=0;
 function finishDrag(commit){
  const operation=drag;drag=null;
  if(stage.hasPointerCapture(operation.id))stage.releasePointerCapture(operation.id);
- if(!commit){for(const {item,before} of operation.targets)Object.assign(item,before);renderStage();}
+ if(operation.recording){
+  if(commit&&operation.moved)animationEditor.captureChanges(operation.targets.map(target=>target.before),operation.targets.map(target=>target.item));
+  renderStage();
+ }else if(!commit){for(const {item,before} of operation.targets)Object.assign(item,before);renderStage();}
  guides.forEach(guide=>{guide.hidden=true;});canvasInfo.style.visibility="hidden";syncFields();renderOutput();
- if(commit)save();
+ if(commit&&!operation.recording)save();
 }
 for(const eventName of ["pointerup","pointercancel","lostpointercapture"]){
  stage.addEventListener(eventName,event=>{
@@ -3840,6 +3885,20 @@ const footer=document.createElement("div"),state=document.createElement("span");
 footer.append(state,action("Open project or branch","Package",()=>importButton.click()),action("Save project file","Download",()=>saveProject.click()),lua);
 lua.classList.replace("button-outline","button-primary");
 workbench.append(footer,projectStatus,keys);
+footer.before(animationEditor.dialog);
+const timelineResize=document.createElement("div");timelineResize.className="ui-timeline-dock-grip";
+timelineResize.tabIndex=0;timelineResize.setAttribute("role","separator");timelineResize.setAttribute("aria-label",tr("Timeline height"));
+timelineResize.setAttribute("aria-orientation","horizontal");
+animationEditor.dialog.prepend(timelineResize);
+function resizeTimeline(height){
+ const next=Math.round(Math.max(160,Math.min(innerHeight*.55,height)));
+ workbench.style.setProperty("--timeline-height",next+"px");
+ try{localStorage.setItem("roprofile.timeline.height",String(next));}catch{}
+}
+timelineResize.onpointerdown=event=>{timelineResize.setPointerCapture(event.pointerId);};
+timelineResize.onpointermove=event=>{if(timelineResize.hasPointerCapture(event.pointerId))resizeTimeline(animationEditor.dialog.getBoundingClientRect().bottom-event.clientY);};
+timelineResize.onkeydown=event=>{if(event.key==="ArrowUp"||event.key==="ArrowDown"){event.preventDefault();resizeTimeline(animationEditor.dialog.offsetHeight+(event.key==="ArrowUp"?20:-20));}};
+
 projectTools.hidden=true;
 for(const button of [zoomIn,zoomOut,fit,undo,redo,previewButton,insertQuick])compactAction(button);
 function toolbarGroup(...controls){

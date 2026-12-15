@@ -93,12 +93,27 @@ export function createLogicPanel({tr,action,getNodes,getAnimations,getProcedures
    expression(nested,expr[side],value=>change({...expr,[side]:value}),["and","or","not"].includes(expr.kind),depth+1);
   }
  }
+ let pan;
+ board.addEventListener("pointerdown",event=>{
+  if(event.button!==1)return;
+  event.preventDefault();
+  pan={id:event.pointerId,x:event.clientX,y:event.clientY,left:board.scrollLeft,top:board.scrollTop};
+  board.setPointerCapture(event.pointerId);
+ });
+ board.addEventListener("pointermove",event=>{
+  if(pan?.id===event.pointerId)board.scrollTo(pan.left+pan.x-event.clientX,pan.top+pan.y-event.clientY);
+ });
+ board.addEventListener("lostpointercapture",()=>{pan=null;});
  function lane(parent,blocks,path,label){
   const lane=document.createElement("section");lane.className="ui-logic-lane";
   if(label){const heading=document.createElement("strong");heading.textContent=tr(label);lane.append(heading);}
   const dropAt=(container,index)=>{
-   container.ondragover=event=>{if(drag){event.preventDefault();event.stopPropagation();}};
+   container.ondragover=event=>{if(drag){
+    event.preventDefault();event.stopPropagation();container.classList.add("is-drop-target");
+   }};
+   container.ondragleave=event=>{if(!container.contains(event.relatedTarget))container.classList.remove("is-drop-target");};
    container.ondrop=event=>{
+    container.classList.remove("is-drop-target");
     if(!drag)return;
     event.preventDefault();event.stopPropagation();const item=drag;drag=null;
     if(item.type){update((_,proc)=>listAt(proc,path).splice(index,0,makeBlock(item.type)));return;}
@@ -120,7 +135,11 @@ export function createLogicPanel({tr,action,getNodes,getAnimations,getProcedures
    head.ondragend=()=>{drag=null;};
    const caption=document.createElement("strong");caption.textContent="⠿ "+tr(entries[block.type]);
    const patch=(key,value)=>update((_,proc)=>{listAt(proc,path)[index][key]=value;});
-   head.append(caption,...[-1,1].map(delta=>{
+   const menu=document.createElement("details"),toggle=document.createElement("summary"),commands=document.createElement("div");
+   menu.className="ui-logic-block-menu";toggle.textContent="⋯";toggle.setAttribute("aria-label",tr("Block actions"));
+   menu.append(toggle,commands);head.append(caption,menu);
+   head.oncontextmenu=event=>{event.preventDefault();menu.open=!menu.open;};
+   commands.append(...[-1,1].map(delta=>{
     const button=action(delta<0?"Move up":"Move down",delta<0?"ChevronUp":"ChevronDown",()=>update((_,proc)=>{
      const list=listAt(proc,path);[list[index],list[index+delta]]=[list[index+delta],list[index]];
     }));
@@ -181,7 +200,13 @@ export function createLogicPanel({tr,action,getNodes,getAnimations,getProcedures
    jump.setAttribute("aria-pressed",String(item.id===current));jump.title=tr(item.event.type);
    procedures.append(jump);
   }
-  board.append(procedures);
+  const zoomControls=document.createElement("div");zoomControls.className="ui-logic-zoom";
+  function scale(delta){
+   const current=Number(board.style.getPropertyValue("--logic-scale"))||1;
+   board.style.setProperty("--logic-scale",Math.max(.6,Math.min(1.6,current+delta)));
+  }
+  zoomControls.append(action("Zoom out","Minus",()=>scale(-.1)),action("Zoom in","Plus",()=>scale(.1)));
+  board.append(zoomControls,procedures);
   input(library,"Name",proc.name,name=>update((_,proc)=>{proc.name=name.trim();}));
   library.append(action("Delete procedure","Trash",()=>update(list=>{
    list.splice(list.findIndex(item=>item.id===current),1);

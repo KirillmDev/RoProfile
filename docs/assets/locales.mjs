@@ -2336,3 +2336,16 @@ Object.assign(dictionaries.uk,{
  "The copy exceeds animation or procedure limits.":"Копіювання перевищує ліміт анімацій або процедур.",
  "Some copied procedures reference objects outside this project.":"Деякі процедури посилаються на об’єкти поза цим проєктом."
 });
+
+Object.assign(dictionaries.ru,{
+ "Animation settings":"Настройки анимации","Dock / float Timeline":"Закрепить или открепить шкалу",
+ "Timeline height":"Высота шкалы","Auto Key":"Автозапись кадров","Value Graph":"График значений","Value channel":"Канал значения",
+ "Previous keyframe":"Предыдущий ключевой кадр","Next keyframe":"Следующий ключевой кадр",
+ "Duplicate keyframes":"Дублировать ключевые кадры","Block actions":"Действия блока"
+});
+Object.assign(dictionaries.uk,{
+ "Animation settings":"Налаштування анімації","Dock / float Timeline":"Закріпити або відкріпити шкалу",
+ "Timeline height":"Висота шкали","Auto Key":"Автозапис кадрів","Value Graph":"Графік значень","Value channel":"Канал значення",
+ "Previous keyframe":"Попередній ключовий кадр","Next keyframe":"Наступний ключовий кадр",
+ "Duplicate keyframes":"Дублювати ключові кадри","Block actions":"Дії блока"
+});
