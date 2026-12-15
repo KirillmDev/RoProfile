@@ -67,7 +67,7 @@ try{
     const box=await window.boundingBox();
     assert.ok(box&&box.x>=-1&&box.y>=-1&&box.x+box.width<=width+1&&box.y+box.height<=height+1,
      `${id} ${name} bounds ${JSON.stringify(box)}`);
-    if(await window.evaluate(el=>el.matches(".ui-editor-floating:not(:modal)"))){
+    if(await window.evaluate(el=>el.matches(".ui-editor-floating:not(:modal,.is-docked)"))){
      const grip=window.locator('.ui-editor-window-grip[data-edge="se"]');
      await grip.waitFor();
      const aligned=()=>window.evaluate(el=>{
@@ -151,6 +151,10 @@ try{
    await button("Close",panel("Editor settings")).click();
    for(const name of ["Object templates","Insert object","Roblox Toolbox","RoProfile Assets Library"]){
     await menu("Insert",name);await check(name);
+   }
+   if([390,1366].includes(width)){
+    await menu("View","Animation Editor");await check("Animation Editor");
+    await menu("View","Visual Logic Editor");await check("Visual Logic Editor");
    }
    await menu("Help","Desktop shortcuts");await check("Desktop shortcuts");
    await workspace.locator(".ui-editor-tree-root").click();await check("ScreenGui");

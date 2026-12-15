@@ -215,3 +215,43 @@ In Move mode, Shift-drag within the current object to move it through overlappin
 ### Creator Store search and results
 
 The Toolbox submits Creator Store queries with Enter or Search. Typing and changing filters only prepare the next query. Pagination remains explicit. Creator Store results use thumbnail cards with asset title and creator, while locally available sources still filter on input.
+
+## UI Editor 3.0 draft
+
+Work continues on `feat/ui-editor-3`. Use [UI_EDITOR_3_MASTER_CHECKLIST.md](UI_EDITOR_3_MASTER_CHECKLIST.md) for acceptance. Existing RPUI v1–10 files retain their format. Animation-bearing projects introduce v11, keyed by clip ID and numeric GUI object ID. Canvas sampling is a pure projection over the saved nodes. Browser preview will interpret typed data only.
+
+The draft includes an Animation Editor under View, with a searchable animation library, track recording and editing, reversible Canvas sampling, and Luau output for TweenService tracks. RPUI and RoProfile Luau containers preserve clip metadata. Pending acceptance includes browser verification of keyframe multiselect and clipboard, advanced tween timing, and all interactive scripting stages. The local Chromium renderer crashed during initial Canvas render on both the main baseline and this branch. See the checklist before advancing verification status.
+
+LocalScript and ModuleScript are represented as regular hierarchy instances with validated inert source. Use Insert → Scripts and double-click a script in Explorer. RBXMX serializes source as ProtectedString. For standalone Luau, custom scripts are available as separate downloads because a running game script cannot write Script.Source. Visual Logic, native script import acceptance and automated demo integration remain open.
+
+The standalone Visual Logic validator and interpreter cover class-aware events, typed values, property actions, conditions, variables, bounded repeats and calls, plus animation host hooks. The browser currently has no Visual Logic editor or runtime host. Next wire the procedure model to RPUI and scripts, then implement editing and Canvas event dispatch with cancellation.
+
+### Sprint 2
+
+RPUI 12 persists visual procedures and animation timing. Open Visual Logic Editor from View or a LocalScript's editor. File → Interactive Logic Demo creates a local example. Canvas Preview uses a disposable state projection, and generated RBXMX uses ObjectValue bindings plus metadata so visual references can be remapped on import. The added Chromium audit covers demo activation and the RBXMX browser-parser round trip. Native Studio validation remains open. Visual Logic source highlighting and window polish, are tracked in the checklist.
+
+### Sprint 3
+
+Script Editor separates editable Luau from generated Luau. The editable buffer saves on blur or mode changes, and token highlighting, line numbers, find controls and indentation are available in the source surface. The Timeline has a scrubbable ruler, grouped keyframe dragging, and playback phase preservation on pause. Explorer Object events scopes Visual Logic to one object. Branch duplicate and clipboard paste remap linked tracks and procedures, preserving manual source. Clipboard copies to another project omit procedures that require external objects.
+
+Draft PR #70 provides a GitHub Actions artifact named RoProfile-UI-Editor-3-draft. Extract it and serve its docs directory on loopback using the enclosed README. Native Studio validation and large-project performance acceptance remain open.
+
+### Sprint 3 corrective fixes
+
+Canvas and Explorer share Ctrl/Cmd selection toggling. An unmodified drag on a selected Canvas object moves the existing group. Properties applies shared typography fields to selected text objects, including TextScaled, TextWrapped and RichText. The workspace audit edits mixed values and checks project reload plus RPUI, Luau and RBXMX round trips for TextLabel, TextButton and TextBox. Native Studio acceptance remains open.
+
+### Animation workflow overhaul
+
+Open View → Animation Editor for the docked Timeline. Use **Dock / float Timeline** to switch modes, and drag the dock's top edge to resize it. **Animation settings** contains the clip metadata and duplication/deletion. Enable **Auto Key**, choose a time, and transform the selected objects on Canvas or edit an animatable field in Properties. The Timeline stores animation keys separately from the base object values. The Value Graph can select a numeric track channel and open the ending key's interpolation settings by selecting the segment. Native TweenService playback should still be compared in Studio for the newly exposed easing curves.
+
+Visual Logic now uses compact category blocks, inline branch sockets, insertion highlights, and per-block action menus. Middle-button drag pans the board. Its procedure model and Roblox export format are unchanged.
+
+### Workspace modes and shared controls
+
+Use Design, Animation, Visual Logic and Code in the workspace header. Layout widths, panel visibility, inspector column width and floating panel bounds have mode-specific preference keys. Design keeps its existing keys. Canvas zoom and pan follow the mode during the session. Animation keeps dock height and docking state separately when opened as a workspace. Mode switching uses the existing project and history. Code opens the existing source editor alongside Explorer and keeps an open-file strip per project during the session. Generated Luau continues to be a separate read-only view.
+
+The Visual Logic board shows independent event stacks in its workspace. Drag a procedure title to place it, use the procedure map to navigate, or hold Shift when starting a block drag to move its trailing sequence. Positions are editor preferences. The RPUI schema, action interpreter and Luau generator are unchanged.
+
+Blockly was considered under Apache 2.0. The 13.4.0 distribution lists about 626 KB for the minified core alone (before transport compression, locales and media). A pinned local build could support offline use, but would need custom blocks and an adapter between Blockly serialization and RPUI procedures. This draft keeps the existing native modules and PWA cache.
+
+References: https://www.npmjs.com/package/blockly?activeTab=code and https://cdn.jsdelivr.net/npm/blockly/

@@ -47,3 +47,33 @@ jobs:
           path: audit-screenshots/
           if-no-files-found: ignore
           retention-days: 7
+  editor-draft-build:
+    if: github.event_name == 'pull_request' && github.head_ref == 'feat/ui-editor-3'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+      - name: Package the local test build
+        run: |
+          mkdir -p editor-draft
+          git rev-parse HEAD > editor-draft/COMMIT.txt
+          cat > editor-draft/README.txt <<'TEXT'
+          RoProfile UI Editor 3.0 draft build
+          Extract the ZIP. In the extracted folder run:
+            python -m http.server 8765 --bind 127.0.0.1 --directory docs
+
+          Open http://127.0.0.1:8765/studio/ui-editor/
+          RU: http://127.0.0.1:8765/ru/studio/ui-editor/
+          UK: http://127.0.0.1:8765/uk/studio/ui-editor/
+
+          File > Interactive Logic Demo creates a sample project.
+          This runs locally and uses this origin's own project storage.
+          TEXT
+          cp -a docs editor-draft/docs
+      - uses: actions/upload-artifact@v4
+        with:
+          name: RoProfile-UI-Editor-3-draft
+          path: editor-draft/
+          retention-days: 14
+          if-no-files-found: error
