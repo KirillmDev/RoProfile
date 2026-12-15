@@ -1252,9 +1252,9 @@ body.roprofile-workspace-open{overflow:hidden;overscroll-behavior:none}
 .ui-property-keyframe[hidden]{display:none!important}
 
 /* Shared workspace chrome */
-#ui-editor-workbench{--workspace-control:28px;--workspace-radius:5px;font-size:.82rem}
-#ui-editor-workbench :is(.rp-tool-field,.button,.ui-editor-context,.ui-editor-panel,.ui-editor-floating){border-radius:var(--workspace-radius)}
-#ui-editor-workbench :is(.rp-tool-field,.button){min-height:var(--workspace-control)}
+#ui-editor-workbench{--workspace-control:28px;--workspace-radius:5px}
+#ui-editor-workbench :is(.rp-tool-field,.button,.ui-editor-context,.ui-editor-panel,.ui-editor-floating):not(.ui-editor-row-insert){border-radius:var(--workspace-radius)}
+#ui-editor-workbench :is(.ui-workspace-tabs,.ui-editor-floating,.ui-editor-context,.ui-editor-property-controls) :is(.rp-tool-field,.button){min-height:var(--workspace-control)}
 #ui-editor-workbench .ui-editor-context .button{min-height:27px;padding-block:3px}
 #ui-editor-workbench .ui-editor-panel-header{padding-block:5px}
 #ui-editor-workbench .ui-editor-divider{touch-action:none}
