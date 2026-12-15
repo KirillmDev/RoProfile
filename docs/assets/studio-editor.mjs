@@ -446,15 +446,19 @@ function renderProjects(){
 function openProject(index){
  if(!flushScript())return;
  if(scriptDialog.open&&workspaceMode!=="code")scriptDialog.close();
- if(!scriptFiles.has(projects[current]))scriptFiles.set(projects[current],new Set());
- scriptFiles.get(projects[current]).add(id);
  scriptTarget=undefined;
- if(logicPanel.dialog.open)logicPanel.dialog.close();
+ if(logicPanel.dialog.open&&workspaceMode!=="logic")logicPanel.dialog.close();
  interactivePreview?.dispose();interactivePreview=null;
  current=index;nodes=projects[index].nodes;selection.clear();selectionAnchor=null;hiddenInEditor.clear();lockedInEditor.clear();active=nodes[0]?.id??null;
  animationEditor.stop();animationEditor.refresh();
  previous=historySnapshot();history.length=future.length=0;collapsed.clear();restoreTreeState();search.value="";
- renderProjects();sync();updateHistoryButtons();if(previewMode)startInteractivePreview();
+ renderProjects();sync();updateHistoryButtons();
+ if(workspaceMode==="logic")logicPanel.select();
+ if(workspaceMode==="code"){
+  const script=nodes.find(node=>isScript(node.kind));
+  if(script)openScriptEditor(script.id);else{showSourceTab("generated");refreshScriptFiles();}
+ }
+ if(previewMode)startInteractivePreview();
 }
 function usageMessage(error){
  const [message,...numbers]=error;
