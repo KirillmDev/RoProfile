@@ -2356,7 +2356,7 @@ const floatingPanels=new WeakSet();
 let panelLayer=150;
 function showPanel(dialog,title,focus){
  if(dialog.open){dialog.close();return;}
- const desktop=dialog.classList.matches(".is-docked,.is-workspace-pane")||editorPrefs.floatPanels&&matchMedia("(min-width: 900px) and (pointer:fine)").matches;
+ const desktop=dialog.matches(".is-docked,.is-workspace-pane")||editorPrefs.floatPanels&&matchMedia("(min-width: 900px) and (pointer:fine)").matches;
  const heading=dialog.querySelector("h2,h3");
  const key=()=> "roprofile.ui-editor.panel."+title+(workspaceMode==="design"?"":"."+workspaceMode);
  if(!floatingPanels.has(dialog)){
