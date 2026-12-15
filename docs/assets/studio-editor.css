@@ -1317,3 +1317,5 @@ body.roprofile-workspace-open{overflow:hidden;overscroll-behavior:none}
 .ui-logic-map .button{white-space:nowrap}
 
 .ui-logic-single{zoom:var(--logic-scale,1)}
+#ui-editor-inspector .ui-component-key-row{position:relative}
+#ui-editor-inspector .ui-component-key-row>span:first-child{padding-inline-start:16px}

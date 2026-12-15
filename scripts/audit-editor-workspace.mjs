@@ -836,8 +836,12 @@ try{
  assert.equal((await recorded()).tracks.length,3);
  assert.match(await code(),/MouseEnter/);
  const workspaceModes=page.getByRole("navigation",{name:"Workspace modes"});
- const originalProject=await projectSnapshot();
  await capture("Workspace-Design");
+ await menu("Insert","Insert object");
+ await button("LocalScript",dialog("Insert object")).click();
+ const scriptNode=page.locator('#ui-editor-tree [data-node][aria-pressed="true"]');
+ const scriptId=await scriptNode.getAttribute("data-node");
+ const originalProject=await projectSnapshot();
  await button("Animation",workspaceModes).click();
  assert.equal(await workspace.getAttribute("data-workspace-mode"),"animation");
  await dialog("Animation Editor").locator('[name="animation-clip"]').selectOption(workflowClip);
@@ -849,10 +853,14 @@ try{
  assert.ok(await dialog("Visual Logic Editor").locator(".ui-logic-stack").count()>1);
  await capture("Workspace-Visual-Logic");
  await button("Code",workspaceModes).click();
- await dialog("Script Editor").getByRole("textbox",{name:"Luau source"}).waitFor();
+ const codePane=page.getByRole("dialog",{name:/Script Editor/});
+ await codePane.getByRole("textbox",{name:"Luau source"}).waitFor();
+ assert.equal(await codePane.locator(".ui-workspace-script-files [aria-pressed=true]").count(),1);
  await capture("Workspace-Code");
  await button("Design",workspaceModes).click();
  assert.deepEqual(await projectSnapshot(),originalProject);
+ await toolbarAction("Undo");await row(scriptId).waitFor({state:"detached"});
+ await toolbarAction("Redo");await row(scriptId).waitFor();
  const phone=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try{
   const mobile=await phone.newPage();

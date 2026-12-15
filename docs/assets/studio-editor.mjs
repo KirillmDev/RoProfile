@@ -1754,6 +1754,18 @@ function showComponentProperties(node){
  }
  const targets=nodes.filter(item=>item.kind===node.kind&&(item===node||selection.has(item.id)));
  const ids=new Set(targets.map(item=>item.id));
+ const posed=animationEditor.autoKey?new Map(posedNodes().map(item=>[item.id,item])):null;
+ const shown=item=>posed?.get(item.id)??item;
+ const animated=new Set(animationOptions(node));
+ function appendComponentKey(container,key){
+  if(!animationEditor.activeClip||!animated.has(key))return;
+  const button=propertyKeyButton(key,()=>{
+   const pose=posedNodes().find(item=>item.id===node.id);
+   if(pose)animationEditor.recordEdits([{node,key,values:animationValues(pose,key)}]);
+  });
+  button.dataset.keyState=animationEditor.keyState(node.id,key);
+  container.append(button);container.classList.add("ui-component-key-row");
+ }
  const multi=selection.size>1;
  propertyClass.textContent=targets.length>1?targets.length+" · "+tr("Selected objects")+" · "+node.kind:node.name+" · "+node.kind;
  const mixed=read=>targets.some(item=>JSON.stringify(read(item))!==JSON.stringify(read(node)));
@@ -1767,8 +1779,12 @@ function showComponentProperties(node){
  const changeProperties=values=>{
   componentDraft=null;
   if(selected()!==node||targets.some(item=>!nodes.includes(item)))return false;
-  const updates=targets.map(item=>normalizeComponent({...item,props:{...item.props,
-   ...(typeof values==="function"?values(item):values)}}));
+  const before=targets.map(shown);
+  const changes=before.map(item=>typeof values==="function"?values(item):values);
+  if(posed&&changes.every(props=>Object.keys(props).every(key=>animated.has(key)))){
+   return animationEditor.captureChanges(before,before.map((item,index)=>({...item,props:{...item.props,...changes[index]}})));
+  }
+  const updates=targets.map((item,index)=>normalizeComponent({...item,props:{...item.props,...changes[index]}}));
   if(updates.some(item=>!item)){renderStage();return false;}
   targets.forEach((item,i)=>{item.props=updates[i].props;});
   renderStage();renderOutput();save();return true;
@@ -1794,7 +1810,7 @@ function showComponentProperties(node){
  const refreshProperties=[];
  let refreshGradient=()=>{};
  for(const [key,spec] of Object.entries(componentSchemas[node.kind])){
-  const value=node.props[key];
+  const value=shown(node).props[key];
   if(spec.type==="ColorSequence"||spec.type==="NumberSequence"){
    const sequence=createSequenceEditor({label:key,type:spec.type==="ColorSequence"?"color":"number",tr,
     preview(points){
@@ -1812,7 +1828,7 @@ function showComponentProperties(node){
    sequence.set(value);gradientEditors.push([key,sequence]);continue;
   }
   if(spec.type==="Color3"){
-   const button=action(value,"Edit",()=>openPicker(node.props[key],{
+   const button=action(value,"Edit",()=>openPicker(shown(node).props[key],{
     preview(color){previewProperties(color?{[key]:color}:null);},
     commit(color){changeProperty(key,color);updateModified();}
    }));
@@ -1827,11 +1843,11 @@ function showComponentProperties(node){
     const varies=mixed(item=>item.props[key]);
     showMixed(label,varies);
     label.classList.toggle("is-modified-property",targets.some(item=>item.props[key]!==spec.default));
-    button.lastChild.textContent=varies?"—":node.props[key];
-    button.style.setProperty("--swatch",varies?"transparent":node.props[key]);
+    button.lastChild.textContent=varies?"—":shown(node).props[key];
+    button.style.setProperty("--swatch",varies?"transparent":shown(node).props[key]);
    };
    refreshProperties.push(updateModified);updateModified();
-   label.append(caption,button);group.append(label);continue;
+   label.append(caption,button);appendComponentKey(label,key);group.append(label);continue;
   }
   const parts=spec.type==="UDim"?["Scale","Offset"]:spec.type==="UDim2"?["X Scale","X Offset","Y Scale","Y Offset"]:
    spec.type==="Vector2"?["X","Y"]:[null];
@@ -1847,7 +1863,7 @@ function showComponentProperties(node){
    label.title=editorPrefs.propertyTips?key:"";
    if(part)field.setAttribute("aria-label",key+" "+part);
    function reset(){
-    const stored=node.props[key];
+    const stored=shown(node).props[key];
     const varies=mixed(item=>part?item.props[key][index]:item.props[key]);
     showMixed(label,varies);
     controls.classList.toggle("is-modified-property",targets.some(item=>JSON.stringify(item.props[key])!==JSON.stringify(spec.default)));
@@ -1867,6 +1883,7 @@ function showComponentProperties(node){
     else changeProperty(key,next);
     refreshProperties.forEach(reset=>reset());refreshGradient(node.props);
    };
+   if(index===0)appendComponentKey(label,key);
    controls.append(label);
   }
   controls.dataset.componentProperty=key;group.append(controls);
@@ -1963,6 +1980,12 @@ const originalPropertyById=new Map(originalPropertyRows.map(entry=>[entry.id,ent
 const customPropertySections=new Map();
 const restrictedPropertySections=new Map();
 const textPropertyNames=new Set(["text","textSize","textColor"]);
+function propertyKeyButton(name,handler){
+ const button=action("Record keyframe","Plus",handler);
+ button.classList.add("ui-property-keyframe");button.replaceChildren();button.title=tr("Record keyframe");
+ button.setAttribute("aria-label",tr("Record keyframe")+" · "+name);
+ return button;
+}
 const keyframeButtons=new Map();
 const animatedFields=new Set(Object.values(animationProperties).flat());
 for(const field of fields){
@@ -1970,13 +1993,11 @@ for(const field of fields){
  const label=field.closest("label"),caption=label.querySelector("span");
  caption.id="ui-editor-property-label-"+field.name;
  field.setAttribute("aria-labelledby",caption.id);
- const insert=action("Record keyframe","Plus",()=>{
+ const insert=propertyKeyButton(field.name,()=>{
   const original=selected(),value=posedNodes().find(item=>item.id===original?.id);
   const key=animationOptions(value).find(key=>animationFields(value,key).includes(field.name));
   if(key)animationEditor.recordEdits([{node:original,key,values:animationValues(value,key)}]);
  });
- insert.classList.add("ui-property-keyframe");insert.replaceChildren();insert.title=tr("Record keyframe");
- insert.setAttribute("aria-label",tr("Record keyframe")+" · "+field.name);
  insert.hidden=true;label.append(insert);
  keyframeButtons.set(field,insert);
 }
@@ -2147,7 +2168,7 @@ function syncFields(){
  nest.disabled=!canContain(node?.kind);
  if(nest.disabled)nest.checked=false;
  if(!node)return;
- if(component){showComponentProperties(node);return;}
+ if(component){showComponentProperties(selected());return;}
  propertyClass.textContent=selection.size>1?selection.size+" · "+tr("Selected objects"):node.name+" · "+node.kind;
  typography.hidden=fontFaceSection.hidden=!isText(node.kind);
  textBoxSettings.hidden=node.kind!=="TextBox";
