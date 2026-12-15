@@ -88,7 +88,7 @@ export function createLogicPanel({tr,action,getNodes,getAnimations,getProcedures
   });
   if(expr.kind==="literal"){
    const value=expr.value;
-   pick(parent,"Literal type",["boolean","number","string"].map(type=>[type,eventName(type)]),typeof value,type=>change(literal(type==="boolean"?true:type==="number"?0:"")));
+   pick(parent,"Literal type",["boolean","number","string"].map(type=>[type,tr(type)]),typeof value,type=>change(literal(type==="boolean"?true:type==="number"?0:"")));
    if(typeof value==="boolean")pick(parent,"Value",[["true",tr("True")],["false",tr("False")]],String(value),value=>change(literal(value==="true")));
    else input(parent,"Value",value,value=>change(literal(value)),typeof value==="number"?"number":"text");
   }else if(expr.kind==="variable")input(parent,"Variable",expr.name,name=>change({...expr,name}));
@@ -115,19 +115,20 @@ export function createLogicPanel({tr,action,getNodes,getAnimations,getProcedures
  function lane(parent,blocks,path,label,procedure=current){
   const lane=document.createElement("section");lane.className="ui-logic-lane";
   if(label){const heading=document.createElement("strong");heading.textContent=tr(label);lane.append(heading);}
+  const canInsert=item=>item&&(item.type||item.procedure!==procedure||
+   !path.some(([at],depth)=>depth===item.path.length&&(at===item.index||item.sequence&&at>=item.index)&&
+    JSON.stringify(path.slice(0,depth))===JSON.stringify(item.path)));
   const dropAt=(container,index)=>{
-   container.ondragover=event=>{if(drag){
+   container.ondragover=event=>{if(canInsert(drag)){
     event.preventDefault();event.stopPropagation();container.classList.add("is-drop-target");
    }};
    container.ondragleave=event=>{if(!container.contains(event.relatedTarget))container.classList.remove("is-drop-target");};
    container.ondrop=event=>{
     container.classList.remove("is-drop-target");
-    if(!drag)return;
+    if(!canInsert(drag))return;
     event.preventDefault();event.stopPropagation();const item=drag;drag=null;
     current=procedure;
     if(item.type){update((_,proc)=>listAt(proc,path).splice(index,0,makeBlock(item.type)));return;}
-    if(item.procedure===procedure&&path.some(([at],depth)=>depth===item.path.length&&at===item.index&&
-      JSON.stringify(path.slice(0,depth))===JSON.stringify(item.path)))return;
     update((list,proc)=>{
      const source=listAt(list.find(proc=>proc.id===item.procedure),item.path),target=listAt(proc,path);
      const count=item.sequence?source.length-item.index:1;

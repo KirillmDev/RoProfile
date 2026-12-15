@@ -1,7 +1,7 @@
 import {copyLinkedEditorData} from "./studio-editor-linked-copy.mjs?v=1";
 import {createLuauSource} from "./studio-editor-source.mjs?v=1";
 import {interactiveDemo} from "./studio-editor-interactive-demo.mjs?v=1";
-import {createLogicPanel} from "./studio-editor-logic-panel.mjs?v=4";
+import {createLogicPanel} from "./studio-editor-logic-panel.mjs?v=5";
 import {createInteractivePreview} from "./studio-editor-interactive.mjs?v=1";
 import {reconcileLogic,validateLogic} from "./studio-editor-logic.mjs?v=1";
 import {createTimeline} from "./studio-editor-timeline.mjs?v=6";
@@ -875,8 +875,10 @@ function refreshScriptFiles(){
   const tab=action(node.name,"Code",()=>openScriptEditor(id));
   tab.setAttribute("aria-pressed",String(editedScript()?.id===id));
   const close=action("Close script tab","Close",()=>{
+   const current=editedScript()?.id===id;
+   if(current&&!flushScript())return;
    opened.delete(id);
-   if(editedScript()?.id===id&&flushScript()){
+   if(current){
     const next=[...opened].at(-1);
     if(next!==undefined){openScriptEditor(next);return;}
     scriptTarget=undefined;showSourceTab("generated");
@@ -894,6 +896,7 @@ function showSourceTab(tab){
  scriptTab=tab;
  manualTab.setAttribute("aria-pressed",String(tab==="source"));generatedTab.setAttribute("aria-pressed",String(tab==="generated"));
  const node=editedScript();
+ manualTab.disabled=!node;
  sourceEditor.setText(tab==="source"?draftSource:projectLuau(nodes,projects[current].screen,animationClips(),logicProcedures()),tab!=="source");
  logicTab.hidden=node?.kind!=="LocalScript";
 }
