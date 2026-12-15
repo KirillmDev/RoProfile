@@ -33,6 +33,7 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
  const [autoLabel,auto]=control("animation-auto-key","Auto Key","checkbox");
  auto.onchange=()=>scrubTo(cursor);
  const dock=action("Dock / float Timeline","Layers",()=>setDocked(!dialog.classList.contains("is-docked")));
+ const ribbon=group();ribbon.classList.add("ui-timeline-ribbon");
  const settings=document.createElement("details"),settingsLabel=document.createElement("summary");
  settingsLabel.textContent=tr("Animation settings");settings.append(settingsLabel,metadata);
  const frameMenu=document.createElement("div");frameMenu.className="ui-editor-context";frameMenu.setAttribute("popover","auto");
@@ -385,10 +386,12 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
   });
  }));
  transport.classList.add("ui-timeline-transport");
- for(const button of transport.querySelectorAll("button")){
-  const label=button.textContent.trim();button.title=label;button.setAttribute("aria-label",label);
-  for(const part of [...button.childNodes])if(part.nodeType===Node.TEXT_NODE)part.remove();
- }
+ const transportSymbols={"Start of animation":"|◀","End of animation":"▶|","Play":"▶","Pause":"Ⅱ","Stop":"■"};
+ [...transport.querySelectorAll("button")].forEach((button,index)=>{
+  const label=button.textContent.trim();
+  button.title=label;button.setAttribute("aria-label",label);
+  button.textContent=Object.values(transportSymbols)[index];
+ });
  transport.prepend(autoLabel);
  for(const [label,icon,direction] of [["Previous keyframe","ArrowLeft",-1],["Next keyframe","ArrowRight",1]]){
   const button=action(label,icon,()=>moveToKey(direction));button.title=tr(label);button.setAttribute("aria-label",tr(label));
@@ -397,7 +400,8 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
  }
  library.append(dock);trackControls.prepend(graphButton,channelLabel);channelLabel.hidden=true;
 
- dialog.append(title,library,settings,transport,trackControls,timeline,feedback,frameMenu);
+ ribbon.append(library,transport,settings);
+ dialog.append(title,ribbon,trackControls,timeline,feedback,frameMenu);
  timeline.addEventListener("wheel",event=>{
   if(!event.ctrlKey&&!event.metaKey)return;
   event.preventDefault();
@@ -475,6 +479,9 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
   get activeClip(){return dialog.open&&Boolean(selectedClip());},
   get autoKey(){return dialog.open&&auto.checked&&Boolean(selectedClip())&&!frame;},
   reveal(id){if(dialog.open&&[...target.options].some(option=>Number(option.value)===id)){target.value=id;refreshProperties();}},
-  hasTrack(id,key){return selectedClip()?.tracks.some(track=>track.target===id&&track.property===key);}
+  keyState(id,key){
+   const track=selectedClip()?.tracks.find(track=>track.target===id&&track.property===key);
+   return track?.keys.some(frame=>frame.time===cursor)?"key":track?"track":"available";
+  }
  };
 }

@@ -6,6 +6,9 @@ const groups={
  Conditions:{if:"If / Else",repeat:"Repeat"},
  Variables:{variable:"Set variable"}
 };
+const eventLabels={start:"When preview starts",activated:"When activated",mouseEnter:"When the pointer enters",mouseLeave:"When the pointer leaves",
+ mouseDown:"When pressed",mouseUp:"When released",inputBegan:"When input begins",inputEnded:"When input ends",
+ focused:"When focused",focusLost:"When focus is lost",textChanged:"When text changes",propertyChanged:"When a property changes",animationCompleted:"When an animation completes"};
 const literal=value=>({kind:"literal",value});
 const uuid=()=>crypto.randomUUID();
 
@@ -18,6 +21,11 @@ export function createLogicPanel({tr,action,getNodes,getAnimations,getProcedures
  const status=document.createElement("p");status.setAttribute("role","status");
  library.className="ui-logic-library";body.className="ui-logic-body";board.className="ui-logic-board";
  let current,owner,objectFilter,drag,clipboard,query="";
+ const positions=new Map();
+ try{for(const [id,point] of Object.entries(JSON.parse(localStorage.getItem("roprofile.logic.positions")??"{}"))){
+  if(Array.isArray(point)&&point.length===2&&point.every(Number.isFinite))positions.set(id,point);
+ }}catch{}
+ const eventName=type=>tr(eventLabels[type]??type);
  const nodes=()=>getNodes().filter(node=>!node.props);
  const options=()=>nodes().map(node=>[node.id,node.name+" · #"+node.id]);
  const fieldsFor=id=>[...logicFields].filter(field=>field!=="text"||/^Text/.test(nodes().find(node=>node.id===id)?.kind??""));
@@ -80,7 +88,7 @@ export function createLogicPanel({tr,action,getNodes,getAnimations,getProcedures
   });
   if(expr.kind==="literal"){
    const value=expr.value;
-   pick(parent,"Literal type",["boolean","number","string"].map(type=>[type,tr(type)]),typeof value,type=>change(literal(type==="boolean"?true:type==="number"?0:"")));
+   pick(parent,"Literal type",["boolean","number","string"].map(type=>[type,eventName(type)]),typeof value,type=>change(literal(type==="boolean"?true:type==="number"?0:"")));
    if(typeof value==="boolean")pick(parent,"Value",[["true",tr("True")],["false",tr("False")]],String(value),value=>change(literal(value==="true")));
    else input(parent,"Value",value,value=>change(literal(value)),typeof value==="number"?"number":"text");
   }else if(expr.kind==="variable")input(parent,"Variable",expr.name,name=>change({...expr,name}));
@@ -104,7 +112,7 @@ export function createLogicPanel({tr,action,getNodes,getAnimations,getProcedures
   if(pan?.id===event.pointerId)board.scrollTo(pan.left+pan.x-event.clientX,pan.top+pan.y-event.clientY);
  });
  board.addEventListener("lostpointercapture",()=>{pan=null;});
- function lane(parent,blocks,path,label){
+ function lane(parent,blocks,path,label,procedure=current){
   const lane=document.createElement("section");lane.className="ui-logic-lane";
   if(label){const heading=document.createElement("strong");heading.textContent=tr(label);lane.append(heading);}
   const dropAt=(container,index)=>{
@@ -116,13 +124,16 @@ export function createLogicPanel({tr,action,getNodes,getAnimations,getProcedures
     container.classList.remove("is-drop-target");
     if(!drag)return;
     event.preventDefault();event.stopPropagation();const item=drag;drag=null;
+    current=procedure;
     if(item.type){update((_,proc)=>listAt(proc,path).splice(index,0,makeBlock(item.type)));return;}
-    if(path.some(([at],depth)=>depth===item.path.length&&at===item.index&&
+    if(item.procedure===procedure&&path.some(([at],depth)=>depth===item.path.length&&at===item.index&&
       JSON.stringify(path.slice(0,depth))===JSON.stringify(item.path)))return;
-    update((_,proc)=>{
-     const source=listAt(proc,item.path),target=listAt(proc,path);
-     const [block]=source.splice(item.index,1);
-     target.splice(source===target&&item.index<index?index-1:index,0,block);
+    update((list,proc)=>{
+     const source=listAt(list.find(proc=>proc.id===item.procedure),item.path),target=listAt(proc,path);
+     const count=item.sequence?source.length-item.index:1;
+     const moving=source.splice(item.index,count);
+     const insertion=source===target&&item.index<index?Math.max(item.index,index-count):index;
+     target.splice(insertion,0,...moving);
     });
    };
   };
@@ -131,10 +142,10 @@ export function createLogicPanel({tr,action,getNodes,getAnimations,getProcedures
    card.className="ui-logic-block";params.className="ui-logic-params";
    const [category,entries]=Object.entries(groups).find(([,entries])=>entries[block.type]);
    card.dataset.category=category.toLowerCase();head.draggable=true;
-   head.ondragstart=event=>{drag={path,index};event.dataTransfer.setData("text/plain",block.id);};
+   head.ondragstart=event=>{drag={path,index,procedure,sequence:event.shiftKey};event.dataTransfer.setData("text/plain",block.id);};
    head.ondragend=()=>{drag=null;};
    const caption=document.createElement("strong");caption.textContent="⠿ "+tr(entries[block.type]);
-   const patch=(key,value)=>update((_,proc)=>{listAt(proc,path)[index][key]=value;});
+   const patch=(key,value)=>{current=procedure;update((_,proc)=>{listAt(proc,path)[index][key]=value;});};
    const menu=document.createElement("details"),toggle=document.createElement("summary"),commands=document.createElement("div");
    menu.className="ui-logic-block-menu";toggle.textContent="⋯";toggle.setAttribute("aria-label",tr("Block actions"));
    menu.append(toggle,commands);head.append(caption,menu);
@@ -167,7 +178,7 @@ export function createLogicPanel({tr,action,getNodes,getAnimations,getProcedures
     expression(params,block.test,value=>patch("test",value),true);
     laneBlock("then","Then");laneBlock("else","Else");
    }
-   function laneBlock(key,label){laneFn(card,block[key]??[],[...path,[index,key]],label);}
+   function laneBlock(key,label){laneFn(card,block[key]??[],[...path,[index,key]],label,procedure);}
   });
   const add=document.createElement("div");add.className="ui-logic-drop";
   pick(add,"Add block",[["",tr("Drop a block here")],...Object.values(groups).flatMap(items=>Object.entries(items).map(([key,label])=>[key,tr(label)]))],"",type=>{
@@ -197,7 +208,7 @@ export function createLogicPanel({tr,action,getNodes,getAnimations,getProcedures
   const procedures=document.createElement("nav");procedures.className="ui-logic-procedures";
   for(const item of list){
    const jump=action(item.name,"Code",()=>{current=item.id;render();});
-   jump.setAttribute("aria-pressed",String(item.id===current));jump.title=tr(item.event.type);
+   jump.setAttribute("aria-pressed",String(item.id===current));jump.title=eventName(item.event.type);
    procedures.append(jump);
   }
   const zoomControls=document.createElement("div");zoomControls.className="ui-logic-zoom";
@@ -240,14 +251,57 @@ export function createLogicPanel({tr,action,getNodes,getAnimations,getProcedures
   }
   filter.oninput=()=>{query=filter.value.trim().toLocaleLowerCase();renderPalette();};
   renderPalette();
-  const event=proc.event,eventCard=document.createElement("header");eventCard.className="ui-logic-event";board.append(eventCard);
+  const multi=dialog.classList.contains("is-workspace-pane"),surface=document.createElement("div");
+  surface.className=multi?"ui-logic-surface":"ui-logic-single";
+  board.append(surface);
+  const visible=multi?list:[proc];
+  const stacks=new Map();
+  visible.forEach((procedure,index)=>{
+   const position=positions.get(procedure.id)??[20+(index%3)*360,20+Math.floor(index/3)*420];
+   const stack=document.createElement("article");
+   stack.className="ui-logic-stack";stack.dataset.procedure=procedure.id;
+   if(multi){stack.style.left=position[0]+"px";stack.style.top=position[1]+"px";}
+   stack.onfocusin=stack.onpointerdown=()=>{current=procedure.id;};
+   surface.append(stack);stacks.set(procedure.id,stack);
+   renderStack(procedure,stack,position,multi);
+  });
+  if(multi){
+   const map=document.createElement("nav");map.className="ui-logic-map";map.setAttribute("aria-label",tr("Procedure map"));
+   const center=id=>stacks.get(id)?.scrollIntoView({block:"center",inline:"center"});
+   for(const procedure of visible)map.append(action(procedure.name,"Code",()=>center(procedure.id)));
+   zoomControls.append(action("Center procedure","EditorSelect",()=>center(current)));
+   zoomControls.after(map);
+  }
+  function renderStack(proc,stack,position,multi){
+  const event=proc.event,eventCard=document.createElement("header");eventCard.className="ui-logic-event";stack.append(eventCard);
+  const heading=document.createElement("strong");heading.className="ui-logic-stack-heading";heading.textContent=proc.name;
+  eventCard.prepend(heading);
+  if(multi){
+   let origin;
+   heading.onpointerdown=event=>{
+    if(event.button!==0)return;heading.setPointerCapture(event.pointerId);
+    origin=[event.clientX,event.clientY,...(positions.get(proc.id)??position)];
+   };
+   heading.onpointermove=event=>{
+    if(!origin)return;
+    const scale=Number(board.style.getPropertyValue("--logic-scale"))||1;
+    const point=[Math.max(0,origin[2]+(event.clientX-origin[0])/scale),Math.max(0,origin[3]+(event.clientY-origin[1])/scale)];
+    positions.set(proc.id,point);stack.style.left=point[0]+"px";stack.style.top=point[1]+"px";
+   };
+   heading.onlostpointercapture=()=>{
+    origin=null;
+    try{localStorage.setItem("roprofile.logic.positions",JSON.stringify(Object.fromEntries(positions)));}catch{}
+   };
+  }
+
   const eventTypes=new Set(["start",...nodes().flatMap(logicEvents)]);
   if(getAnimations().length)eventTypes.add("animationCompleted");else eventTypes.delete("animationCompleted");
-  pick(eventCard,"Event",[...eventTypes].map(type=>[type,tr(type)]),event.type,type=>update((_,proc)=>{proc.event=defaultEvent(type);}));
+  pick(eventCard,"Event",[...eventTypes].map(type=>[type,eventName(type)]),event.type,type=>update((_,proc)=>{proc.event=defaultEvent(type);}));
   if(event.target)pick(eventCard,"Object",options().filter(([id])=>logicEvents(nodes().find(node=>node.id===id)).includes(event.type)),event.target,value=>update((_,proc)=>{proc.event.target=Number(value);if(event.field)proc.event.field="visible";}));
   if(event.field)pick(eventCard,"Property",fieldsFor(event.target).map(key=>[key,tr(key)]),event.field,value=>update((_,proc)=>{proc.event.field=value;}));
   if(event.animation)pick(eventCard,"Animation",getAnimations().map(clip=>[clip.id,clip.name]),event.animation,value=>update((_,proc)=>{proc.event.animation=value;}));
-  lane(board,proc.blocks,[]);
+  lane(stack,proc.blocks,[],undefined,proc.id);
+  }
   const source=document.createElement("details"),heading=document.createElement("summary"),text=document.createElement("textarea");
   heading.textContent=tr("Generated Luau");text.readOnly=true;text.className="rp-tool-field";
   text.setAttribute("aria-label",heading.textContent);

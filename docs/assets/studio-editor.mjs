@@ -1,10 +1,10 @@
 import {copyLinkedEditorData} from "./studio-editor-linked-copy.mjs?v=1";
 import {createLuauSource} from "./studio-editor-source.mjs?v=1";
 import {interactiveDemo} from "./studio-editor-interactive-demo.mjs?v=1";
-import {createLogicPanel} from "./studio-editor-logic-panel.mjs?v=3";
+import {createLogicPanel} from "./studio-editor-logic-panel.mjs?v=4";
 import {createInteractivePreview} from "./studio-editor-interactive.mjs?v=1";
 import {reconcileLogic,validateLogic} from "./studio-editor-logic.mjs?v=1";
-import {createTimeline} from "./studio-editor-timeline.mjs?v=5";
+import {createTimeline} from "./studio-editor-timeline.mjs?v=6";
 import {animationFields,animationOptions,animationProperties,animationValues,normalizeAnimations,sampleAnimation} from "./studio-editor-animation.mjs?v=3";
 import {editorWorkspaceActivity,recordEditorActivity} from "./editor-activity.mjs?v=1";
 import {openLayoutSettings} from "./studio-editor-layout-settings.mjs?v=5";
@@ -20,7 +20,7 @@ import {builtinTemplates} from "./studio-editor-templates.mjs?v=18";
 import {createColorPicker} from "./studio-editor-color.mjs?v=5";
 import {fontFamilies} from "./studio-editor-fonts.mjs?v=1";
 import {projectLimit,fileLimit,paletteLimit,normalizePalette,projectLuau,encodeProject,decodeProject,encodeLuauProject,decodeLuauProject,branchNodes,insertBranch,dropBranch,parentSize,scaleNode} from "./studio-editor-projects.mjs?v=22";
-import {tr as translate} from "./locales.mjs?v=2.4.79";
+import {tr as translate} from "./locales.mjs?v=2.4.80";
 import {scrollEnums,scrollImages,navigationLinks,remapNavigation,automaticSizes,paddingInsets,paddedSize,paddingSides,flexModes,lineAlignments,screenGuiDefaults,screenGuiEnums,restoreScreenGui,bounds,clamp,exportLayout,limit,instanceLimit,capacityError,makeNode,removeNode,restoreNodes,isScript,scriptSourceLimit,moveInto,duplicateBranch,kinds,fonts,fontWeights,logicalNodeSize,gradientStops,gradientSequences,hasObjectGradient,canContain,isText,isImage,isComponent,componentSchemas,makeComponent,normalizeComponent,canParent,migrateComponents,projectGui,modifierFields,guiCount} from "./studio-editor-core.mjs?v=24";
 
 const $=selector=>document.querySelector(selector);
@@ -445,7 +445,9 @@ function renderProjects(){
 }
 function openProject(index){
  if(!flushScript())return;
- if(scriptDialog.open)scriptDialog.close();
+ if(scriptDialog.open&&workspaceMode!=="code")scriptDialog.close();
+ if(!scriptFiles.has(projects[current]))scriptFiles.set(projects[current],new Set());
+ scriptFiles.get(projects[current]).add(id);
  scriptTarget=undefined;
  if(logicPanel.dialog.open)logicPanel.dialog.close();
  interactivePreview?.dispose();interactivePreview=null;
@@ -807,13 +809,14 @@ function placeGizmo(){
   width:(group?.width??width*scale)+"px",height:(group?.height??height*scale)+"px",transform:`translate(-50%,-50%) rotate(${group?0:parentRotation(node)+node.rotation}deg)`});
 }
 let animationPose=null;
+let workspaceMode="design";
 let timelineDocked=localStorage.getItem("roprofile.timeline.docked")!=="false";
 const timelineHeight=Number(localStorage.getItem("roprofile.timeline.height"))||320;
 workbench.style.setProperty("--timeline-height",timelineHeight+"px");
 function setTimelineDocked(value){
  timelineDocked=value;
  animationEditor.dialog.classList.toggle("is-docked",value);
- try{localStorage.setItem("roprofile.timeline.docked",String(value));}catch{}
+ try{localStorage.setItem("roprofile.timeline.docked"+(workspaceMode==="animation"?".animation":""),String(value));}catch{}
  requestAnimationFrame(()=>{renderStage();placeGizmo();});
 }
 function posedNodes(){return animationPose?sampleAnimation(nodes,animationPose.clip,animationPose.time):nodes;}
@@ -828,6 +831,11 @@ const animationEditor=createTimeline({tr,action,control,getClips:animationClips,
 workbench.append(animationEditor.dialog);
 function openAnimationEditor(){
  animationEditor.refresh();
+ const suffix=workspaceMode==="animation"?".animation":"";
+ try{
+  timelineDocked=localStorage.getItem("roprofile.timeline.docked"+suffix)!=="false";
+  workbench.style.setProperty("--timeline-height",(Number(localStorage.getItem("roprofile.timeline.height"+suffix))||320)+"px");
+ }catch{}
  setTimelineDocked(timelineDocked);
  showPanel(animationEditor.dialog,"animation");
 }
@@ -852,6 +860,29 @@ const generatedTab=action("Generated Luau","Code",()=>showSourceTab("generated")
 const logicTab=action("Visual Logic Editor","Code",()=>{
  const node=editedScript();if(node?.kind==="LocalScript"&&flushScript())openLogicEditor(node.id);
 });
+const openScriptTabs=document.createElement("nav");openScriptTabs.className="ui-workspace-script-files";
+const scriptFiles=new WeakMap();
+function refreshScriptFiles(){
+ const project=projects[current],opened=scriptFiles.get(project)??new Set();
+ openScriptTabs.replaceChildren();
+ for(const id of opened){
+  const node=nodes.find(item=>item.id===id&&isScript(item.kind));
+  if(!node){opened.delete(id);continue;}
+  const tab=action(node.name,"Code",()=>openScriptEditor(id));
+  tab.setAttribute("aria-pressed",String(editedScript()?.id===id));
+  const close=action("Close script tab","Close",()=>{
+   opened.delete(id);
+   if(editedScript()?.id===id&&flushScript()){
+    const next=[...opened].at(-1);
+    if(next!==undefined){openScriptEditor(next);return;}
+    scriptTarget=undefined;showSourceTab("generated");
+   }
+   refreshScriptFiles();
+  });
+  compactAction(close);
+  const item=document.createElement("span");item.append(tab,close);openScriptTabs.append(item);
+ }
+}
 const scriptTabs=document.createElement("nav");
 scriptTabs.className="ui-script-tabs";scriptTabs.append(manualTab,generatedTab,logicTab);
 function showSourceTab(tab){
@@ -864,11 +895,14 @@ function showSourceTab(tab){
 }
 function openScriptEditor(id){
  const node=nodes.find(node=>node.id===id&&isScript(node.kind));if(!node||!flushScript())return;
- if(scriptDialog.open)scriptDialog.close();
+ if(scriptDialog.open&&workspaceMode!=="code")scriptDialog.close();
+ if(!scriptFiles.has(projects[current]))scriptFiles.set(projects[current],new Set());
+ scriptFiles.get(projects[current]).add(id);
  scriptTarget={project:projects[current],id};draftSource=node.props.Source;
  scriptTitle.textContent=tr("Script Editor")+" · "+node.name;
  scriptMessage.textContent="";
- showSourceTab("source");showPanel(scriptDialog,"script-editor",sourceField);
+ showSourceTab("source");refreshScriptFiles();
+ if(!scriptDialog.open)showPanel(scriptDialog,"script-editor",sourceField);
 }
 sourceField.addEventListener("blur",flushScript);
 scriptDialog.addEventListener("close",flushScript);
@@ -878,7 +912,7 @@ scriptDialog.addEventListener("keydown",event=>{
   event.preventDefault();event.stopPropagation();if(flushScript())scriptMessage.textContent=tr("Saved");
  }
 });
-scriptDialog.append(scriptTitle,scriptTabs,sourceEditor.root,scriptMessage,
+scriptDialog.append(scriptTitle,openScriptTabs,scriptTabs,sourceEditor.root,scriptMessage,
  action("Copy Luau source","Copy",async()=>{
   try{await navigator.clipboard.writeText(sourceField.value);scriptMessage.textContent=tr("Copied!");}
   catch{sourceField.focus();sourceField.select();}
@@ -892,8 +926,9 @@ const logicPanel=createLogicPanel({tr,action,getNodes:()=>nodes,getAnimations:an
 });
 workbench.append(logicPanel.dialog);
 function openLogicEditor(owner,object){
- if(logicPanel.dialog.open)logicPanel.dialog.close();
+ if(logicPanel.dialog.open&&workspaceMode!=="logic")logicPanel.dialog.close();
  logicPanel.select(owner,object);
+ if(logicPanel.dialog.open)return;
  showPanel(logicPanel.dialog,"visual-logic");
 }
 function startInteractivePreview(){
@@ -1591,7 +1626,7 @@ function setColumnWidth(value,persist=false){
  form.style.setProperty("--property-name-width",columnWidth+"%");
  form.parentElement.style.setProperty("--property-name-width",columnWidth+"%");
  columnDivider.setAttribute("aria-valuenow",columnWidth);
- if(persist)try{localStorage.setItem(widthKey,String(columnWidth));}catch{}
+ if(persist)try{localStorage.setItem(widthKey+(workspaceMode==="design"?"":"."+workspaceMode),String(columnWidth));}catch{}
 }
 let storedWidth;
 try{storedWidth=localStorage.getItem(widthKey);}catch{}
@@ -1940,7 +1975,7 @@ for(const field of fields){
   const key=animationOptions(value).find(key=>animationFields(value,key).includes(field.name));
   if(key)animationEditor.recordEdits([{node:original,key,values:animationValues(value,key)}]);
  });
- insert.classList.add("ui-property-keyframe");insert.textContent="◆";insert.title=tr("Record keyframe");
+ insert.classList.add("ui-property-keyframe");insert.replaceChildren();insert.title=tr("Record keyframe");
  insert.setAttribute("aria-label",tr("Record keyframe")+" · "+field.name);
  insert.hidden=true;label.append(insert);
  keyframeButtons.set(field,insert);
@@ -2142,7 +2177,7 @@ function syncFields(){
   const keyButton=keyframeButtons.get(field);
   if(keyButton){
    keyButton.hidden=!key;
-   keyButton.classList.toggle("has-track",Boolean(key&&animationEditor.hasTrack(node.id,key)));
+   keyButton.dataset.keyState=key?animationEditor.keyState(node.id,key):"";
   }
   const mixed=propertyTargets(node,field).some(item=>item[field.name]!==node[field.name]);
   if(field.type==="checkbox"){field.checked=node[field.name];field.indeterminate=mixed;}
@@ -2300,9 +2335,9 @@ const floatingPanels=new WeakSet();
 let panelLayer=150;
 function showPanel(dialog,title,focus){
  if(dialog.open){dialog.close();return;}
- const desktop=dialog.classList.contains("is-docked")||editorPrefs.floatPanels&&matchMedia("(min-width: 900px) and (pointer:fine)").matches;
+ const desktop=dialog.classList.matches(".is-docked,.is-workspace-pane")||editorPrefs.floatPanels&&matchMedia("(min-width: 900px) and (pointer:fine)").matches;
  const heading=dialog.querySelector("h2,h3");
- const key="roprofile.ui-editor.panel."+title;
+ const key=()=> "roprofile.ui-editor.panel."+title+(workspaceMode==="design"?"":"."+workspaceMode);
  if(!floatingPanels.has(dialog)){
   floatingPanels.add(dialog);
   const existingHeader=heading.parentElement.tagName==="HEADER"?heading.parentElement:null;
@@ -2314,7 +2349,7 @@ function showPanel(dialog,title,focus){
   options.textContent="…";options.setAttribute("aria-label",tr("Panel options"));
   let restoreBox;
   const resetPosition=()=>{
-   try{localStorage.removeItem(key);}catch{}
+   try{localStorage.removeItem(key());}catch{}
    resetGeometry();
    tools.open=false;
   };
@@ -2366,7 +2401,7 @@ function showPanel(dialog,title,focus){
   for(const button of dialog.querySelectorAll("button")){
    if(button!==close&&!button.closest(".ui-logic-procedures")&&button.textContent.trim()===tr("Close")){button.dataset.panelDismiss="true";button.hidden=true;}
   }
-  dialog.dataset.panelKey=key;dialog.classList.add("ui-editor-floating");
+  dialog.dataset.panelKey=key();dialog.classList.add("ui-editor-floating");
   dialog.addEventListener("editor-reset-panel",resetPosition);
   dialog.addEventListener("close",()=>{tools.open=false;});
   const raise=()=>{dialog.style.zIndex=String(++panelLayer);};
@@ -2374,7 +2409,7 @@ function showPanel(dialog,title,focus){
   dialog.addEventListener("focusin",raise);
   let drag;
   heading.addEventListener("pointerdown",event=>{
-   if(event.button!==0||restoreBox||dialog.matches(":modal,.is-docked"))return;
+   if(event.button!==0||restoreBox||dialog.matches(":modal,.is-docked,.is-workspace-pane"))return;
    event.preventDefault();
    const box=dialog.getBoundingClientRect();
    drag=[event.clientX-box.left,event.clientY-box.top];heading.setPointerCapture(event.pointerId);
@@ -2383,7 +2418,7 @@ function showPanel(dialog,title,focus){
   heading.addEventListener("lostpointercapture",()=>{
    if(!drag)return;drag=null;
    const {left,top}=dialog.getBoundingClientRect();
-   if(editorPrefs.rememberPanels)try{localStorage.setItem(key,JSON.stringify([left,top,dialog.offsetWidth,dialog.offsetHeight]));}catch{}
+   if(editorPrefs.rememberPanels)try{localStorage.setItem(key(),JSON.stringify([left,top,dialog.offsetWidth,dialog.offsetHeight]));}catch{}
   });
   dialog.addEventListener("keydown",event=>{
    if(event.key==="Escape"&&tools.open){event.preventDefault();event.stopPropagation();tools.open=false;options.focus();return;}
@@ -2425,7 +2460,7 @@ function showPanel(dialog,title,focus){
     if(!resize)return;
     resize=null;
     const {left,top,width,height}=dialog.getBoundingClientRect();
-    if(editorPrefs.rememberPanels)try{localStorage.setItem(key,JSON.stringify([left,top,width,height]));}catch{}
+    if(editorPrefs.rememberPanels)try{localStorage.setItem(key(),JSON.stringify([left,top,width,height]));}catch{}
    };
   }
   window.addEventListener("resize",keepPanelVisible);
@@ -2435,9 +2470,13 @@ function showPanel(dialog,title,focus){
   dialog.style.removeProperty("width");dialog.style.removeProperty("height");
   dialog.showModal();focus?.focus({preventScroll:true});return;
  }
+ if(dialog.dataset.panelKey!==key()){
+  dialog.style.removeProperty("width");dialog.style.removeProperty("height");
+  dialog.dataset.panelKey=key();
+ }
  dialog.show();dialog.style.zIndex=String(++panelLayer);
  let saved;
- if(editorPrefs.rememberPanels)try{saved=JSON.parse(localStorage.getItem(key));}catch{}
+ if(editorPrefs.rememberPanels)try{saved=JSON.parse(localStorage.getItem(key()));}catch{}
  const [x,y,width,height]=Array.isArray(saved)?saved:[];
  if(Number.isFinite(width)&&width>=260)dialog.style.width=width+"px";
  if(Number.isFinite(height)&&height>=170)dialog.style.height=height+"px";
@@ -3533,12 +3572,16 @@ const explorer=$(".ui-editor-layers"),inspector=form.closest(".ui-editor-panel")
 const canvasViewport=stage.parentElement;
 const preference="roprofile.ui-editor.layout.v2";
 const defaults={left:248,right:296,hideExplorer:false,hideProperties:false};
-let arrangement={...defaults};
+let arrangement=readArrangement("design");
+function readArrangement(mode){
+ const arrangement={...defaults,hideProperties:mode==="logic"||mode==="code"};
 try{
- const data=JSON.parse(localStorage.getItem(preference));
+ const data=JSON.parse(localStorage.getItem(preference+(mode==="design"?"":"."+mode)));
  for(const side of ["left","right"])if(Number.isFinite(data?.[side]))arrangement[side]=Math.max(170,Math.min(420,data[side]));
  for(const flag of ["hideExplorer","hideProperties"])if(typeof data?.[flag]==="boolean")arrangement[flag]=data[flag];
 }catch{}
+ return arrangement;
+}
 function placePanels(save=true){
  explorer.hidden=arrangement.hideExplorer;inspector.hidden=arrangement.hideProperties;
  leftDivider.hidden=explorer.hidden;rightDivider.hidden=inspector.hidden;
@@ -3546,7 +3589,7 @@ function placePanels(save=true){
  layout.style.setProperty("--editor-right",inspector.hidden?"0px":arrangement.right+"px");
  layout.dataset.explorer=String(!explorer.hidden);layout.dataset.properties=String(!inspector.hidden);
  for(const [divider,side] of [[leftDivider,"left"],[rightDivider,"right"]])divider.setAttribute("aria-valuenow",arrangement[side]);
- if(save)try{localStorage.setItem(preference,JSON.stringify(arrangement));}catch{}
+ if(save)try{localStorage.setItem(preference+(workspaceMode==="design"?"":"."+workspaceMode),JSON.stringify(arrangement));}catch{}
 }
 function separator(side,label){
  const item=document.createElement("div");item.className="ui-editor-divider";item.tabIndex=0;
@@ -3804,10 +3847,52 @@ toolbar.insertBefore(zoomOut,fullscreen);toolbar.insertBefore(zoomBadge,fullscre
 const titleBar=document.createElement("div");titleBar.className="ui-editor-titlebar";
 const heading=document.createElement("strong");heading.textContent="RoProfile UI Editor";addIcon(heading,"Layers");
 const betaBadge=document.createElement("span");betaBadge.className="rp-beta-label";betaBadge.textContent=tr("Beta");
-heading.append(" 2.0 ",betaBadge);
+heading.append(" 3.0 ",betaBadge);
 titleBar.append(heading,projectLabel);workbench.prepend(titleBar);
 const menus=document.createElement("nav");menus.className="ui-editor-menus";
 toolbar.before(menus);
+const workspaceTabs=document.createElement("nav");workspaceTabs.className="ui-workspace-tabs";
+workspaceTabs.setAttribute("aria-label",tr("Workspace modes"));
+const workspaceViews=new Map();
+const canvasPanel=layout.querySelector(".ui-editor-canvas-head").closest(".ui-editor-panel");
+const workspaceCodes=new Map([["logic",logicPanel.dialog],["code",scriptDialog]]);
+function switchWorkspace(mode){
+ if(mode===workspaceMode||!flushScript())return;
+ const previous=workspaceMode;
+ workspaceViews.set(previous,{zoom,viewX,viewY});
+ workspaceMode=mode;workbench.dataset.workspaceMode=mode;
+ for(const panel of [logicPanel.dialog,scriptDialog,animationEditor.dialog]){
+  if(panel.open)panel.close();
+  panel.classList.remove("is-workspace-pane");
+  if(panel!==animationEditor.dialog)workbench.append(panel);
+ }
+ arrangement=readArrangement(mode);placePanels(false);
+ try{setColumnWidth(Number(localStorage.getItem(widthKey+(mode==="design"?"":"."+mode)))||50);}catch{}
+ const view=workspaceViews.get(mode);
+ zoom=view?.zoom??null;offsetCanvas(view?.viewX??0,view?.viewY??0);
+ for(const button of workspaceTabs.children)button.setAttribute("aria-pressed",String(button.dataset.mode===mode));
+ const pane=workspaceCodes.get(mode);
+ if(pane){
+  canvasPanel.after(pane);pane.classList.add("is-workspace-pane");
+  if(mode==="logic")openLogicEditor();
+  else{
+   const target=editedScript()??nodes.find(node=>isScript(node.kind));
+   if(target)openScriptEditor(target.id);
+   else{showSourceTab("generated");refreshScriptFiles();showPanel(scriptDialog,"script-editor");}
+  }
+ }else if(mode==="animation")openAnimationEditor();
+ requestAnimationFrame(()=>{renderStage();syncFields();});
+}
+for(const [mode,label,image] of [["design","Design","EditorSelect"],["animation","Animation","EditorMove"],["logic","Visual Logic","Layers"],["code","Code","Code"]]){
+ const button=action(label,image,()=>switchWorkspace(mode));
+ button.dataset.mode=mode;button.setAttribute("aria-pressed",String(mode==="design"));
+ workspaceTabs.append(button);
+}
+titleBar.insertBefore(workspaceTabs,projectLabel);
+for(const [mode,panel] of workspaceCodes)panel.addEventListener("close",()=>{
+ if(workspaceMode===mode&&!panel.open)switchWorkspace("design");
+});
+
 function menu(label,entries){
  const details=document.createElement("details"),summary=document.createElement("summary"),body=document.createElement("div");
  summary.textContent=tr("Editor "+label)===("Editor "+label)?label:tr("Editor "+label);body.className="ui-editor-menu";
@@ -3900,11 +3985,14 @@ animationEditor.dialog.prepend(timelineResize);
 function resizeTimeline(height){
  const next=Math.round(Math.max(160,Math.min(innerHeight*.55,height)));
  workbench.style.setProperty("--timeline-height",next+"px");
- try{localStorage.setItem("roprofile.timeline.height",String(next));}catch{}
+ try{localStorage.setItem("roprofile.timeline.height"+(workspaceMode==="animation"?".animation":""),String(next));}catch{}
 }
-timelineResize.onpointerdown=event=>{timelineResize.setPointerCapture(event.pointerId);};
+function freezeTimelineCanvasZoom(){
+ if(zoom===null)zoom=stage.getBoundingClientRect().width/dimensions()[0]||null;
+}
+timelineResize.onpointerdown=event=>{freezeTimelineCanvasZoom();timelineResize.setPointerCapture(event.pointerId);};
 timelineResize.onpointermove=event=>{if(timelineResize.hasPointerCapture(event.pointerId))resizeTimeline(animationEditor.dialog.getBoundingClientRect().bottom-event.clientY);};
-timelineResize.onkeydown=event=>{if(event.key==="ArrowUp"||event.key==="ArrowDown"){event.preventDefault();resizeTimeline(animationEditor.dialog.offsetHeight+(event.key==="ArrowUp"?20:-20));}};
+timelineResize.onkeydown=event=>{if(event.key==="ArrowUp"||event.key==="ArrowDown"){event.preventDefault();freezeTimelineCanvasZoom();resizeTimeline(animationEditor.dialog.offsetHeight+(event.key==="ArrowUp"?20:-20));}};
 
 projectTools.hidden=true;
 for(const button of [zoomIn,zoomOut,fit,undo,redo,previewButton,insertQuick])compactAction(button);

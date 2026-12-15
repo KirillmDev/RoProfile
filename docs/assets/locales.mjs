@@ -2349,3 +2349,20 @@ Object.assign(dictionaries.uk,{
  "Previous keyframe":"Попередній ключовий кадр","Next keyframe":"Наступний ключовий кадр",
  "Duplicate keyframes":"Дублювати ключові кадри","Block actions":"Дії блока"
 });
+
+Object.assign(dictionaries.ru,{
+ "Workspace modes":"Рабочие пространства","Design":"Дизайн","Animation":"Анимация","Visual Logic":"Визуальная логика","Code":"Код",
+ "Close script tab":"Закрыть вкладку скрипта","Procedure map":"Карта процедур","Center procedure":"Центрировать процедуру",
+ "When preview starts":"При запуске предпросмотра","When activated":"При активации","When the pointer enters":"При наведении","When the pointer leaves":"При уходе курсора",
+ "When pressed":"При нажатии","When released":"При отпускании","When input begins":"При начале ввода","When input ends":"При завершении ввода",
+ "When focused":"При получении фокуса","When focus is lost":"При потере фокуса","When text changes":"При изменении текста",
+ "When a property changes":"При изменении свойства","When an animation completes":"При завершении анимации"
+});
+Object.assign(dictionaries.uk,{
+ "Workspace modes":"Робочі простори","Design":"Дизайн","Animation":"Анімація","Visual Logic":"Візуальна логіка","Code":"Код",
+ "Close script tab":"Закрити вкладку скрипту","Procedure map":"Карта процедур","Center procedure":"Центрувати процедуру",
+ "When preview starts":"При запуску перегляду","When activated":"При активації","When the pointer enters":"При наведенні","When the pointer leaves":"Коли вказівник залишає об’єкт",
+ "When pressed":"При натисканні","When released":"При відпусканні","When input begins":"На початку введення","When input ends":"У кінці введення",
+ "When focused":"При отриманні фокуса","When focus is lost":"При втраті фокуса","When text changes":"При зміні тексту",
+ "When a property changes":"При зміні властивості","When an animation completes":"При завершенні анімації"
+});
