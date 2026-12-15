@@ -141,8 +141,17 @@ try{
  });
  async function drag(source,target,mode){
   const targetRow=row(target).locator("..");
-  const {width,height}=await targetRow.boundingBox();
-  await row(source).dragTo(targetRow,{targetPosition:{x:width-10,y:mode==="before"?2:mode==="after"?height-2:height/2}});
+  await row(source).scrollIntoViewIfNeeded();
+  await targetRow.scrollIntoViewIfNeeded();
+  const from=await row(source).boundingBox();
+  await page.mouse.move(from.x+from.width/2,from.y+from.height/2);
+  await page.mouse.down();
+  await page.mouse.move(from.x+from.width/2+8,from.y+from.height/2);
+  for(let i=0;i<2;i++){
+   const rect=await targetRow.boundingBox();
+   await page.mouse.move(rect.x+rect.width-12,rect.y+rect.height*({before:.10,inside:.5,after:.90}[mode]));
+  }
+  await page.mouse.up();
  }
  await drag(2,4,"inside");
  assert.deepEqual(await parents(),{1:null,2:4,3:1,4:null,5:4,6:1,7:6});
