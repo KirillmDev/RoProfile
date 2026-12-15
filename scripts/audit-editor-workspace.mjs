@@ -835,6 +835,24 @@ try{
  await page.reload();await row(1).waitFor();
  assert.equal((await recorded()).tracks.length,3);
  assert.match(await code(),/MouseEnter/);
+ const workspaceModes=page.getByRole("navigation",{name:"Workspace modes"});
+ const originalProject=await projectSnapshot();
+ await capture("Workspace-Design");
+ await button("Animation",workspaceModes).click();
+ assert.equal(await workspace.getAttribute("data-workspace-mode"),"animation");
+ await dialog("Animation Editor").locator('[name="animation-clip"]').selectOption(workflowClip);
+ const stageWidth=await page.locator("#ui-editor-stage").evaluate(el=>el.getBoundingClientRect().width);
+ await dialog("Animation Editor").getByRole("separator",{name:"Timeline height"}).press("ArrowUp");
+ assert.equal(await page.locator("#ui-editor-stage").evaluate(el=>el.getBoundingClientRect().width),stageWidth);
+ await capture("Workspace-Animation");
+ await button("Visual Logic",workspaceModes).click();
+ assert.ok(await dialog("Visual Logic Editor").locator(".ui-logic-stack").count()>1);
+ await capture("Workspace-Visual-Logic");
+ await button("Code",workspaceModes).click();
+ await dialog("Script Editor").getByRole("textbox",{name:"Luau source"}).waitFor();
+ await capture("Workspace-Code");
+ await button("Design",workspaceModes).click();
+ assert.deepEqual(await projectSnapshot(),originalProject);
  const phone=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true});
  try{
   const mobile=await phone.newPage();

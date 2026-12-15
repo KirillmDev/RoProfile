@@ -245,3 +245,13 @@ Canvas and Explorer share Ctrl/Cmd selection toggling. An unmodified drag on a s
 Open View → Animation Editor for the docked Timeline. Use **Dock / float Timeline** to switch modes, and drag the dock's top edge to resize it. **Animation settings** contains the clip metadata and duplication/deletion. Enable **Auto Key**, choose a time, and transform the selected objects on Canvas or edit an animatable field in Properties. The Timeline stores animation keys separately from the base object values. The Value Graph can select a numeric track channel and open the ending key's interpolation settings by selecting the segment. Native TweenService playback should still be compared in Studio for the newly exposed easing curves.
 
 Visual Logic now uses compact category blocks, inline branch sockets, insertion highlights, and per-block action menus. Middle-button drag pans the board. Its procedure model and Roblox export format are unchanged.
+
+### Workspace modes and shared controls
+
+Use Design, Animation, Visual Logic and Code in the workspace header. Layout widths, panel visibility, inspector column width and floating panel bounds have mode-specific preference keys. Design keeps its existing keys. Canvas zoom and pan follow the mode during the session. Animation keeps dock height and docking state separately when opened as a workspace. Mode switching uses the existing project and history. Code opens the existing source editor alongside Explorer and keeps an open-file strip per project during the session. Generated Luau continues to be a separate read-only view.
+
+The Visual Logic board shows independent event stacks in its workspace. Drag a procedure title to place it, use the procedure map to navigate, or hold Shift when starting a block drag to move its trailing sequence. Positions are editor preferences. The RPUI schema, action interpreter and Luau generator are unchanged.
+
+Blockly was considered under Apache 2.0. The 13.4.0 distribution lists about 626 KB for the minified core alone (before transport compression, locales and media). A pinned local build could support offline use, but would need custom blocks and an adapter between Blockly serialization and RPUI procedures. This draft keeps the existing native modules and PWA cache.
+
+References: https://www.npmjs.com/package/blockly?activeTab=code and https://cdn.jsdelivr.net/npm/blockly/

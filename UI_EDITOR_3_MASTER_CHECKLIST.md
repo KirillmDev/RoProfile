@@ -25,3 +25,11 @@ Canvas Ctrl/Cmd selection uses the Explorer selection state and existing group t
 - Graph mode displays numeric channels, interpolated segments and editable keyframes. Export uses native TweenService easing enums. Exact easing parity remains a native Studio check.
 - Compact Visual Logic blocks, nested branches, drop feedback, board pan/zoom and block context actions use the existing interpreter and export.
 - Chromium workflow includes Resize → Size-only recording, property edits, playback, MouseEnter wiring and project restore. Check the draft PR Actions for execution status.
+
+### Workspace mode and design pass
+
+- Design, Animation, Visual Logic and Code share the active project. Mode-specific panel profiles and session Canvas views are independent of project data.
+- Timeline controls use a compact ribbon and a single ruler/track scroll area. Dock resize freezes the effective Canvas zoom.
+- Properties uses inline 16-pixel keyframe targets and distinguishes available fields, animated tracks and matching keys at the playhead.
+- Visual Logic workspace shows separately movable event stacks, supports sequence moves and procedure-map navigation, and retains typed fields and the existing RPUI model.
+- The Chromium workflow captures Design, Animation, Visual Logic and Code. See the draft PR Actions for execution status and downloadable screenshots.
