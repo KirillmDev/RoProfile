@@ -5,7 +5,7 @@ import {createLogicPanel} from "./studio-editor-logic-panel.mjs?v=3";
 import {createInteractivePreview} from "./studio-editor-interactive.mjs?v=1";
 import {reconcileLogic,validateLogic} from "./studio-editor-logic.mjs?v=1";
 import {createTimeline} from "./studio-editor-timeline.mjs?v=5";
-import {animationFields,animationOptions,animationValues,normalizeAnimations,sampleAnimation} from "./studio-editor-animation.mjs?v=3";
+import {animationFields,animationOptions,animationProperties,animationValues,normalizeAnimations,sampleAnimation} from "./studio-editor-animation.mjs?v=3";
 import {editorWorkspaceActivity,recordEditorActivity} from "./editor-activity.mjs?v=1";
 import {openLayoutSettings} from "./studio-editor-layout-settings.mjs?v=5";
 import {createEditorNotices} from "./studio-editor-notices.mjs?v=4";
@@ -1929,7 +1929,12 @@ const customPropertySections=new Map();
 const restrictedPropertySections=new Map();
 const textPropertyNames=new Set(["text","textSize","textColor"]);
 const keyframeButtons=new Map();
+const animatedFields=new Set(Object.values(animationProperties).flat());
 for(const field of fields){
+ if(!animatedFields.has(field.name))continue;
+ const label=field.closest("label"),caption=label.querySelector("span");
+ caption.id="ui-editor-property-label-"+field.name;
+ field.setAttribute("aria-labelledby",caption.id);
  const insert=action("Record keyframe","Plus",()=>{
   const original=selected(),value=posedNodes().find(item=>item.id===original?.id);
   const key=animationOptions(value).find(key=>animationFields(value,key).includes(field.name));
@@ -1937,7 +1942,7 @@ for(const field of fields){
  });
  insert.classList.add("ui-property-keyframe");insert.textContent="◆";insert.title=tr("Record keyframe");
  insert.setAttribute("aria-label",tr("Record keyframe")+" · "+field.name);
- insert.hidden=true;field.closest("label").append(insert);
+ insert.hidden=true;label.append(insert);
  keyframeButtons.set(field,insert);
 }
 const sharedTextProperties=new Set([...textPropertyNames,...Array.from(typography.querySelectorAll("[name]"),field=>field.name)]);
@@ -2135,8 +2140,10 @@ function syncFields(){
   }
   const key=animationEditor.activeClip&&animationOptions(node).find(key=>animationFields(node,key).includes(field.name));
   const keyButton=keyframeButtons.get(field);
-  keyButton.hidden=!key;
-  keyButton.classList.toggle("has-track",Boolean(key&&animationEditor.hasTrack(node.id,key)));
+  if(keyButton){
+   keyButton.hidden=!key;
+   keyButton.classList.toggle("has-track",Boolean(key&&animationEditor.hasTrack(node.id,key)));
+  }
   const mixed=propertyTargets(node,field).some(item=>item[field.name]!==node[field.name]);
   if(field.type==="checkbox"){field.checked=node[field.name];field.indeterminate=mixed;}
   else field.value=mixed&&field.type==="number"?"":node[field.name]??"";
