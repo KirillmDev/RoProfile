@@ -67,7 +67,7 @@ try{
     const box=await window.boundingBox();
     assert.ok(box&&box.x>=-1&&box.y>=-1&&box.x+box.width<=width+1&&box.y+box.height<=height+1,
      `${id} ${name} bounds ${JSON.stringify(box)}`);
-    if(await window.evaluate(el=>el.matches(".ui-editor-floating:not(:modal)"))){
+    if(await window.evaluate(el=>el.matches(".ui-editor-floating:not(:modal,.is-docked)"))){
      const grip=window.locator('.ui-editor-window-grip[data-edge="se"]');
      await grip.waitFor();
      const aligned=()=>window.evaluate(el=>{

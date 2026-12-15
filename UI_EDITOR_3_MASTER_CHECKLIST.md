@@ -16,3 +16,12 @@ Draft development. Native Roblox Studio acceptance is tracked separately from br
 | 10. Final acceptance | Run focused regressions and native Studio checks. Await explicit publication approval. |
 
 Canvas Ctrl/Cmd selection uses the Explorer selection state and existing group transforms. Shared text properties apply to all selected text classes. The Chromium workspace regression covers these edits, reload and RPUI, Luau and RBXMX round trips. Native Studio verification of imported TextScaled remains open.
+
+### Animation workflow overhaul
+
+- Docked and floating Timeline, stored dock height, keyboard resize, transport icons, ruler, snapping and timeline zoom.
+- Auto Key records actual changed animatable channels at the playhead and inserts the base value at zero for new tracks. Canvas transforms commit once per gesture. Properties retains manual keyframe controls.
+- Timeline keyframes use a fixed horizontal translation for all interaction states. Tracks group by object with collapse controls. Box selection, frame navigation, group moves and the frame context menu are available.
+- Graph mode displays numeric channels, interpolated segments and editable keyframes. Export uses native TweenService easing enums. Exact easing parity remains a native Studio check.
+- Compact Visual Logic blocks, nested branches, drop feedback, board pan/zoom and block context actions use the existing interpreter and export.
+- Chromium workflow includes Resize → Size-only recording, property edits, playback, MouseEnter wiring and project restore. Check the draft PR Actions for execution status.

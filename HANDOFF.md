@@ -239,3 +239,9 @@ Draft PR #70 provides a GitHub Actions artifact named RoProfile-UI-Editor-3-draf
 ### Sprint 3 corrective fixes
 
 Canvas and Explorer share Ctrl/Cmd selection toggling. An unmodified drag on a selected Canvas object moves the existing group. Properties applies shared typography fields to selected text objects, including TextScaled, TextWrapped and RichText. The workspace audit edits mixed values and checks project reload plus RPUI, Luau and RBXMX round trips for TextLabel, TextButton and TextBox. Native Studio acceptance remains open.
+
+### Animation workflow overhaul
+
+Open View → Animation Editor for the docked Timeline. Use **Dock / float Timeline** to switch modes, and drag the dock's top edge to resize it. **Animation settings** contains the clip metadata and duplication/deletion. Enable **Auto Key**, choose a time, and transform the selected objects on Canvas or edit an animatable field in Properties. The Timeline stores animation keys separately from the base object values. The Value Graph can select a numeric track channel and open the ending key's interpolation settings by selecting the segment. Native TweenService playback should still be compared in Studio for the newly exposed easing curves.
+
+Visual Logic now uses compact category blocks, inline branch sockets, insertion highlights, and per-block action menus. Middle-button drag pans the board. Its procedure model and Roblox export format are unchanged.
