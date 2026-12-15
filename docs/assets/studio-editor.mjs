@@ -4,7 +4,7 @@ import {interactiveDemo} from "./studio-editor-interactive-demo.mjs?v=1";
 import {createLogicPanel} from "./studio-editor-logic-panel.mjs?v=3";
 import {createInteractivePreview} from "./studio-editor-interactive.mjs?v=1";
 import {reconcileLogic,validateLogic} from "./studio-editor-logic.mjs?v=1";
-import {createTimeline} from "./studio-editor-timeline.mjs?v=4";
+import {createTimeline} from "./studio-editor-timeline.mjs?v=5";
 import {animationFields,animationOptions,animationValues,normalizeAnimations,sampleAnimation} from "./studio-editor-animation.mjs?v=3";
 import {editorWorkspaceActivity,recordEditorActivity} from "./editor-activity.mjs?v=1";
 import {openLayoutSettings} from "./studio-editor-layout-settings.mjs?v=5";
@@ -2347,7 +2347,7 @@ function showPanel(dialog,title,focus){
   commands.append(maximize,reset);
   tools.append(options,commands);
   const close=action("Close","Close",()=>{
-   const dismiss=[...dialog.querySelectorAll("button")].find(button=>button!==close&&button.textContent.trim()===tr("Close"));
+   const dismiss=dialog.querySelector("button[data-panel-dismiss]");
    if(dismiss)dismiss.click();else dialog.close();
   });
   compactAction(close);
@@ -2356,7 +2356,7 @@ function showPanel(dialog,title,focus){
   if(!heading.querySelector(".rp-tool-icon"))addIcon(heading,iconName);
   if(!existingHeader)heading.before(header);
   header.append(heading,tools,close);
-  for(const button of dialog.querySelectorAll("button")){
+  for(const button of dialog.querySelectorAll(":scope > button,:scope > footer button")){
    if(button!==close&&button.textContent.trim()===tr("Close")){button.dataset.panelDismiss="true";button.hidden=true;}
   }
   dialog.dataset.panelKey=key;dialog.classList.add("ui-editor-floating");

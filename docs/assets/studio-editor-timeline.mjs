@@ -25,7 +25,7 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
  const [snapLabel,snap]=control("animation-snap","Snap (ms)","number");
  Object.assign(snap,{min:1,max:1000,step:1,value:10});
  const [speedLabel,speed]=control("animation-speed","Playback speed","select",["0.5","1","2"]);speed.value="1";
- const [zoomLabel,zoom]=control("animation-zoom","Timeline zoom","select",["1","2","4"]);zoom.value="1";
+ const [zoomLabel,zoom]=control("animation-zoom","Timeline zoom","select",["0.75","1","1.5","2","3","4"]);zoom.value="1";
  const [channelLabel,channel]=control("animation-channel","Value channel","select");channel.onchange=refresh;
  const [loopLabel,loop]=control("animation-loop","Loop","checkbox");
  const [reverseLabel,reverse]=control("animation-reverse","Reverse","checkbox");
@@ -96,6 +96,8 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
    const segment=shape("polyline",{points,class:"graph-segment",tabindex:0,"aria-label":end.time+" ms"});
    segment.onclick=()=>pick(end);segment.onkeydown=event=>{if(event.key==="Enter")pick(end);};
   }
+  const marker=shape("line",{x1:x(cursor),x2:x(cursor),y1:26,y2:172,class:"graph-playhead"});
+  marker.dataset.graphPlayhead="";
   for(const key of keys){
    const point=shape("circle",{cx:x(key.time),cy:y(key.values[index]),r:6,tabindex:0,class:"graph-key","aria-pressed":String(selectedFrames.has(frameId(track,key.time)))});
    point.onclick=()=>pick(key);point.onkeydown=event=>{if(event.key==="Enter")pick(key);};
@@ -147,6 +149,8 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
   cursor=clip?Math.round(Math.max(0,Math.min(clip.duration,Number(value)||0))):0;
   time.value=cursor;
   timeline.style.setProperty("--playhead",clip?percent(cursor,clip)+"%":"0%");
+  const graphPlayhead=timeline.querySelector("[data-graph-playhead]");
+  if(graphPlayhead&&clip)for(const name of ["x1","x2"])graphPlayhead.setAttribute(name,72+percent(cursor,clip)*6.2);
   if(show&&clip)preview(clip,cursor);
  }
  function pause(){cancelAnimationFrame(frame);frame=0;last=null;}
@@ -204,7 +208,10 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
   for(let i=0;i<=4;i++){const tick=document.createElement("span");tick.textContent=(clip.duration*i/4000).toLocaleString()+" s";ticks.append(tick);}
   ticks.addEventListener("pointerdown",event=>{
    if(event.button!==0)return;
-   scrubTo(timeAt(event,ticks,clip));
+   ticks.setPointerCapture(event.pointerId);scrubTo(timeAt(event,ticks,clip));
+  });
+  ticks.addEventListener("pointermove",event=>{
+   if(ticks.hasPointerCapture(event.pointerId))scrubTo(timeAt(event,ticks,clip));
   });
   timeline.append(ruler);
   const seenTargets=new Set();
@@ -287,7 +294,12 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
       action("Copy keyframes","Copy",()=>{frameMenu.hidePopover();copyFrames();}),
       action("Paste keyframes","Plus",()=>{frameMenu.hidePopover();pasteFrames();}),
       action("Duplicate keyframes","Copy",()=>{
-       frameMenu.hidePopover();copyFrames();seek(Math.min(clip.duration,cursor+(snap.valueAsNumber||1)),false);pasteFrames();
+       frameMenu.hidePopover();copyFrames();
+       const next=cursor+(snap.valueAsNumber||1);
+       if(clipboard.length&&next+Math.max(...clipboard.map(item=>item.offset))<=clip.duration){
+        seek(next,false);pasteFrames();
+       }
+
       }),
       action("Delete selected keyframes","Trash",()=>{frameMenu.hidePopover();deleteFrames();})
      );
@@ -324,14 +336,19 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
   editing.append(styleLabel,directionLabel);
   const edit=(remove=false)=>{
    const nextTime=keyTime.valueAsNumber;
-   if(!remove&&!Number.isInteger(nextTime)){feedback.textContent=tr("Check animation values and limits.");return;}
-   update((_,current)=>{
+   if(!remove&&(!Number.isInteger(nextTime)||nextTime<0||nextTime>clip.duration||track.keys.some(frame=>frame.time===nextTime&&frame!==key))){feedback.textContent=tr("Check animation values and limits.");return;}
+   const saved=update((_,current)=>{
     const trackIndex=current.tracks.findIndex(item=>item.target===track.target&&item.property===track.property);
     const frames=current.tracks[trackIndex].keys.filter(item=>item.time!==key.time);
     if(!remove)frames.push({time:nextTime,style:style.value,direction:direction.value,values:values.map(input=>input.type==="number"?input.valueAsNumber:input.value)});
     if(frames.length)current.tracks[trackIndex].keys=frames.sort((a,b)=>a.time-b.time);
     else current.tracks.splice(trackIndex,1);
    });
+   if(!saved)return;
+   selectedFrames.delete(frameId(track,key.time));
+   selectedKey=remove?null:{target:track.target,property:track.property,time:nextTime};
+   if(!remove){selectedFrames.add(frameId(track,nextTime));scrubTo(nextTime);}
+   refresh();
   };
   editing.append(keyLabel,action("Save keyframe","Check",()=>edit()),action("Delete keyframe","Trash",()=>edit(true)));
   timeline.append(editing);
@@ -381,6 +398,15 @@ export function createTimeline({tr,action,control,getClips,getNodes,commit,previ
  library.append(dock);trackControls.prepend(graphButton,channelLabel);channelLabel.hidden=true;
 
  dialog.append(title,library,settings,transport,trackControls,timeline,feedback,frameMenu);
+ timeline.addEventListener("wheel",event=>{
+  if(!event.ctrlKey&&!event.metaKey)return;
+  event.preventDefault();
+  const index=Math.min(zoom.options.length-1,Math.max(0,zoom.selectedIndex+(event.deltaY<0?1:-1)));
+  if(index===zoom.selectedIndex)return;
+  const offset=event.clientX-timeline.getBoundingClientRect().left;
+  const before=(timeline.scrollLeft+offset)/timeline.scrollWidth;
+  zoom.selectedIndex=index;refresh();timeline.scrollLeft=before*timeline.scrollWidth-offset;
+ },{passive:false});
  const marquee=document.createElement("div");marquee.className="ui-timeline-marquee";
  let box;
  timeline.addEventListener("pointerdown",event=>{

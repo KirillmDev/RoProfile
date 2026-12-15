@@ -1248,3 +1248,4 @@ body.roprofile-workspace-open{overflow:hidden;overscroll-behavior:none}
 .ui-timeline-tracks{position:relative}
 .ui-timeline-marquee{position:absolute;z-index:3;pointer-events:none;border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 16%,transparent)}
 .ui-logic-board{overflow:auto}
+.ui-timeline-graph .graph-playhead{stroke:var(--accent);stroke-width:1;pointer-events:none}

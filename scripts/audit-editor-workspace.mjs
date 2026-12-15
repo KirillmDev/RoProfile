@@ -812,6 +812,7 @@ try{
  await button("Play animation",logic.locator(".ui-logic-palette")).click();
  await logic.getByLabel("Animation",{exact:true}).selectOption(workflowClip);
  await button("Close",logic.locator(".ui-editor-panel-header")).click();
+ await logic.waitFor({state:"hidden"});
  await menu("View","Preview mode");
  const visualCanvas=page.locator("#ui-editor-stage");
  const openMenu=visualCanvas.getByRole("button",{name:"Open menu"});
