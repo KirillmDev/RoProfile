@@ -2356,8 +2356,8 @@ function showPanel(dialog,title,focus){
   if(!heading.querySelector(".rp-tool-icon"))addIcon(heading,iconName);
   if(!existingHeader)heading.before(header);
   header.append(heading,tools,close);
-  for(const button of dialog.querySelectorAll(":scope > button,:scope > footer button")){
-   if(button!==close&&button.textContent.trim()===tr("Close")){button.dataset.panelDismiss="true";button.hidden=true;}
+  for(const button of dialog.querySelectorAll("button")){
+   if(button!==close&&!button.closest(".ui-logic-procedures")&&button.textContent.trim()===tr("Close")){button.dataset.panelDismiss="true";button.hidden=true;}
   }
   dialog.dataset.panelKey=key;dialog.classList.add("ui-editor-floating");
   dialog.addEventListener("editor-reset-panel",resetPosition);
